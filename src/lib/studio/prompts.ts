@@ -996,7 +996,7 @@ export function buildVideoStoryboardPrompt(
         "`storyboard.logline` is the whole story in one sentence.",
         "`storyboard.bible` is what never changes: the product (exactly as the brand sells it), the one setting, the light, the colours (from the brand palette) and the camera look. Every clip is made from this bible alone, so write it completely and concretely.",
         people,
-        `Each clip has "opensOn" (the first frame; from clip 2 on it is the frame the clip before ended on), 2 to 4 "shots" with times in seconds inside that clip, "endsOn" (the exact final frame, still for half a second), "sound" (the scene's own sound and the music feel) and "onScreen" (${
+        `Each clip has "opensOn" (the first frame; from clip 2 on it is the frame the clip before ended on), 2 or 3 "shots" with times in seconds inside that clip (one generation holds no more), "endsOn" (the exact final frame, still for half a second), "sound" (the scene's own sound and the music feel) and "onScreen" (${
           kind.words === "hook"
             ? "on clip 1 only: the hook line, 3-12 words, held over the whole video. Write it the way the best Reels do: a sharp promise, a surprising truth, a question or a POV the audience recognises, using only the brand's facts. Every other clip's onScreen is empty"
             : "at most one phrase of 2-6 words, or empty"
@@ -1011,6 +1011,7 @@ export function buildVideoStoryboardPrompt(
         "The story moves forward in every clip: nothing is introduced twice, the hook is only at the very start, and only the last clip resolves. Plan each clip so it ends on a natural pause, never mid-action.",
         "The first shot of the first clip is the hook: it starts on frame one with motion already happening and the product or the payoff in frame, and lasts 4 seconds at most. No logo intro, no title card, no fade from black.",
         "Film only what a video model can film well: one subject doing one clear action per shot, real physics, motivated camera moves. No crowds, no text-heavy screens, no fast hand choreography, no shot that needs a face to match a real person.",
+        'Direct every shot like a cinematographer: "size" (wide, medium, close-up, extreme close-up, macro), "lens" (e.g. 35mm, 50mm, 100mm macro), exactly ONE camera "move" per shot (one of: push-in, pull-back-reveal, orbit, macro-glide, top-down-drift, parallax-slide, turntable, rack-focus, crane-down, handheld-follow, light-sweep, locked-off — or a few plain words), its "speed" (very slow, slow, steady, quick) and the shot\'s "light" when it changes. A clip may name its "transition" into the next clip (a match cut on a shape, a light flare, a whip). Never two moves in one shot.',
         kind.ending === "end-card"
           ? "`storyboard.endCard` holds the exact offer words Mellox draws on the last card: `headline` (2-6 words) and `detail` (a short line, or empty), using only offers, prices and dates the brief or Brand DNA states."
           : "Leave `storyboard.endCard` out.",
@@ -1026,7 +1027,7 @@ export function buildVideoStoryboardPrompt(
         "Make it something people want to watch twice and send to a friend: specific to this brand and this audience, never a generic stock ad. Don't repeat a video listed as already made.",
         "`title` names the video in a few words. `altText` describes it for accessibility.",
       ].filter(Boolean),
-      `{"title": string, "storyboard": {"logline": string, "bible": {"cast": [{"id": string, "look": string}], "product": string, "setting": string, "lighting": string, "palette": string, "camera": string}, "clips": [{"opensOn": string, "shots": [{"start": number, "end": number, "camera": string, "action": string, "cast": string[]}], "endsOn": string, "sound": string, "onScreen": string, "voiceover": string}], "endCard"?: {"headline": string, "detail": string}}, "altText": string}`,
+      `{"title": string, "storyboard": {"logline": string, "bible": {"cast": [{"id": string, "look": string}], "product": string, "setting": string, "lighting": string, "palette": string, "camera": string}, "clips": [{"opensOn": string, "shots": [{"start": number, "end": number, "camera": string, "action": string, "cast": string[], "size": string, "lens": string, "move": string, "speed": string, "light"?: string}], "endsOn": string, "sound": string, "onScreen": string, "voiceover": string, "transition"?: string}], "endCard"?: {"headline": string, "detail": string}}, "altText": string}`,
     ),
     user: sections([
       ...sharedUser(args, "video"),

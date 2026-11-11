@@ -440,15 +440,6 @@ export function isCodeTypographyEnabled(workspaceId?: string): boolean {
   return onUnlessFalse("FEATURE_FLAG_CODE_TYPOGRAPHY_ENABLED", workspaceId);
 }
 
-/**
- * The brand finish on AI storyboard videos (ADR-0047): logo, on-screen
- * words, captions and the closing card drawn by MotionMox. Off (or if
- * MotionMox fails): the FFmpeg words and ending, as before.
- */
-export function isVideoBrandFinishEnabled(workspaceId?: string): boolean {
-  return onUnlessFalse("FEATURE_FLAG_VIDEO_BRAND_FINISH_ENABLED", workspaceId);
-}
-
 export function isProofEngineEnabled(workspaceId?: string): boolean {
   if (workspaceId) {
     const perWs = (process.env[`FEATURE_FLAG_PROOF_ENGINE_ENABLED_WS_${workspaceId}`] ?? "")

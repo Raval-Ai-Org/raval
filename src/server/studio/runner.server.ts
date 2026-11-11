@@ -69,7 +69,7 @@ import {
   requiresSourceAudio,
 } from "@/lib/studio/video/checks";
 import { platformVideoNote } from "@/lib/studio/video-ad";
-import type { UgcModelKey } from "@/lib/ugc/models";
+import { resolveUgcModel, type UgcModelKey } from "@/lib/ugc/models";
 import type { VideoRenderRequest } from "@/server/ugc/providers/types";
 import { isComposedTask, redoComposedClips } from "@/server/ugc/providers/composition.server";
 import {
@@ -1357,6 +1357,15 @@ function codeTypeFor(args: {
   };
 }
 
+/** The prompt family of a Studio video model, or null when it can't be read. */
+function clipFamily(key: string): string | null {
+  try {
+    return resolveUgcModel(key as UgcModelKey).family;
+  } catch {
+    return null;
+  }
+}
+
 const TYPE_ART_FAILED =
   "The words couldn't be drawn on this picture, so it went out without them. They're in the caption.";
 
@@ -1688,6 +1697,8 @@ async function startStoryboardVideo(a: {
       soundLook: ctx.style?.video.music,
       // The storyboard's words are drawn on the finished video by code.
       wordsByCode: true,
+      // Fits the model's input cut, with room for a redo note (ADR-0047).
+      family: clipFamily(input.controls.videoModelKey ?? STUDIO_VIDEO_MODEL),
       // A reviewed script's own words reach the clip they belong to, exactly.
       extra: [
         ...(script ? [sourceScriptClipDirection(script, clips[i], start, audio)] : []),
@@ -4036,6 +4047,7 @@ async function finishStoryboardVideo(
     audio: requiresSourceAudio({ requested: video.audio, soundtrackAvailable }),
     reference,
     product,
+    contactSheets: isCreativeDirectorEnabled(row.workspace_id),
   });
   const warnings: string[] = [];
   // The frames the checker saw are kept for staff, never shown as the piece.

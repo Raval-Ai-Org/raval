@@ -6,7 +6,9 @@ import {
   Megaphone,
   MousePointerClick,
   Palette,
+  RefreshCw,
   Repeat2,
+  Rocket,
   RotateCcw,
   Type,
   Shapes,
@@ -35,6 +37,9 @@ const ICONS: Record<VideoKindId, LucideIcon> = {
   "product-demo": MousePointerClick,
   "broll-hook": Type,
   "motion-graphics": Shapes,
+  "product-reveal": Sparkles,
+  turntable: RefreshCw,
+  "launch-teaser": Rocket,
 };
 
 type Choice = VideoKindId | "auto";

@@ -3,8 +3,11 @@
 // (route `studio.video.qa`); src/lib/studio/video/checks.ts alone decides
 // what fails. The model only scores what it sees.
 import "server-only";
+import sharp from "sharp";
 import { runStructuredPrompt } from "@/lib/ai";
 import {
+  CONTACT_SHEET_FRAMES,
+  contactSheetTimes,
   qaFrameTimes,
   technicalIssues,
   visualFailures,
@@ -57,6 +60,8 @@ export async function checkStudioVideo(args: {
   reference?: Buffer | null;
   /** The catalogue product's own photo, so the product is judged against it (ADR-0047). */
   product?: Buffer | null;
+  /** Judge one contact sheet per clip instead of three single frames (ADR-0047). */
+  contactSheets?: boolean;
 }): Promise<VideoCheckResult> {
   const kind = videoKind(args.kind);
   const dissolve = kind.join === "cut" ? DISSOLVE_SECONDS : 0;
@@ -76,6 +81,12 @@ export async function checkStudioVideo(args: {
     times.map((frame) => frame.time),
   );
   const frames = times.map((frame, i) => ({ time: frame.time, bytes: bytes[i] }));
+  // One contact sheet per clip (ADR-0047): eight frames through the clip in
+  // one picture, in the same single call. A sheet that can't be made falls
+  // back to the single frames.
+  const sheets = args.contactSheets
+    ? await contactSheets(args.dataUrl, args.plan, probe.duration, dissolve).catch(() => null)
+    : null;
   const storyboard = args.storyboard.clips
     .map((clip, i) =>
       [
@@ -106,16 +117,22 @@ export async function checkStudioVideo(args: {
           args.product
             ? `Image ${args.reference ? 2 : 1} is the PRODUCT PHOTO: score productMatch against it.`
             : "",
-          "The frames, in order:",
+          sheets
+            ? `Then one contact sheet per clip: ${CONTACT_SHEET_FRAMES} frames in a 4 × 2 grid, read left to right, top row first, from the clip's start to its end. Judge drift and change across all of them.`
+            : "The frames, in order:",
         ]
           .filter(Boolean)
           .join(" "),
-        times
-          .map(
-            (frame, i) =>
-              `${i + 1 + lead}. ${frame.label} (${frame.time.toFixed(1)} s)`,
-          )
-          .join("\n"),
+        sheets
+          ? sheets
+              .map(
+                (sheet, i) =>
+                  `${i + 1 + lead}. clip ${sheet.clip + 1} contact sheet (${sheet.times[0].toFixed(1)}–${sheet.times[sheet.times.length - 1].toFixed(1)} s)`,
+              )
+              .join("\n")
+          : times
+              .map((frame, i) => `${i + 1 + lead}. ${frame.label} (${frame.time.toFixed(1)} s)`)
+              .join("\n"),
       ]
         .filter(Boolean)
         .join("\n\n"),
@@ -125,7 +142,7 @@ export async function checkStudioVideo(args: {
       images: [
         ...(args.reference ? [jpeg(args.reference)] : []),
         ...(args.product ? [jpeg(args.product)] : []),
-        ...bytes.map(jpeg),
+        ...(sheets ? sheets.map((sheet) => jpeg(sheet.bytes)) : bytes.map(jpeg)),
       ],
     });
     failures.push(...visualFailures(judge, args.kind, args.plan));
@@ -138,4 +155,43 @@ export async function checkStudioVideo(args: {
     );
     return { failures, technicalFailures, frames, probe, visualUnavailable: true };
   }
+}
+
+/** Eight frames of each clip tiled into one picture (sharp), on the joined timeline. */
+async function contactSheets(
+  dataUrl: string,
+  plan: ClipPlan,
+  duration: number,
+  dissolve: number,
+): Promise<{ clip: number; times: number[]; bytes: Buffer }[]> {
+  const sheets = contactSheetTimes(plan).map((sheet) => ({
+    ...sheet,
+    times: sheet.times.map((t) => Math.min(Math.max(0, duration - 0.1), t - dissolve * sheet.clip)),
+  }));
+  const all = await sampleFrames(
+    dataUrl,
+    sheets.flatMap((sheet) => sheet.times),
+  );
+  const cols = 4;
+  const rows = Math.ceil(CONTACT_SHEET_FRAMES / cols);
+  return Promise.all(
+    sheets.map(async (sheet, s) => {
+      const frames = all.slice(s * CONTACT_SHEET_FRAMES, (s + 1) * CONTACT_SHEET_FRAMES);
+      const meta = await sharp(frames[0]).metadata();
+      const w = 384;
+      const h = Math.round((w * (meta.height ?? 9)) / (meta.width ?? 16));
+      const tiles = await Promise.all(
+        frames.map((frame) => sharp(frame).resize(w, h, { fit: "cover" }).jpeg().toBuffer()),
+      );
+      const bytes = await sharp({
+        create: { width: w * cols, height: h * rows, channels: 3, background: "#000000" },
+      })
+        .composite(
+          tiles.map((input, k) => ({ input, left: (k % cols) * w, top: Math.floor(k / cols) * h })),
+        )
+        .jpeg({ quality: 82 })
+        .toBuffer();
+      return { clip: sheet.clip, times: sheet.times, bytes };
+    }),
+  );
 }

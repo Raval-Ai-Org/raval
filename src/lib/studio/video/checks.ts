@@ -82,6 +82,29 @@ export function qaFrameTimes(plan: ClipPlan): { time: number; clip: number; labe
   return out;
 }
 
+/** Frames per clip on one contact sheet (a 4 × 2 grid), read left to right, top to bottom. */
+export const CONTACT_SHEET_FRAMES = 8;
+
+/**
+ * Evenly spaced frames across each clip for its contact sheet (ADR-0047):
+ * the judge sees motion and drift through the whole clip, not three moments.
+ * The first and last frames sit just inside the clip, like `qaFrameTimes`.
+ */
+export function contactSheetTimes(
+  plan: ClipPlan,
+  perClip: number = CONTACT_SHEET_FRAMES,
+): { clip: number; times: number[] }[] {
+  return plan.map((clip, i) => {
+    const first = clip.start + (i === 0 ? 0.1 : 0.15);
+    const last = clip.start + clip.seconds - 0.15;
+    const step = (last - first) / Math.max(1, perClip - 1);
+    return {
+      clip: i,
+      times: Array.from({ length: perClip }, (_, k) => Math.round((first + step * k) * 100) / 100),
+    };
+  });
+}
+
 // A malformed individual score is a checker outage, not evidence that the
 // clip is bad. `checkStudioVideo` already fails open when the whole review is
 // unavailable; keep the same rule for one bad field so a flaky judge cannot

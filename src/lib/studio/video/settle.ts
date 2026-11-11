@@ -42,7 +42,11 @@ export function settleVideoControls(args: SettleArgs): StudioControls {
   const { type, controls } = args;
   if (!isAiVideo(type, controls)) return controls;
   const source = args.source ?? {};
-  const picked = controls.videoKind ?? pickVideoKind(args.brief ?? "", source, args.template);
+  // A chosen creative category (ADR-0047) steers Auto; it is on the controls,
+  // so the composer, the quote and the job settle the same kind.
+  const picked =
+    controls.videoKind ??
+    pickVideoKind(args.brief ?? "", source, args.template, controls.creativeCategory);
   // A kind drawn by code (a motion post, a motion graphic) is never made by
   // a video model. A photo the person attached can be chosen to come alive
   // like a post's picture (it is never picked for them: product photos are

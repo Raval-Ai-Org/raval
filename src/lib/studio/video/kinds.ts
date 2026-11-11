@@ -22,7 +22,11 @@ export type VideoKindId =
   | "product-motion"
   | "product-demo"
   | "broll-hook"
-  | "motion-graphics";
+  | "motion-graphics"
+  // ADR-0047: picked by the Creative Director's category, or chosen.
+  | "product-reveal"
+  | "launch-teaser"
+  | "turntable";
 
 /** How a kind's clips are put together. */
 export type VideoJoin =
@@ -287,6 +291,64 @@ export const VIDEO_KINDS: readonly VideoKind[] = [
       "End on a calm frame with plenty of empty space, so the offer card follows it smoothly.",
     ],
   },
+  // ADR-0047 kinds. Shot grammar from the Creative Director's recipes; the
+  // product's identity is pinned in every clip (clipPrompt) and checked
+  // against its photo after rendering (checks.ts `productMatch`).
+  {
+    id: "product-reveal",
+    label: "Product reveal",
+    group: "product",
+    hint: "From shadow to hero, like a launch film",
+    join: "chain",
+    people: "none",
+    defaultClips: 2,
+    maxClips: 3,
+    ending: "hero-frame",
+    models: ["standard", "premium", "draft"],
+    rules: [
+      "A controlled reveal: open in near darkness or tight on one edge of the product, and let light or the camera uncover it. The whole product is only seen at the end.",
+      "One camera move per shot, slow and motivated: a push-in, a pull-back reveal, a light sweep, a slow half orbit that stops before the unseen side.",
+      "Hard, sculpting light that shows the material: a rim of light tracing the silhouette, a reflection gliding across the surface. Dark, clean background, no props.",
+      "The product never changes: the same shape, proportions, colours, label and logo as the product photo in every frame. No people, hands or faces.",
+      "End on the hero frame: the whole product lit, centred and still for the last second.",
+    ],
+  },
+  {
+    id: "turntable",
+    label: "Turntable",
+    group: "product",
+    hint: "The product turning on a clean set, loops",
+    join: "single",
+    people: "none",
+    defaultClips: 1,
+    maxClips: 1,
+    ending: "hero-frame",
+    models: ["standard", "draft"],
+    rules: [
+      "An e-commerce turntable: the product stands on a seamless, evenly lit set and turns slowly on its own axis; the camera stays locked off at the product's height.",
+      "It turns at most a quarter of the way each direction and returns, never showing a side the product photo doesn't show.",
+      "Soft, even studio light and one soft contact shadow under the product; no props, no background change.",
+      "The product never changes shape, colour or label. No people, hands or faces. The last frame matches the first so it loops.",
+    ],
+  },
+  {
+    id: "launch-teaser",
+    label: "Launch teaser",
+    group: "words",
+    hint: "Glimpses that build up, then the launch in exact words",
+    join: "chain",
+    people: "optional",
+    defaultClips: 2,
+    maxClips: 3,
+    ending: "end-card",
+    models: ["standard", "premium", "draft"],
+    rules: [
+      "Build anticipation: tight glimpses of details (an edge, a texture, a reflection, a silhouette in shadow) that get closer to the whole thing, without fully showing it until the last shot.",
+      "Quick, confident rhythm: one move per shot, light and focus doing the revealing.",
+      "No launch name, date or price in the footage: Mellox adds them on a card at the end, exactly as written.",
+      "End on a calm frame with empty space, so the launch card follows it smoothly.",
+    ],
+  },
   {
     // Designed by Opus as HTML/SVG + CSS, checked and drawn frame by frame by
     // code (src/server/studio/motion/, ADR-0043). No video model.
@@ -377,6 +439,8 @@ export function pickVideoKind(
   brief: string,
   source: KindSource = {},
   template?: string,
+  /** A creative category a person chose (ADR-0047); absent: the brief decides. */
+  category?: string | null,
 ): VideoKindId {
   const fromTemplate = kindForTemplate(template);
   if (fromTemplate) return fromTemplate;
@@ -384,6 +448,8 @@ export function pickVideoKind(
   // A product's picture becomes a product film; any other picture comes alive.
   if (source.picture) return source.product ? "product-motion" : "living-picture";
   if (source.script) return "brand-story";
+  const byCategory = kindForCategory(category, brief);
+  if (byCategory) return byCategory;
   if (OFFER.test(brief)) return "offer-teaser";
   if (BEFORE.test(brief)) return "before-after";
   if (DEMO.test(brief)) return "product-demo";
@@ -395,6 +461,25 @@ export function pickVideoKind(
   if (MOOD.test(brief)) return "mood-broll";
   if (source.product && ASKS_FOR_PEOPLE.test(brief)) return "product-showcase";
   return "product-motion";
+}
+
+/** The kind a chosen creative category asks for, or null to let the brief decide. */
+export function kindForCategory(
+  category: string | null | undefined,
+  brief: string,
+): VideoKindId | null {
+  if (!category) return null;
+  if (category === "launch") return OFFER.test(brief) ? "offer-teaser" : "launch-teaser";
+  if (category === "ecommerce-packshot") return "turntable";
+  if (
+    (category === "premium-product" ||
+      category === "luxury" ||
+      category === "cinematic-campaign") &&
+    !ASKS_FOR_PEOPLE.test(brief)
+  )
+    return "product-reveal";
+  if (category === "promo-offer") return "offer-teaser";
+  return null;
 }
 
 /**
