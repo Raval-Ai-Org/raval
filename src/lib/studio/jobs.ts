@@ -151,6 +151,10 @@ export const ControlsSchema = z.object({
   adObjective: z.enum(AD_OBJECTIVE_IDS).optional(),
   /** Variations (src/lib/studio/variations.ts): how many more versions to make. */
   variationCount: z.number().int().min(2).max(4).optional(),
+  /** The creative category a person chose (src/lib/studio/creative/categories.ts). Absent: Auto. */
+  creativeCategory: z.string().max(40).optional(),
+  /** The direction a person chose, as its id (creative/director.ts); re-checked on the server. */
+  creativeDirection: z.string().max(200).optional(),
 });
 
 export type StudioControls = z.infer<typeof ControlsSchema>;
@@ -482,6 +486,16 @@ export type StudioJobOutput = {
   videoPlan?: VideoPlanOutput;
   /** Image: the campaign layout the concept was staged on (art-direction.ts id). */
   artDirection?: string;
+  /** The Creative Director's decision (ADR-0047): kept so edits and versions follow it. */
+  creative?: {
+    surface: "post" | "ad" | "hero" | "video";
+    category: string;
+    direction: string;
+    /** The other directions on offer, for "Try another direction" and Versions. */
+    alternatives?: string[];
+    textMode: "code" | "art";
+    version: string;
+  };
   /** Product poster: its staging, colour mood, light, set, idea and words (ADR-0040). */
   heroLook?: HeroLook;
   /** Exact short copy selected for an image layer, kept separate from art direction. */

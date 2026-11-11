@@ -413,6 +413,42 @@ export function isVideoStoryboardEnabled(workspaceId?: string): boolean {
   return !isFalsy((process.env.FEATURE_FLAG_VIDEO_STORYBOARD_ENABLED ?? "").trim().toLowerCase());
 }
 
+function onUnlessFalse(name: string, workspaceId?: string): boolean {
+  if (workspaceId) {
+    const perWs = (process.env[`${name}_WS_${workspaceId}`] ?? "").trim().toLowerCase();
+    if (perWs) return !isFalsy(perWs);
+  }
+  return !isFalsy((process.env[name] ?? "").trim().toLowerCase());
+}
+
+/**
+ * The Creative Director (ADR-0047): every Studio picture, ad and AI video is
+ * planned on a category and a direction from the recipe library
+ * (src/lib/studio/creative/). Off: the pieces are made exactly as before,
+ * with no direction block, so old and new can be compared.
+ */
+export function isCreativeDirectorEnabled(workspaceId?: string): boolean {
+  return onUnlessFalse("FEATURE_FLAG_CREATIVE_DIRECTOR_ENABLED", workspaceId);
+}
+
+/**
+ * Exact words drawn by code on single pictures (ADR-0047): offers, prices,
+ * buttons and headlines are typeset by next/og over a picture made without
+ * lettering. Off: the image model draws them, as before.
+ */
+export function isCodeTypographyEnabled(workspaceId?: string): boolean {
+  return onUnlessFalse("FEATURE_FLAG_CODE_TYPOGRAPHY_ENABLED", workspaceId);
+}
+
+/**
+ * The brand finish on AI storyboard videos (ADR-0047): logo, on-screen
+ * words, captions and the closing card drawn by MotionMox. Off (or if
+ * MotionMox fails): the FFmpeg words and ending, as before.
+ */
+export function isVideoBrandFinishEnabled(workspaceId?: string): boolean {
+  return onUnlessFalse("FEATURE_FLAG_VIDEO_BRAND_FINISH_ENABLED", workspaceId);
+}
+
 export function isProofEngineEnabled(workspaceId?: string): boolean {
   if (workspaceId) {
     const perWs = (process.env[`FEATURE_FLAG_PROOF_ENGINE_ENABLED_WS_${workspaceId}`] ?? "")

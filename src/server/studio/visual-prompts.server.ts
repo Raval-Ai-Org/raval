@@ -206,6 +206,8 @@ export function adImagePrompt(args: {
   logoCorner?: string | null;
   revision?: string;
   novelty?: string;
+  /** The Creative Director's light, camera, set and grade (ADR-0047). */
+  direction?: readonly string[];
 }): string {
   const vertical = args.ratio === "9:16";
   const lines = onImageCopyLines(args.copy);
@@ -217,6 +219,7 @@ export function adImagePrompt(args: {
     "A paid ad, not an organic post: the offer or promise and the button are part of the design, and the whole message is understood with the sound off in one glance.",
     `Layout: ${args.format.layout}`,
     args.scene ? `Scene and subject: ${args.scene}` : "",
+    args.direction?.length ? args.direction.join("\n") : "",
     args.palette.length
       ? `Brand colours, use these and close tints only: ${args.palette.slice(0, 5).join(", ")}. The first is the main colour; use the strongest contrasting one for the button and badge.`
       : "",

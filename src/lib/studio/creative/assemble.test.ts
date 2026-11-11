@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PRIORITY_HEADING, assemblePrompt, leadWith } from "./assemble";
 
-const lines = (n: number, w = 60) => Array.from({ length: n }, (_, i) => `${i}`.padEnd(w, "x")).join("\n");
+const lines = (n: number, w = 60) =>
+  Array.from({ length: n }, (_, i) => `${i}`.padEnd(w, "x")).join("\n");
 
 describe("assemblePrompt", () => {
   it("keeps everything when it fits", () => {
@@ -30,7 +31,10 @@ describe("assemblePrompt", () => {
   });
 
   it("shortens a tail section by whole lines", () => {
-    const out = assemblePrompt([{ id: "b", text: lines(100), priority: "high", shrink: "tail" }], 1_000);
+    const out = assemblePrompt(
+      [{ id: "b", text: lines(100), priority: "high", shrink: "tail" }],
+      1_000,
+    );
     expect(out.prompt.length).toBeLessThanOrEqual(1_000);
     for (const line of out.prompt.split("\n")) expect(line).toHaveLength(60);
   });

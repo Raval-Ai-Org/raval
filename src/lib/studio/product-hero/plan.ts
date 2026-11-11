@@ -5,8 +5,9 @@
 // no two posters look alike.
 import { benefitLines, ingredientsOf, supportLine, textureOf } from "./copy";
 import type { ProductHeroCopy } from "./prompt";
-import { CROP_SAFE, pickStaging, stagingById, type Staging } from "./stagings";
+import { CROP_SAFE, pickStaging, stagingById, stagingFits, type Staging } from "./stagings";
 import {
+  lightById,
   occasionOf,
   pickTopic,
   pickVariety,
@@ -54,6 +55,11 @@ export function planProductHero(args: {
   keepStaging?: string | null;
   /** The product runs off its photo's edge: only crop-safe stagings. */
   cropped?: boolean;
+  /**
+   * The Creative Director's staging and light (ADR-0047). Used only when the
+   * staging fits this product and photo; the brand's colours never change.
+   */
+  direction?: { staging?: string | null; light?: string | null } | null;
 }): ProductHeroPlan {
   const texture = textureOf(args.product);
   const ingredients = ingredientsOf(args.product.description);
@@ -74,8 +80,23 @@ export function planProductHero(args: {
     recent: looks,
   });
   const kept = stagingById(args.keepStaging);
+  const directed = stagingById(args.direction?.staging);
+  const directedFits =
+    !!directed &&
+    !recent.slice(0, 2).includes(directed.id) &&
+    (!args.cropped || CROP_SAFE.includes(directed.id)) &&
+    stagingFits(directed, {
+      seed: args.seed,
+      brief: args.brief,
+      texture,
+      benefits: allowText ? allBenefits.length : 0,
+      ingredients,
+      hasText: allowText && !!headline,
+      cropped: args.cropped,
+    });
   const staging =
     (kept && (!args.cropped || CROP_SAFE.includes(kept.id)) ? kept : null) ??
+    (directedFits ? directed : null) ??
     pickStaging({
       seed: args.seed,
       brief: args.brief,
@@ -89,13 +110,18 @@ export function planProductHero(args: {
       cropped: args.cropped,
     });
   const benefits = rotateBenefits(allBenefits, looks, args.seed, 4);
-  const variety = pickVariety({
+  const picked = pickVariety({
     seed: args.seed,
     staging,
     brief: [args.brief, args.context ?? ""].join(" "),
     occasion,
     recent: looks,
   });
+  // An occasion's light wins (it is part of the occasion); otherwise the
+  // director's light, when it is one the poster knows. An edit keeps its own.
+  const directedLight = lightById(args.direction?.light);
+  const variety =
+    directedLight && !occasion?.light && !kept ? { ...picked, light: directedLight.id } : picked;
   const support = supportLine(args.product.description);
   return {
     staging,

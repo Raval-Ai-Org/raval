@@ -199,6 +199,8 @@ async function loadWorkspaceSnapshot(
         structure: str(record(meta.carousel).structure),
         adFormat: str(meta.ad_format),
         artDirection: str(meta.art_direction),
+        creativeCategory: str(meta.creative_category),
+        creativeDirection: str(meta.creative_direction),
         videoKind: str(meta.video_kind),
         videoHook: str(meta.video_hook),
         heroLook: readHeroLook(meta.hero_look),

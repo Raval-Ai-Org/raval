@@ -12,6 +12,7 @@ vi.mock("@/server/billing/creation.server", () => ({ captionEditsRemaining: asyn
 vi.mock("@/lib/feature-flags", () => ({
   isAudienceAutoScoreEnabled: () => false,
   isVideoStoryboardEnabled: () => false,
+  isCreativeDirectorEnabled: () => false,
 }));
 vi.mock("@/lib/ai", () => ({
   runStructuredPrompt: mocks.prompt,

@@ -29,6 +29,7 @@ import type { ClipPlan } from "./video/lengths";
 import { peopleDirection, StoryboardSchema } from "./video/storyboard";
 import { lengthNote, structureText } from "./video/structure";
 import type { VideoHook } from "./video/hooks";
+import { directionBrief, type CreativePlan } from "./creative/director";
 import type {
   StudioControls,
   StudioIntent,
@@ -70,6 +71,9 @@ export type StudioContext = {
     adFormat?: string | null;
     /** Pictures: the campaign layout it was staged on (art-direction.ts), so the next one differs. */
     artDirection?: string | null;
+    /** The Creative Director's category and direction (ADR-0047), so the next one differs. */
+    creativeCategory?: string | null;
+    creativeDirection?: string | null;
     /** Product posters: what it used and said (ADR-0040), so the next one differs. */
     heroLook?: Partial<HeroLook> | null;
     /** Stories: the theme it followed, so the next one rotates. */
@@ -612,7 +616,21 @@ type BuildArgs = {
     /** The opening picked by code for this video (video/hooks.ts). */
     hook?: VideoHook | null;
   };
+  /** The Creative Director's decision (ADR-0047): the writer builds on it. */
+  creative?: CreativePlan | null;
 };
+
+/** The writer's section for the director's decision, when there is one. */
+function creativeSection(args: BuildArgs): { label: string; body: string }[] {
+  return args.creative
+    ? [
+        {
+          label: "CREATIVE DIRECTION (decided by Mellox's creative director; build the idea on it)",
+          body: directionBrief(args.creative),
+        },
+      ]
+    : [];
+}
 
 function platformRubric(platforms: PlatformId[]): string {
   return platforms
@@ -859,7 +877,11 @@ export function buildAdPrompt(args: BuildArgs): BuiltPrompt<z.infer<typeof AdSch
         ? `{"title": string, "visualConcept": string, "onImage": {"headline": string, "support": string, "badge": string, "points": string[], "cta": string}, "variants": [{"label": string, "primaryText": string, "headline": string, "description": string, "cta": string}], "search": {"headlines": string[], "descriptions": string[]}}`
         : `{"title": string, "visualConcept": string, "variants": [{"label": string, "primaryText": string, "headline": string, "description": string, "cta": string}], "search": {"headlines": string[], "descriptions": string[]}}`,
     ),
-    user: sections([...sharedUser(args, "ad"), ...refineSections(args.refine, args.current)]),
+    user: sections([
+      ...sharedUser(args, "ad"),
+      ...creativeSection(args),
+      ...refineSections(args.refine, args.current),
+    ]),
     schema: AdSchema,
     maxTokens: 2600,
     temperature: args.refine ? TEMPERATURE.refine : TEMPERATURE.draft,
@@ -915,6 +937,7 @@ export function buildVisualBriefPrompt(
     ),
     user: sections([
       ...sharedUser(args, args.medium),
+      ...creativeSection(args),
       ...(args.source
         ? [
             {
@@ -1007,6 +1030,7 @@ export function buildVideoStoryboardPrompt(
     ),
     user: sections([
       ...sharedUser(args, "video"),
+      ...(args.video.recipe ? [] : creativeSection(args)),
       ...(args.video.recipe
         ? [
             {

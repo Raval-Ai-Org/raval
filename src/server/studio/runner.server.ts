@@ -233,6 +233,13 @@ const BACKDROP_SLOT = "backdrop";
 import { messageForFailure, userSafeMessage } from "@/lib/user-errors";
 import { archetypeById, recentLayouts, type ArchetypeId } from "@/lib/studio/art-direction";
 import { PRIORITY_HEADING, assemblePrompt, leadWith } from "@/lib/studio/creative/assemble";
+import { directCreative, directionLines, type CreativePlan } from "@/lib/studio/creative/director";
+import type { CreativeSurface } from "@/lib/studio/creative/categories";
+import { understandProduct } from "@/lib/studio/creative/product";
+import { LIBRARY_VERSION, PROMPT_VERSIONS } from "@/lib/studio/creative/versions";
+import { isCreativeDirectorEnabled } from "@/lib/feature-flags";
+import { detectDeliverable } from "@/lib/studio/creative-knowledge";
+import { sellsPhysicalProduct } from "@/lib/studio/art-direction";
 import { planProductHero, type HeroProduct } from "@/lib/studio/product-hero/plan";
 import { recentStagings, stagingById } from "@/lib/studio/product-hero/stagings";
 import type { HeroLook } from "@/lib/studio/product-hero/variety";
@@ -1199,7 +1206,11 @@ function imagePrompt(args: {
     },
     { id: "builder", text: detailed.prompt, priority: "high", shrink: "tail" },
     { id: "extra", text: args.extra, priority: "high" },
-    { id: "taste", text: args.ctx.visualTaste?.rules ?? args.ctx.visualFeedbackRules, priority: "must" },
+    {
+      id: "taste",
+      text: args.ctx.visualTaste?.rules ?? args.ctx.visualFeedbackRules,
+      priority: "must",
+    },
   ]);
   return {
     prompt,
@@ -1213,6 +1224,88 @@ const PORTRAIT_45_NOTE = [
   "SAFE ZONE: keep logo, headline, faces and CTAs inside the CENTER 84% (about 80px in from every side).",
   "GRID-CROP SAFE: the profile grid shows a centred crop, so the anchor subject sits in the middle square, never in the top or bottom 128px.",
 ].join(" ");
+
+/** Where the director's decision is used for this job, or null when it plans nothing here. */
+function creativeSurface(
+  workspaceId: string,
+  type: StudioType,
+  controls: CreateJobInput["controls"],
+): CreativeSurface | null {
+  if (type === "ad") return "ad";
+  if (studioVideoPlan(workspaceId, type, controls)) return "video";
+  if (type !== "social" && type !== "image") return null;
+  if (controls.referenceMode === "hero") return "hero";
+  // A photo kept or designed as it is has its own layout (ADR-0036).
+  if (controls.referenceMode === "preserve" || controls.referenceMode === "design") {
+    if (controls.referenceAssetIds?.length) return null;
+  }
+  return "post";
+}
+
+/**
+ * The Creative Director's plan for a piece (ADR-0047), or null with the flag
+ * off or for a piece it doesn't direct (carousels, Stories, articles,
+ * own-clip edits). Pure code over stored rows; a revision keeps its parent's.
+ */
+function planCreative(args: {
+  workspaceId: string;
+  seed: string;
+  type: StudioType;
+  input: CreateJobInput;
+  ctx: StudioContext;
+  product: {
+    name: string;
+    category?: string | null;
+    description?: string | null;
+    benefits?: string[] | null;
+  } | null;
+  objective: string | null;
+  parent: StudioJobOutput["creative"] | null;
+}): CreativePlan | null {
+  if (!isCreativeDirectorEnabled(args.workspaceId)) return null;
+  const { input, ctx } = args;
+  const surface = creativeSurface(args.workspaceId, args.type, input.controls);
+  if (!surface) return null;
+  const keep = input.refine && args.parent?.surface === surface ? args.parent : null;
+  const product = understandProduct(args.product);
+  const brief = [input.intent.brief, input.controls.campaign ?? ""].join(" ").trim();
+  try {
+    return directCreative({
+      surface,
+      brief,
+      brandText: ctx.visualBrandText ?? ctx.brandText,
+      deliverable: detectDeliverable({
+        text: brief,
+        physicalProduct: product?.physical,
+      }).id,
+      objective: args.objective,
+      product,
+      sellsPhysical: product ? product.physical : sellsPhysicalProduct(ctx.brandText ?? ""),
+      chosenCategory: keep?.category ?? input.controls.creativeCategory ?? null,
+      chosenDirection: keep?.direction ?? input.controls.creativeDirection ?? null,
+      recent: ctx.recent.map((item) => ({
+        category: item.creativeCategory,
+        direction: item.creativeDirection,
+      })),
+      seed: args.seed,
+    });
+  } catch (error) {
+    // The director only adds direction: a failure leaves the piece as before.
+    console.warn("[studio] creative director skipped", classify(error).message);
+    return null;
+  }
+}
+
+function storedCreative(plan: CreativePlan): NonNullable<StudioJobOutput["creative"]> {
+  return {
+    surface: plan.surface,
+    category: plan.category,
+    direction: plan.chosen.id,
+    alternatives: plan.directions.filter((d) => d.id !== plan.chosen.id).map((d) => d.id),
+    textMode: plan.textMode,
+    version: plan.version,
+  };
+}
 
 /**
  * A new AI video planned as a storyboard of whole clips (src/lib/studio/video/),
@@ -1578,6 +1671,8 @@ async function startMedia(args: {
   /** A product hero poster: the product's stored facts and the staging decided for it. */
   hero?: { product: HeroProduct & { id: string }; staging: string | null } | null;
   style?: LoadedLook | null;
+  /** The Creative Director's decision (ADR-0047), when it planned this piece. */
+  creative?: CreativePlan | null;
 }): Promise<ProviderTask[]> {
   const { job, input, ctx, output, platforms } = args;
   const ratio =
@@ -2197,6 +2292,10 @@ ${variationNote(index, count)}`
         logoCorner: logoAt,
         revision: refineNote,
         novelty: noveltyNote,
+        direction:
+          args.creative?.surface === "ad"
+            ? directionLines(args.creative, { allowText: true })
+            : undefined,
       })
     : imagePrompt({
         priority: [refineNote, noveltyNote, sourceInstruction],
@@ -2216,8 +2315,17 @@ ${variationNote(index, count)}`
           .filter(Boolean)
           .join("\n\n"),
         style: look,
-        artDirection: archetypeById(output.artDirection)?.id ?? null,
+        artDirection:
+          archetypeById(output.artDirection)?.id ??
+          (args.creative?.surface === "post"
+            ? archetypeById(args.creative.chosen.layout)?.id
+            : null) ??
+          null,
         avoidArtDirections: input.refine ? [] : recentLayouts(ctx.recent),
+        directionLines:
+          args.creative && (args.creative.surface === "post" || args.creative.surface === "ad")
+            ? directionLines(args.creative, { allowText: !compose })
+            : undefined,
         noText: compose,
         onImageText: job.type === "image" ? output.onImageText : null,
       });
@@ -2664,13 +2772,26 @@ async function executeJob(client: Db, job: JobRow, input: CreateJobInput, parent
           goal: input.intent.goal,
           brief: input.intent.brief,
         }));
+  // The Creative Director's category and direction (ADR-0047): pure code,
+  // no model call. A revision keeps the parent's.
+  const creative = planCreative({
+    workspaceId: job.workspace_id,
+    seed: job.group_id,
+    type,
+    input,
+    ctx,
+    product,
+    objective: adObjective?.id ?? null,
+    parent: parent?.output?.creative ?? null,
+  });
   const adFormat: AdFormat | null =
     type !== "ad"
       ? null
       : input.refine && parent?.output?.adFormat
         ? getAdFormat(parent.output.adFormat)
         : pickAdFormat({
-            chosen: controls.adFormat,
+            chosen:
+              controls.adFormat ?? (creative?.surface === "ad" ? creative.chosen.layout : null),
             goal: input.intent.goal,
             objective: adObjective,
             hasProduct: false,
@@ -2737,6 +2858,7 @@ async function executeJob(client: Db, job: JobRow, input: CreateJobInput, parent
       adObjective,
       refine: input.refine,
       current: parent?.output,
+      creative,
       video: videoPlan
         ? {
             kind: videoPlan.kind,
@@ -3032,7 +3154,17 @@ async function executeJob(client: Db, job: JobRow, input: CreateJobInput, parent
   const heroLook = heroProduct
     ? mediaOnly
       ? parentHeroLook(parent)
-      : await planHeroLook({ job, input, ctx, output, product: heroProduct })
+      : await planHeroLook({
+          job,
+          input,
+          ctx,
+          output,
+          product: heroProduct,
+          direction:
+            creative?.surface === "hero"
+              ? { staging: creative.chosen.layout, light: creative.chosen.light }
+              : null,
+        })
     : null;
   const heroStaging = heroLook?.staging ?? null;
   if (heroLook)
@@ -3043,6 +3175,7 @@ async function executeJob(client: Db, job: JobRow, input: CreateJobInput, parent
       ...(heroLook.headline ? { onImageText: heroLook.headline } : {}),
     };
 
+  if (creative) output = { ...output, creative: storedCreative(creative) };
   // Drafts before rendering so the asset can link to them.
   const polishStage: StageId = format.stages.some((s) => s.id === "polish") ? "polish" : "save";
   if (!mediaOnly) {
@@ -3065,6 +3198,14 @@ async function executeJob(client: Db, job: JobRow, input: CreateJobInput, parent
         ...(product ? { product_id: controls.productId } : {}),
         ...(output.artDirection ? { art_direction: output.artDirection } : {}),
         ...(output.heroLook ? { hero_look: output.heroLook } : {}),
+        // What it was planned on (ADR-0047), so the next piece is directed differently.
+        ...(creative
+          ? {
+              creative_category: creative.category,
+              creative_direction: creative.chosen.id,
+              creative_library: LIBRARY_VERSION,
+            }
+          : {}),
         // What the video was made as, so the next one opens and plays differently.
         ...(output.videoPlan
           ? {
@@ -3201,6 +3342,7 @@ async function executeJob(client: Db, job: JobRow, input: CreateJobInput, parent
             : null,
         hero: heroProduct ? { product: heroProduct, staging: heroStaging } : null,
         style,
+        creative,
       });
       // A picture staged on a layout the builder picked records it, so the
       // next one avoids it (recentLayouts); the drafts were written before.
@@ -3952,6 +4094,7 @@ async function planHeroLook(args: {
   ctx: StudioContext;
   output: StudioJobOutput;
   product: HeroProduct;
+  direction?: { staging: string | null; light: string } | null;
 }): Promise<HeroLook> {
   const { job, input, ctx, output, product } = args;
   const noWords = (ctx.style ? imageStyleInput(ctx.style)?.maxWords : undefined) === 0;
@@ -3969,6 +4112,7 @@ async function planHeroLook(args: {
     recentLooks,
     context: input.controls.campaign ?? null,
     lean: ctx.taste?.lean.layout,
+    direction: args.direction ?? null,
   });
   const concept = await writeHeroConcept({
     brandName: ctx.brandName,
@@ -4558,6 +4702,14 @@ export async function advanceStudioJob(client: unknown, row: JobRow): Promise<Jo
         seed: row.group_id,
         promptVersion: "studio-2",
         metadata: {
+          // Which prompts and direction made it (ADR-0047).
+          prompt_versions: PROMPT_VERSIONS,
+          ...(row.output?.creative
+            ? {
+                creative_category: row.output.creative.category,
+                creative_direction: row.output.creative.direction,
+              }
+            : {}),
           source: task.photoDesign
             ? "studio_photo_design"
             : task.productHero
