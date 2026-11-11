@@ -34,7 +34,7 @@ export function useOpenCreate() {
       opts?: {
         brief?: string;
         /** Where the composer starts: a video kind or mode (Motion graphics…). */
-        controls?: Pick<StudioControls, "videoKind" | "videoMode">;
+        controls?: Pick<StudioControls, "videoKind" | "videoMode" | "creativeCategory">;
       },
     ): boolean => {
       if (lockFor(choice)) {

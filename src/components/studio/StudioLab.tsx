@@ -1,5 +1,6 @@
 "use client";
 
+import { directCreative } from "@/lib/studio/creative/director";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { studioProductKeys } from "./ProductAndFormat";
@@ -788,6 +789,44 @@ const SCENES: Scene[] = [
     label: "Review · Social",
     make: () => session("social", "review"),
     fixtures: { rows: ROWS.social, distribution: true },
+  },
+  {
+    id: "brief-direction",
+    label: "Brief · Creative direction",
+    make: () =>
+      session("image", "intent", {
+        brief: "Our new night serum in its frosted glass bottle",
+        controls: { platforms: ["instagram"], ratio: "4:5", creativeCategory: "premium-product" },
+      }),
+  },
+  {
+    id: "review-direction",
+    label: "Review · Direction used",
+    make: () => {
+      const base = session("ad", "review");
+      const plan = directCreative({
+        surface: "ad",
+        brief: "Spring offer on our cold brew kit",
+        product: null,
+        seed: "lab",
+      });
+      const job = {
+        ...base.job!,
+        output: {
+          ...base.job!.output,
+          creative: {
+            surface: "ad" as const,
+            category: plan.chosen.category,
+            direction: plan.chosen.id,
+            alternatives: plan.directions.slice(1).map((d) => d.id),
+            textMode: plan.textMode,
+            version: plan.version,
+          },
+        },
+      };
+      return { ...base, job, lastGood: job };
+    },
+    fixtures: { rows: ROWS.ad },
   },
   {
     id: "review-versions",

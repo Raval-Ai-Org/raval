@@ -1,5 +1,6 @@
 "use client";
 
+import { describeDirection } from "@/lib/studio/creative/composer";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { toast } from "@/lib/toast";
@@ -889,6 +890,14 @@ export function ReviewPanel({
       detail: `${videoPlan?.clipSeconds[index] ?? ""}s`,
     });
   }
+  const usedDirection = describeDirection(draft.creative);
+  if (usedDirection)
+    checks.push({
+      key: "creative-direction",
+      state: "ok",
+      label: usedDirection.label,
+      detail: usedDirection.detail || undefined,
+    });
   for (const [index, warning] of (draft.warnings ?? []).entries()) {
     checks.push({
       key: `visual-warning-${index}`,

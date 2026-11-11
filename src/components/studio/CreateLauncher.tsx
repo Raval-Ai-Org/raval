@@ -41,7 +41,11 @@ type Option = {
   illo: IlloKind;
   badge?: string;
 } & (
-  | { kind: "studio"; type: StudioType; controls?: Pick<StudioControls, "videoKind" | "videoMode"> }
+  | {
+      kind: "studio";
+      type: StudioType;
+      controls?: Pick<StudioControls, "videoKind" | "videoMode" | "creativeCategory">;
+    }
   | { kind: "ugc" }
   | { kind: "animate" }
   | { kind: "upload" }
@@ -60,7 +64,7 @@ type Category = {
 const studio = (
   type: StudioType,
   extra: Partial<Omit<Option, "kind">> & {
-    controls?: Pick<StudioControls, "videoKind" | "videoMode">;
+    controls?: Pick<StudioControls, "videoKind" | "videoMode" | "creativeCategory">;
   } = {},
 ): Option => ({
   id: extra.id ?? type,
@@ -201,6 +205,20 @@ export const CREATE_CATEGORIES: Category[] = [
     illo: "ad",
     options: [
       studio("ad", { label: "Image ad", line: "Ad copy and a finished visual" }),
+      studio("ad", {
+        id: "product-shoot",
+        label: "Product shoot",
+        line: "Your product lit like a studio campaign",
+        illo: "poster",
+        controls: { creativeCategory: "premium-product" },
+      }),
+      studio("video", {
+        id: "product-commercial",
+        label: "Product commercial",
+        line: "A short reveal of your product, shot by shot",
+        illo: "rocket",
+        controls: { videoKind: "product-reveal", creativeCategory: "premium-product" },
+      }),
       {
         id: "ugc",
         kind: "ugc",

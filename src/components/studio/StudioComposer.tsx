@@ -16,6 +16,7 @@ import {
   Minus,
   Repeat2,
   Sparkles,
+  Compass,
   Wand2,
   X,
   SlidersHorizontal,
@@ -38,6 +39,9 @@ import type { CreditAction } from "@/lib/billing/catalog";
 import { RECAP_AI_SECONDS } from "@/lib/studio/clip-edit";
 import { resolvePhotoMode } from "@/lib/studio/photo-design/mode";
 import { useBriefProduct, withProductPhotos } from "./ProductAndFormat";
+import { DirectionPanel } from "./DirectionPanel";
+import { composerSurface } from "@/lib/studio/creative/composer";
+import { creativeCategory, isCreativeCategory } from "@/lib/studio/creative/categories";
 import { useEntitlements } from "@/lib/billing/use-entitlements";
 import { CostChip } from "@/components/app/CostChip";
 import { UpgradePrompt } from "@/components/app/billing/UpgradePrompt";
@@ -758,11 +762,13 @@ export function IntentStep({
   // On a desktop the extra choices live in Holo's side panel; on a phone
   // they stay in the page.
   const sidePanel = !isMobile;
-  const [tab, setTab] = useState<"options" | "ideas">("options");
-  const openPanel = (next: "options" | "ideas") => {
+  const [tab, setTab] = useState<PanelTab>("options");
+  const openPanel = (next: PanelTab) => {
     setTab(next);
     onDrawerChange?.(true);
   };
+  const directed = !!composerSurface(session.type, session.controls);
+  const panelTabs: PanelTab[] = directed ? ["options", "direction", "ideas"] : ["options", "ideas"];
   const goalLabel = GOALS.find((g) => g.id === session.goal)?.label;
   const options = (
     <>
@@ -977,6 +983,14 @@ export function IntentStep({
                   hint={goalLabel ?? "Product, goal, size"}
                   onClick={() => openPanel("options")}
                 />
+                {directed && !session.sourceScript ? (
+                  <PanelChip
+                    icon={<Compass />}
+                    label="Direction"
+                    hint={directionHint(session)}
+                    onClick={() => openPanel("direction")}
+                  />
+                ) : null}
                 {!session.sourceScript ? (
                   <PanelChip icon={<Sparkles />} label="Ideas" onClick={() => openPanel("ideas")} />
                 ) : null}
@@ -984,6 +998,9 @@ export function IntentStep({
             ) : (
               <>
                 {options}
+                {directed && !session.sourceScript ? (
+                  <DirectionPanel session={session} disabled={busy} />
+                ) : null}
                 {!session.sourceScript ? (
                   <PanelChip icon={<Sparkles />} label="Ideas" onClick={() => openPanel("ideas")} />
                 ) : null}
@@ -1046,9 +1063,12 @@ export function IntentStep({
                   <div
                     role="tablist"
                     aria-label="Panel"
-                    className="grid grid-cols-2 rounded-full bg-[var(--ds-well-bg)] p-1"
+                    className={cn(
+                      "grid rounded-full bg-[var(--ds-well-bg)] p-1",
+                      panelTabs.length === 3 ? "grid-cols-3" : "grid-cols-2",
+                    )}
                   >
-                    {(["options", "ideas"] as const).map((t) => (
+                    {panelTabs.map((t) => (
                       <button
                         key={t}
                         type="button"
@@ -1069,7 +1089,7 @@ export function IntentStep({
                             tab === t ? "text-foreground" : "text-muted-foreground",
                           )}
                         >
-                          {t === "options" ? "Options" : "Ideas"}
+                          {PANEL_TAB_LABEL[t]}
                         </span>
                       </button>
                     ))}
@@ -1089,6 +1109,8 @@ export function IntentStep({
                     />
                     <TemplateGallery session={session} textareaRef={textarea} title="Templates" />
                   </>
+                ) : tab === "direction" && directed && !session.sourceScript ? (
+                  <DirectionPanel session={session} disabled={busy} />
                 ) : sidePanel ? (
                   options
                 ) : null}
@@ -1130,6 +1152,19 @@ export function IntentStep({
       </footer>
     </div>
   );
+}
+
+type PanelTab = "options" | "direction" | "ideas";
+const PANEL_TAB_LABEL: Record<PanelTab, string> = {
+  options: "Options",
+  direction: "Direction",
+  ideas: "Ideas",
+};
+
+/** The Direction pill's hint: the picked kind of creative, else Auto. */
+function directionHint(session: StudioSession): string {
+  const id = session.controls.creativeCategory;
+  return (isCreativeCategory(id) && creativeCategory(id).label) || "Auto";
 }
 
 /** Draw into `host` when it exists (the composer's full-height layer), else in place. */
