@@ -23,7 +23,6 @@ import {
   type VideoStoryboard,
 } from "./storyboard";
 import {
-  canDeliverWithVisualWarning,
   qaFrameTimes,
   redoPlan,
   requiresSourceAudio,
@@ -380,12 +379,18 @@ describe("video checks", () => {
     expect(visualFailures(judge, "brand-story", plan16)).toEqual([]);
   });
 
-  it("delivers an unresolved visual concern for review but never broken media", () => {
-    const visual = [{ clip: 0, reason: "The person changes in this clip." }];
-    expect(canDeliverWithVisualWarning(visual, [])).toBe(true);
-    expect(canDeliverWithVisualWarning(visual, [{ clip: 0, reason: "The end is missing." }])).toBe(
-      false,
+  it("fails a clip whose product no longer matches its photo", () => {
+    const judge = VideoJudgeSchema.parse({
+      clips: [{ clip: 1, sameSubject: 9, clean: 9, followsPlan: 9, problem: "" }],
+      ending: 9,
+      productMatch: 3,
+      summary: "",
+    });
+    expect(visualFailures(judge, "product-showcase", plan16).map((f) => f.reason)).toContain(
+      "The product doesn't look like its photo (shape, colour or label changed).",
     );
+    const none = VideoJudgeSchema.parse({ clips: [], ending: 9, summary: "" });
+    expect(visualFailures(none, "product-showcase", plan16)).toEqual([]);
   });
 
   it("samples every clip and every join", () => {

@@ -543,6 +543,13 @@ export function buildImagePromptDetailed(args: {
   noText?: boolean;
   /** The exact short line the brief chose for the picture, set verbatim. */
   onImageText?: string | null;
+  /**
+   * The canvas the picture is really made at, when it isn't one of the three
+   * sizes above (a 4:5 portrait). Replaces the size's own crop notes.
+   */
+  aspectNote?: string | null;
+  /** Art direction decided by the Creative Director (ADR-0047), set near the top. */
+  directionLines?: string[];
 }): PromptInspection {
   const { postBody, postTitle, brand, workspaceName, platform, size, seedKey, autoSize, style } =
     args;
@@ -697,8 +704,9 @@ export function buildImagePromptDetailed(args: {
   // all critical elements (logo, headline, CTA) inside the intersection of
   // these crops so nothing important is ever clipped when the same image is
   // reused across placements.
-  const aspectLine =
-    size === "1024x1024"
+  const aspectLine = args.aspectNote
+    ? args.aspectNote
+    : size === "1024x1024"
       ? [
           "SQUARE 1:1 (Instagram feed + profile grid native).",
           "SAFE ZONE: keep all logos, headline text, faces, and CTAs inside the CENTER 82% (≈92px inset on every side of a 1024px canvas).",
@@ -779,6 +787,7 @@ export function buildImagePromptDetailed(args: {
     "",
     ...artDirectionLines,
     "",
+    ...(args.directionLines?.length ? [...args.directionLines, ""] : []),
     `VISUAL SYSTEM (style anchor: ${styleSeed}) — LOCK these across every size and every regeneration of this post:`,
     brandColors.length > 0
       ? `• EXACT brand palette (use ONLY these hex values, do NOT invent new colors): ${brandColors.join(", ")}.${style?.colors.length ? " Each colour's job is set in the brand style above." : ` Canvas defaults — bg ${vis.palette.bg}, surface ${vis.palette.surface}, text ${vis.palette.fg}, accent ${vis.palette.accent}.`}`
@@ -791,7 +800,9 @@ export function buildImagePromptDetailed(args: {
     `• Composition: ${styleComposition(style) ?? (archetype ? `the "${archetype.name}" layout set out in ART DIRECTION above` : vis.composition)}`,
     style?.mood
       ? `• Visual mood: ${style.mood}.`
-      : `• Visual mood (derived from brand voice): ${moodLine}.`,
+      : args.directionLines?.length
+        ? ""
+        : `• Visual mood (derived from brand voice): ${moodLine}.`,
     "• Feel: match the brand's stated style and the audience's context. Make the message immediately understandable at feed size.",
     "• Rendering quality: clean edges, readable contrast, intentional lighting and composition. No fuzzy artifacts, distorted product details, or decorative clutter.",
     hasLogo

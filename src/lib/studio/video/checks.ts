@@ -103,6 +103,8 @@ export const VideoJudgeSchema = z.object({
     .max(8),
   ending: score,
   sourceFaithful: score.optional(),
+  /** Only when a product photo is given: the product in the frames is the one in the photo. */
+  productMatch: score.optional(),
   summary: z.string().max(300).catch(""),
 });
 
@@ -119,19 +121,6 @@ export function requiresSourceAudio(opts: {
   soundtrackAvailable: boolean;
 }): boolean {
   return opts.requested && !opts.soundtrackAvailable;
-}
-
-/**
- * A completed, safety-cleared video can be delivered with a review warning
- * when only the visual judge remains unhappy after its bounded repair. Broken
- * media (duration, dead frames, resolution or required audio) is never
- * treated as a usable result.
- */
-export function canDeliverWithVisualWarning(
-  failures: readonly ClipFailure[],
-  technicalFailures: readonly ClipFailure[],
-): boolean {
-  return failures.length > 0 && technicalFailures.length === 0;
 }
 
 /** Which clips the judge's scores fail, with the reason in plain words. */
@@ -159,6 +148,12 @@ export function visualFailures(
     });
   if (kind === "living-picture" && (judge.sourceFaithful ?? 10) < PASS_SCORE)
     out.push({ clip: 0, reason: "The post's picture, words or product changed." });
+  // The product must be the one in its photo: shape, colours, label (ADR-0047).
+  if ((judge.productMatch ?? 10) < PASS_SCORE)
+    out.push({
+      clip: 0,
+      reason: "The product doesn't look like its photo (shape, colour or label changed).",
+    });
   return out;
 }
 

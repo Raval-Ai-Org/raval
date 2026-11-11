@@ -142,8 +142,12 @@ it("retains the original bounded repair prompt and the exact reference packet wi
   await advanceStudioJob(client, row);
   expect(mocks.start).toHaveBeenCalledTimes(1);
   expect(mocks.start.mock.calls[0][0].referenceAssets).toBe(references);
-  expect(mocks.start.mock.calls[0][0].prompt).toContain(
-    "Original artwork prompt\nThe previous render was rejected",
+  // The repair note leads, so the provider's length cut can never drop it (ADR-0047).
+  const repair = mocks.start.mock.calls[0][0].prompt as string;
+  expect(repair.startsWith("PRIORITY")).toBe(true);
+  expect(repair).toContain("The previous render was rejected");
+  expect(repair.indexOf("The previous render")).toBeLessThan(
+    repair.indexOf("Original artwork prompt"),
   );
   expect(mocks.logo).not.toHaveBeenCalled();
   expect(mocks.save).not.toHaveBeenCalled();

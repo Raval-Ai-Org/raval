@@ -358,7 +358,7 @@ export function clipPrompt(sb: VideoStoryboard, index: number, opts: ClipPromptO
   const bible = [
     ...sb.bible.cast.map((member) => `- ${member.id}: ${member.look}`),
     sb.bible.product
-      ? `- Product: ${sb.bible.product}${opts.productPhoto ? " (exactly as in the product photo)" : ""}`
+      ? `- Product: ${sb.bible.product}${opts.productPhoto && !(index > 0 && opts.chained) ? " (exactly as in the product photo)" : ""}`
       : "",
     sb.bible.setting ? `- Setting: ${sb.bible.setting}` : "",
     sb.bible.lighting ? `- Light: ${sb.bible.lighting}` : "",
@@ -371,6 +371,12 @@ export function clipPrompt(sb: VideoStoryboard, index: number, opts: ClipPromptO
       : `A ${seconds}-second ${kind.label.toLowerCase()} video for ${opts.brandName}. Aspect ratio ${opts.ratio}.`,
     index > 0 && opts.chained
       ? "FIRST FRAME: the first image is the last frame of the clip before this one. Start on exactly that frame and carry straight on: the same people, product, place, light and camera position. Do not restart, re-introduce or repeat anything."
+      : "",
+    // A chained clip opens on the frame before and gets no product photo
+    // (providers take a first frame or references, never both), so the
+    // product's identity is pinned here, near the top, in every later clip.
+    index > 0 && opts.chained && sb.bible.product
+      ? `PRODUCT IDENTITY (never changes): ${sb.bible.product}. It is exactly the product seen in the first image: the same shape, proportions, colours, materials, cap, label layout and logo. Never redesign, relabel or swap it.`
       : "",
     index === 0 && opts.fromPicture
       ? "SOURCE PICTURE: the first image is the brand's approved post. Open on exactly this picture as the first frame: the same composition, product, colours, people and any words or logo in it. Bring it to life; do not redesign it. Words and logos stay perfectly still."

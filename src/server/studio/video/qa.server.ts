@@ -37,8 +37,9 @@ const JUDGE_SYSTEM = [
   "- clean: no warped hands or faces, extra fingers, melting objects, garbled or misspelled letters, drifting logos, or objects appearing from nowhere (10 = flawless).",
   "- followsPlan: the clip shows what its part of the storyboard describes.",
   "Also score `ending` (the last frame is a calm, finished moment, not mid-action or mid-blur) and, only when a reference picture is given, `sourceFaithful` (the first frame and the product, colours and words match the reference).",
+  "Only when a PRODUCT PHOTO is given, also score `productMatch`: the product in every frame is this exact product (10 = same shape, proportions, colours, cap, label layout and logo; below 6 = a shopper would see a different or redesigned product). Judge the product only, not the scene.",
   "In `problem`, name what is wrong in at most 20 plain words, or leave it empty. Never praise; only report.",
-  'Return JSON: {"clips": [{"clip": number, "sameSubject": number, "clean": number, "followsPlan": number, "problem": string}], "ending": number, "sourceFaithful"?: number, "summary": string}',
+  'Return JSON: {"clips": [{"clip": number, "sameSubject": number, "clean": number, "followsPlan": number, "problem": string}], "ending": number, "sourceFaithful"?: number, "productMatch"?: number, "summary": string}',
 ].join("\n");
 
 const jpeg = (bytes: Buffer) => ({
@@ -54,6 +55,8 @@ export async function checkStudioVideo(args: {
   audio: boolean;
   /** The post's picture or the product photo the video must stay true to. */
   reference?: Buffer | null;
+  /** The catalogue product's own photo, so the product is judged against it (ADR-0047). */
+  product?: Buffer | null;
 }): Promise<VideoCheckResult> {
   const kind = videoKind(args.kind);
   const dissolve = kind.join === "cut" ? DISSOLVE_SECONDS : 0;
@@ -88,6 +91,7 @@ export async function checkStudioVideo(args: {
   ]
     .filter(Boolean)
     .join("\n");
+  const lead = (args.reference ? 1 : 0) + (args.product ? 1 : 0);
   try {
     const judge = await runStructuredPrompt({
       route: "studio.video.qa",
@@ -97,13 +101,19 @@ export async function checkStudioVideo(args: {
         `Story: ${args.storyboard.logline}`,
         bible ? `Bible (must stay the same):\n${bible}` : "",
         `Storyboard:\n${storyboard}`,
-        args.reference
-          ? "Image 1 is the reference picture. The frames follow in order:"
-          : "The frames, in order:",
+        [
+          args.reference ? "Image 1 is the reference picture." : "",
+          args.product
+            ? `Image ${args.reference ? 2 : 1} is the PRODUCT PHOTO: score productMatch against it.`
+            : "",
+          "The frames, in order:",
+        ]
+          .filter(Boolean)
+          .join(" "),
         times
           .map(
             (frame, i) =>
-              `${i + 1 + (args.reference ? 1 : 0)}. ${frame.label} (${frame.time.toFixed(1)} s)`,
+              `${i + 1 + lead}. ${frame.label} (${frame.time.toFixed(1)} s)`,
           )
           .join("\n"),
       ]
@@ -112,7 +122,11 @@ export async function checkStudioVideo(args: {
       schema: VideoJudgeSchema,
       maxTokens: 1200,
       temperature: 0,
-      images: [...(args.reference ? [jpeg(args.reference)] : []), ...bytes.map(jpeg)],
+      images: [
+        ...(args.reference ? [jpeg(args.reference)] : []),
+        ...(args.product ? [jpeg(args.product)] : []),
+        ...bytes.map(jpeg),
+      ],
     });
     failures.push(...visualFailures(judge, args.kind, args.plan));
     return { failures, technicalFailures, frames, probe };

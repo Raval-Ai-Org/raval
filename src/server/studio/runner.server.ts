@@ -63,7 +63,6 @@ import {
   type VideoStoryboard,
 } from "@/lib/studio/video/storyboard";
 import {
-  canDeliverWithVisualWarning,
   NOT_DELIVERED_MESSAGE,
   passedNote,
   redoPlan,
@@ -233,6 +232,7 @@ import {
 const BACKDROP_SLOT = "backdrop";
 import { messageForFailure, userSafeMessage } from "@/lib/user-errors";
 import { archetypeById, recentLayouts, type ArchetypeId } from "@/lib/studio/art-direction";
+import { PRIORITY_HEADING, assemblePrompt, leadWith } from "@/lib/studio/creative/assemble";
 import { planProductHero, type HeroProduct } from "@/lib/studio/product-hero/plan";
 import { recentStagings, stagingById } from "@/lib/studio/product-hero/stagings";
 import type { HeroLook } from "@/lib/studio/product-hero/variety";
@@ -273,6 +273,8 @@ type ProviderTask = {
   referenceWarning?: string;
   reviewAttempts?: number;
   compose?: boolean;
+  /** The art-direction layout the shared builder staged this picture on. */
+  layout?: string;
   /** A design layer the person's real photos are laid into once it is finished. */
   photoDesign?: PhotoDesignTask;
   /** A product hero poster made from the product's own cut-out (ADR-0040). */
@@ -306,6 +308,8 @@ type ProviderTask = {
     dissolve?: boolean;
     /** The post's picture framed for the video: it opens the video and the ending returns to it. */
     firstFramePath?: string;
+    /** A catalogue product's own photo: the check judges the product against it. */
+    productPath?: string;
     /** The last clip settles back on the framed picture (a kind that ends on its source). */
     loopsToSource?: boolean;
     /** A still the person chose for the ending, framed for the video (Animate's "End frame"). */
@@ -689,6 +693,26 @@ function pathToPending(status: string): string[] | null {
  * `draft` marked `studio_state: generating` and are revealed in Needs Approval
  * by `revealDrafts` once the job fully succeeds.
  */
+/** Adds the layout a picture was staged on to its drafts' meta (never replaces one). */
+async function recordArtDirection(client: Db, job: JobRow, layout: string) {
+  const ids = job.content_item_ids ?? [];
+  if (!ids.length) return;
+  const { data } = await client
+    .from("content_items")
+    .select("id, meta")
+    .in("id", ids)
+    .eq("workspace_id", job.workspace_id);
+  for (const row of (data ?? []) as Array<{ id: string; meta: unknown }>) {
+    const meta = (row.meta as Record<string, unknown> | null) ?? {};
+    if (meta.art_direction) continue;
+    await client
+      .from("content_items")
+      .update({ meta: mergeMeta(meta, { art_direction: layout }) })
+      .eq("id", row.id)
+      .eq("workspace_id", job.workspace_id);
+  }
+}
+
 async function writeDrafts(
   client: Db,
   job: JobRow,
@@ -1138,12 +1162,16 @@ function imagePrompt(args: {
   avoidArtDirections?: ArchetypeId[];
   noText?: boolean;
   onImageText?: string | null;
-}): string {
+  /** Notes that change the picture (revision, novelty, source edit): kept first, never cut. */
+  priority?: (string | null | undefined | false)[];
+  /** The Creative Director's art direction (ADR-0047). */
+  directionLines?: string[];
+}): { prompt: string; layout: ArchetypeId | null } {
   // The shared builder knows three canvases; 4:5 composes like square with a
-  // taller safe area.
+  // taller safe area, and says so instead of the square's crop notes.
   const size =
     args.ratio === "16:9" ? "1792x1024" : args.ratio === "9:16" ? "1024x1792" : "1024x1024";
-  const built = buildImagePromptDetailed({
+  const detailed = buildImagePromptDetailed({
     postBody: args.body,
     postTitle: args.title,
     brand: args.brand,
@@ -1157,18 +1185,34 @@ function imagePrompt(args: {
     avoidArtDirections: args.avoidArtDirections,
     noText: args.noText,
     onImageText: args.onImageText,
-  }).prompt;
-  return [
-    built,
-    args.ratio === "4:5"
-      ? "Portrait 4:5 composition: keep the subject centered with generous top and bottom margins."
-      : "",
-    args.extra ?? "",
-    args.ctx.visualTaste?.rules ?? args.ctx.visualFeedbackRules ?? "",
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+    aspectNote: args.ratio === "4:5" ? PORTRAIT_45_NOTE : null,
+    directionLines: args.directionLines,
+  });
+  const priority = (args.priority ?? [])
+    .map((n) => (typeof n === "string" ? n.trim() : ""))
+    .filter(Boolean);
+  const { prompt } = assemblePrompt([
+    {
+      id: "priority",
+      text: priority.length ? [PRIORITY_HEADING, ...priority].join("\n\n") : null,
+      priority: "must",
+    },
+    { id: "builder", text: detailed.prompt, priority: "high", shrink: "tail" },
+    { id: "extra", text: args.extra, priority: "high" },
+    { id: "taste", text: args.ctx.visualTaste?.rules ?? args.ctx.visualFeedbackRules, priority: "must" },
+  ]);
+  return {
+    prompt,
+    layout: archetypeById(detailed.artDirection?.id)?.id ?? null,
+  };
 }
+
+/** A 4:5 portrait is made at 1024x1280: its own crop notes, not the square's. */
+const PORTRAIT_45_NOTE = [
+  "PORTRAIT 4:5 (Instagram and Facebook feed portrait, 1024x1280).",
+  "SAFE ZONE: keep logo, headline, faces and CTAs inside the CENTER 84% (about 80px in from every side).",
+  "GRID-CROP SAFE: the profile grid shows a centred crop, so the anchor subject sits in the middle square, never in the top or bottom 128px.",
+].join(" ");
 
 /**
  * A new AI video planned as a storyboard of whole clips (src/lib/studio/video/),
@@ -1492,6 +1536,9 @@ async function startStoryboardVideo(a: {
       styleReferences: styleReferenceCount > 0,
       ...composed,
       firstFramePath,
+      ...(input.controls.productId && a.supplied[0]?.storagePath
+        ? { productPath: a.supplied[0].storagePath }
+        : {}),
       loopsToSource,
       ...(lastFramePath ? { lastFramePath } : {}),
       wordStyle: {
@@ -2129,7 +2176,7 @@ ${variationNote(index, count)}`
   const adFormat = job.type === "ad" ? getAdFormat(output.adFormat) : null;
   const designedAd =
     adFormat && output.adOnImage && !compose && look?.maxWords !== 0 && !sourceInstruction;
-  const prompt = designedAd
+  const built = designedAd
     ? adImagePrompt({
         format: adFormat,
         objective: getAdObjective(output.adObjective),
@@ -2152,6 +2199,7 @@ ${variationNote(index, count)}`
         novelty: noveltyNote,
       })
     : imagePrompt({
+        priority: [refineNote, noveltyNote, sourceInstruction],
         body,
         title: output.title ?? input.intent.brief.slice(0, 80),
         brand: styled,
@@ -2161,9 +2209,6 @@ ${variationNote(index, count)}`
         seed,
         variationKey,
         extra: [
-          refineNote,
-          noveltyNote,
-          sourceInstruction,
           compose
             ? "Generate only the photographic or illustrated scene. Absolutely no words, letters, logo or graphic text panels; exact typography and the real logo are added afterward."
             : undefined,
@@ -2176,13 +2221,15 @@ ${variationNote(index, count)}`
         noText: compose,
         onImageText: job.type === "image" ? output.onImageText : null,
       });
+  const prompt = typeof built === "string" ? built : built.prompt;
+  const layout = typeof built === "string" ? null : built.layout;
   // More versions of the same piece: one task per version, each told how to
   // differ. They are saved without touching the post until a person picks one.
   if (isVariationsRequest(input)) {
     const count = variationCount(input.controls);
     return Promise.all(
       Array.from({ length: count }, async (_, index) => {
-        const versionPrompt = `${prompt}\n\n${variationNote(index, count)}`;
+        const versionPrompt = leadWith([variationNote(index, count)], prompt);
         const started = await startImageTask({
           costTier: input.controls.paymentSource === "creation" ? "standard" : undefined,
           prompt: versionPrompt,
@@ -2217,6 +2264,7 @@ ${variationNote(index, count)}`
       kind: "image",
       ratio,
       prompt,
+      ...(layout ? { layout } : {}),
       referenceAssets,
       ...(logoUrl && logoAt ? { logo: { url: logoUrl, corner: logoAt } } : {}),
       startedAt: Date.now(),
@@ -3154,6 +3202,13 @@ async function executeJob(client: Db, job: JobRow, input: CreateJobInput, parent
         hero: heroProduct ? { product: heroProduct, staging: heroStaging } : null,
         style,
       });
+      // A picture staged on a layout the builder picked records it, so the
+      // next one avoids it (recentLayouts); the drafts were written before.
+      const stagedOn = tasks.find((t) => t.slot === "main")?.layout;
+      if (stagedOn && !output.artDirection && !mediaOnly) {
+        output = { ...output, artDirection: stagedOn };
+        await recordArtDirection(client, job, stagedOn);
+      }
       for (const task of tasks) {
         if (output.visualTaste) task.referenceAssets = undefined;
         if (referencePath) task.referenceAssetPath = referencePath;
@@ -3623,6 +3678,27 @@ async function finishStoryboardVideo(
     at += seconds;
     return clip;
   });
+  // The product's own photo, when the video features one: the check judges
+  // the product against it. A read that fails only leaves it out.
+  let product: Buffer | null = null;
+  if (video.productPath && isWorkspaceStoragePath(video.productPath, row.workspace_id)) {
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const stored = await downloadAssetObject(
+        supabaseAdmin as unknown as SupabaseClient,
+        video.productPath,
+      );
+      if (stored.data)
+        product = await sharp(Buffer.from(await stored.data.arrayBuffer()), { failOn: "none" })
+          .rotate()
+          .resize({ width: 768, height: 768, fit: "inside", withoutEnlargement: true })
+          .jpeg({ quality: 88 })
+          .toBuffer();
+    } catch (error) {
+      console.warn("[studio] video product photo unreadable", row.id, classify(error).message);
+      product = null;
+    }
+  }
   let reference: Buffer | null = null;
   if (video.firstFramePath && isWorkspaceStoragePath(video.firstFramePath, row.workspace_id)) {
     // The reference only sharpens the check and gives the ending; a read that
@@ -3653,6 +3729,7 @@ async function finishStoryboardVideo(
     storyboard: plan.storyboard,
     audio: requiresSourceAudio({ requested: video.audio, soundtrackAvailable }),
     reference,
+    product,
   });
   const warnings: string[] = [];
   // The frames the checker saw are kept for staff, never shown as the piece.
@@ -3670,15 +3747,9 @@ async function finishStoryboardVideo(
     const redo = redoPlan(result.failures, clips.length, { chained: !!video.chain, redone });
     if (!redo) {
       plan.check = { passed: false, redone, notes: result.failures.map((f) => f.reason) };
-      // Safety is checked before this point by routedVideoProvider.check(). A
-      // file-level defect still fails, but a finished safe video that only
-      // misses the subjective visual bar after its free repair is delivered
-      // for review instead of becoming the late, generic failure users saw.
-      if (!canDeliverWithVisualWarning(result.failures, result.technicalFailures))
-        return { state: "failed" };
-      warnings.push(
-        "We made the best available version after an automatic repair. Please review it before publishing.",
-      );
+      // A video that still fails after its one free redo is not delivered and
+      // not charged (CLAUDE.md: never turn a failed check into a warning).
+      return { state: "failed" };
     } else {
       if (isComposedTask(task.taskId)) {
         if (!(await redoComposedClips(task.taskId, redo.clips, redo.notes)))
@@ -4437,12 +4508,16 @@ export async function advanceStudioJob(client: unknown, row: JobRow): Promise<Jo
         ) ?? [];
       if (imageReview?.status === "warn" && artIssues.length && (task.reviewAttempts ?? 0) < 1) {
         await requireActiveJob(c, row);
-        const repairPrompt = [
+        const repairPrompt = leadWith(
+          [
+            [
+              "The previous render was rejected by visual quality review. Correct these specific visible defects and create a fresh, polished composition:",
+              ...artIssues.map((issue) => `- ${issue}`),
+              "Preserve the supplied brand identity and exact verified copy. Do not recreate the defect.",
+            ].join("\n"),
+          ],
           task.prompt,
-          "The previous render was rejected by visual quality review. Correct these specific visible defects and create a fresh, polished composition:",
-          ...artIssues.map((issue) => `- ${issue}`),
-          "Preserve the supplied brand identity and exact verified copy. Do not recreate the defect.",
-        ].join("\n");
+        );
         const restarted = await startImageTask({
           costTier: row.input.controls.paymentSource === "creation" ? "standard" : undefined,
           prompt: repairPrompt,
