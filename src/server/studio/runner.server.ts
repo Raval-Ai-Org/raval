@@ -237,7 +237,15 @@ import { directCreative, directionLines, type CreativePlan } from "@/lib/studio/
 import type { CreativeSurface } from "@/lib/studio/creative/categories";
 import { understandProduct } from "@/lib/studio/creative/product";
 import { LIBRARY_VERSION, PROMPT_VERSIONS } from "@/lib/studio/creative/versions";
-import { isCreativeDirectorEnabled } from "@/lib/feature-flags";
+import { isCodeTypographyEnabled, isCreativeDirectorEnabled } from "@/lib/feature-flags";
+import {
+  isTypeLayoutId,
+  negativeSpaceNote,
+  pickTypeLayout,
+  planTypeLayout,
+  typeColoursFromPalette,
+  type TypeLayoutId,
+} from "@/lib/studio/creative/type-layouts";
 import { detectDeliverable } from "@/lib/studio/creative-knowledge";
 import { sellsPhysicalProduct } from "@/lib/studio/art-direction";
 import { planProductHero, type HeroProduct } from "@/lib/studio/product-hero/plan";
@@ -280,6 +288,8 @@ type ProviderTask = {
   referenceWarning?: string;
   reviewAttempts?: number;
   compose?: boolean;
+  /** Exact words code draws over the finished scene (ADR-0047). */
+  typeArt?: NonNullable<StudioJobOutput["typeArt"]>;
   /** The art-direction layout the shared builder staged this picture on. */
   layout?: string;
   /** A design layer the person's real photos are laid into once it is finished. */
@@ -1296,6 +1306,114 @@ function planCreative(args: {
   }
 }
 
+/**
+ * The words code draws on a single picture (ADR-0047), or null: flag off, the
+ * director wants the words in the art, the piece has no exact words, the look
+ * allows none, or no layout holds them (then the model draws them, as before).
+ */
+function codeTypeFor(args: {
+  job: Pick<JobRow, "workspace_id" | "type">;
+  input: CreateJobInput;
+  output: StudioJobOutput;
+  creative: CreativePlan | null;
+  ratio: AspectRatio;
+  brandName: string;
+  palette: string[];
+  fonts: string[];
+  blocked: boolean;
+}): NonNullable<StudioJobOutput["typeArt"]> | null {
+  const { job, output, creative } = args;
+  if (args.blocked || !creative || creative.textMode !== "code") return null;
+  if (creative.surface !== "post" && creative.surface !== "ad") return null;
+  if (!isCodeTypographyEnabled(job.workspace_id)) return null;
+  // A revision of the picture keeps what the piece already had.
+  if (args.input.refine && !args.output.typeArt) return null;
+  const words =
+    job.type === "ad" && output.adOnImage?.headline
+      ? {
+          headline: output.adOnImage.headline,
+          support: output.adOnImage.support || null,
+          cta: output.adOnImage.cta || output.ads?.[0]?.cta || null,
+          badge: output.adOnImage.badge || null,
+          brandName: args.brandName,
+        }
+      : job.type === "image" && output.onImageText?.trim()
+        ? { headline: output.onImageText.trim(), brandName: args.brandName }
+        : null;
+  if (!words) return null;
+  const layout =
+    (output.typeArt?.layout && isTypeLayoutId(output.typeArt.layout)
+      ? output.typeArt.layout
+      : null) ?? pickTypeLayout({ words, ratio: args.ratio, category: creative.category });
+  if (!layout) return null;
+  return {
+    layout,
+    words,
+    palette: args.palette.slice(0, 6),
+    fonts: { heading: args.fonts[0] ?? null, body: args.fonts[1] ?? args.fonts[0] ?? null },
+  };
+}
+
+const TYPE_ART_FAILED =
+  "The words couldn't be drawn on this picture, so it went out without them. They're in the caption.";
+
+/**
+ * Draws a task's exact words over its finished scene and keeps the plain
+ * scene for later word edits. A failure keeps the scene without words and
+ * says so; it never fails the piece.
+ */
+async function drawTypeArt(args: {
+  row: JobRow;
+  task: ProviderTask;
+  image: string;
+  warnings: string[];
+}): Promise<string> {
+  const { row, task } = args;
+  const typeArt = task.typeArt!;
+  try {
+    if (!isTypeLayoutId(typeArt.layout)) throw new Error("unknown type layout");
+    const art = Buffer.from(args.image.split(",")[1], "base64");
+    const plan = planTypeLayout({
+      layout: typeArt.layout,
+      ratio: task.ratio,
+      words: typeArt.words,
+      colours: typeColoursFromPalette(typeArt.palette),
+    });
+    const { composeTypeLayout } = await import("./creative/type-compose.server");
+    const drawn = await composeTypeLayout({ art, plan, fonts: typeArt.fonts });
+    // The plain scene, so "Edit text" redraws the words without a model call.
+    // Versions share one post: only a single main picture keeps it.
+    const versions = (row.provider_tasks as ProviderTask[] | null)?.some((t) =>
+      t.slot.startsWith("option:"),
+    );
+    let artStoragePath: string | undefined;
+    if (task.slot === "main" && !versions) {
+      const saved = await persistAsset({
+        workspaceId: row.workspace_id,
+        idempotencyKey: `studio-type-art:${row.id}:${task.slot}:${task.taskId}`,
+        dataUrl: args.image,
+        assetType: "image",
+        metadata: { source: "type_layout_background", job_id: row.id, layout: typeArt.layout },
+      });
+      if (saved.ok && saved.asset.storage_path) artStoragePath = saved.asset.storage_path;
+    }
+    if (task.slot === "main" && row.output)
+      row.output.typeArt = {
+        ...typeArt,
+        ...(artStoragePath ? { artStoragePath } : {}),
+      };
+    if (plan.dropped.length)
+      args.warnings.push(
+        "A line was left off the picture to keep the headline readable; it's still in the caption.",
+      );
+    return `data:image/jpeg;base64,${drawn.toString("base64")}`;
+  } catch (error) {
+    console.warn("[studio] type layout skipped", classify(error).message);
+    args.warnings.push(TYPE_ART_FAILED);
+    return args.image;
+  }
+}
+
 function storedCreative(plan: CreativePlan): NonNullable<StudioJobOutput["creative"]> {
   return {
     surface: plan.surface,
@@ -2269,8 +2387,28 @@ ${variationNote(index, count)}`
   // look that allows no words on pictures, or composed artwork, keeps the
   // plain visual.
   const adFormat = job.type === "ad" ? getAdFormat(output.adFormat) : null;
+  // Exact words drawn by code (ADR-0047): when the director says the words
+  // must be exact (offers, prices, buttons), the model makes the scene only.
+  const typeArt = codeTypeFor({
+    job,
+    input,
+    output,
+    creative: args.creative ?? null,
+    ratio,
+    brandName: ctx.brandName,
+    palette: look?.colors.length
+      ? look.colors
+      : (styled?.colors ?? []).map((c) => c?.hex).filter((hex): hex is string => !!hex),
+    fonts: look?.fonts ?? (styled?.fonts ?? []).filter(Boolean),
+    blocked: compose || !!sourceInstruction || look?.maxWords === 0,
+  });
   const designedAd =
-    adFormat && output.adOnImage && !compose && look?.maxWords !== 0 && !sourceInstruction;
+    !typeArt &&
+    adFormat &&
+    output.adOnImage &&
+    !compose &&
+    look?.maxWords !== 0 &&
+    !sourceInstruction;
   const built = designedAd
     ? adImagePrompt({
         format: adFormat,
@@ -2311,6 +2449,7 @@ ${variationNote(index, count)}`
           compose
             ? "Generate only the photographic or illustrated scene. Absolutely no words, letters, logo or graphic text panels; exact typography and the real logo are added afterward."
             : undefined,
+          typeArt ? negativeSpaceNote(typeArt.layout as TypeLayoutId, ratio) : undefined,
         ]
           .filter(Boolean)
           .join("\n\n"),
@@ -2324,10 +2463,10 @@ ${variationNote(index, count)}`
         avoidArtDirections: input.refine ? [] : recentLayouts(ctx.recent),
         directionLines:
           args.creative && (args.creative.surface === "post" || args.creative.surface === "ad")
-            ? directionLines(args.creative, { allowText: !compose })
+            ? directionLines(args.creative, { allowText: !compose && !typeArt })
             : undefined,
-        noText: compose,
-        onImageText: job.type === "image" ? output.onImageText : null,
+        noText: compose || !!typeArt,
+        onImageText: job.type === "image" && !typeArt ? output.onImageText : null,
       });
   const prompt = typeof built === "string" ? built : built.prompt;
   const layout = typeof built === "string" ? null : built.layout;
@@ -2347,6 +2486,7 @@ ${variationNote(index, count)}`
         return {
           slot: optionSlot(index),
           compose,
+          ...(typeArt ? { typeArt } : {}),
           kind: "image" as const,
           ratio,
           prompt: versionPrompt,
@@ -2369,6 +2509,7 @@ ${variationNote(index, count)}`
     {
       slot: "main",
       compose,
+      ...(typeArt ? { typeArt } : {}),
       kind: "image",
       ratio,
       prompt,
@@ -4600,6 +4741,9 @@ export async function advanceStudioJob(client: unknown, row: JobRow): Promise<Jo
         });
         finalImage = `data:image/jpeg;base64,${composed.toString("base64")}`;
       }
+      if (task.typeArt && finalImage && task.kind === "image" && row.output) {
+        finalImage = await drawTypeArt({ row, task, image: finalImage, warnings });
+      }
       if (row.output?.visualTaste && finalImage && task.kind === "image" && task.logo)
         finalImage = await overlayBrandLogo(finalImage, task.logo.url, task.logo.corner);
       const imageReview =
@@ -4648,7 +4792,8 @@ export async function advanceStudioJob(client: unknown, row: JobRow): Promise<Jo
       const artIssues =
         imageReview?.issues.filter(
           (issue) =>
-            !task.compose || !/typograph|font|spelling|text|letter|logo|headline/i.test(issue),
+            !(task.compose || task.typeArt) ||
+            !/typograph|font|spelling|text|letter|logo|headline/i.test(issue),
         ) ?? [];
       if (imageReview?.status === "warn" && artIssues.length && (task.reviewAttempts ?? 0) < 1) {
         await requireActiveJob(c, row);

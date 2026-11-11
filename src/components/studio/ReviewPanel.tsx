@@ -1465,18 +1465,19 @@ export function ReviewPanel({
                       disabled={revising}
                     />
                   )}
-                  {draft.artwork?.artStoragePath && !fixtureRows && (
-                    <EditVisualText
-                      workspaceId={session.workspaceId}
-                      jobId={job.id}
-                      headline={draft.artwork.headline}
-                      disabled={revising || locked}
-                      onChanged={() => {
-                        void refreshSessionJob(session.id);
-                        void loadRows();
-                      }}
-                    />
-                  )}
+                  {(draft.artwork?.artStoragePath || draft.typeArt?.artStoragePath) &&
+                    !fixtureRows && (
+                      <EditVisualText
+                        workspaceId={session.workspaceId}
+                        jobId={job.id}
+                        headline={draft.artwork?.headline ?? draft.typeArt?.words.headline ?? ""}
+                        disabled={revising || locked}
+                        onChanged={() => {
+                          void refreshSessionJob(session.id);
+                          void loadRows();
+                        }}
+                      />
+                    )}
                 </motion.div>
               ) : null}
             </AnimatePresence>

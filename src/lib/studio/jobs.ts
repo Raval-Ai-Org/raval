@@ -464,6 +464,24 @@ export type MediaOutput = {
 export type StudioJobOutput = {
   visualTaste?: VisualSnapshot;
   artwork?: { headline: string; brandName: string; artStoragePath?: string };
+  /**
+   * Exact words drawn by code over a scene the image model made without
+   * words (ADR-0047, type-layouts.ts). The plain scene is kept so an edit to
+   * the words redraws them with no model call.
+   */
+  typeArt?: {
+    layout: string;
+    words: {
+      headline: string;
+      support?: string | null;
+      cta?: string | null;
+      badge?: string | null;
+      brandName?: string | null;
+    };
+    palette: string[];
+    fonts?: { heading?: string | null; body?: string | null };
+    artStoragePath?: string;
+  };
   storyboard?: {
     status: "preview" | "rendering" | "ready";
     assetId?: string;

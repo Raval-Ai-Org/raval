@@ -502,6 +502,16 @@ export async function editVisualArtwork(
   );
   if (!job) throw new HttpError(404, "This image is no longer available.");
   const output = job.output as import("@/lib/studio/jobs").StudioJobOutput;
+  // Words drawn by code over a plain scene (ADR-0047) are edited the same way.
+  const typeArt =
+    !output.artwork && output.typeArt?.artStoragePath && output.typeArt.layout
+      ? output.typeArt
+      : null;
+  if (typeArt) {
+    if (!isWorkspaceStoragePath(typeArt.artStoragePath!, c.workspaceId))
+      throw new HttpError(409, "This image does not have editable text layers.");
+    return editTypeArt(c, { job, output, typeArt, headline: args.headline });
+  }
   if (
     !output.visualTaste ||
     !output.artwork?.artStoragePath ||
@@ -587,6 +597,87 @@ export async function editVisualArtwork(
     p_output: next,
     p_asset: saved.asset.id,
     p_headline: args.headline,
+  });
+  if (replaced.error)
+    throw new HttpError(409, "This post changed while the image was edited. Refresh to continue.");
+}
+
+/** Redraws code-drawn words with a new headline over the kept scene. No model call. */
+async function editTypeArt(
+  c: VisualCaller,
+  args: {
+    job: { id: string; content_item_ids: string[] };
+    output: import("@/lib/studio/jobs").StudioJobOutput;
+    typeArt: NonNullable<import("@/lib/studio/jobs").StudioJobOutput["typeArt"]>;
+    headline: string;
+  },
+) {
+  const { job, output, typeArt } = args;
+  const headline = args.headline.replace(/\s+/g, " ").trim();
+  if (!headline) throw new HttpError(400, "Write the words for the picture first.");
+  const rows = checked(
+    await table("content_items")
+      .select("id,status")
+      .eq("workspace_id", c.workspaceId)
+      .in("id", job.content_item_ids),
+  );
+  if (!rows?.length || rows.some((r) => !["draft", "pending", "approved"].includes(r.status)))
+    throw new HttpError(
+      409,
+      "This image has been scheduled or published. Create a new version to edit it.",
+    );
+  const [{ downloadAssetObject }, { composeTypeLayout }, { persistAsset }, layouts] =
+    await Promise.all([
+      import("@/server/assets/storage.server"),
+      import("@/server/studio/creative/type-compose.server"),
+      import("@/server/assets/persist.server"),
+      import("@/lib/studio/creative/type-layouts"),
+    ]);
+  if (!layouts.isTypeLayoutId(typeArt.layout))
+    throw new HttpError(409, "This image does not have editable text layers.");
+  const ratio = output.media?.find((m) => m.slot === "main")?.ratio ?? "1:1";
+  const words = { ...typeArt.words, headline };
+  const plan = layouts.planTypeLayout({
+    layout: typeArt.layout,
+    ratio,
+    words,
+    colours: layouts.typeColoursFromPalette(typeArt.palette),
+  });
+  if (!plan.fits) throw new HttpError(400, "These words are too long for this picture. Try fewer.");
+  const art = await downloadAssetObject(db, typeArt.artStoragePath!);
+  if (art.error || !art.data) throw new Error("The original artwork could not be opened.");
+  const drawn = await composeTypeLayout({
+    art: Buffer.from(await art.data.arrayBuffer()),
+    plan,
+    fonts: typeArt.fonts,
+  });
+  const bytes = await (await import("sharp")).default(drawn).png().toBuffer();
+  const saved = await persistAsset({
+    workspaceId: c.workspaceId,
+    idempotencyKey: `type-edit:${job.id}:${crypto.randomUUID()}`,
+    bytes,
+    assetType: "image",
+    mimeType: "image/png",
+    metadata: { source: "type_layout", job_id: job.id, layout: typeArt.layout },
+  });
+  if (!saved.ok || !saved.asset.storage_path)
+    throw new Error("The edited image could not be saved.");
+  const next = {
+    ...output,
+    typeArt: { ...typeArt, words },
+    media: output.media?.map((m) =>
+      m.slot === "main"
+        ? { ...m, assetId: saved.asset.id, storagePath: saved.asset.storage_path, url: undefined }
+        : m,
+    ),
+  };
+  const replaced = await db.rpc("replace_visual_artwork", {
+    p_workspace: c.workspaceId,
+    p_job: job.id,
+    p_expected: output,
+    p_output: next,
+    p_asset: saved.asset.id,
+    p_headline: headline,
   });
   if (replaced.error)
     throw new HttpError(409, "This post changed while the image was edited. Refresh to continue.");
