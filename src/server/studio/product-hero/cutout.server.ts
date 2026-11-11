@@ -155,7 +155,53 @@ export async function cutOut(photo: Buffer, productName: string) {
     photoCropsProduct(photo, productName),
   ]);
   const made = await trimmedCutout(Buffer.from(image.b64, "base64"));
-  return made ? { ...made, cropped: made.cropped || cropped } : null;
+  if (!made) return null;
+  // A model-made cut-out must still be the same product: shape, colours and
+  // label. A clear "no" falls back to the original photo (ADR-0047).
+  if ((await cutoutMatchesPhoto(photo, made.png, productName)) === false) return null;
+  return { ...made, cropped: made.cropped || cropped };
+}
+
+/**
+ * One small vision read comparing a cut-out with the photo it came from.
+ * True or false when the reader is sure, null when it couldn't say (the
+ * cut-out is then kept, as before). Runs once per photo: cut-outs are kept.
+ */
+export async function cutoutMatchesPhoto(
+  photo: Buffer,
+  cutout: Buffer,
+  productName: string,
+): Promise<boolean | null> {
+  try {
+    const small = (input: Buffer, flatten: boolean) => {
+      let s = sharp(input, { limitInputPixels: PHOTO_PIXEL_LIMIT, failOn: "none" })
+        .rotate()
+        .resize(768, 768, { fit: "inside", withoutEnlargement: true });
+      if (flatten) s = s.flatten({ background: "#ffffff" });
+      return s.webp({ quality: 80 }).toBuffer();
+    };
+    const [a, b] = await Promise.all([small(photo, false), small(cutout, true)]);
+    const read = await llmJson<{ same?: unknown; differences?: unknown } | null>({
+      route: "studio.photo-read",
+      system:
+        "You compare two product images and answer one question. Return JSON only. Ignore background and lighting.",
+      user: `Image 1 is the brand's own photo of ${productName.replace(/\s+/g, " ").slice(0, 80)}. Image 2 is a cut-out made from it. Is image 2 the same product: same silhouette and proportions, same colours and materials, same label layout and label words? Answer {"same": true} when it is, {"same": false, "differences": "..."} only when there is a clear, visible difference in the product itself.`,
+      images: [
+        { mediaType: "image/webp", data: a.toString("base64") },
+        { mediaType: "image/webp", data: b.toString("base64") },
+      ],
+      timeoutMs: 30_000,
+      fallback: null,
+    });
+    if (read?.same === true) return true;
+    if (read?.same === false) {
+      console.warn("[studio] cut-out differs from its photo", String(read.differences ?? ""));
+      return false;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 /**

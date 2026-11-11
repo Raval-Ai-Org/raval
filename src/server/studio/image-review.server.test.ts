@@ -21,6 +21,35 @@ describe("finished image review", () => {
     ).toBeNull();
   });
 
+  it("keeps the rubric and the words it read", async () => {
+    const result = await reviewGeneratedImage(image, "brief", async () =>
+      JSON.stringify({
+        status: "pass",
+        issues: [],
+        scores: { product: 8, words: 3, aiTells: 9 },
+        wordsSeen: ["SHOP THE SALE"],
+      }),
+    );
+    expect(result).toEqual({
+      status: "pass",
+      issues: [],
+      scores: { product: 8, words: 3, aiTells: 9 },
+      wordsSeen: ["SHOP THE SALE"],
+    });
+  });
+
+  it("drops a malformed rubric without losing the verdict", async () => {
+    const result = await reviewGeneratedImage(image, "brief", async () =>
+      JSON.stringify({
+        status: "warn",
+        issues: ["The cup is cropped."],
+        scores: "nine",
+        wordsSeen: 4,
+      }),
+    );
+    expect(result).toEqual({ status: "warn", issues: ["The cup is cropped."] });
+  });
+
   it("treats a warning without a specific issue as a pass", async () => {
     expect(
       await reviewGeneratedImage(image, "brief", async () =>

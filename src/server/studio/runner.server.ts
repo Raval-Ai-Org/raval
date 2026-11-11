@@ -238,6 +238,7 @@ import type { CreativeSurface } from "@/lib/studio/creative/categories";
 import { understandProduct } from "@/lib/studio/creative/product";
 import { LIBRARY_VERSION, PROMPT_VERSIONS } from "@/lib/studio/creative/versions";
 import { isCodeTypographyEnabled, isCreativeDirectorEnabled } from "@/lib/feature-flags";
+import { imageVerdict } from "@/lib/studio/creative/verdict";
 import {
   isTypeLayoutId,
   negativeSpaceNote,
@@ -290,6 +291,8 @@ type ProviderTask = {
   compose?: boolean;
   /** Exact words code draws over the finished scene (ADR-0047). */
   typeArt?: NonNullable<StudioJobOutput["typeArt"]>;
+  /** Exact words the image model was asked to set, checked by the review. */
+  words?: string[];
   /** The art-direction layout the shared builder staged this picture on. */
   layout?: string;
   /** A design layer the person's real photos are laid into once it is finished. */
@@ -2470,6 +2473,24 @@ ${variationNote(index, count)}`
       });
   const prompt = typeof built === "string" ? built : built.prompt;
   const layout = typeof built === "string" ? null : built.layout;
+  // The exact words the image model itself was asked to set, for the
+  // review's word check (ADR-0047). Code-drawn words are never in here.
+  const modelWords = (
+    designedAd && output.adOnImage
+      ? [
+          output.adOnImage.badge,
+          output.adOnImage.headline,
+          output.adOnImage.support,
+          ...output.adOnImage.points,
+          output.adOnImage.cta || output.ads?.[0]?.cta || "",
+        ]
+      : job.type === "image" && !typeArt && !compose && look?.maxWords !== 0
+        ? [output.onImageText ?? ""]
+        : []
+  )
+    .map((w) => (w ?? "").trim())
+    .filter(Boolean);
+  const wordsTag = modelWords.length ? { words: modelWords } : {};
   // More versions of the same piece: one task per version, each told how to
   // differ. They are saved without touching the post until a person picks one.
   if (isVariationsRequest(input)) {
@@ -2487,6 +2508,7 @@ ${variationNote(index, count)}`
           slot: optionSlot(index),
           compose,
           ...(typeArt ? { typeArt } : {}),
+          ...wordsTag,
           kind: "image" as const,
           ratio,
           prompt: versionPrompt,
@@ -2510,6 +2532,7 @@ ${variationNote(index, count)}`
       slot: "main",
       compose,
       ...(typeArt ? { typeArt } : {}),
+      ...wordsTag,
       kind: "image",
       ratio,
       prompt,
@@ -4789,13 +4812,35 @@ export async function advanceStudioJob(client: unknown, row: JobRow): Promise<Jo
                   : undefined,
             )
           : null;
-      const artIssues =
+      const codeWords = !!(task.compose || task.typeArt);
+      const reviewIssues =
         imageReview?.issues.filter(
           (issue) =>
-            !(task.compose || task.typeArt) ||
-            !/typograph|font|spelling|text|letter|logo|headline/i.test(issue),
+            !codeWords || !/typograph|font|spelling|text|letter|logo|headline/i.test(issue),
         ) ?? [];
-      if (imageReview?.status === "warn" && artIssues.length && (task.reviewAttempts ?? 0) < 1) {
+      // The rubric and the word check decide (ADR-0047); with the director
+      // off, the reviewer's own warn and notes decide, as before.
+      const verdict =
+        imageReview && isCreativeDirectorEnabled(row.workspace_id)
+          ? imageVerdict({
+              status: imageReview.status,
+              issues: reviewIssues,
+              scores: imageReview.scores,
+              wordsSeen: imageReview.wordsSeen,
+              expectedWords:
+                task.words ??
+                task.productHero?.words ??
+                task.photoDesign?.plan.copy.map((line) => line.text) ??
+                [],
+              hasProduct: !!(task.productHero || row.input.controls.productId),
+              codeWords,
+            })
+          : null;
+      const artIssues = verdict ? verdict.issues : reviewIssues;
+      const needsRepair = verdict
+        ? verdict.decision === "repair"
+        : imageReview?.status === "warn" && artIssues.length > 0;
+      if (needsRepair && artIssues.length && (task.reviewAttempts ?? 0) < 1) {
         await requireActiveJob(c, row);
         const repairPrompt = leadWith(
           [
@@ -4824,7 +4869,10 @@ export async function advanceStudioJob(client: unknown, row: JobRow): Promise<Jo
         });
         continue;
       }
-      if (imageReview?.status === "warn")
+      // After the one repair the picture is delivered with plain notes.
+      if (verdict?.decision === "repair")
+        warnings.push(...verdict.issues.map((issue) => `Visual review: ${issue}`));
+      else if (!verdict && imageReview?.status === "warn")
         warnings.push(...imageReview.issues.map((issue) => `Visual review: ${issue}`));
       if (task.kind === "image" && !imageReview)
         warnings.push("Visual review was unavailable. Check this artwork before publishing.");

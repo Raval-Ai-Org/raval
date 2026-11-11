@@ -7,11 +7,15 @@ const mocks = vi.hoisted(() => ({
   logo: vi.fn(),
   save: vi.fn(),
   events: [] as string[],
+  director: false,
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
 // Job writes go through the same authorized fixture the test passes in.
 vi.mock("./job-writer.server", () => ({ studioJobWriter: (client: unknown) => client }));
-vi.mock("@/lib/feature-flags", () => ({ isAudienceAutoScoreEnabled: () => false }));
+vi.mock("@/lib/feature-flags", () => ({
+  isAudienceAutoScoreEnabled: () => false,
+  isCreativeDirectorEnabled: () => mocks.director,
+}));
 vi.mock("@/lib/openrouter-image.server", () => ({
   isImageTask: () => true,
   checkImageTask: mocks.check,
@@ -104,6 +108,7 @@ function fixture(reviewAttempts = 1) {
 beforeEach(async () => {
   vi.clearAllMocks();
   mocks.events.length = 0;
+  mocks.director = false;
   const png = await sharp({ create: { width: 10, height: 10, channels: 3, background: "#123456" } })
     .png()
     .toBuffer();
@@ -234,4 +239,28 @@ it("saves new versions without touching the post, and a missed one is only a war
   expect(result.output?.warnings).toContain(
     "1 of 2 versions couldn't be made. You weren't charged for them.",
   );
+});
+
+it("repairs a picture whose required words were misspelt, even when the reviewer passed it", async () => {
+  mocks.director = true;
+  const { row, client } = fixture(0);
+  Object.assign(row.provider_tasks[0], { words: ["Shop the sale"] });
+  mocks.review.mockResolvedValue({ status: "pass", issues: [], wordsSeen: ["SHP THE SALE"] });
+  await advanceStudioJob(client, row);
+  expect(mocks.start).toHaveBeenCalledTimes(1);
+  const repair = mocks.start.mock.calls[0][0].prompt as string;
+  expect(repair.startsWith("PRIORITY")).toBe(true);
+  expect(repair).toContain('The words "Shop the sale" are misspelt');
+  expect(mocks.save).not.toHaveBeenCalled();
+});
+
+it("delivers with plain notes after the one repair", async () => {
+  mocks.director = true;
+  const { row, client } = fixture(1);
+  Object.assign(row.provider_tasks[0], { words: ["Shop the sale"] });
+  mocks.review.mockResolvedValue({ status: "pass", issues: [], wordsSeen: ["SHP THE SALE"] });
+  const result = await advanceStudioJob(client, row);
+  expect(result.status).toBe("succeeded");
+  expect(mocks.start).not.toHaveBeenCalled();
+  expect(result.output?.warnings?.join(" ")).toMatch(/Visual review: The words "Shop the sale"/);
 });
