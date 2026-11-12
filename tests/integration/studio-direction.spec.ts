@@ -25,18 +25,18 @@ test.describe("Studio creative direction", () => {
       "true",
     );
     const kinds = panel.getByRole("group", { name: "Kind of creative" });
-    await expect(kinds.getByRole("button", { name: "Premium product" })).toHaveAttribute(
+    await expect(kinds.getByRole("button", { name: "Luxury" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     const cards = panel.getByRole("radiogroup", { name: "Direction" }).getByRole("radio");
     await expect(cards).toHaveCount(4);
     await expect(cards.first()).toHaveAttribute("aria-checked", "true");
-    await cards.nth(2).click();
-    await expect(cards.nth(2)).toHaveAttribute("aria-checked", "true");
-    await expect(cards.first()).toHaveAttribute("aria-checked", "false");
-    await kinds.getByRole("button", { name: "Auto" }).click();
-    await expect(cards.first()).toHaveAttribute("aria-checked", "true");
+    // Three different directions, each named in plain words. (The lab's
+    // sample session is fixed, so picking is covered by composer.test.ts.)
+    const titles = await cards.allInnerTexts();
+    expect(new Set(titles.slice(1).map((t) => t.split("\n")[0])).size).toBe(3);
+    await expect(panel.getByText("Nothing is made until you press Generate.")).toBeVisible();
   });
 
   test("a finished piece names the direction it was made with", async ({ page }) => {

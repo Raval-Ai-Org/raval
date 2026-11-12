@@ -796,7 +796,7 @@ const SCENES: Scene[] = [
     make: () =>
       session("image", "intent", {
         brief: "Our new night serum in its frosted glass bottle",
-        controls: { platforms: ["instagram"], ratio: "4:5", creativeCategory: "premium-product" },
+        controls: { platforms: ["instagram"], ratio: "4:5", creativeCategory: "luxury" },
       }),
   },
   {

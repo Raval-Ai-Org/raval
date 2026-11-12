@@ -19,14 +19,17 @@ export function useComposerDirection(session: StudioSession): ComposerDirection 
   const product = products?.find((p) => p.id === session.controls.productId) ?? null;
   // The controls as the server runs them: a product with photos is a hero poster.
   const controls = withProductPhotos(session, product);
+  // Like the server's `sellsPhysicalProduct`: a brand with products in its
+  // catalogue sells something physical even when none is picked.
+  const sellsPhysical = !!products?.some((p) => p.kind === "product");
   const { type, brief, id } = session;
   return useMemo(() => {
     try {
-      return composerDirection({ type, controls, brief, product, seed: id });
+      return composerDirection({ type, controls, brief, product, sellsPhysical, seed: id });
     } catch {
       return null;
     }
-  }, [type, controls, brief, product, id]);
+  }, [type, controls, brief, product, sellsPhysical, id]);
 }
 
 /** Session-bound wrapper: reads the plan and writes the pick. */
@@ -61,8 +64,8 @@ export function DirectionPanel({
 /** Presentational: rendered by the composer and by `/studio-lab`. */
 export function DirectionView({
   direction,
-  category,
-  picked,
+  category: chosenCategory,
+  picked: chosenDirection,
   disabled,
   onCategory,
   onDirection,
@@ -82,6 +85,10 @@ export function DirectionView({
     );
   }
   const { plan, categories } = direction;
+  // A stored pick that doesn't fit this piece (no product, another format) is
+  // ignored by the server too, so it reads as Auto here.
+  const category = categories.some((c) => c.id === chosenCategory) ? chosenCategory : null;
+  const picked = plan.directions.some((d) => d.id === chosenDirection) ? chosenDirection : null;
   return (
     <div className="space-y-6" data-testid="studio-direction">
       <div>

@@ -47,24 +47,36 @@ export function composerDirection(args: {
   controls: StudioControls;
   brief: string;
   product: ProductFacts | null;
+  /** The brand sells something physical (its catalogue has products), as the server reads it. */
+  sellsPhysical?: boolean;
   seed: string;
 }): ComposerDirection | null {
   const surface = composerSurface(args.type, args.controls);
   if (!surface) return null;
   const product = understandProduct(args.product);
-  const plan = directCreative({
+  const sellsPhysical = product ? product.physical : !!args.sellsPhysical;
+  const input = {
     surface,
     brief: args.brief,
     product,
+    sellsPhysical,
     hasProductPhoto: !!args.controls.productId,
     chosenCategory: args.controls.creativeCategory ?? null,
-    // The cards are offered for the chosen category; a direction is shown as picked only when it is.
-    chosenDirection: args.controls.creativeDirection ?? null,
     seed: args.seed,
+  };
+  // The cards are worked out without the pick, so picking one never reorders
+  // them; a picked direction that isn't among them (a brief edit since) leads.
+  const offered = directCreative(input);
+  const picked = directCreative({
+    ...input,
+    chosenDirection: args.controls.creativeDirection ?? null,
   });
+  const plan = offered.directions.some((d) => d.id === picked.chosen.id)
+    ? { ...picked, directions: offered.directions }
+    : picked;
   return {
     surface,
-    categories: categoriesFor(surface, product).map((c) => ({
+    categories: categoriesFor(surface, product, sellsPhysical).map((c) => ({
       id: c.id,
       label: c.label,
       tagline: c.tagline,
@@ -83,15 +95,16 @@ export function describeDirection(
   creative: { surface: CreativeSurface; category: string; direction: string } | null | undefined,
 ): { label: string; detail: string } | null {
   if (!creative || !isCreativeCategory(creative.category)) return null;
-  const [, layout, light, camera, set, grade] = creative.direction.split(".");
-  const detail = [
-    layout && layout !== "-" ? layoutLabel(creative.surface, layout) : null,
+  const [, layout, light, , set] = creative.direction.split(".");
+  // The label truncates in the checks list and the detail never shrinks, so
+  // the detail stays one short name (the layout) and the rest joins the label.
+  const label = [
+    `Direction: ${creativeCategory(creative.category).label}`,
     recipeById("light", light)?.label,
     recipeById("set", set)?.label,
-    recipeById("camera", camera)?.label,
-    recipeById("grade", grade)?.label,
   ]
     .filter(Boolean)
     .join(" · ");
-  return { label: `Direction: ${creativeCategory(creative.category).label}`, detail };
+  const detail = (layout && layout !== "-" ? layoutLabel(creative.surface, layout) : null) ?? "";
+  return { label, detail };
 }

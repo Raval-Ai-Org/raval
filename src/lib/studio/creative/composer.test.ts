@@ -64,9 +64,27 @@ describe("the composer's Direction panel", () => {
       seed: "s",
     })!;
     expect(again.plan.chosen.id).toBe(pick.id);
+    // Picking a card never reorders the cards.
+    expect(again.plan.directions.map((d) => d.id)).toEqual(first.plan.directions.map((d) => d.id));
     expect(parseDirection(pick.id, "post", { product: null, sellsPhysical: true })?.id).toBe(
       pick.id,
     );
+  });
+
+  it("offers product kinds to a brand with a catalogue, as the server does", () => {
+    const args = {
+      type: "image" as const,
+      controls: { ...base, creativeCategory: "premium-product" },
+      brief: "A new picture",
+      product: null,
+      seed: "s",
+    };
+    const without = composerDirection(args)!;
+    expect(without.categories.some((c) => c.id === "premium-product")).toBe(false);
+    expect(without.plan.category).not.toBe("premium-product");
+    const withCatalogue = composerDirection({ ...args, sellsPhysical: true })!;
+    expect(withCatalogue.categories.some((c) => c.id === "premium-product")).toBe(true);
+    expect(withCatalogue.plan.category).toBe("premium-product");
   });
 
   it("names a stored direction in plain words, and nothing for an unknown one", () => {
@@ -83,7 +101,8 @@ describe("the composer's Direction panel", () => {
       direction: plan.chosen.id,
     });
     expect(used?.label).toMatch(/^Direction: /);
-    expect(used?.detail).toContain(" · ");
+    expect(used?.label).toContain(" · ");
+    expect(used?.detail ?? "").not.toContain(" · ");
     expect(describeDirection({ surface: "ad", category: "nope", direction: "x" })).toBeNull();
     expect(describeDirection(undefined)).toBeNull();
   });
