@@ -1,0 +1,337 @@
+{
+  "about": "Synthetic creative eval cases (ADR-0047). Made-up brands and products, no customer data. Free checks run in npm test (src/lib/studio/creative/eval.test.ts); the paid comparison is tests/live/creative-eval.live.ts behind CREATIVE_LIVE_AI=yes. photosDir is optional: a folder of your own product photos named <case id>.jpg.",
+  "photosDir": null,
+  "cases": [
+    {
+      "id": "serum-hero",
+      "industry": "skincare",
+      "brand": "Fernleaf",
+      "type": "image",
+      "brief": "Our new night serum in its frosted glass bottle",
+      "product": {
+        "name": "Fernleaf Night Serum",
+        "category": "Skincare",
+        "description": "A 30 ml frosted glass dropper bottle of night serum."
+      },
+      "objective": null,
+      "platform": "instagram",
+      "ratio": "4:5"
+    },
+    {
+      "id": "serum-offer-ad",
+      "industry": "skincare",
+      "brand": "Fernleaf",
+      "type": "ad",
+      "brief": "20% off the night serum this weekend only",
+      "product": {
+        "name": "Fernleaf Night Serum",
+        "category": "Skincare",
+        "description": "A 30 ml frosted glass dropper bottle of night serum."
+      },
+      "objective": "sales",
+      "platform": "instagram",
+      "ratio": "4:5"
+    },
+    {
+      "id": "serum-reveal",
+      "industry": "skincare",
+      "brand": "Fernleaf",
+      "type": "video",
+      "brief": "Reveal the new night serum",
+      "product": {
+        "name": "Fernleaf Night Serum",
+        "category": "Skincare",
+        "description": "A 30 ml frosted glass dropper bottle of night serum."
+      },
+      "objective": null,
+      "platform": "tiktok",
+      "ratio": "9:16",
+      "category": "premium-product"
+    },
+    {
+      "id": "coffee-launch",
+      "industry": "food and drink",
+      "brand": "Hilltop Roast",
+      "type": "image",
+      "brief": "Launching our Huila single-origin bag on Friday",
+      "product": {
+        "name": "Huila Single Origin",
+        "category": "Coffee",
+        "description": "A 250 g kraft coffee bag with a paper label."
+      },
+      "objective": null,
+      "platform": "instagram",
+      "ratio": "1:1"
+    },
+    {
+      "id": "coffee-packshot",
+      "industry": "food and drink",
+      "brand": "Hilltop Roast",
+      "type": "image",
+      "brief": "Clean shop image of the coffee bag on white",
+      "product": {
+        "name": "Huila Single Origin",
+        "category": "Coffee",
+        "description": "A 250 g kraft coffee bag with a paper label."
+      },
+      "objective": null,
+      "platform": "instagram",
+      "ratio": "1:1"
+    },
+    {
+      "id": "coffee-turntable",
+      "industry": "food and drink",
+      "brand": "Hilltop Roast",
+      "type": "video",
+      "brief": "A looping shop video of the bag",
+      "product": {
+        "name": "Huila Single Origin",
+        "category": "Coffee",
+        "description": "A 250 g kraft coffee bag with a paper label."
+      },
+      "objective": null,
+      "platform": "instagram",
+      "ratio": "1:1",
+      "category": "ecommerce-packshot"
+    },
+    {
+      "id": "sneaker-cinematic",
+      "industry": "apparel",
+      "brand": "Northline",
+      "type": "image",
+      "brief": "A cinematic campaign image for our trail runner",
+      "product": {
+        "name": "Northline Ridge Runner",
+        "category": "Shoes",
+        "description": "A trail running shoe in grey mesh with an orange sole."
+      },
+      "objective": "awareness",
+      "platform": "instagram",
+      "ratio": "4:5"
+    },
+    {
+      "id": "sneaker-ad",
+      "industry": "apparel",
+      "brand": "Northline",
+      "type": "ad",
+      "brief": "Get the Ridge Runner before the spring races",
+      "product": {
+        "name": "Northline Ridge Runner",
+        "category": "Shoes",
+        "description": "A trail running shoe in grey mesh with an orange sole."
+      },
+      "objective": "traffic",
+      "platform": "facebook",
+      "ratio": "1:1"
+    },
+    {
+      "id": "watch-luxury",
+      "industry": "jewellery",
+      "brand": "Maison Arlo",
+      "type": "image",
+      "brief": "An exclusive, quiet luxury image of the steel watch",
+      "product": {
+        "name": "Arlo Classic 38",
+        "category": "Watches",
+        "description": "A 38 mm steel wristwatch with a white dial."
+      },
+      "objective": null,
+      "platform": "instagram",
+      "ratio": "4:5"
+    },
+    {
+      "id": "watch-hand",
+      "industry": "jewellery",
+      "brand": "Maison Arlo",
+      "type": "image",
+      "brief": "The watch held in hand, close up",
+      "product": {
+        "name": "Arlo Classic 38",
+        "category": "Watches",
+        "description": "A 38 mm steel wristwatch with a white dial."
+      },
+      "objective": null,
+      "platform": "instagram",
+      "ratio": "4:5"
+    },
+    {
+      "id": "headphones-compare",
+      "industry": "electronics",
+      "brand": "Quietform",
+      "type": "ad",
+      "brief": "Old earbuds vs our new noise-cancelling headphones",
+      "product": {
+        "name": "Quietform One",
+        "category": "Headphones",
+        "description": "Over-ear wireless headphones in matte black."
+      },
+      "objective": "sales",
+      "platform": "instagram",
+      "ratio": "4:5"
+    },
+    {
+      "id": "headphones-demo",
+      "industry": "electronics",
+      "brand": "Quietform",
+      "type": "video",
+      "brief": "Show the headphones folding and the case",
+      "product": {
+        "name": "Quietform One",
+        "category": "Headphones",
+        "description": "Over-ear wireless headphones in matte black."
+      },
+      "objective": null,
+      "platform": "youtube",
+      "ratio": "16:9"
+    },
+    {
+      "id": "saas-leads",
+      "industry": "software",
+      "brand": "Ledgerly",
+      "type": "ad",
+      "brief": "Book a demo of Ledgerly's invoice automation",
+      "product": null,
+      "objective": "leads",
+      "platform": "linkedin",
+      "ratio": "1:1"
+    },
+    {
+      "id": "saas-post",
+      "industry": "software",
+      "brand": "Ledgerly",
+      "type": "image",
+      "brief": "Three tips for closing the month faster",
+      "product": null,
+      "objective": null,
+      "platform": "linkedin",
+      "ratio": "4:5"
+    },
+    {
+      "id": "saas-launch-video",
+      "industry": "software",
+      "brand": "Ledgerly",
+      "type": "video",
+      "brief": "Our new reports feature launches Monday",
+      "product": null,
+      "objective": null,
+      "platform": "linkedin",
+      "ratio": "16:9",
+      "category": "launch"
+    },
+    {
+      "id": "bakery-local",
+      "industry": "food and drink",
+      "brand": "Crumb & Co",
+      "type": "image",
+      "brief": "Fresh sourdough every morning at our Lahore bakery",
+      "product": null,
+      "objective": "local",
+      "platform": "instagram",
+      "ratio": "4:5"
+    },
+    {
+      "id": "bakery-seasonal",
+      "industry": "food and drink",
+      "brand": "Crumb & Co",
+      "type": "image",
+      "brief": "Eid greetings from the bakery team",
+      "product": null,
+      "objective": null,
+      "platform": "facebook",
+      "ratio": "1:1"
+    },
+    {
+      "id": "gym-event",
+      "industry": "fitness",
+      "brand": "Ironleaf Gym",
+      "type": "ad",
+      "brief": "Open day this Saturday, free classes all day",
+      "product": null,
+      "objective": "event",
+      "platform": "instagram",
+      "ratio": "4:5"
+    },
+    {
+      "id": "gym-quote",
+      "industry": "fitness",
+      "brand": "Ironleaf Gym",
+      "type": "image",
+      "brief": "A quote post: strong is built one morning at a time",
+      "product": null,
+      "objective": null,
+      "platform": "instagram",
+      "ratio": "1:1"
+    },
+    {
+      "id": "candle-minimal",
+      "industry": "home",
+      "brand": "Wickwell",
+      "type": "image",
+      "brief": "A minimal image of the cedar candle",
+      "product": {
+        "name": "Cedar No. 4",
+        "category": "Candles",
+        "description": "A soy candle in an amber glass jar with a black lid."
+      },
+      "objective": null,
+      "platform": "pinterest",
+      "ratio": "2:3"
+    },
+    {
+      "id": "candle-ad",
+      "industry": "home",
+      "brand": "Wickwell",
+      "type": "ad",
+      "brief": "Free shipping on every candle this month",
+      "product": {
+        "name": "Cedar No. 4",
+        "category": "Candles",
+        "description": "A soy candle in an amber glass jar with a black lid."
+      },
+      "objective": "sales",
+      "platform": "instagram",
+      "ratio": "4:5"
+    },
+    {
+      "id": "candle-mood-video",
+      "industry": "home",
+      "brand": "Wickwell",
+      "type": "video",
+      "brief": "A slow evening mood with the candle lit",
+      "product": {
+        "name": "Cedar No. 4",
+        "category": "Candles",
+        "description": "A soy candle in an amber glass jar with a black lid."
+      },
+      "objective": null,
+      "platform": "instagram",
+      "ratio": "9:16"
+    },
+    {
+      "id": "app-installs",
+      "industry": "software",
+      "brand": "Stepwise",
+      "type": "ad",
+      "brief": "Download Stepwise and walk 10,000 steps a day",
+      "product": null,
+      "objective": "app",
+      "platform": "tiktok",
+      "ratio": "9:16"
+    },
+    {
+      "id": "tea-editorial",
+      "industry": "food and drink",
+      "brand": "Tealeaf House",
+      "type": "image",
+      "brief": "A quiet morning ritual with our green tea tin",
+      "product": {
+        "name": "Morning Sencha",
+        "category": "Tea",
+        "description": "A 100 g green tea tin with a printed paper wrap."
+      },
+      "objective": null,
+      "platform": "instagram",
+      "ratio": "4:5"
+    }
+  ]
+}

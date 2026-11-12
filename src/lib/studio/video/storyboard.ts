@@ -313,7 +313,8 @@ export function storyboardIssues(sb: VideoStoryboard, ctx: StoryboardCheckContex
   });
 
   if (kind.ending === "end-card") {
-    if (!sb.endCard?.headline) issues.push("An offer video needs the end card's exact headline.");
+    if (!sb.endCard?.headline)
+      issues.push("This video ends on an end card: write its exact headline.");
     for (const line of [sb.endCard?.headline ?? "", sb.endCard?.detail ?? ""])
       for (const number of unknownNumbers(line, ctx.knownFacts))
         issues.push(`The end card shows "${number}", which the brand never said.`);

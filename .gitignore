@@ -69,3 +69,6 @@ Post Training/
 # MotionMox bundle (npm run motionmox:bundle)
 .motionmox-bundle
 vendor/motionmox/packages/*/node_modules
+
+# Free creative eval output (scripts/creative-eval-report.mjs)
+evals/creative/out/

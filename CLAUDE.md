@@ -1012,8 +1012,10 @@ Full reference: [docs/studio/video.md](docs/studio/video.md), decision record
   - `SlideArt` is rendered by the Studio preview **and** by
     `src/server/studio/carousel-render.server.tsx` (next/og → JPEG). Keep it to
     inline styles, flexbox and numbers derived from the width, or the two drift.
-  - The image model only ever makes the optional cover picture. Slide text is
-    never sent to an image model.
+  - Connected and composed carousels (`flow: "seamless" | "composed"`) send
+    the image model one wordless background and code draws every slide's
+    text. Other carousels render each slide with `carouselSlidePrompt`, which
+    does send that slide's exact copy to the image model.
   - `carousel-assets.server.ts` stores the slides (`meta.asset_storage_paths`,
     hash in `meta.carousel`). The publisher asks `ensureCarouselMedia` right
     before sending, so an edited slide is redrawn, never published stale. Paths
@@ -1124,6 +1126,41 @@ Full reference: [docs/studio/video.md](docs/studio/video.md), decision record
   repeat the previous carousel.
 - Live check: `tests/live/studio-carousel-trends.live.ts` (collecting behind
   `TRENDS_LIVE_REFRESH=yes`).
+
+## Creative Director (categories, recipes, words drawn by code)
+
+Full reference: [docs/studio/creative-director.md](docs/studio/creative-director.md),
+decision record [ADR-0047](docs/adr/0047-creative-director.md). Flag
+`FEATURE_FLAG_CREATIVE_DIRECTOR_ENABLED` (with `_WS_<id>`), on unless `false`;
+off is exactly the old path. `FEATURE_FLAG_CODE_TYPOGRAPHY_ENABLED` turns off
+only the words drawn by code.
+
+- **Categories and recipes are data** (`src/lib/studio/creative/categories.ts`,
+  `recipes.ts`; ids stored: add, never rename). A new kind of creative is an
+  entry there, never a prompt edit in one builder. `LIBRARY_VERSION` and
+  `PROMPT_VERSIONS` (`versions.ts`) are saved with every piece.
+- **The director decides, in code** (`directCreative`): a category and three
+  directions at least three axes apart, never the brand's last two. A
+  person's pick (`controls.creativeCategory` / `creativeDirection`, the
+  composer's Direction tab) wins if it fits and is checked again on the
+  server. No model call, no price. The decision is `output.creative`.
+- **Prompts are assembled by priority** (`assemble.ts`): exact words, product
+  identity and repair notes are never the part that is cut.
+- **Text mode `code`:** the picture is made without letters and code draws the
+  words (`type-layouts.ts`, `type-compose.server.tsx`) at 4.5:1 inside the
+  safe area. No layout that fits: the model draws them and the review reads
+  them back (`verdict.ts`; one repair at most, then plain notes).
+- **Video clip prompts fit the model family's verified input cut**
+  (`video/families.ts`, with room for the redo note); a family not listed
+  there gets the prompt as written. Never list a limit that isn't read from
+  the input builder.
+- A video that fails its check after the one redo fails and is not charged;
+  never turn it into a warning.
+- Eval: `evals/creative/cases.json` (synthetic), free checks in `npm test`
+  (`creative/eval.test.ts`), report `node scripts/creative-eval-report.mjs`,
+  paid comparison `tests/live/creative-eval.live.ts` behind
+  `CREATIVE_LIVE_AI=yes` (cap `CREATIVE_LIVE_MAX_USD`, default $15).
+- No model is trained or fine-tuned for this.
 
 ## Own photos and clips (design with the brand's real media)
 

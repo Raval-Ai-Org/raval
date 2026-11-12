@@ -70,6 +70,23 @@ rules.
 | [Open Carrusel](https://github.com/Hainrixz/open-carrusel) by Enrique Rocha (@soyenriquerocha) and contributors, commit `27ea3cd`                | MIT                                                       | The type scale, margins and safe area, hook shapes, varied layouts inside one system                                                                                                                                                   |
 | [prompts.chat](https://github.com/f/prompts.chat) by Fatih Kadir Akin and contributors, commit `8d430cd`                                         | Prompts CC0 1.0, code MIT                                 | The concept method (pick the moment that sells, glance test, styles by era and technique), product lighting setups, the mirror and miniature-store layouts                                                                             |
 
+### Creative Director sources (ADR-0047)
+
+The recipe library (`src/lib/studio/creative/recipes.ts`), the categories and
+the video shot grammar were written in Mellox's own words. What each source
+contributed, and how far its licence allows it:
+
+| Source                                                                                                        | Licence                                      | How it is used                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [awesome-ai-product-photography-prompts](https://github.com/JeremyGDM/awesome-ai-product-photography-prompts) | CC0 1.0                                      | Techniques adapted, rewritten and credited: product lighting setups (softbox, rim, gel, caustics, golden hour), surfaces and props, camera and depth-of-field choices for packshots and premium product scenes               |
+| [awesome-ai-product-video-prompts](https://github.com/cliprise/awesome-ai-product-video-prompts)              | None stated (all rights reserved by default) | Ideas only, no text copied: the kinds of product commercial (reveal, turntable, launch teaser) and one camera move per shot                                                                                                  |
+| [givemotion](https://github.com/givemotion/givemotion)                                                        | MIT                                          | Techniques only, no code vendored: reviewing a video from a contact sheet of frames, and a scene grammar (size, lens, move, speed, light per shot)                                                                           |
+| [ComfyUI](https://github.com/comfyanonymous/ComfyUI)                                                          | GPL-3.0                                      | Not integrated (GPL and needs GPU hosting). Only the general idea of a product workflow (make the set, place the real product, add a shadow) was noted; the `packshot-composite` workflow that would use it is not built yet |
+| [Remotion](https://github.com/remotion-dev/remotion)                                                          | Remotion License                             | Only through MotionMox (ADR-0045), under its licence. The planned brand finish on AI videos is not built                                                                                                                     |
+
+No model was trained or fine-tuned for any of this: the director is code
+choosing from data, and the prompts go to the same models as before.
+
 Deliberately left out: other brands' palettes and names, comment-trigger calls
 to action, "swipe" prompts inside the artwork, and any prompt that clones a
 real person or a living artist's style.
