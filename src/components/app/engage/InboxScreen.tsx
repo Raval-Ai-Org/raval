@@ -10,7 +10,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
-import { PlatformAppIcon } from "@/components/brand/PlatformAppIcon";
 import {
   dsFocus,
   dsGhostBtn,
@@ -31,6 +30,7 @@ import {
 import {
   Brain,
   Check,
+  MessageCircle,
   MessageSquare,
   Pencil,
   Plus,
@@ -77,7 +77,7 @@ import {
   tidyRule,
   type RuleInput,
 } from "@/lib/engage/rules";
-import { Chip, ago, errorText } from "./engage-shared";
+import { Chip, KindBadge, ago, errorText } from "./engage-shared";
 import { ChannelChips, CustomerVoiceTile, InboxFlow } from "./inbox-visuals";
 
 type Filter = "waiting" | "answered";
@@ -108,6 +108,8 @@ export function InboxScreen(props: InboxScreenProps) {
   const reduce = useReducedMotion();
   const [tab, setTab] = useState<Tab>(props.initialRule ? "quick" : "inbox");
   const [filter, setFilter] = useState<Filter>("waiting");
+  // Comments and DMs live in one list; this narrows it to one of them.
+  const [kind, setKind] = useState<"all" | "comment" | "dm">("all");
   // The answer form: new, an edit, or a comment turned into an answer.
   const [teaching, setTeaching] = useState<AnswerDraft | null>(null);
   const [ruleForm, setRuleForm] = useState<{ id?: string; input: RuleInput } | null>(
@@ -116,10 +118,12 @@ export function InboxScreen(props: InboxScreenProps) {
 
   const shown = useMemo(
     () =>
-      data.comments.filter((c) =>
-        filter === "waiting" ? c.status !== "replied" : c.status === "replied",
+      data.comments.filter(
+        (c) =>
+          (filter === "waiting" ? c.status !== "replied" : c.status === "replied") &&
+          (kind === "all" || c.kind === kind),
       ),
-    [data.comments, filter],
+    [data.comments, filter, kind],
   );
   const health = useMemo(() => inboxHealth(data), [data]);
   const liveRules = data.rules.filter((r) => r.status === "live").length;
@@ -263,30 +267,64 @@ export function InboxScreen(props: InboxScreenProps) {
                   onChanged={props.onChanged}
                 />
               )}
-              <div className="flex items-center gap-1.5" role="tablist" aria-label="Show">
-                {(
-                  [
-                    ["waiting", `Needs you · ${data.counts.waiting}`],
-                    ["answered", "Answered"],
-                  ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={filter === id}
-                    onClick={() => setFilter(id)}
-                    className={cn(
-                      "h-8 rounded-full px-3 text-[12.5px] font-medium transition-colors",
-                      dsFocus,
-                      filter === id
-                        ? "bg-[var(--ds-card-bg)] text-foreground shadow-[var(--ds-card-shadow)]"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5" role="tablist" aria-label="Show">
+                  {(
+                    [
+                      ["waiting", `Needs you · ${data.counts.waiting}`],
+                      ["answered", "Answered"],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={filter === id}
+                      onClick={() => setFilter(id)}
+                      className={cn(
+                        "h-8 rounded-full px-3 text-[12.5px] font-medium transition-colors",
+                        dsFocus,
+                        filter === id
+                          ? "bg-[var(--ds-card-bg)] text-foreground shadow-[var(--ds-card-shadow)]"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  className="inline-flex items-center gap-0.5 rounded-full bg-[var(--ds-well-bg)] p-0.5"
+                  role="radiogroup"
+                  aria-label="Comments or DMs"
+                >
+                  {(
+                    [
+                      ["all", "All"],
+                      ["comment", "Comments"],
+                      ["dm", "DMs"],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={kind === id}
+                      onClick={() => setKind(id)}
+                      className={cn(
+                        "inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold transition-colors",
+                        dsFocus,
+                        kind === id
+                          ? "bg-[var(--ds-card-bg)] text-foreground shadow-[var(--ds-card-shadow)]"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {id === "comment" && <MessageCircle className="size-3.5" />}
+                      {id === "dm" && <Send className="size-3.5" />}
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
               {shown.length === 0 ? (
                 <CaughtUp waiting={filter === "waiting"} autoReply={data.autoReply} />
@@ -609,14 +647,6 @@ function GuidelinesTile(props: {
 
 /* ───────────────────────── a comment ───────────────────────── */
 
-const MOX_CHIP: Record<EngageComment["moxState"], string> = {
-  none: "",
-  replied: "",
-  waiting_info: "Waiting for your answer",
-  needs_person: "Needs you",
-  skipped: "Mox skipped it",
-};
-
 const DM_LABEL: Record<EngageComment["dmStatus"], string> = {
   none: "",
   pending: "DM waits for Send",
@@ -678,186 +708,215 @@ function CommentCard(props: {
     onError: (e) => toast.error(errorText(e, "Couldn't dismiss it.")),
   });
 
+  const status = cardStatus(c);
+  const isDm = c.kind === "dm";
+  const who = c.authorName ?? "Someone";
+  const by = c.autoSent ? (c.ruleName ? "Quick reply" : "Mox") : "You";
+
   return (
-    <li className="ds-tile ds-enter space-y-3 p-4">
-      <div className="flex items-start gap-3">
-        <PlatformAppIcon platform={c.platform} size={28} />
-        <div className="min-w-0 flex-1">
-          <p className="text-[12px] text-muted-foreground">
-            <span className="font-semibold text-foreground">{c.authorName ?? "Someone"}</span>
-            {" · "}
-            {c.kind === "dm" ? (
-              <span className="font-medium text-foreground">
-                {c.platform === "instagram" ? "Instagram DM" : "Messenger"}
-              </span>
-            ) : (
-              "Comment"
-            )}
-            {" · "}
-            {ago(c.commentedAt)}
-            {c.postPermalink && (
-              <>
-                {" · "}
-                <a
-                  href={c.postPermalink}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="underline-offset-2 hover:underline"
-                >
-                  View post
-                </a>
-              </>
-            )}
-          </p>
-          <p className="mt-0.5 whitespace-pre-wrap text-[15px] leading-snug">{c.body}</p>
-          {c.postCaption && (
-            <p className="mt-1 line-clamp-1 text-[12px] text-muted-foreground">
-              On: {c.postCaption}
-            </p>
+    <li className="ds-tile ds-enter overflow-hidden !p-0" data-kind={c.kind}>
+      {/* Where it came from, said the same way as on Home. */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-[var(--ds-card-border)] bg-[var(--ds-well-bg)]/50 px-4 py-2.5">
+        <KindBadge platform={c.platform} kind={c.kind} />
+        {!isDm && c.postCaption && (
+          <span className="min-w-0 max-w-[40ch] flex-1 truncate text-[12px] text-muted-foreground">
+            on &ldquo;{c.postCaption}&rdquo;
+          </span>
+        )}
+        <span className="ml-auto flex items-center gap-2 text-[11.5px] text-muted-foreground">
+          {ago(c.commentedAt)}
+          {c.postPermalink && (
+            <a
+              href={c.postPermalink}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="font-semibold underline-offset-2 hover:text-foreground hover:underline"
+            >
+              View post
+            </a>
           )}
-          {(c.ruleName || c.dmStatus !== "none" || (!done && MOX_CHIP[c.moxState])) && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {!done && MOX_CHIP[c.moxState] && (
-                <Chip tone={c.moxState === "waiting_info" ? "primary" : "warning"}>
-                  {c.moxState === "waiting_info" ? (
-                    <Brain className="size-3" />
-                  ) : (
-                    <MessageSquare className="size-3" />
-                  )}
-                  {MOX_CHIP[c.moxState]}
-                </Chip>
-              )}
-              {c.ruleName && (
-                <Chip tone="primary">
-                  <Zap className="size-3" />
-                  {c.ruleName}
-                </Chip>
-              )}
-              {c.dmStatus !== "none" && (
-                <Chip
-                  tone={
-                    c.dmStatus === "sent"
-                      ? "success"
-                      : c.dmStatus === "pending"
-                        ? "default"
-                        : "warning"
-                  }
-                >
-                  <MessageSquare className="size-3" />
-                  {DM_LABEL[c.dmStatus]}
-                </Chip>
-              )}
-            </div>
-          )}
-          {!done && c.moxNote && c.moxState !== "none" && (
-            <p className="mt-1 text-[12px] text-muted-foreground">
-              {c.moxState === "waiting_info" ? "Mox asked you: " : ""}
-              {c.moxNote}
-            </p>
-          )}
-          {c.dmError && c.dmStatus !== "sent" && (
-            <p className="mt-1 text-[12px] text-muted-foreground">{c.dmError}</p>
-          )}
-        </div>
+          <Chip tone={status.tone}>{status.label}</Chip>
+        </span>
       </div>
 
-      {done ? (
-        <div className="rounded-2xl bg-[var(--ds-well-bg)] px-3.5 py-3 text-[13.5px]">
-          <p className="text-[12px] text-muted-foreground">
-            {c.autoSent ? (c.ruleName ? "Quick reply sent" : "Mox replied") : "You replied"}
-            {c.repliedAt ? ` ${ago(c.repliedAt)}` : ""}
-          </p>
-          <p className="mt-0.5 whitespace-pre-wrap">{c.replyText}</p>
-          {props.canEdit && (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {c.replyText && (
-                <button
-                  type="button"
-                  className={cn(dsGhostBtn, "h-8 px-3 text-[12px]")}
-                  onClick={() => props.onTeach(c.body, c.replyText ?? "")}
-                  title="Save this question and answer so Mox uses it next time"
-                >
-                  <Brain className="size-3.5" />
-                  Teach Mox this answer
-                </button>
-              )}
-              {c.dmStatus === "pending" && (
-                <button
-                  type="button"
-                  className={cn(dsGhostBtn, "h-8 px-3 text-[12px]")}
-                  onClick={() => sendDm.mutate()}
-                  disabled={sendDm.isPending}
-                >
-                  <MessageSquare className="size-3.5" />
-                  {sendDm.isPending ? "Sending…" : "Send the private message"}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      ) : props.canEdit ? (
-        <div className="space-y-2">
-          {c.dmStatus === "pending" && c.dmText && (
-            <p className="rounded-2xl border border-dashed px-3.5 py-2.5 text-[12px] text-foreground/80">
-              <span className="font-semibold text-muted-foreground">Also sent by DM: </span>
-              {c.dmText}
+      <div className="space-y-2 p-4">
+        {/* Their message */}
+        <div className="flex items-start gap-2.5">
+          <span
+            aria-hidden
+            className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground/[0.07] text-[12.5px] font-bold uppercase text-foreground/70"
+          >
+            {who.trim().charAt(0) || "?"}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-semibold">{who}</p>
+            <p className="mt-0.5 w-fit max-w-full whitespace-pre-wrap rounded-2xl rounded-tl-sm bg-[var(--ds-well-bg)] px-3.5 py-2 text-[14.5px] leading-snug">
+              {c.body}
             </p>
-          )}
-          <Textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Write a reply, or let Mox draft one."
-            rows={2}
-            maxLength={limit}
-            className="min-h-[64px] rounded-2xl text-[14px]"
-            aria-label={`Reply to ${c.authorName ?? "this comment"}`}
-          />
-          {c.lastError && <p className="text-[12px] text-destructive">{c.lastError}</p>}
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              className={cn(dsGhostBtn, "h-9 px-3.5 text-[13px]")}
-              onClick={() => draft.mutate()}
-              disabled={draft.isPending || send.isPending}
-            >
-              <Sparkles className="size-4" />
-              {draft.isPending ? "Writing…" : text ? "Draft again" : "Draft with Mox"}
-            </button>
-            <button
-              type="button"
-              className={cn(dsInkBtn, "h-9 px-4 text-[13px]")}
-              onClick={() => send.mutate()}
-              disabled={!text.trim() || send.isPending || draft.isPending || c.status === "sending"}
-            >
-              <Send className="size-4" />
-              {send.isPending || c.status === "sending" ? "Sending…" : "Send"}
-            </button>
-            {c.dmStatus === "pending" && !text.trim() && (
-              <button
-                type="button"
-                className={cn(dsGhostBtn, "h-9 px-3.5 text-[13px]")}
-                onClick={() => sendDm.mutate()}
-                disabled={sendDm.isPending}
-              >
-                <MessageSquare className="size-4" />
-                Only the DM
-              </button>
-            )}
-            <button
-              type="button"
-              className={cn(dsIconBtn, "ml-auto")}
-              onClick={() => dismiss.mutate()}
-              disabled={dismiss.isPending || send.isPending}
-              aria-label="Dismiss"
-              title="Dismiss"
-            >
-              <X className="size-4" />
-            </button>
           </div>
         </div>
-      ) : null}
+
+        {/* The thread: everything below answers that message. */}
+        <div className="ml-4 space-y-2 border-l-2 border-[var(--ds-card-border)] pl-5 pt-1">
+          {!done && c.moxNote && c.moxState !== "none" && (
+            <p className="flex items-start gap-1.5 text-[12.5px] text-muted-foreground">
+              <MoxFace
+                mood={c.moxState === "waiting_info" ? "thinking" : "happy"}
+                size={18}
+                className="mt-px shrink-0"
+              />
+              <span>
+                {c.moxState === "waiting_info" ? "Mox asked you: " : "Mox: "}
+                <span className="text-foreground/85">{c.moxNote}</span>
+              </span>
+            </p>
+          )}
+
+          {done ? (
+            <div className="flex flex-col items-end gap-1">
+              <div className="flex max-w-full items-end gap-1.5">
+                <p
+                  className="whitespace-pre-wrap rounded-2xl rounded-tr-sm px-3.5 py-2 text-[14px] font-medium leading-snug"
+                  style={{ backgroundImage: "var(--mox-gradient)", color: "var(--mox-ink)" }}
+                >
+                  {c.replyText ?? c.dmText}
+                </p>
+                {c.autoSent && !c.ruleName ? (
+                  <MoxFace mood="happy" size={22} className="shrink-0" />
+                ) : (
+                  <span className="grid h-[22px] shrink-0 place-items-center rounded-full bg-foreground px-1.5 text-[9.5px] font-bold text-background">
+                    {c.ruleName ? <Zap className="size-3" /> : "You"}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11.5px] text-muted-foreground">
+                {by} {isDm ? "replied in the DM" : "replied publicly"}
+                {c.repliedAt ? ` · ${ago(c.repliedAt)}` : ""}
+                {c.ruleName ? ` · ${c.ruleName}` : ""}
+                {!isDm && c.dmStatus !== "none" ? ` · ${DM_LABEL[c.dmStatus]}` : ""}
+              </p>
+              {props.canEdit && (
+                <div className="flex flex-wrap justify-end gap-2 pt-1">
+                  {c.replyText && (
+                    <button
+                      type="button"
+                      className={cn(dsGhostBtn, "h-8 px-3 text-[12px]")}
+                      onClick={() => props.onTeach(c.body, c.replyText ?? "")}
+                      title="Save this question and answer so Mox uses it next time"
+                    >
+                      <Brain className="size-3.5" />
+                      Teach Mox this
+                    </button>
+                  )}
+                  {c.dmStatus === "pending" && (
+                    <button
+                      type="button"
+                      className={cn(dsGhostBtn, "h-8 px-3 text-[12px]")}
+                      onClick={() => sendDm.mutate()}
+                      disabled={sendDm.isPending}
+                    >
+                      <Send className="size-3.5" />
+                      {sendDm.isPending ? "Sending…" : "Send the DM too"}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : props.canEdit ? (
+            <div className="space-y-2">
+              {c.dmStatus === "pending" && c.dmText && (
+                <p className="rounded-2xl border border-dashed px-3.5 py-2.5 text-[12px] text-foreground/80">
+                  <span className="font-semibold text-muted-foreground">Then a DM: </span>
+                  {c.dmText}
+                </p>
+              )}
+              {c.dmError && c.dmStatus !== "sent" && (
+                <p className="text-[12px] text-muted-foreground">{c.dmError}</p>
+              )}
+              <Textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={
+                  isDm
+                    ? `Write a private reply to ${who}, or let Mox draft one.`
+                    : `Write a public reply under the post, or let Mox draft one.`
+                }
+                rows={2}
+                maxLength={limit}
+                className="min-h-[64px] rounded-2xl text-[14px]"
+                aria-label={`Reply to ${who}`}
+              />
+              {c.lastError && <p className="text-[12px] text-destructive">{c.lastError}</p>}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  className={cn(dsGhostBtn, "h-9 px-3.5 text-[13px]")}
+                  onClick={() => draft.mutate()}
+                  disabled={draft.isPending || send.isPending}
+                >
+                  <Sparkles className="size-4" />
+                  {draft.isPending ? "Writing…" : text ? "Draft again" : "Draft with Mox"}
+                </button>
+                <button
+                  type="button"
+                  className={cn(dsInkBtn, "h-9 px-4 text-[13px]")}
+                  onClick={() => send.mutate()}
+                  disabled={
+                    !text.trim() || send.isPending || draft.isPending || c.status === "sending"
+                  }
+                >
+                  <Send className="size-4" />
+                  {send.isPending || c.status === "sending"
+                    ? "Sending…"
+                    : isDm
+                      ? "Send DM"
+                      : "Reply publicly"}
+                </button>
+                {c.dmStatus === "pending" && !text.trim() && (
+                  <button
+                    type="button"
+                    className={cn(dsGhostBtn, "h-9 px-3.5 text-[13px]")}
+                    onClick={() => sendDm.mutate()}
+                    disabled={sendDm.isPending}
+                  >
+                    <MessageSquare className="size-4" />
+                    Only the DM
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={cn(dsIconBtn, "ml-auto")}
+                  onClick={() => dismiss.mutate()}
+                  disabled={dismiss.isPending || send.isPending}
+                  aria-label="Dismiss"
+                  title="Dismiss"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
     </li>
   );
+}
+
+/** One word for where a message stands, the same on every card. */
+function cardStatus(c: EngageComment): {
+  label: string;
+  tone: "default" | "primary" | "success" | "warning";
+} {
+  if (c.status === "replied")
+    return {
+      label: c.autoSent ? (c.ruleName ? "Quick reply" : "Mox answered") : "You answered",
+      tone: "success",
+    };
+  if (c.moxState === "waiting_info") return { label: "Mox asked you", tone: "primary" };
+  if (c.moxState === "needs_person") return { label: "Needs you", tone: "warning" };
+  if (c.moxState === "skipped") return { label: "Skipped", tone: "default" };
+  if (c.status === "sending") return { label: "Sending", tone: "default" };
+  return { label: "New", tone: "default" };
 }
 
 /* ───────────────────────── what people ask ───────────────────────── */

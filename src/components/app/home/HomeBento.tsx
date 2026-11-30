@@ -135,6 +135,25 @@ function TiltCard({
 
 const rise = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
 
+/** Start here is done and there is no Inbox: Mox says the brand is set up. */
+function BrandReady() {
+  return (
+    <TiltCard
+      label="Open Brain"
+      onClick={() => emitAppEvent("open:brain")}
+      className="relative h-full w-full min-h-[184px] overflow-hidden p-5 @xl:min-h-[220px] [background-image:radial-gradient(120%_90%_at_100%_100%,hsl(150_90%_55%/0.13),transparent_62%)]"
+    >
+      <h3 className="text-[18px] font-bold tracking-[-0.015em]">Mox knows your brand</h3>
+      <p className="mt-1 text-[12px] text-muted-foreground">Everything is set up.</p>
+      <Illustration
+        kind="rocket"
+        className="absolute -bottom-3 -right-3 h-[110px] w-[145px] @xl:h-[150px] @xl:w-[195px] transition-transform duration-500 group-hover:-translate-y-1.5 group-hover:rotate-[-2deg]"
+      />
+      <CardArrow className="absolute bottom-5 left-5" />
+    </TiltCard>
+  );
+}
+
 /** Presentational: ChatPanel wires it, `/home-lab` renders it with sample data. */
 export function HomeBento({
   start,
@@ -169,8 +188,12 @@ export function HomeBento({
   starters?: ReactNode;
   /** Home's Autopilot area (HomeAutopilot), under the top cards. */
   autopilot?: ReactNode;
-  /** Home's live Inbox card (HomeInbox), on top: what Mox is answering now. */
-  inbox?: ReactNode;
+  /**
+   * Home's Inbox (HomeInbox): the first tile once Start here is done (in
+   * "Mox knows your brand"'s old place; `fallback` when the Inbox is off),
+   * else a chip in the Right now strip when something needs a person.
+   */
+  inbox?: (view: { variant: "tile" | "chip"; fallback?: ReactNode }) => ReactNode;
 }) {
   // Confetti only when Start here finishes while you watch, never on load.
   const wasComplete = useRef(start.complete);
@@ -184,13 +207,11 @@ export function HomeBento({
       {/* Columns follow the canvas, not the window: with the Studio rail open
           the canvas is narrow, and three squeezed columns broke words apart. */}
       <div className="@container">
-        <RightNow pulse={pulse} onOpenWaiting={onOpenWaiting} />
-        {/* Live work on top: what Mox is answering in comments and DMs. */}
-        {inbox ? (
-          <div className="ds-rise mb-[14px]" style={rise(0)}>
-            {inbox}
-          </div>
-        ) : null}
+        <RightNow
+          pulse={pulse}
+          onOpenWaiting={onOpenWaiting}
+          extra={!start.complete && inbox ? inbox({ variant: "chip" }) : null}
+        />
         {/* Bento */}
         <div className="grid grid-cols-1 gap-[14px] @xl:grid-cols-2">
           {!start.complete ? (
@@ -198,20 +219,9 @@ export function HomeBento({
               <StartHereCard start={start} />
             </div>
           ) : (
-            <TiltCard
-              label="Open Brain"
-              onClick={() => emitAppEvent("open:brain")}
-              style={rise(1)}
-              className="relative min-h-[184px] overflow-hidden p-5 @xl:min-h-[220px] [background-image:radial-gradient(120%_90%_at_100%_100%,hsl(150_90%_55%/0.13),transparent_62%)]"
-            >
-              <h3 className="text-[18px] font-bold tracking-[-0.015em]">Mox knows your brand</h3>
-              <p className="mt-1 text-[12px] text-muted-foreground">Everything is set up.</p>
-              <Illustration
-                kind="rocket"
-                className="absolute -bottom-3 -right-3 h-[110px] w-[145px] @xl:h-[150px] @xl:w-[195px] transition-transform duration-500 group-hover:-translate-y-1.5 group-hover:rotate-[-2deg]"
-              />
-              <CardArrow className="absolute bottom-5 left-5" />
-            </TiltCard>
+            <div className="ds-rise" style={rise(1)}>
+              {inbox ? inbox({ variant: "tile", fallback: <BrandReady /> }) : <BrandReady />}
+            </div>
           )}
 
           <TiltCard
@@ -349,15 +359,18 @@ export function HomeBento({
 function RightNow({
   pulse,
   onOpenWaiting,
+  extra,
 }: {
   pulse?: WorkspacePulse | null;
   onOpenWaiting?: () => void;
+  /** The Inbox chip; it draws nothing when nothing needs a person. */
+  extra?: ReactNode;
 }) {
   const items = rightNow(pulse);
-  if (!items.length) return null;
+  if (!items.length && !extra) return null;
   return (
     <div
-      className="ds-rise -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]"
+      className="ds-rise -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] empty:hidden"
       style={rise(0)}
       aria-label="Right now"
       role="list"
@@ -398,6 +411,7 @@ function RightNow({
           </button>
         );
       })}
+      {extra}
     </div>
   );
 }

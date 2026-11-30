@@ -324,53 +324,166 @@ export function ChannelChips({
         )}
       </div>
       <AnimatePresence initial={false}>
-        {shown && (
-          <motion.div
-            key={shown.id}
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2, ease: EASE }}
-            className={cn(
-              "flex flex-wrap items-center gap-3 rounded-[18px] px-4 py-3",
-              shown.state === "ok" ? "bg-[var(--ds-well-bg)]" : "bg-[var(--mox-yellow)]/25",
-            )}
-          >
-            <span
+        {shown && shown.id === "instagram" && shown.state !== "ok" ? (
+          <InstagramSteps
+            key="ig-steps"
+            canEdit={canEdit}
+            waitingForMeta={waitingForMeta}
+            onConnect={onConnect}
+          />
+        ) : (
+          shown && (
+            <motion.div
+              key={shown.id}
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: EASE }}
               className={cn(
-                "grid size-6 shrink-0 place-items-center rounded-full",
-                shown.state === "ok" ? "bg-success/15 text-success" : "bg-foreground/10",
+                "flex flex-wrap items-center gap-3 rounded-[18px] px-4 py-3",
+                shown.state === "ok" ? "bg-[var(--ds-well-bg)]" : "bg-[var(--mox-yellow)]/25",
               )}
             >
-              {shown.state === "ok" ? <Check className="size-3.5" /> : <X className="size-3.5" />}
+              <span
+                className={cn(
+                  "grid size-6 shrink-0 place-items-center rounded-full",
+                  shown.state === "ok" ? "bg-success/15 text-success" : "bg-foreground/10",
+                )}
+              >
+                {shown.state === "ok" ? <Check className="size-3.5" /> : <X className="size-3.5" />}
+              </span>
+              <p className="min-w-0 flex-1 text-[12.5px] leading-snug">
+                <b className="font-semibold">{shown.title}.</b>{" "}
+                <span className="text-muted-foreground">{shown.detail}</span>
+              </p>
+              {canEdit &&
+                (shown.reconnect && shown.state !== "ok" ? (
+                  <button
+                    type="button"
+                    onClick={onConnect}
+                    disabled={waitingForMeta}
+                    className="studio-cta inline-flex h-8 items-center rounded-full px-4 text-[12.5px] font-bold disabled:opacity-60"
+                  >
+                    {waitingForMeta ? "Waiting…" : "Fix"}
+                  </button>
+                ) : shown.id === "facebook" ? (
+                  <button
+                    type="button"
+                    onClick={onDisconnect}
+                    className="text-[12px] font-semibold text-muted-foreground hover:text-destructive"
+                  >
+                    Disconnect
+                  </button>
+                ) : null)}
+            </motion.div>
+          )
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/**
+ * Instagram can't be answered until it is a Professional account linked to
+ * the Facebook Page (Meta's rule for every app). Signing in again alone never
+ * fixes that, so this shows the three steps, each with the place to do it.
+ */
+const IG_STEPS = [
+  {
+    n: 1,
+    title: "Make it Professional",
+    line: "Instagram app: Settings → Account type → Switch to professional. Free, keeps your followers.",
+    href: "https://help.instagram.com/502981923235522",
+    cta: "How",
+  },
+  {
+    n: 2,
+    title: "Link it to your Page",
+    line: "In Meta Business Suite, connect the Instagram account to your Facebook Page.",
+    href: "https://business.facebook.com/latest/settings/instagram_account",
+    cta: "Open",
+  },
+  {
+    n: 3,
+    title: "Connect again",
+    line: "Tick your Page and your Instagram when Meta asks.",
+    href: null,
+    cta: null,
+  },
+] as const;
+
+function InstagramSteps({
+  canEdit,
+  waitingForMeta,
+  onConnect,
+}: {
+  canEdit: boolean;
+  waitingForMeta: boolean;
+  onConnect: () => void;
+}) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4 }}
+      transition={{ duration: 0.2, ease: EASE }}
+      className="rounded-[18px] bg-[var(--mox-yellow)]/20 p-4"
+      data-testid="instagram-steps"
+    >
+      <div className="flex items-center gap-2">
+        <PlatformAppIcon platform="instagram" size={22} />
+        <p className="text-[13.5px] font-bold">Add Instagram in 3 steps</p>
+        <span className="ml-auto text-[11.5px] text-muted-foreground">Facebook keeps working</span>
+      </div>
+      <ol className="mt-3 grid gap-2 md:grid-cols-3">
+        {IG_STEPS.map((s, i) => (
+          <motion.li
+            key={s.n}
+            initial={reduce ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 + i * 0.07, duration: 0.25, ease: EASE }}
+            className="flex flex-col gap-1.5 rounded-2xl bg-[var(--ds-card-bg)] p-3 shadow-[var(--ds-card-shadow)]"
+          >
+            <span className="flex items-center gap-2">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-[11.5px] font-bold text-background">
+                {s.n}
+              </span>
+              <span className="text-[13px] font-semibold">{s.title}</span>
             </span>
-            <p className="min-w-0 flex-1 text-[12.5px] leading-snug">
-              <b className="font-semibold">{shown.title}.</b>{" "}
-              <span className="text-muted-foreground">{shown.detail}</span>
-            </p>
-            {canEdit &&
-              (shown.reconnect && shown.state !== "ok" ? (
+            <span className="text-[12px] leading-snug text-muted-foreground">{s.line}</span>
+            <span className="mt-auto pt-1">
+              {s.href ? (
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className={cn(
+                    "inline-flex h-8 items-center rounded-full border border-[var(--ds-card-border)] px-3 text-[12px] font-semibold hover:bg-[var(--ds-well-bg)]",
+                    dsFocus,
+                  )}
+                >
+                  {s.cta} ↗
+                </a>
+              ) : canEdit ? (
                 <button
                   type="button"
                   onClick={onConnect}
                   disabled={waitingForMeta}
                   className="studio-cta inline-flex h-8 items-center rounded-full px-4 text-[12.5px] font-bold disabled:opacity-60"
                 >
-                  {waitingForMeta ? "Waiting…" : "Fix"}
+                  {waitingForMeta ? "Waiting…" : "Connect again"}
                 </button>
-              ) : shown.id === "facebook" ? (
-                <button
-                  type="button"
-                  onClick={onDisconnect}
-                  className="text-[12px] font-semibold text-muted-foreground hover:text-destructive"
-                >
-                  Disconnect
-                </button>
-              ) : null)}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+              ) : null}
+            </span>
+          </motion.li>
+        ))}
+      </ol>
+      <p className="mt-2.5 text-[11.5px] text-muted-foreground">
+        A personal Instagram account can&rsquo;t be answered by any app: Meta only allows it for
+        Professional (Business or Creator) accounts.
+      </p>
+    </motion.div>
   );
 }
 

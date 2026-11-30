@@ -2,7 +2,9 @@
 
 What to paste into Meta's App Review for the **Mellox** app (ID 1646425650496239,
 business portfolio Mellox AI, 1568028975356683), and what's done already.
-Written 2026-11-27.
+Written 2026-11-27, checked again 2026-11-30: still **not submitted**, app
+**Unpublished** (Development mode). Only people with a role on the app get
+replies until it is approved and switched to Live.
 
 ## Status
 
@@ -77,6 +79,12 @@ one private reply to a commenter who asked for a link.
 
 ## Screencast script (record once, trim per permission)
 
+Before recording: the Instagram account must be a Professional account linked
+to the Facebook Page (Meta Business Suite → Settings → Instagram accounts; the
+Mellox AI portfolio had none on 2026-11-30), or steps 2–6 can't show
+Instagram, and the instagram_* permissions will be refused. Deploy the latest
+`main` first so the screens match.
+
 Record at mellox.ai, signed in as the reviewer test account, English UI.
 
 1. Open the workspace → sidebar **Inbox**. Show the empty Inbox and the line
@@ -87,14 +95,15 @@ Record at mellox.ai, signed in as the reviewer test account, English UI.
 3. Back in Mellox, open **Setup check**: Facebook, Instagram and messages are
    green. (pages_show_list)
 4. From another account, comment on a Page post and on an Instagram post.
-   Press **Refresh** in the Inbox: both comments appear with their post.
+   Press **Refresh** in the Inbox: both appear as "Facebook comment" and
+   "Instagram comment", each with the post it was left on.
    (pages_read_engagement, pages_read_user_content, instagram_manage_comments)
-5. Type a reply and press **Send**. Open the post on Facebook and Instagram and
+5. Type a reply and press **Reply publicly**. Open the post on Facebook and Instagram and
    show the reply under the comment. (pages_manage_engagement,
    instagram_manage_comments)
 6. From another account, send the Page a Messenger message and the Instagram
-   account a DM. Press **Refresh**: both show as "Messenger" and "Instagram DM".
-   Press **Send** on the draft, then show the answer arriving in Messenger and
+   account a DM. Press **Refresh**: both show as "Messenger DM" and "Instagram DM"
+   (the DMs switch filters to them). Press **Send DM** on the draft, then show the answer arriving in Messenger and
    Instagram. (pages_messaging, instagram_manage_messages)
 7. Turn **Auto-reply** on, send another question, and show Mox answering it,
    then show a complaint ("my order was broken") waiting for a person instead.

@@ -1711,7 +1711,7 @@ export function ChatPanel({
                 }}
                 onCommunities={() => navigate({ to: communitiesPath(workspaceId) })}
                 autopilot={<HomeAutopilot workspaceId={workspaceId} campaigns={pulse?.campaigns} />}
-                inbox={<HomeInbox workspaceId={workspaceId} />}
+                inbox={(v) => <HomeInbox workspaceId={workspaceId} {...v} />}
               />
             </div>
           ) : empty ? (

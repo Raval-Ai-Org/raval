@@ -19,10 +19,14 @@ import { toast } from "@/lib/toast";
 import { startHere } from "@/lib/home/start-here";
 import { EMPTY_PULSE, type WorkspacePulse } from "@/lib/pulse/pulse";
 import { HomeBento } from "./HomeBento";
-import { InboxHomeCard, type InboxHomeState } from "@/components/app/engage/home/InboxHomeCard";
+import {
+  InboxChip,
+  InboxHomeCard,
+  type InboxHomeState,
+} from "@/components/app/engage/home/InboxHomeCard";
 
 /** Sample Inbox card (`?scene=inbox-connect` shows the invite). */
-const LAB_INBOX: InboxHomeState = {
+const LAB_INBOX: Extract<InboxHomeState, { kind: "live" }> = {
   kind: "live",
   autoReply: true,
   waiting: 2,
@@ -178,7 +182,7 @@ export function HomeLab({ scene }: { scene?: string }) {
   const [active, setActive] = useState("home");
   const [language, setLanguage] = useState("English");
   const [draft, setDraft] = useState("");
-  const done = scene === "done" || scene === "streak";
+  const done = scene === "done" || scene === "streak" || !!scene?.startsWith("inbox");
   const m = labMomentum(scene);
   const [animateDraft, setAnimateDraft] = useState<AnimateDraft>({
     ...EMPTY_ANIMATE_DRAFT,
@@ -390,12 +394,22 @@ export function HomeLab({ scene }: { scene?: string }) {
                   brain={labBrain(done)}
                   onAsk={(t) => setDraft(t)}
                   onCommunities={() => toast("Opens Communities")}
-                  inbox={
-                    <InboxHomeCard
-                      state={scene === "inbox-connect" ? { kind: "connect" } : LAB_INBOX}
-                      onOpen={() => toast("Opens Inbox")}
-                    />
-                  }
+                  inbox={({ variant }) => {
+                    const state: InboxHomeState =
+                      scene === "inbox-connect"
+                        ? { kind: "connect" }
+                        : scene === "inbox-fix"
+                          ? { ...LAB_INBOX, broken: true, fix: "Reconnect" }
+                          : scene === "inbox-quiet"
+                            ? { ...LAB_INBOX, waiting: 0, fix: "Add Instagram", latest: [] }
+                            : LAB_INBOX;
+                    const open = () => toast("Opens Inbox");
+                    return variant === "chip" ? (
+                      <InboxChip state={state} onOpen={open} />
+                    ) : (
+                      <InboxHomeCard state={state} onOpen={open} />
+                    );
+                  }}
                   starters={
                     <div className="flex flex-wrap gap-2">
                       {["Plan my week", "Write a launch post", "What are rivals posting?"].map(
