@@ -64,7 +64,7 @@ export function AiVisibilityDialog({ workspaceId }: { workspaceId: string | null
 
   return (
     <AppModalShell
-        navId="visibility"
+      navId="visibility"
       open={open}
       onOpenChange={setOpen}
       size="xl"

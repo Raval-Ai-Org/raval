@@ -118,3 +118,32 @@ describe("starters from the workspace pulse", () => {
     for (const group of buildStarters(facts)) expect(group.ideas).toHaveLength(IDEAS_PER_GROUP);
   });
 });
+
+describe("coming up (Round 10)", () => {
+  it("names the next date in Create and Plan, never sent from Create", () => {
+    const facts = starterFacts({ brandName: "Acme" }, null, { name: "Eid al-Fitr", days: 12 });
+    expect(facts.comingUp).toEqual({ name: "Eid al-Fitr", days: 12 });
+    const groups = buildStarters(facts);
+    const create = groups.find((g) => g.id === "create")!;
+    const plan = groups.find((g) => g.id === "plan")!;
+    expect(create.ideas.some((i) => i.text.includes("Eid al-Fitr") && i.run === "prefill")).toBe(
+      true,
+    );
+    expect(plan.ideas.map((i) => i.text)).toContain(
+      "Coming up: Eid al-Fitr in 12 days. How should Acme mark it, and is it worth a campaign?",
+    );
+    for (const group of groups) expect(group.ideas).toHaveLength(IDEAS_PER_GROUP);
+  });
+
+  it("says tomorrow and today, and leaves it out when nothing is coming", () => {
+    const plan = (days: number) =>
+      buildStarters(starterFacts({ brandName: "Acme" }, null, { name: "Diwali", days }))
+        .find((g) => g.id === "plan")!
+        .ideas.map((i) => i.text)
+        .join(" ");
+    expect(plan(1)).toContain("Diwali tomorrow");
+    expect(plan(0)).toContain("Diwali today");
+    expect(starterFacts({ brandName: "Acme" }, null, null).comingUp).toBeUndefined();
+    expect(texts(starterFacts({ brandName: "Acme" })).join(" ")).not.toContain("Coming up");
+  });
+});

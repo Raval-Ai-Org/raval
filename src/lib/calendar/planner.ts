@@ -297,6 +297,8 @@ export type PlanOptions = {
   topics: PlanTopicId[];
   industry: PlanIndustryId;
   keyDates: boolean;
+  /** Round 10: the brand's country for its own key dates (null: the global list). */
+  country?: string | null;
 };
 
 export type PlanSlot = {
@@ -394,7 +396,10 @@ export function buildPlanSlots(opts: PlanOptions): PlanSlot[] {
   });
 
   if (opts.keyDates && slots.length) {
-    attachMoments(slots, momentsBetween(opts.startDate, planEndDate(opts.startDate, weeks)));
+    attachMoments(
+      slots,
+      momentsBetween(opts.startDate, planEndDate(opts.startDate, weeks), opts.country),
+    );
   }
   return slots;
 }

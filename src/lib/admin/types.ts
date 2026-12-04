@@ -942,3 +942,65 @@ export type AdminBalances = {
         byCurrency: Array<{ currency: string; availableCents: number; pendingCents: number }>;
       };
 };
+
+/* ───────────── Round 10: quality ledger (admin_quality) ───────────── */
+
+export type AdminQualityGroup = {
+  dim: "type" | "language" | "script" | "country" | "sector" | "kind" | "week";
+  key: string;
+  pieces: number;
+  good: number;
+  weak: number;
+  bad: number;
+  avgScore: number | null;
+  badRate: number | null;
+};
+
+export type AdminQualityPiece = {
+  jobId: string;
+  workspaceId: string;
+  workspaceName: string | null;
+  title: string | null;
+  studioType: string;
+  language: string | null;
+  country: string | null;
+  script: string | null;
+  score: number | null;
+  issues: string[];
+  hardDefect: boolean;
+  less: boolean;
+  quickRedo: boolean;
+  createdAt: string;
+};
+
+export type AdminQuality = {
+  generatedAt: string;
+  since: string;
+  days: number;
+  totals: {
+    pieces: number;
+    good: number;
+    weak: number;
+    bad: number;
+    unreviewed: number;
+    badRate: number | null;
+    avgScore: number | null;
+    keptFirst: number;
+    quickRedo: number;
+    less: number;
+    love: number;
+    accepted: number;
+    deleted: number;
+    avgJobMs: number | null;
+    avgRenderMs: number | null;
+  };
+  firstTakes: {
+    reviews: number;
+    redos: number;
+    hardRedos: number;
+    scoreRedos: number;
+    bestRedos: number;
+  };
+  groups: AdminQualityGroup[];
+  worst: AdminQualityPiece[];
+};

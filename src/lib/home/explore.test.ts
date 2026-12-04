@@ -158,3 +158,25 @@ describe("needs, updates and time", () => {
     expect(timeAgo("2026-11-13T11:59:30Z", now)).toBe("now");
   });
 });
+
+describe("comingUpCards (Round 10)", () => {
+  it("turns the next dates into cards with a brief and a campaign kind", async () => {
+    const { comingUpCards } = await import("./explore");
+    const { comingUp } = await import("@/lib/studio/moments");
+    const moments = comingUp(new Date("2026-11-01T00:00:00Z"), {
+      country: "SA",
+      count: 5,
+      withinDays: 60,
+    });
+    const cards = comingUpCards(moments);
+    expect(cards.length).toBeGreaterThan(0);
+    expect(cards.length).toBeLessThanOrEqual(3);
+    for (const c of cards) {
+      expect(c.brief.length).toBeGreaterThan(20);
+      expect(c.kind).toBeTruthy();
+      expect(c.when).toMatch(/^(Today|Tomorrow|In \d+ days)$/);
+    }
+    expect(cards.map((c) => c.kind)).toContain("white-friday");
+    expect(comingUpCards(null)).toEqual([]);
+  });
+});

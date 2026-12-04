@@ -31,7 +31,7 @@ for (const vp of VIEWPORTS) {
 
     test("home shows running campaigns, the calendar button and the kinds", async ({ page }) => {
       const frame = await open(page, "home");
-      await expect(frame.getByRole("heading", { name: "Campaigns" })).toBeVisible();
+      await expect(frame.getByRole("tablist", { name: "Campaigns" })).toBeVisible();
       await expect(frame.getByTestId("campaign-card")).toHaveCount(2);
       await frame.getByTestId("open-calendar").click();
       await expect(page.getByTestId("lab-last")).toHaveText("calendar");

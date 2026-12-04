@@ -112,6 +112,28 @@ export const TypographySchema = z.object({
   headingWeight: z.number().int().min(100).max(900).optional(),
   casing: z.enum(["as-written", "upper", "title", "lower"]).optional(),
   tracking: z.enum(["tight", "normal", "wide"]).optional(),
+  /**
+   * Round 10: the second pair for a content language in another script
+   * (Arabic, CJK, Devanagari…), FONT_SCRIPTS ids. Absent: the script's default.
+   */
+  script: short(24).optional(),
+  scriptHeading: short(60).optional(),
+  scriptBody: short(60).optional(),
+  /**
+   * The brand's uploaded font files (font-uploads.ts). User-editable: every
+   * server read re-checks each path against the workspace (`uploadsOf`).
+   */
+  uploads: z
+    .array(
+      z.object({
+        id: short(40),
+        family: short(60),
+        path: short(200),
+        format: z.enum(["woff2", "woff", "ttf", "otf"]),
+      }),
+    )
+    .max(6)
+    .optional(),
 });
 export type StyleTypography = z.infer<typeof TypographySchema>;
 
@@ -213,11 +235,35 @@ export const VideoSchema = z.object({
 });
 export type VideoStyle = z.infer<typeof VideoSchema>;
 
+/**
+ * Round 10: the brand's main market and its norms (a person's choice wins over
+ * the country Mellox reads from the site; every field optional, country
+ * defaults in src/lib/studio/markets.ts). Not a style: it never makes a look
+ * `customized`.
+ */
+export const MarketSchema = z.object({
+  country: z
+    .string()
+    .trim()
+    .regex(/^[A-Z]{2}$/)
+    .optional(),
+  modest: z.boolean().optional(),
+  weekend: z.array(z.number().int().min(0).max(6)).max(3).optional(),
+  currency: z
+    .string()
+    .trim()
+    .regex(/^[A-Z]{3}$/)
+    .optional(),
+  numerals: z.enum(["western", "local"]).optional(),
+});
+export type MarketStyle = z.infer<typeof MarketSchema>;
+
 export const LookSchema = z.object({
   v: z.number().int().optional(),
   writing: WritingSchema.optional(),
   visual: VisualSchema.optional(),
   video: VideoSchema.optional(),
+  market: MarketSchema.optional(),
 });
 export type BrandLookSpec = z.infer<typeof LookSchema>;
 
@@ -252,6 +298,8 @@ export function parseLook(raw: unknown): BrandLookSpec {
   if (visual && Object.keys(visual).length) out.visual = visual;
   const video = pick(VideoSchema, obj.video);
   if (video && Object.keys(video).length) out.video = video;
+  const market = pick(MarketSchema, obj.market);
+  if (market && Object.keys(market).length) out.market = market;
   return out;
 }
 

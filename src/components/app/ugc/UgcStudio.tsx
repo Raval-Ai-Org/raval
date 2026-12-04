@@ -14,6 +14,7 @@ import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
 import { ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBrandDna } from "@/hooks/use-brand-dna";
+import { addressInDna, countryOf, phonesInDna } from "@/lib/studio/markets";
 import { emitAppEvent } from "@/lib/app-events";
 import { creditsFor } from "@/lib/billing/catalog";
 import { parseLook } from "@/lib/brand-look/spec";
@@ -44,7 +45,7 @@ import {
   HOOK_TEXT_PRESET_IDS,
   type HookTextPresetId,
 } from "@/lib/ugc/hook-text";
-import { LANGUAGES, platformPreset } from "@/lib/ugc/options";
+import { platformPreset, ugcLanguageFor } from "@/lib/ugc/options";
 import { allowedDurations, coerceSettings } from "@/lib/ugc/render-settings";
 import {
   ACTIVE_RENDER_STATUSES,
@@ -430,8 +431,17 @@ function ComposerContainer({
         audience: dna.audience,
         audienceTags: dna.audienceTags,
         products: (catalogue.data ?? []).flatMap((p) => [p.name, p.category]),
+        // The brand's market and language: Gulf brands meet Gulf creators first.
+        country: countryOf({
+          chosen: (look as { market?: { country?: string } }).market?.country,
+          website: (dna as { website?: string }).website,
+          phones: phonesInDna(dna),
+          address: addressInDna(dna),
+          language: look.writing?.language,
+        }),
+        language: ugcLanguageFor(look.writing?.language),
       }),
-    [dna.industry, dna.audience, dna.audienceTags, catalogue.data],
+    [dna, look, catalogue.data],
   );
 
   // The brand's favourite formats (Inspo → Video look) lead "For your brand".
@@ -522,7 +532,7 @@ function ComposerContainer({
     const base = current?.brief ?? (source ? creatorBrief(source) : BriefSchema.parse({}));
     const stock = draft.creator?.kind === "stock" ? stockCreator(draft.creator.id) : null;
     const personAssetId = draft.creator?.kind === "person" ? draft.creator.assetId : undefined;
-    const contentLanguage = LANGUAGES.find((l) => l.label === look.writing?.language)?.id;
+    const contentLanguage = ugcLanguageFor(look.writing?.language);
     return BriefSchema.parse({
       ...base,
       platform: draft.platform,

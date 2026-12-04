@@ -5,6 +5,7 @@ import {
   ListChecks,
   Megaphone,
   MousePointerClick,
+  Package,
   Palette,
   Repeat2,
   RotateCcw,
@@ -40,6 +41,8 @@ const ICONS: Record<VideoKindId, LucideIcon> = {
   "product-demo": MousePointerClick,
   "broll-hook": Type,
   "motion-graphics": Shapes,
+  unboxing: Package,
+  "demo-hands-closeup": Sparkles,
 };
 
 type Choice = VideoKindId | "auto";

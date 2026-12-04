@@ -20,7 +20,15 @@ export type SlotShape = {
   stage?: FunnelStage;
   /** What the confirmed strategy says at that stage, when it says something. */
   stageMessage?: string;
+  /**
+   * Round 10: the moment this week leads up to (the `culture` pack's calendar),
+   * given to one post on or up to a week before it. Offered, never forced:
+   * the brief says to use it only if it fits.
+   */
+  moment?: { name: string; date: string; angle: string; line?: string };
 };
+
+export type WeekMoment = { name: string; date: string; angle: string; line?: string };
 
 /**
  * What an aim does for a stranger: being recognised or passed on gets the
@@ -82,6 +90,8 @@ export function shapeWeek(
     cycle: number;
     /** The confirmed strategy's message per stage. */
     messages?: Partial<Record<FunnelStage, string>>;
+    /** Round 10: the brand's moments in or just after this week (empty: none). */
+    moments?: readonly WeekMoment[];
   },
 ): Map<number, SlotShape> {
   const posts = [...slots].filter(shaped).sort((a, b) => a.at.localeCompare(b.at));
@@ -100,5 +110,23 @@ export function shapeWeek(
       ...(message ? { stageMessage: message } : {}),
     });
   });
+  // A moment gives its week a theme: the last post on or up to a week before
+  // it carries the moment (one post per moment).
+  for (const m of args.moments ?? []) {
+    const earliest = addDays(m.date, -7);
+    const pick = [...posts].reverse().find((slot) => {
+      const day = slot.at.slice(0, 10);
+      const shape = out.get(slot.index);
+      return day <= m.date && day >= earliest && shape && !shape.moment;
+    });
+    const shape = pick ? out.get(pick.index) : undefined;
+    if (shape) shape.moment = { ...m };
+  }
   return out;
+}
+
+function addDays(ymd: string, days: number): string {
+  const d = new Date(`${ymd}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
 }

@@ -1,0 +1,545 @@
+// Seasonal Studio templates (Round 10): briefs for the big dates of the year
+// in the markets Mellox serves (moments.ts). A template only gives the piece
+// its structure and what to say; it never names a style, a layout or a type
+// recipe (ADR-0051). Respect rules ride in the directive (Ramadan is
+// reflective, never a discount by default; the Saudi flag is never on a sale).
+// Ids are stored on jobs and content rows: add, never rename. Pure.
+import type { StudioTemplate } from "./templates";
+
+type Draft = Omit<StudioTemplate, "goal" | "thumb"> & {
+  goal?: StudioTemplate["goal"];
+  thumb?: StudioTemplate["thumb"];
+};
+
+const t = (d: Draft): StudioTemplate => ({ thumb: "hero", ...d });
+
+const OFFER_ONLY =
+  "Use only the offer, prices and end date written in the description; with none, make it a greeting or a gift idea, never an invented deal.";
+
+export const SEASONAL_TEMPLATES: StudioTemplate[] = [
+  /* ───────────── Ramadan and Eid ───────────── */
+  t({
+    id: "season-ramadan-greeting",
+    types: ["image", "social"],
+    label: "Ramadan greeting",
+    tagline: "A calm Ramadan Kareem from your brand",
+    beats: ["The greeting", "One quiet scene", "A kind wish"],
+    starter: "A Ramadan Kareem greeting from [brand] showing [a quiet scene from our world].",
+    directive:
+      "A respectful Ramadan greeting: the words 'Ramadan Kareem' (or the local form in the description), one calm scene from the brand's own world at dusk or night, and a short kind wish. No offer, no prices, no party mood. Modest dress; never show a prophet. Food or drink only as iftar or suhoor after sunset.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-ramadan-hours",
+    types: ["image", "story"],
+    label: "Ramadan opening hours",
+    tagline: "Tell people when you're open this month",
+    beats: ["Ramadan hours", "The days", "Where to find you"],
+    starter: "Our Ramadan opening hours: [days and times] at [place or online].",
+    directive:
+      "A clear, useful notice of the Ramadan opening hours exactly as written in the description, with a gentle Ramadan greeting. No sale language. Every time and day verbatim.",
+    goal: "awareness",
+    thumb: "list",
+  }),
+  t({
+    id: "season-iftar-ideas",
+    types: ["carousel"],
+    label: "Iftar ideas",
+    tagline: "Useful ideas for the evenings of Ramadan",
+    beats: ["Cover", "Idea one", "Idea two", "Idea three", "A kind wish"],
+    starter: "[Number] iftar ideas with [our product or service] for [who].",
+    directive:
+      "A helpful carousel for Ramadan evenings: a cover that promises the ideas, one idea per slide tied to the brand's real products or service, and a closing slide with a Ramadan wish. Reflective and generous, never a discount unless the description gives one.",
+    goal: "education",
+    thumb: "steps",
+  }),
+  t({
+    id: "season-eid-greeting",
+    types: ["image", "social", "story"],
+    label: "Eid Mubarak",
+    tagline: "A joyful Eid greeting",
+    beats: ["Eid Mubarak", "Family and generosity", "A warm wish"],
+    starter: "An Eid Mubarak greeting from [brand] with [a joyful scene from our world].",
+    directive:
+      "A joyful Eid greeting: 'Eid Mubarak' (or Hari Raya, Lebaran, Bayram as the description says), family, generosity and celebration from the brand's own world. The greeting leads; no offer on the greeting itself. Modest imagery, no alcohol.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-eid-gift-guide",
+    types: ["carousel", "image"],
+    label: "Eid gift guide",
+    tagline: "Gift ideas before Eid",
+    beats: ["Cover", "Gift ideas", "Order-by date", "Where to buy"],
+    starter: "Eid gift ideas from [brand] for [who], order by [date].",
+    directive: `An Eid gift guide from the brand's real products: one gift per slide or a clear set, who it suits, and the order-by date only if written. ${OFFER_ONLY}`,
+    goal: "offer",
+    thumb: "grid",
+  }),
+  t({
+    id: "season-eid-offer-ad",
+    types: ["ad"],
+    label: "Eid offer ad",
+    tagline: "Your Eid offer, said clearly",
+    beats: ["Eid greeting", "The offer", "Until when", "Shop now"],
+    starter: "Our Eid offer: [offer] on [products], until [date].",
+    directive: `An Eid ad: a short Eid greeting, the exact offer and products from the description, the real end date, one button. ${OFFER_ONLY} Modest imagery.`,
+    goal: "offer",
+  }),
+
+  /* ───────────── Christmas, New Year, Diwali, Lunar New Year ───────────── */
+  t({
+    id: "season-christmas-gift-guide",
+    types: ["carousel"],
+    label: "Christmas gift guide",
+    tagline: "Gift ideas for everyone on the list",
+    beats: ["Cover", "For them", "For them", "For them", "Last order date"],
+    starter: "Christmas gift ideas from [brand] for [who], last order [date].",
+    directive: `A Christmas gift guide from the brand's real products or services: one person or price band per slide, why it suits them, and the last order date only if written. Where it's summer at Christmas (the description's country), show summer, not snow. ${OFFER_ONLY}`,
+    goal: "offer",
+    thumb: "grid",
+  }),
+  t({
+    id: "season-christmas-greeting",
+    types: ["image", "social"],
+    label: "Christmas greeting",
+    tagline: "A warm wish from the team",
+    beats: ["Merry Christmas", "The team or the place", "Thank you"],
+    starter: "A Merry Christmas from the [brand] team, with [a scene from our place].",
+    directive:
+      "A warm Christmas greeting from the brand's own people or place, and a thank-you to customers. No hard sell. Summer setting where Christmas is in summer.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-delivery-dates",
+    types: ["story", "image"],
+    label: "Last delivery dates",
+    tagline: "Order in time for the holidays",
+    beats: ["The deadline", "Each option", "Order now"],
+    starter: "Order by [date] for delivery before [holiday].",
+    directive:
+      "A clear notice of the last order and delivery dates exactly as written, one line per delivery option, and where to order. No invented dates or urgency.",
+    goal: "offer",
+    thumb: "countdown",
+  }),
+  t({
+    id: "season-year-in-review",
+    types: ["carousel"],
+    label: "Our year",
+    tagline: "Look back at the year with your people",
+    beats: ["Cover", "Moments", "What we learned", "Thank you", "Next year"],
+    starter: "Our [year] at [brand]: [moments, launches or people to thank].",
+    directive:
+      "A look back at the brand's year from the moments and facts in the description: one moment per slide, what was learned, a thank-you to customers and what's next. No numbers the description doesn't give.",
+    goal: "engagement",
+    thumb: "story",
+  }),
+  t({
+    id: "season-new-year-wish",
+    types: ["image", "social", "story"],
+    label: "Happy New Year",
+    tagline: "Start the year with a warm wish",
+    beats: ["Happy New Year", "A fresh start", "A wish for them"],
+    starter: "A happy [year] from [brand], with [a fresh-start idea for our customers].",
+    directive:
+      "A short, warm new-year wish with the new year's number, tied to a fresh start the brand helps with. No resolution clichés, no invented promises.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-diwali-greeting",
+    types: ["image", "social"],
+    label: "Diwali greeting",
+    tagline: "Light, family and sweets",
+    beats: ["Happy Diwali", "Light and family", "A warm wish"],
+    starter: "A Happy Diwali from [brand], with [a scene of light from our world].",
+    directive:
+      "A warm Diwali greeting: diyas and light, family, sweets, rangoli in the brand's own world. Never deities on a sale graphic; no firecracker hype.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-diwali-gifts",
+    types: ["carousel", "ad"],
+    label: "Diwali gifts",
+    tagline: "Gift ideas for the festival of lights",
+    beats: ["Cover", "Gift ideas", "Order by", "Shop"],
+    starter: "Diwali gift ideas from [brand] for [who], order by [date].",
+    directive: `Diwali gift ideas from the brand's real products: who each suits, the order-by date only if written. ${OFFER_ONLY}`,
+    goal: "offer",
+    thumb: "grid",
+  }),
+  t({
+    id: "season-lunar-new-year",
+    types: ["image", "social", "story"],
+    label: "Lunar New Year",
+    tagline: "Wish luck for the new year",
+    beats: ["Happy New Year", "The year's animal", "A lucky wish"],
+    starter: "A Lunar New Year greeting from [brand] for the Year of the [animal].",
+    directive:
+      "A Lunar New Year greeting (Chinese New Year, Tết, Seollal as the description says) with the year's real zodiac animal, red and gold luck, reunion and family. Never the number four as a lucky sign; no clichéd dragons unless it is a dragon year.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-red-packet-offer",
+    types: ["ad", "image"],
+    label: "New Year red packet",
+    tagline: "A lucky offer for the new year",
+    beats: ["New Year greeting", "The offer", "Until when"],
+    starter: "Our Lunar New Year offer: [offer] until [date].",
+    directive: `A Lunar New Year offer shown as a lucky red packet from the brand. ${OFFER_ONLY}`,
+    goal: "offer",
+  }),
+  t({
+    id: "season-mid-autumn",
+    types: ["image", "carousel"],
+    label: "Mid-Autumn",
+    tagline: "Mooncakes, lanterns and family",
+    beats: ["The full moon", "Family together", "A wish"],
+    starter: "A Mid-Autumn greeting from [brand] with [mooncakes, lanterns or our product].",
+    directive:
+      "A Mid-Autumn (Chuseok in Korea) greeting: the full moon, family reunion, mooncakes or lanterns in the brand's world. Gift sets only if the description names them.",
+    goal: "engagement",
+  }),
+
+  /* ───────────── Sales days ───────────── */
+  t({
+    id: "season-black-friday-teaser",
+    types: ["image", "story", "social"],
+    label: "Black Friday is coming",
+    tagline: "Tell followers first",
+    beats: ["Something's coming", "When", "Be first"],
+    starter: "Our Black Friday starts [date]: [what kind of things will be in it].",
+    directive:
+      "A teaser for the Black Friday sale: that it's coming, when it starts as written, and how to be first (follow, sign up). No price or percentage the description doesn't give.",
+    goal: "offer",
+    thumb: "countdown",
+  }),
+  t({
+    id: "season-black-friday-live",
+    types: ["ad", "image", "carousel"],
+    label: "Black Friday is live",
+    tagline: "The offer, the products, the link",
+    beats: ["It's on", "The offer", "Best picks", "Until when"],
+    starter: "Black Friday is live: [offer] on [products] until [date].",
+    directive: `The Black Friday offer, said plainly: the exact offer and products from the description, the best picks, and the real end. ${OFFER_ONLY} Never 'biggest sale ever' unless written.`,
+    goal: "offer",
+  }),
+  t({
+    id: "season-white-friday",
+    types: ["ad", "image", "carousel"],
+    label: "White Friday",
+    tagline: "The Gulf's November sale",
+    beats: ["White Friday", "The offer", "Best picks", "Until when"],
+    starter: "Our White Friday offer: [offer] on [products] until [date].",
+    directive: `A White Friday (Yellow Friday) piece for the Gulf: call it White Friday, never Black Friday. ${OFFER_ONLY} Modest imagery; never the national flag on a sale.`,
+    goal: "offer",
+  }),
+  t({
+    id: "season-cyber-monday",
+    types: ["ad", "story"],
+    label: "Cyber Monday",
+    tagline: "The online-only offer",
+    beats: ["Cyber Monday", "Online offer", "Ends"],
+    starter: "Cyber Monday online: [offer] until [time].",
+    directive: `A Cyber Monday piece for the online offer in the description and its real end time. ${OFFER_ONLY}`,
+    goal: "offer",
+    thumb: "countdown",
+  }),
+  t({
+    id: "season-11-11",
+    types: ["ad", "image", "story"],
+    label: "11.11 sale",
+    tagline: "The marketplace mega-sale day",
+    beats: ["11.11", "The offer", "Add to cart"],
+    starter: "Our 11.11 deal: [offer] on [products], [store or marketplace].",
+    directive: `An 11.11 (or 12.12) mega-sale piece: the date, the exact offer from the description, where to buy (store or marketplace). ${OFFER_ONLY}`,
+    goal: "offer",
+  }),
+  t({
+    id: "season-summer-sale",
+    types: ["ad", "carousel", "story"],
+    label: "Summer sale",
+    tagline: "From first notice to final hours",
+    beats: ["Summer sale", "The offer", "Best picks", "Ends"],
+    starter: "Our summer sale: [offer] on [products] from [start] to [end].",
+    directive: `A summer sale piece with the dates and terms from the description; where sales dates are set by law, only those dates. ${OFFER_ONLY}`,
+    goal: "offer",
+  }),
+  t({
+    id: "season-last-chance",
+    types: ["story", "image"],
+    label: "Last chance",
+    tagline: "The real end of a seasonal offer",
+    beats: ["Ends soon", "What's left", "The link"],
+    starter: "Last chance: [offer] ends [date and time].",
+    directive:
+      "The real end of a seasonal offer, exactly as written: what is left and where to buy. No fake countdown or invented stock levels.",
+    goal: "offer",
+    thumb: "countdown",
+  }),
+
+  /* ───────────── Days of love and family ───────────── */
+  t({
+    id: "season-valentines-gifts",
+    types: ["carousel", "image"],
+    label: "Valentine's gifts",
+    tagline: "For a partner, friends or yourself",
+    beats: ["Cover", "For a partner", "For friends", "For yourself", "Order by"],
+    starter: "Valentine's gift ideas from [brand] for [who], order by [date].",
+    directive: `Valentine's gift ideas from the brand's real products: for a partner, for friends and for yourself, so nobody feels left out. ${OFFER_ONLY}`,
+    goal: "offer",
+    thumb: "grid",
+  }),
+  t({
+    id: "season-mothers-day",
+    types: ["image", "carousel", "social"],
+    label: "Mother's Day",
+    tagline: "Thank the mums, gently",
+    beats: ["For mum", "A real moment", "A gift idea"],
+    starter: "A Mother's Day post from [brand] about [a real moment or gift idea].",
+    directive: `A warm Mother's Day piece on the country's own date (the description's), a real moment of care and, if wanted, a gift idea from the brand's products. Gentle: the day is hard for some people. ${OFFER_ONLY}`,
+    goal: "engagement",
+  }),
+  t({
+    id: "season-fathers-day",
+    types: ["image", "carousel", "social"],
+    label: "Father's Day",
+    tagline: "For the dads and father figures",
+    beats: ["For dad", "A real moment", "A gift idea"],
+    starter: "A Father's Day post from [brand] about [a real moment or gift idea].",
+    directive: `A warm Father's Day piece with a real moment and, if wanted, a gift idea from the brand's products. No tired dad jokes about grills or socks. ${OFFER_ONLY}`,
+    goal: "engagement",
+  }),
+  t({
+    id: "season-womens-day",
+    types: ["carousel", "social"],
+    label: "Women's Day",
+    tagline: "Real women, real work",
+    beats: ["International Women's Day", "The women behind it", "What we do"],
+    starter: "For Women's Day, [the women in our team or customers] and [what we actually do].",
+    directive:
+      "International Women's Day with substance: the real women behind the brand or its customers, and what the brand actually does, from the description. Never a pink logo swap or empty slogan.",
+    goal: "awareness",
+    thumb: "story",
+  }),
+
+  /* ───────────── National days ───────────── */
+  t({
+    id: "season-national-day",
+    types: ["image", "social", "story"],
+    label: "National day",
+    tagline: "Pride in the place you serve",
+    beats: ["Happy National Day", "Our people here", "Thank you"],
+    starter: "A [country] National Day greeting from [brand] and [our people or place].",
+    directive:
+      "A respectful national-day greeting in the day's colours from the brand's own people or place. Never alter, crop or recolour the flag, and never put it on a product or a sale; the Saudi flag carries the Shahada and is never used in marketing art.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-national-day-story",
+    types: ["carousel"],
+    label: "Our story here",
+    tagline: "What the brand means to this country",
+    beats: ["Cover", "Where we started", "Our people", "Our customers", "Thank you"],
+    starter: "For [country]'s national day, our story here: [where we started and who we serve].",
+    directive:
+      "The brand's own story in the country for its national day: where it started, its people, its customers, a thank-you, from the description. Respectful; no flag on a product.",
+    goal: "awareness",
+    thumb: "story",
+  }),
+
+  /* ───────────── School and seasons ───────────── */
+  t({
+    id: "season-back-to-school-list",
+    types: ["carousel", "image"],
+    label: "Back-to-school checklist",
+    tagline: "What to have ready for the first day",
+    beats: ["Cover", "The list", "How we help", "Get ready"],
+    starter: "A back-to-school checklist for [who], with [our product or service].",
+    directive: `A practical back-to-school checklist on the country's own school start (the description's), with the brand's real products or service in it where they fit. ${OFFER_ONLY}`,
+    goal: "education",
+    thumb: "list",
+  }),
+  t({
+    id: "season-back-to-school-ad",
+    types: ["ad"],
+    label: "Back-to-school offer",
+    tagline: "Ready for the new term",
+    beats: ["New term", "The offer", "Until when"],
+    starter: "Back to school: [offer] on [products] until [date].",
+    directive: `A back-to-school ad with the exact offer and end date from the description. ${OFFER_ONLY}`,
+    goal: "offer",
+  }),
+  t({
+    id: "season-summer-ready",
+    types: ["carousel", "social"],
+    label: "Summer ready",
+    tagline: "Help people get ready for summer",
+    beats: ["Cover", "Tips", "How we help"],
+    starter: "[Number] ways to get ready for summer with [our product or service].",
+    directive:
+      "Useful tips for the season ahead in the brand's own market (summer or winter as the description's country has it), each tied to what the brand really offers.",
+    goal: "education",
+    thumb: "steps",
+  }),
+  t({
+    id: "season-halloween",
+    types: ["image", "story", "social"],
+    label: "Halloween",
+    tagline: "A playful spooky take",
+    beats: ["Spooky scene", "Your twist", "A wink"],
+    starter: "A Halloween post where [our product or team] gets a spooky twist.",
+    directive:
+      "A playful Halloween piece from the brand's own world: a spooky twist on the product, team or place. Fun, never gore. Only where the market marks Halloween.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-easter",
+    types: ["image", "social"],
+    label: "Easter",
+    tagline: "Spring, family and a warm wish",
+    beats: ["Happy Easter", "Spring and family", "Opening hours"],
+    starter: "A Happy Easter from [brand], with [our Easter hours or a spring scene].",
+    directive:
+      "A warm Easter greeting with spring and family in the brand's world; Easter opening hours only if written. Respectful of the religious meaning.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-holi",
+    types: ["image", "story"],
+    label: "Holi",
+    tagline: "Colour, joy and friends",
+    beats: ["Happy Holi", "Colour and joy", "A wish"],
+    starter: "A Happy Holi from [brand] with [a colourful scene from our world].",
+    directive:
+      "A joyful Holi greeting with colour, friends and sweets in the brand's own world. Never deities on a sale graphic.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-songkran",
+    types: ["image", "story"],
+    label: "Songkran",
+    tagline: "Thai New Year, water and family",
+    beats: ["Happy Songkran", "Water and family", "A wish"],
+    starter: "A Songkran greeting from [brand] with [a scene from our world].",
+    directive:
+      "A Songkran (Thai New Year) greeting with water, family and respect for elders in the brand's world. Respectful of temples and the monarchy.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-pride",
+    types: ["social", "carousel"],
+    label: "Pride month",
+    tagline: "Only with something real to say",
+    beats: ["Pride", "What we actually do", "Who we work with"],
+    starter: "For Pride, [what our brand actually does for the community].",
+    directive:
+      "A Pride piece only with real substance from the description (what the brand does, who it works with). Never a rainbow logo swap. Only in markets where it's safe and legal to mark.",
+    goal: "awareness",
+    thumb: "story",
+  }),
+
+  /* ───────────── Planning and writing ───────────── */
+  t({
+    id: "season-countdown-story",
+    types: ["story"],
+    label: "Countdown to the day",
+    tagline: "Build up to a date over a few days",
+    beats: ["Save the date", "What to expect", "A poll", "On the day"],
+    starter: "A countdown to [occasion] on [date]: [what we're doing for it].",
+    directive:
+      "A Story set counting down to the occasion and date in the description: save the date, what to expect, a poll or question, and the day itself. No invented offer.",
+    goal: "engagement",
+    thumb: "countdown",
+  }),
+  t({
+    id: "season-holiday-hours",
+    types: ["image", "story"],
+    label: "Holiday hours",
+    tagline: "When you're open over the holiday",
+    beats: ["Holiday hours", "Each day", "Where to find us"],
+    starter: "Our [holiday] opening hours: [days and times].",
+    directive:
+      "A clear notice of holiday opening hours exactly as written, one line per day, with a short greeting for the holiday.",
+    goal: "awareness",
+    thumb: "list",
+  }),
+  t({
+    id: "season-occasion-gift-guide",
+    types: ["article"],
+    label: "Seasonal gift guide",
+    tagline: "A gift guide people search for",
+    beats: ["Who it's for", "Gift ideas", "How to choose", "Order by"],
+    starter: "A [occasion] gift guide for [who], with [our products].",
+    directive: `A helpful gift guide article for the occasion in the description: who each gift suits, how to choose, order-by dates only if written. Real products only. ${OFFER_ONLY}`,
+    goal: "offer",
+    thumb: "list",
+  }),
+  t({
+    id: "season-ramadan-guide",
+    types: ["article"],
+    label: "Ramadan guide",
+    tagline: "A useful guide for the month",
+    beats: ["What changes", "Practical tips", "How we help", "A kind wish"],
+    starter: "A Ramadan guide for [who]: [what changes and how we help].",
+    directive:
+      "A useful, respectful Ramadan article: what changes in routines, practical tips for the month, how the brand's real service helps, and a kind wish. Reflective, never a discount unless the description gives one.",
+    goal: "education",
+    thumb: "list",
+  }),
+  t({
+    id: "season-holiday-checklist",
+    types: ["article"],
+    label: "Get ready for the holidays",
+    tagline: "A checklist people save",
+    beats: ["Why plan ahead", "The checklist", "How we help"],
+    starter: "How [who] can get ready for [holiday] with [our product or service].",
+    directive:
+      "A practical article for getting ready for the holiday in the description: why plan ahead, a clear checklist, how the brand helps. Real facts only.",
+    goal: "education",
+    thumb: "list",
+  }),
+  t({
+    id: "season-greeting-video-script",
+    types: ["script"],
+    label: "Holiday greeting script",
+    tagline: "A short spoken greeting from the team",
+    beats: ["Who we are", "The greeting", "A thank-you", "Sign-off"],
+    starter: "A short [holiday] greeting from [who in our team] to our customers.",
+    directive:
+      "A 20 to 30 second spoken greeting for the holiday in the description, said by the team member named: who they are, the greeting, a real thank-you, a warm sign-off. Plain spoken words, no offer unless written.",
+    goal: "engagement",
+    thumb: "play",
+  }),
+  t({
+    id: "season-sale-video-script",
+    types: ["script"],
+    label: "Seasonal sale script",
+    tagline: "Say the sale in 20 seconds",
+    beats: ["The occasion", "The offer", "Best pick", "Where to buy"],
+    starter: "A short script for our [occasion] sale: [offer] until [date].",
+    directive: `A 20-second spoken script for the seasonal sale in the description: the occasion, the exact offer, one best pick, where to buy. ${OFFER_ONLY}`,
+    goal: "offer",
+    thumb: "play",
+  }),
+  t({
+    id: "season-local-moment",
+    types: ["social", "image"],
+    label: "A local moment",
+    tagline: "Mark a date your city or country cares about",
+    beats: ["The moment", "Our part in it", "A wish"],
+    starter: "A post for [local date or event] about [our part in it].",
+    directive:
+      "A post for a local date or event the description names, from the brand's own part in it. Respect the day's meaning; no offer unless written.",
+    goal: "engagement",
+  }),
+  t({
+    id: "season-thanksgiving",
+    types: ["social", "image"],
+    label: "Thanksgiving",
+    tagline: "Say thank you, plainly",
+    beats: ["Thank you", "Who we're grateful for", "A warm wish"],
+    starter: "A Thanksgiving thank-you from [brand] to [who we're grateful for].",
+    directive:
+      "A Thanksgiving thank-you to the brand's real customers, team or community from the description. Warm and specific, no sale on the greeting.",
+    goal: "engagement",
+  }),
+];

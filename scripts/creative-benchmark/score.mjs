@@ -95,6 +95,10 @@ const services = section(
   "Service businesses",
   judged.filter((r) => r.id.startsWith("svc-")),
 );
+// Round 10: the regional set is judged on its own too, so a change that wins
+// in English but loses in Arabic, Urdu or Korean markets can't ship.
+const regionalRows = judged.filter((r) => r.id.startsWith("rg-"));
+const regional = regionalRows.length ? section("Regional brands (every Tier 1 market)", regionalRows) : null;
 let votes = "";
 if (existsSync(path.join(dir, "votes.json"))) {
   const v = read("votes.json");
@@ -112,11 +116,12 @@ const reasons = [
   all.n < 64 ? "too few pairs" : "",
   all.worse.length ? `worse on ${all.worse.join(", ")}` : "",
   services.worse.length ? `services worse on ${services.worse.join(", ")}` : "",
+  regional?.worse.length ? `regional brands worse on ${regional.worse.join(", ")}` : "",
 ]
   .filter(Boolean)
   .join("; ");
 const gate =
-  all.pass && !services.worse.length
+  all.pass && !services.worse.length && !regional?.worse.length
     ? `PASS: ${arms[1]} may be switched on.`
     : `NOT YET: keep ${arms[1]} off${reasons ? ` (${reasons})` : ""}; it needs a 60% win with the lower bound above 50%.`;
 const report = [
@@ -126,7 +131,28 @@ const report = [
   "",
   all.text,
   services.text,
+  regional?.text ?? "",
   votes,
 ].join("\n");
 writeFileSync(path.join(dir, "report.md"), report);
+// Round 10 ship gate: every run is kept in one ledger the gate test reads
+// (src/lib/studio/creative-ship-gate.test.ts). A pack is switched on in
+// production only with a PASS row here.
+const ledgerPath = path.resolve("evals/creative/benchmark-results.json");
+const ledger = existsSync(ledgerPath) ? JSON.parse(readFileSync(ledgerPath, "utf8")) : [];
+const runId = path.basename(dir);
+const row = {
+  run: runId,
+  version: String(read("key.json").version ?? ""),
+  arms,
+  pairs: all.n,
+  pass: Boolean(all.pass && !services.worse.length && !regional?.worse.length),
+  worse: [...all.worse, ...services.worse, ...(regional?.worse ?? [])],
+  scoredAt: new Date().toISOString(),
+};
+writeFileSync(
+  ledgerPath,
+  JSON.stringify([...ledger.filter((r) => r.run !== runId), row], null, 2) + "
+",
+);
 console.log(report);

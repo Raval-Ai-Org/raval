@@ -108,8 +108,41 @@ export const LANGUAGES = [
   { id: "ja", label: "Japanese" },
   { id: "ko", label: "Korean" },
   { id: "zh", label: "Chinese (Mandarin)" },
+  // Round 10: content languages that used to fall back to English.
+  { id: "he", label: "Hebrew" },
+  { id: "fa", label: "Persian" },
+  { id: "ru", label: "Russian" },
+  { id: "vi", label: "Vietnamese" },
+  { id: "th", label: "Thai" },
+  { id: "bn", label: "Bengali" },
+  { id: "ms", label: "Malay" },
+  { id: "tl", label: "Filipino" },
 ] as const;
 export type LanguageId = (typeof LANGUAGES)[number]["id"];
+
+/** Content-language labels (brand-look/languages.ts) whose name differs from the creator list's. */
+const LANGUAGE_ALIASES: Record<string, LanguageId> = {
+  "chinese (simplified)": "zh",
+  "chinese (traditional)": "zh",
+  chinese: "zh",
+  mandarin: "zh",
+  farsi: "fa",
+};
+
+/**
+ * The creator video language for the brand's content language: the English
+ * label stored on `dna.look.writing.language` (or a code). Null when the
+ * creators don't speak it yet; the caller keeps its own default. Used on the
+ * server (a brief that names no language) and in the composer alike.
+ */
+export function ugcLanguageFor(label: string | null | undefined): LanguageId | null {
+  const clean = (label ?? "").trim().toLowerCase();
+  if (!clean) return null;
+  const hit = LANGUAGES.find(
+    (l) => l.label.toLowerCase() === clean || l.id.toLowerCase() === clean,
+  );
+  return hit?.id ?? LANGUAGE_ALIASES[clean] ?? null;
+}
 
 export const CREATOR_GENDERS = [
   { id: "any", label: "Any" },

@@ -28,6 +28,8 @@ export type StarterFacts = {
   waiting?: number;
   /** The brand's goal, as the person picked it ("Sell more"). */
   goal?: string;
+  /** Round 10: the next moment that fits the brand (moments.ts comingUp). */
+  comingUp?: { name: string; days: number };
 };
 
 /** The parts of Brand DNA the ideas are written from. */
@@ -62,7 +64,11 @@ function phrase(value: string | null | undefined): string | undefined {
   return first.length >= 2 && first.length <= MAX_FACT ? first : undefined;
 }
 
-export function starterFacts(source: StarterSource, pulse?: WorkspacePulse | null): StarterFacts {
+export function starterFacts(
+  source: StarterSource,
+  pulse?: WorkspacePulse | null,
+  comingUp?: { name: string; days: number } | null,
+): StarterFacts {
   const social = (source.socials ?? []).map((s) => s.platform ?? "");
   const platform = PLATFORMS.find(([match]) => social.some((s) => match.test(s)))?.[1];
   const campaign = pulse?.campaigns.find((c) => phrase(c.name));
@@ -78,7 +84,16 @@ export function starterFacts(source: StarterSource, pulse?: WorkspacePulse | nul
     competitor: phrase(source.competitors?.[0]?.name),
     platform: platform ?? "LinkedIn",
     hasWebsite: !!source.websiteUrl?.trim(),
+    comingUp:
+      comingUp && comingUp.name.trim() && comingUp.days >= 0
+        ? { name: comingUp.name.trim().slice(0, 60), days: Math.round(comingUp.days) }
+        : undefined,
   };
+}
+
+/** "in 12 days" / "tomorrow" / "today". */
+function inDays(days: number): string {
+  return days <= 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
 }
 
 const send = (text: string): StarterIdea => ({ text, run: "send" });
@@ -94,8 +109,18 @@ function pick(named: (StarterIdea | null)[], general: StarterIdea[], day: number
 
 /** `day` is a whole number that changes once a day (days since 1970). */
 export function buildStarters(facts: StarterFacts, day = 0): StarterGroup[] {
-  const { brand, product, audience, competitor, platform, hasWebsite, campaign, waiting, goal } =
-    facts;
+  const {
+    brand,
+    product,
+    audience,
+    competitor,
+    platform,
+    hasWebsite,
+    campaign,
+    waiting,
+    goal,
+    comingUp,
+  } = facts;
   const us = brand ?? "us";
   const we = brand ?? "we";
   const our = brand ? `${brand}'s` : "our";
@@ -108,6 +133,7 @@ export function buildStarters(facts: StarterFacts, day = 0): StarterGroup[] {
       ideas: pick(
         [
           campaign ? send(`Write ${post} for our "${campaign.name}" campaign`) : null,
+          comingUp ? prefill(`Write ${post} for ${comingUp.name}, `) : null,
           product ? send(`Write ${post} about ${product}`) : null,
           audience ? send(`Write ${post} that speaks to ${audience}`) : null,
         ],
@@ -128,6 +154,11 @@ export function buildStarters(facts: StarterFacts, day = 0): StarterGroup[] {
       ideas: pick(
         [
           waiting ? send("What is waiting for my approval right now?") : null,
+          comingUp
+            ? send(
+                `Coming up: ${comingUp.name} ${inDays(comingUp.days)}. How should ${we} mark it, and is it worth a campaign?`,
+              )
+            : null,
           campaign ? send(`How is the "${campaign.name}" campaign going, and what's next?`) : null,
           goal
             ? send(

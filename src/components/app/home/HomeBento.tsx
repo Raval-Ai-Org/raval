@@ -16,6 +16,7 @@ import { Illustration, type IlloKind } from "./illustrations";
 import { StartHereCard, type StartHereView } from "./StartHere";
 import { HomeExplore, type HomeCreate, type HomeCreateChoice } from "./HomeExplore";
 import type { BrainOverview } from "@/lib/brain/brain";
+import type { ComingUp } from "@/lib/studio/moments";
 import { rightNow } from "@/lib/home/explore";
 
 /**
@@ -166,6 +167,7 @@ export function HomeBento({
   onCommunities,
   pulse,
   onOpenWaiting,
+  comingUp,
 }: {
   /** Opens the idea deck (any format, or blog topics). */
   onSwipe?: (type?: StudioType) => void;
@@ -194,6 +196,8 @@ export function HomeBento({
    * else a chip in the Right now strip when something needs a person.
    */
   inbox?: (view: { variant: "tile" | "chip"; fallback?: ReactNode }) => ReactNode;
+  /** The next dates that fit the brand (Round 10); the section hides when empty. */
+  comingUp?: ComingUp[] | null;
 }) {
   // Confetti only when Start here finishes while you watch, never on load.
   const wasComplete = useRef(start.complete);
@@ -345,6 +349,7 @@ export function HomeBento({
           brain={brain}
           pulse={pulse}
           onCommunities={onCommunities}
+          comingUp={comingUp}
         />
       </div>
     </div>

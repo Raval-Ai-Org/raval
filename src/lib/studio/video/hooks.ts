@@ -33,14 +33,21 @@ export const VIDEO_HOOKS: readonly VideoHook[] = [
     label: "Too close to tell",
     direction:
       "Open so close on a texture or detail that nobody can tell what it is yet; the camera pulls back and the product is revealed.",
-    not: ["brand-story", "how-it-works"],
+    not: ["brand-story", "how-it-works", "unboxing"],
   },
   {
     id: "payoff-first",
     label: "Result first",
     direction:
       "Show the finished result or the best moment in the first second, then go back to how it got there. The viewer stays to see how.",
-    kinds: ["how-it-works", "product-demo", "before-after", "brand-story", "product-showcase"],
+    kinds: [
+      "how-it-works",
+      "product-demo",
+      "before-after",
+      "brand-story",
+      "product-showcase",
+      "demo-hands-closeup",
+    ],
   },
   {
     id: "motion-in",
@@ -55,7 +62,15 @@ export const VIDEO_HOOKS: readonly VideoHook[] = [
     direction:
       "First-person view: the viewer's own hands reach for the product and start using it, as if they were holding it.",
     hands: true,
-    kinds: ["product-demo", "product-showcase", "how-it-works", "broll-hook", "offer-teaser"],
+    kinds: [
+      "product-demo",
+      "product-showcase",
+      "how-it-works",
+      "broll-hook",
+      "offer-teaser",
+      "unboxing",
+      "demo-hands-closeup",
+    ],
   },
   {
     id: "contrast",
@@ -77,6 +92,22 @@ export const VIDEO_HOOKS: readonly VideoHook[] = [
     direction:
       "Open in near darkness; a sweep of light crosses the frame and reveals the product's shape and finish.",
     kinds: ["product-motion", "product-showcase", "broll-hook", "mood-broll"],
+  },
+  {
+    id: "first-tear",
+    label: "Already opening",
+    direction:
+      "Open with the box already in the hands and the first tear, pull or lift happening on frame one; the sound of it is the hook.",
+    hands: true,
+    kinds: ["unboxing"],
+  },
+  {
+    id: "macro-sound",
+    label: "Hear it first",
+    direction:
+      "Open on a macro of one tactile action already happening (a click, press, pour or peel) so close that its sound leads; pull back only after the action lands.",
+    hands: true,
+    kinds: ["demo-hands-closeup", "unboxing", "product-demo"],
   },
 ];
 

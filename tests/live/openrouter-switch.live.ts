@@ -39,7 +39,10 @@ describeLive("OpenRouter first, KIE for kept models (live)", () => {
           provider: x.provider,
           model: x.model,
           status: x.status,
-          seconds: typeof (x.latencyMs ?? x.latency_ms) === "number" ? Math.round(Number(x.latencyMs ?? x.latency_ms) / 100) / 10 : null,
+          seconds:
+            typeof (x.latencyMs ?? x.latency_ms) === "number"
+              ? Math.round(Number(x.latencyMs ?? x.latency_ms) / 100) / 10
+              : null,
           usd: x.estCostUsd ?? x.est_cost_usd,
         };
       }),
@@ -82,7 +85,7 @@ describeLive("OpenRouter first, KIE for kept models (live)", () => {
     const started = Date.now();
     const image = await generateImage({
       prompt:
-        "A warm, bright Instagram post for a neighbourhood bakery: a fresh sourdough loaf on a wooden board, morning light, the words \"Fresh at 7am\" in a clean bold headline at the top.",
+        'A warm, bright Instagram post for a neighbourhood bakery: a fresh sourdough loaf on a wooden board, morning light, the words "Fresh at 7am" in a clean bold headline at the top.',
       size: "1024x1280",
       meterRoute: "studio.image.render",
     });

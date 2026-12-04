@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalogFont, googleFontHref, isSingleWeight } from "@/lib/brand-look/fonts";
+import { catalogFont, fontSupports, googleFontHref, isSingleWeight } from "@/lib/brand-look/fonts";
 import {
   TYPE_VOICES,
   isDisplayWorthy,
@@ -8,6 +8,8 @@ import {
   typeVoiceFonts,
   typeVoiceLine,
   voicesFor,
+  pickScriptVoice,
+  scriptVoiceLine,
 } from "./type-voices";
 
 // Stored ids (meta.type_voice, campaign controls): add, never rename.
@@ -39,6 +41,21 @@ const STORED = [
   "bold-geo",
   "heritage-slab",
   "luxe-kufi",
+  "arabic-modern-kufi",
+  "arabic-naskh-elegant",
+  "arabic-display-bold",
+  "arabic-ruqaa-heritage",
+  "perso-urdu-clear",
+  "hebrew-modern",
+  "devanagari-editorial",
+  "bengali-clean",
+  "tamil-clean",
+  "thai-modern",
+  "japanese-gothic",
+  "japanese-rounded",
+  "korean-gothic",
+  "chinese-hei-simplified",
+  "chinese-hei-traditional",
 ];
 
 describe("type voices", () => {
@@ -108,5 +125,33 @@ describe("type voices", () => {
       }),
     );
     expect(picks.size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("script voices (Round 10)", () => {
+  it("draw with faces that set their script and never reach the Latin pick", () => {
+    for (const v of TYPE_VOICES.filter((x) => x.script)) {
+      expect(fontSupports(v.headline, v.script!), v.id).toBe(true);
+      expect(fontSupports(v.text, v.script!), v.id).toBe(true);
+      const line = scriptVoiceLine(v);
+      expect(line).not.toContain(v.headline);
+      expect(line.length, v.id).toBeLessThanOrEqual(240);
+    }
+    expect(voicesFor("Japanese cafe in Tokyo").some((v) => v.script)).toBe(false);
+  });
+
+  it("is picked per language, stable, Urdu on the face code draws", () => {
+    const a = pickScriptVoice({ workspaceId: "w", language: "Arabic", business: "Burger shop" });
+    expect(a?.script).toBe("arabic");
+    expect(pickScriptVoice({ workspaceId: "w", language: "Arabic", business: "Burger shop" })).toBe(
+      a,
+    );
+    expect(pickScriptVoice({ workspaceId: "w", language: "Urdu" })?.headline).toBe("Vazirmatn");
+    expect(pickScriptVoice({ workspaceId: "w", language: "English" })).toBeNull();
+    expect(pickScriptVoice({ workspaceId: "w", language: "Japanese" })?.script).toBe("japanese");
+  });
+
+  it("describes the brand's own face in words, never by name", () => {
+    expect(typeVoiceLine({ kind: "own", headline: "Anton" })).not.toContain("Anton");
   });
 });

@@ -9,13 +9,17 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Bell, Compass, Plus, Search, Spinner, Users } from "@/components/icons";
-import { ghostBtn, primaryBtn } from "@/components/app/geo/geo-ui";
+import { Bell, Compass, Plus, Search, Spinner, Target, Users } from "@/components/icons";
+import { dsGhostBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
 import {
-  SurfaceLayout,
-  SurfacePage,
-  type SurfaceNavItem,
-} from "@/components/app/surface/SurfaceLayout";
+  BrainEmpty,
+  BrainHero,
+  BrainStage,
+  BrainTabs,
+  BrainWord,
+  OrbitChip,
+} from "@/components/app/brain/BrainStage";
+import { SiteMark } from "./competitors-ui";
 import {
   useAddCompetitor,
   useCompetitorOverview,
@@ -108,17 +112,16 @@ function Panel({ workspaceId }: { workspaceId: string }) {
 
   if (overview.isLoading) {
     return (
-      <div className="flex h-full" aria-busy>
-        <div className="hidden w-[216px] shrink-0 space-y-2 border-r border-border/60 p-4 md:block">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-9 w-full rounded-full" />
-          ))}
+      <BrainStage>
+        <div aria-busy className="space-y-3">
+          <Skeleton className="h-[220px] w-full rounded-[var(--ds-radius-tile)]" />
+          <div className="grid gap-3 @3xl:grid-cols-2 @6xl:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-56 w-full rounded-[var(--ds-radius-tile)]" />
+            ))}
+          </div>
         </div>
-        <div className="grid flex-1 content-start gap-3 p-7 sm:grid-cols-2">
-          <Skeleton className="h-48 w-full rounded-[22px]" />
-          <Skeleton className="h-48 w-full rounded-[22px]" />
-        </div>
-      </div>
+      </BrainStage>
     );
   }
 
@@ -134,8 +137,8 @@ function Panel({ workspaceId }: { workspaceId: string }) {
 
   if (!data) return null;
 
-  const findButton = (full?: boolean) => (
-    <FeatureGate feature="competitors" className={full ? "w-full" : undefined}>
+  const findButton = (cta?: boolean) => (
+    <FeatureGate feature="competitors">
       <button
         type="button"
         onClick={() => {
@@ -145,154 +148,114 @@ function Panel({ workspaceId }: { workspaceId: string }) {
         }}
         disabled={discover.isPending || bootstrapping || !data.researchAvailable}
         className={cn(
-          primaryBtn,
-          "min-h-11 flex-wrap px-4 py-2 text-[13px]",
-          full && "w-full flex-col gap-1.5 px-2.5 py-2.5",
+          cta || !data.competitors.length ? cn(dsPrimaryBtn, "studio-cta") : dsGhostBtn,
+          "h-10 px-5 text-[13.5px]",
         )}
       >
-        <span className="inline-flex items-center justify-center gap-1.5">
-          {discover.isPending ? (
-            <Spinner className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Search className="h-3.5 w-3.5" />
-          )}
-          {discover.isPending ? "Looking" : "Find competitors"}
-        </span>
+        {discover.isPending ? (
+          <Spinner className="h-4 w-4 animate-spin" />
+        ) : (
+          <Search className="h-4 w-4" />
+        )}
+        {discover.isPending ? "Looking" : "Find more"}
         {!discover.isPending && <CostChip action="competitor_discovery" />}
       </button>
     </FeatureGate>
   );
 
-  const nav: SurfaceNavItem<TabId>[] = [
-    { id: "competitors", label: "Competitors", icon: Users, count: data.competitors.length },
-    {
-      id: "updates",
-      label: "Updates",
-      icon: Bell,
-      count: data.unreadUpdates,
-      highlight: true,
-    },
-    {
-      id: "discover",
-      label: "Discover",
-      icon: Compass,
-      count: data.suggestions.length,
-      highlight: true,
-    },
-  ];
+  if (selected) {
+    return (
+      <section aria-label="Competitors" className="h-full">
+        <BrainStage className="max-w-[1100px]">
+          <div key={selected.id} className="animate-in fade-in duration-300">
+            <CompetitorDetail
+              competitor={selected}
+              updates={data.updates.filter((update) => update.competitorId === selected.id)}
+              onBack={() => setOpenId(null)}
+              onRefresh={(full) => refresh.mutate({ competitorId: selected.id, full })}
+              onRemove={() => {
+                remove.mutate(selected.id);
+                setOpenId(null);
+              }}
+              refreshing={refresh.isPending}
+            />
+          </div>
+        </BrainStage>
+      </section>
+    );
+  }
+
+  const researched = data.competitors.filter((entry) => entry.profileStatus === "ready").length;
+  const researching = data.competitors.filter(
+    (entry) => entry.profileStatus === "running" || entry.profileStatus === "pending",
+  ).length;
+  const direct = data.competitors.filter((entry) => entry.relationship === "direct").length;
 
   let page: React.ReactNode;
-  if (selected) {
-    page = (
-      <SurfacePage>
-        <CompetitorDetail
-          competitor={selected}
-          updates={data.updates.filter((update) => update.competitorId === selected.id)}
-          onBack={() => setOpenId(null)}
-          onRefresh={(full) => refresh.mutate({ competitorId: selected.id, full })}
-          onRemove={() => {
-            remove.mutate(selected.id);
-            setOpenId(null);
-          }}
-          refreshing={refresh.isPending}
-        />
-      </SurfacePage>
-    );
-  } else if (tab === "competitors") {
-    page = (
-      <SurfacePage
-        title="Competitors"
-        actions={
-          data.competitors.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              {data.researchAvailable && <div className="lg:hidden">{findButton()}</div>}
-              <button
-                type="button"
-                onClick={() => setTab("discover")}
-                className={cn(ghostBtn, "h-11 px-3.5 text-[12.5px] lg:h-9")}
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add
-              </button>
-            </div>
-          )
+  if (tab === "competitors") {
+    page = data.competitors.length ? (
+      <div className="mt-5 grid gap-3 @3xl:grid-cols-2 @6xl:grid-cols-3">
+        {data.competitors.map((competitor) => (
+          <CompetitorCard
+            key={competitor.id}
+            competitor={competitor}
+            onOpen={() => setOpenId(competitor.id)}
+            onRefresh={() => refresh.mutate({ competitorId: competitor.id })}
+            refreshing={refresh.isPending && refresh.variables?.competitorId === competitor.id}
+          />
+        ))}
+        <button
+          type="button"
+          onClick={() => setTab("discover")}
+          className="flex min-h-[220px] w-full flex-col items-center justify-center gap-3 rounded-[var(--ds-radius-tile,20px)] border border-dashed border-border/80 text-muted-foreground transition-colors hover:border-primary/50 hover:bg-[var(--ds-well-bg)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--ds-well-bg)]">
+            <Plus className="h-5 w-5" />
+          </span>
+          <span className="text-[14px] font-semibold">Add a competitor</span>
+        </button>
+      </div>
+    ) : (
+      <BrainEmpty
+        brain="competitors"
+        title={bootstrapping ? "Looking for your competitors" : "No competitors yet"}
+        line={
+          bootstrapping
+            ? "Searching from your Brand DNA."
+            : "Mellox can find them from your Brand DNA, or add one by its website."
         }
       >
-        {data.competitors.length ? (
-          <>
-            <div className="mb-5 grid gap-2 sm:grid-cols-3" aria-label="Research progress">
-              <div className="rounded-2xl border border-border/50 bg-primary/[0.06] px-4 py-3">
-                <div className="text-[22px] font-semibold tracking-tight text-foreground">
-                  {data.competitors.length}
-                </div>
-                <div className="text-[11.5px] text-muted-foreground">Competitors found</div>
-              </div>
-              <div className="rounded-2xl border border-border/50 bg-card/60 px-4 py-3">
-                <div className="text-[22px] font-semibold tracking-tight text-foreground">
-                  {data.competitors.filter((entry) => entry.profileStatus === "ready").length}
-                </div>
-                <div className="text-[11.5px] text-muted-foreground">Profiles researched</div>
-              </div>
-              <div className="rounded-2xl border border-border/50 bg-card/60 px-4 py-3">
-                <div className="text-[22px] font-semibold tracking-tight text-foreground">
-                  {
-                    data.competitors.filter(
-                      (entry) =>
-                        entry.profileStatus === "running" || entry.profileStatus === "pending",
-                    ).length
-                  }
-                </div>
-                <div className="text-[11.5px] text-muted-foreground">Researching now</div>
-              </div>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {data.competitors.map((competitor) => (
-                <CompetitorCard
-                  key={competitor.id}
-                  competitor={competitor}
-                  onOpen={() => setOpenId(competitor.id)}
-                  onRefresh={() => refresh.mutate({ competitorId: competitor.id })}
-                  refreshing={
-                    refresh.isPending && refresh.variables?.competitorId === competitor.id
-                  }
-                />
-              ))}
-            </div>
-          </>
+        {bootstrapping ? (
+          <Spinner className="h-5 w-5 animate-spin text-primary-ink" />
         ) : (
-          <EmptyState
-            icon={Users}
-            title={bootstrapping ? "Researching your competitors" : "No competitors yet"}
-            description={
-              bootstrapping
-                ? "We're searching from your Brand DNA and reading public sources."
-                : "We can find them from your Brand DNA, or you can add one."
-            }
-            action={
-              bootstrapping ? (
-                <Spinner className="h-5 w-5 animate-spin text-primary-ink" />
-              ) : (
-                findButton()
-              )
-            }
-          />
+          <>
+            {data.researchAvailable && findButton(true)}
+            <button
+              type="button"
+              onClick={() => setTab("discover")}
+              className={cn(dsGhostBtn, "h-10 px-5 text-[13.5px]")}
+            >
+              <Plus className="h-4 w-4" />
+              Add by website
+            </button>
+          </>
         )}
-      </SurfacePage>
+      </BrainEmpty>
     );
   } else if (tab === "updates") {
     page = (
-      <SurfacePage title="Updates">
+      <div className="mx-auto mt-5 max-w-[920px]">
         <UpdatesFeed
           updates={data.updates}
           unread={data.unreadUpdates}
           onMarkRead={() => markRead.mutate(null)}
           hasCompetitors={data.competitors.length > 0}
         />
-      </SurfacePage>
+      </div>
     );
   } else {
     page = (
-      <SurfacePage title="Discover">
+      <div className="mt-5">
         <DiscoverTab
           suggestions={data.suggestions}
           researchAvailable={data.researchAvailable}
@@ -304,26 +267,93 @@ function Panel({ workspaceId }: { workspaceId: string }) {
           adding={add.isPending}
           busyId={setStatus.isPending ? (setStatus.variables?.competitorId ?? null) : null}
         />
-      </SurfacePage>
+      </div>
     );
   }
 
   return (
     <section aria-label="Competitors" className="h-full">
-      <SurfaceLayout
-        label="Competitors"
-        items={nav}
-        value={selected ? "competitors" : tab}
-        onChange={(id) => {
-          setOpenId(null);
-          setTab(id);
-        }}
-        railTop={data.researchAvailable ? findButton(true) : undefined}
-      >
-        <div key={`${tab}-${openId ?? ""}`} className="animate-in fade-in duration-300">
+      <BrainStage>
+        <BrainHero
+          brain="competitors"
+          busy={bootstrapping || discover.isPending || researching > 0}
+          title={
+            <>
+              Your <BrainWord brain="competitors">rivals</BrainWord>
+            </>
+          }
+          line={
+            data.competitors.length ? "What they launch, price and say." : "Who you're up against."
+          }
+          orbit={data.competitors.slice(0, 4).map((competitor) => (
+            <OrbitChip key={competitor.id}>
+              <SiteMark domain={competitor.domain} size={24} />
+              <span className="truncate">{competitor.name}</span>
+            </OrbitChip>
+          ))}
+          action={data.researchAvailable && data.competitors.length > 0 ? findButton() : undefined}
+          figures={
+            !data.competitors.length && !data.suggestions.length
+              ? undefined
+              : [
+                  {
+                    label: "Tracked",
+                    value: data.competitors.length,
+                    icon: Users,
+                    onClick: () => setTab("competitors"),
+                  },
+                  { label: "Direct", value: direct, icon: Target },
+                  {
+                    label: "New",
+                    value: data.unreadUpdates,
+                    icon: Bell,
+                    attention: data.unreadUpdates > 0,
+                    onClick: () => setTab("updates"),
+                  },
+                  {
+                    label: "To review",
+                    value: data.suggestions.length,
+                    icon: Compass,
+                    onClick: () => setTab("discover"),
+                  },
+                ]
+          }
+        >
+          {researching > 0 && (
+            <p className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+              <Spinner className="h-3.5 w-3.5 animate-spin" />
+              Reading {researching} {researching === 1 ? "website" : "websites"} · {researched} done
+            </p>
+          )}
+        </BrainHero>
+
+        <BrainTabs<TabId>
+          label="Competitors"
+          value={tab}
+          onChange={setTab}
+          items={[
+            { id: "competitors", label: "Tracked", icon: Users },
+            {
+              id: "updates",
+              label: "Updates",
+              icon: Bell,
+              count: data.unreadUpdates,
+              highlight: true,
+            },
+            {
+              id: "discover",
+              label: "Discover",
+              icon: Compass,
+              count: data.suggestions.length,
+              highlight: true,
+            },
+          ]}
+        />
+
+        <div key={tab} className="animate-in fade-in duration-300">
           {page}
         </div>
-      </SurfaceLayout>
+      </BrainStage>
     </section>
   );
 }

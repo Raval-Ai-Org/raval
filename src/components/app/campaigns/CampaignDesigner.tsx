@@ -7,7 +7,6 @@
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
   Image as ImageIcon,
@@ -18,7 +17,7 @@ import {
   Video,
   X,
 } from "@/components/icons";
-import { dsGhostBtn, dsIconBtn } from "@/components/app/surface/buttons";
+import { dsGhostBtn } from "@/components/app/surface/buttons";
 import { addDaysYmd } from "@/lib/autopilot/time";
 import {
   CAMPAIGN_GOAL_KINDS,
@@ -235,16 +234,7 @@ export function CampaignDesigner({
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Top bar */}
       <div className="flex shrink-0 items-center gap-3 px-3 pt-3 @3xl/campaigns:px-6">
-        <button
-          type="button"
-          aria-label="Back to campaigns"
-          onClick={() =>
-            handlers.go(editing ? { kind: "campaign", id: editing.id } : { kind: "home" })
-          }
-          className={dsIconBtn}
-        >
-          <ArrowLeft className="size-4" />
-        </button>
+        {/* Back is the window's own pill (one step out), never a second arrow here. */}
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary-ink">
           <Icon className="size-4" />
         </span>

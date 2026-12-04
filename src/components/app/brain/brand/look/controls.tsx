@@ -10,6 +10,7 @@ import {
   ensureGoogleFonts,
   fontStack,
   type FontCategory,
+  type FontScript,
 } from "@/lib/brand-look/fonts";
 import { dsFocus } from "@/components/app/surface/buttons";
 import { ColorPicker, type SwatchGroup } from "./ColorPicker";
@@ -318,6 +319,7 @@ export function FontPicker({
   placeholder = "Choose a font",
   disabled,
   sampleText = "The quick brown fox",
+  script,
 }: {
   value: string | undefined;
   onChange: (family: string | undefined, fileId?: string) => void;
@@ -325,6 +327,8 @@ export function FontPicker({
   placeholder?: string;
   disabled?: boolean;
   sampleText?: string;
+  /** Round 10: only faces that set this script (the script pair's pickers). */
+  script?: FontScript;
 }) {
   const [open, setOpen] = React.useState(false);
   const [q, setQ] = React.useState("");
@@ -333,9 +337,11 @@ export function FontPicker({
     const term = q.trim().toLowerCase();
     return FONT_CATALOG.filter(
       (f) =>
-        (cat === "all" || f.category === cat) && (!term || f.family.toLowerCase().includes(term)),
+        (!script || f.scripts.includes(script)) &&
+        (cat === "all" || f.category === cat) &&
+        (!term || f.family.toLowerCase().includes(term)),
     ).slice(0, 60);
-  }, [q, cat]);
+  }, [q, cat, script]);
   React.useEffect(() => {
     if (open) ensureGoogleFonts(list.map((f) => f.family));
   }, [open, list]);

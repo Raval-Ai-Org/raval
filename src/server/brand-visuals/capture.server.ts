@@ -232,6 +232,11 @@ export async function captureVisualPage(url: string, mobile = false): Promise<Ca
           }
           return out.sort((a, b) => b.width * b.height - a.width * a.height).slice(0, 24);
         })(),
+        // The face most running text is set in (Round 10 font detection).
+        bodyFont: (() => {
+          const p = main.querySelector("p");
+          return getComputedStyle(p ?? document.body).fontFamily.slice(0, 120);
+        })(),
         // Design tokens the way open-source extractors read them: CSS custom
         // properties for colour and type, the loaded font faces and the buttons.
         cssVars: (() => {
@@ -354,6 +359,7 @@ export async function captureVisualPage(url: string, mobile = false): Promise<Ca
         images: info.images,
         cssVars: info.cssVars,
         fonts: info.fonts,
+        bodyFont: info.bodyFont,
         buttons: info.buttons,
       },
       warnings,

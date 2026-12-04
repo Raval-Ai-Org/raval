@@ -9,11 +9,17 @@ import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { CaptionArt } from "@/lib/studio/CaptionArt";
 import type { CaptionColours, Cue } from "@/lib/studio/captions";
-import { canRenderText } from "@/lib/studio/carousel/design";
+import { drawPlan } from "@/lib/studio/video/text";
 import { loadFonts } from "../carousel-render.server";
 
+/**
+ * Whether the captions can be drawn faithfully: Latin-like scripts as
+ * written, Arabic, Urdu and Persian right to left in Vazirmatn; anything
+ * else (Hebrew, CJK, Devanagari, Thai…) is left out, never drawn as boxes
+ * or in the wrong order.
+ */
 export function captionsDrawable(cues: Cue[]): boolean {
-  return canRenderText(cues.flatMap((c) => c.lines.flat()).join(" "));
+  return drawPlan(cues.flatMap((c) => c.lines.flat()).join(" ")).draw;
 }
 
 /** One transparent PNG per cue, all the band's size, plus a clear one for the gaps. */
@@ -25,7 +31,13 @@ export async function renderCaptionImages(args: {
   font?: string | null;
 }): Promise<{ blank: string; images: string[] }> {
   const { width, height, fontSize } = args.box;
-  const fonts = args.font ? await loadFonts([args.font]) : [];
+  const plan = drawPlan(args.cues.flatMap((c) => c.lines.flat()).join(" "));
+  if (!plan.draw) throw new Error("[captions] this script can't be drawn faithfully");
+  const rtl = plan.rtl;
+  const fonts = rtl ? await loadFonts([plan.font]) : args.font ? await loadFonts([args.font]) : [];
+  // Without Vazirmatn, joined Arabic letters break: no captions rather than wrong ones.
+  if (plan.rtl && !fonts.some((f) => f.name === plan.font))
+    throw new Error(`[captions] ${plan.font} unavailable; Arabic-script captions left out`);
   const fontFamily = fonts[0]?.name;
   const blank = join(args.dir, "caption-blank.png");
   await sharp({
@@ -43,6 +55,7 @@ export async function renderCaptionImages(args: {
         height={height}
         fontSize={fontSize}
         fontFamily={fontFamily}
+        rtl={rtl}
       />,
       { width, height, ...(fonts.length ? { fonts } : {}) },
     );

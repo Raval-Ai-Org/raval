@@ -118,6 +118,11 @@ export type StudioContext = {
   insights: string[];
   performanceSignals: string[];
   moments: MarketingMoment[];
+  /**
+   * Round 10 (`culture` pack): how to mark the upcoming moments, one playbook
+   * line each (momentPlaybookLine). Absent when the pack is off.
+   */
+  momentNotes?: string[];
   /** Campaigns running now and the step each is on (ADR-0039). */
   campaignsNow?: { name: string; phase: string | null; purpose: string }[];
   /**
@@ -329,6 +334,13 @@ ${ctx.liveResearch.summary}`,
         .slice(0, 3)
         .map((m) => `${m.name} (${m.date})`)
         .join(", ")}`,
+    );
+  }
+  if (ctx.momentNotes?.length) {
+    lines.push(
+      `How to mark them, only if the brief fits one (never force a moment): ${ctx.momentNotes
+        .slice(0, 2)
+        .join(" | ")}`,
     );
   }
   if (ctx.performanceSignals.length)

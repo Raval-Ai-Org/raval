@@ -1,12 +1,15 @@
 "use client";
 
 import { Spinner } from "@/components/icons";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import {
   AlertTriangle,
-  BrainCircuit,
   Clock,
+  Globe2,
+  Newspaper,
+  TrendingDown,
+  TrendingUp,
   Info,
   Loader2,
   MapPin,
@@ -27,10 +30,12 @@ import {
   type MarketNotice,
 } from "@/lib/market-brain-store";
 import { cn } from "@/lib/utils";
+import { dsGhostBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
+import { BrainHero, BrainWord, OrbitChip } from "@/components/app/brain/BrainStage";
+import { SiteIcon } from "@/components/app/surface/SiteIcon";
 import {
   computeSignalMetrics,
   InsightTabs,
-  KpiStrip,
   overallDirection,
   PulseSummary,
   Reveal,
@@ -173,27 +178,55 @@ export function MarketBrainPanel({ workspaceId, brandKeywords = [] }: Props) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="@container space-y-3" data-testid="market-brain" aria-busy={running}>
-        {/* ── Header ─────────────────────────────────────────── */}
-        <header className="ds-tile ds-glow relative overflow-hidden p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-emerald-600 dark:text-emerald-400">
-                <BrainCircuit className="h-3.5 w-3.5" aria-hidden="true" /> Market Brain
-                {running && (
-                  <span className="relative ml-0.5 flex h-1.5 w-1.5" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  </span>
-                )}
-              </div>
-              <h2 className="mt-1.5 text-[17px] font-semibold leading-tight tracking-tight text-foreground @xl:text-[19px]">
-                What is changing in your market?
-              </h2>
-              <p className="mt-1 max-w-[52ch] text-[12px] leading-relaxed text-muted-foreground">
-                Mellox reads recent web coverage of your market and turns it into your next
-                marketing move.
-              </p>
-            </div>
+        {/* ── Hero (every brain's) ───────────────────────────── */}
+        <BrainHero
+          brain="market"
+          busy={running}
+          title={
+            <>
+              Your <BrainWord brain="market">market</BrainWord>
+            </>
+          }
+          orbit={[
+            ...(direction
+              ? [
+                  <OrbitChip key="direction">
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-[#FE7032]/15 text-[#FE7032]">
+                      {direction === "declining" ? (
+                        <TrendingDown className="h-3.5 w-3.5" />
+                      ) : (
+                        <TrendingUp className="h-3.5 w-3.5" />
+                      )}
+                    </span>
+                    {direction === "rising"
+                      ? "Rising"
+                      : direction === "declining"
+                        ? "Falling"
+                        : "Steady"}
+                  </OrbitChip>,
+                ]
+              : []),
+            ...[...new Set((trendData?.sources ?? []).map((source) => source.domain))]
+              .slice(0, 3)
+              .map((domain) => (
+                <OrbitChip key={domain}>
+                  <SiteIcon domain={domain} size={24} />
+                  <span className="truncate">{domain.replace(/^www\./, "")}</span>
+                </OrbitChip>
+              )),
+          ]}
+          line={
+            snap.completedAt ? (
+              <span data-testid="market-brain-freshness">
+                Updated {relativeTime(snap.completedAt, now)}
+                {snap.nextRunAt ? ` · next refresh ${relativeTime(snap.nextRunAt, now)}` : ""}
+              </span>
+            ) : (
+              "What's moving, read from the web."
+            )
+          }
+          figuresTestId="market-brain-kpis"
+          action={
             <motion.button
               type="button"
               onClick={onPrimary}
@@ -205,71 +238,49 @@ export function MarketBrainPanel({ workspaceId, brandKeywords = [] }: Props) {
                   ? "Data is fresh — refreshing reuses the stored scan at no extra cost"
                   : "Refresh market signals"
               }
-              className="group relative inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-foreground px-3.5 text-[11.5px] font-semibold text-background shadow-sm transition-[opacity,box-shadow] hover:opacity-90 hover:shadow-md disabled:cursor-wait"
-            >
-              {running && (
-                <motion.span
-                  aria-hidden="true"
-                  className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-background/25 to-transparent"
-                  animate={{ x: ["-120%", "260%"] }}
-                  transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-                />
+              className={cn(
+                hasResults ? dsGhostBtn : cn(dsPrimaryBtn, "studio-cta"),
+                "h-10 px-5 text-[13.5px] disabled:cursor-wait",
               )}
+            >
               {running ? (
-                <Loader2 className="relative h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                <RefreshCw
-                  className="relative h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180"
-                  aria-hidden="true"
-                />
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
               )}
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={buttonLabel}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18 }}
-                  className="relative"
-                >
-                  {buttonLabel}
-                </motion.span>
-              </AnimatePresence>
+              {buttonLabel}
             </motion.button>
-          </div>
-
-          {(snap.completedAt || snap.nextRunAt) && (
-            <div
-              className="mt-3 flex flex-wrap items-center gap-1.5"
-              data-testid="market-brain-freshness"
-            >
-              {snap.completedAt && (
-                <Chip>
-                  <span
-                    className={cn(
-                      "h-1.5 w-1.5 rounded-full",
-                      fresh ? "bg-emerald-500" : "bg-amber-500",
-                    )}
-                    aria-hidden="true"
-                  />
-                  Updated {relativeTime(snap.completedAt, now)}
-                  {!fresh && <span className="text-muted-foreground/80">· refresh available</span>}
-                </Chip>
-              )}
-              {snap.nextRunAt && (
-                <Chip>
-                  <Clock className="h-3 w-3" aria-hidden="true" />
-                  Auto-refresh {relativeTime(snap.nextRunAt, now)}
-                </Chip>
-              )}
-            </div>
-          )}
-        </header>
-
-        {/* ── Market lens ────────────────────────────────────── */}
-        {hasResults && !editing && displayLens && (
-          <LensBar lens={displayLens} disabled={running} onEdit={() => setEditing(true)} />
-        )}
+          }
+          figures={
+            hasResults
+              ? [
+                  {
+                    label: "Direction",
+                    value:
+                      direction === "rising"
+                        ? "Rising"
+                        : direction === "declining"
+                          ? "Falling"
+                          : direction === "stable"
+                            ? "Steady"
+                            : "–",
+                    icon: direction === "declining" ? TrendingDown : TrendingUp,
+                  },
+                  { label: "Sources", value: metrics?.sourceCount ?? "–", icon: Newspaper },
+                  { label: "Publishers", value: metrics?.domainCount ?? "–", icon: Globe2 },
+                  {
+                    label: "Latest",
+                    value: metrics?.newestDate ? relativeTime(metrics.newestDate, now) : "–",
+                    icon: Clock,
+                  },
+                ]
+              : undefined
+          }
+        >
+          {hasResults && !editing && displayLens ? (
+            <LensBar lens={displayLens} disabled={running} onEdit={() => setEditing(true)} />
+          ) : null}
+        </BrainHero>
         {(showSetup || editing) && (
           <LensEditor
             mode={showSetup && !editing ? "setup" : "edit"}
@@ -335,11 +346,6 @@ export function MarketBrainPanel({ workspaceId, brandKeywords = [] }: Props) {
                     <ResultsSkeleton key="skeleton-summary" variant="summary" />
                   ) : null}
                 </AnimatePresence>
-                {metrics && (
-                  <Reveal index={1}>
-                    <KpiStrip metrics={metrics} />
-                  </Reveal>
-                )}
                 {trendData && (
                   <Reveal index={2}>
                     <SignalsFeed trendData={trendData} />
@@ -366,14 +372,6 @@ export function MarketBrainPanel({ workspaceId, brandKeywords = [] }: Props) {
         )}
       </div>
     </MotionConfig>
-  );
-}
-
-function Chip({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/60 px-2 py-0.5 text-[10.5px] font-medium text-foreground/80 backdrop-blur">
-      {children}
-    </span>
   );
 }
 

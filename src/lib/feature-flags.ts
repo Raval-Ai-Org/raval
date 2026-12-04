@@ -556,8 +556,11 @@ export const CREATIVE_SKILL_PACKS = [
   // A new brand's first three picture posts: two takes, the better one kept (Mellox's cost).
   "besttwo",
   // The brand's own country's dates (national days, local shopping days) in
-  // the moments calendar; the country is read from the site's domain or the
-  // content language. Off: the calendar stays the global list.
+  // the moments calendar; the country is the person's Main market, else read
+  // from the site's domain, a phone, an address or the content language.
+  // Round 10: also each moment's playbook line, the market norms in
+  // lookTextFor, Autopilot's moment weeks and Surprise me's moment offer.
+  // Off: the calendar stays the global list and prompts are unchanged.
   "culture",
 ] as const;
 export type CreativeSkillPack = (typeof CREATIVE_SKILL_PACKS)[number];

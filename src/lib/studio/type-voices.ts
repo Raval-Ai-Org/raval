@@ -14,7 +14,13 @@
 //   3. else a stable pick among the voices that fit the business.
 // Ids are stored on posts (`meta.type_voice`) and in campaign controls: add,
 // never rename.
-import { catalogFont, fontKey } from "@/lib/brand-look/fonts";
+import {
+  catalogFont,
+  describeFont,
+  fontKey,
+  scriptForLanguage,
+  type FontScript,
+} from "@/lib/brand-look/fonts";
 
 export type TypeVoiceId =
   | "sturdy-grotesk"
@@ -43,7 +49,23 @@ export type TypeVoiceId =
   | "quiet-minimal"
   | "bold-geo"
   | "heritage-slab"
-  | "luxe-kufi";
+  | "luxe-kufi"
+  // Round 10: script voices (the second pair for a non-Latin content language).
+  | "arabic-modern-kufi"
+  | "arabic-naskh-elegant"
+  | "arabic-display-bold"
+  | "arabic-ruqaa-heritage"
+  | "perso-urdu-clear"
+  | "hebrew-modern"
+  | "devanagari-editorial"
+  | "bengali-clean"
+  | "tamil-clean"
+  | "thai-modern"
+  | "japanese-gothic"
+  | "japanese-rounded"
+  | "korean-gothic"
+  | "chinese-hei-simplified"
+  | "chinese-hei-traditional";
 
 export type TypeVoice = {
   id: TypeVoiceId;
@@ -60,6 +82,13 @@ export type TypeVoice = {
   text: string;
   /** The headline face ships one weight: request 400, never fake a bold. */
   singleWeight?: boolean;
+  /**
+   * Round 10: a script voice sets this script (both faces do). Script voices
+   * are never picked for the Latin voice (`voicesFor`), only as the second pair.
+   */
+  script?: FontScript;
+  /** Content languages it is for (labels); absent: any language of its script. */
+  languages?: readonly string[];
 };
 
 export const TYPE_VOICES: readonly TypeVoice[] = [
@@ -322,6 +351,164 @@ export const TYPE_VOICES: readonly TypeVoice[] = [
     headline: "Reem Kufi",
     text: "Tajawal",
   },
+  // Round 10 script voices: add, never rename.
+  {
+    id: "arabic-modern-kufi",
+    describe: "modern geometric Kufi-style Arabic, structured and bold, clean straight joins",
+    setting: "large Arabic headline, short line, generous space around the letters",
+    fits: /\b(tech|app|startup|bank|telecom|real estate|developer|retail|fashion|brand)/i,
+    wrong: /\b(heritage|calligraph|traditional)/i,
+    headline: "Cairo",
+    text: "Tajawal",
+    script: "arabic",
+    languages: ["Arabic"],
+  },
+  {
+    id: "arabic-naskh-elegant",
+    describe: "graceful Naskh-inspired Arabic display with soft calligraphic contrast",
+    setting: "medium-large headline, calm layout, fine contrast",
+    fits: /\b(luxury|perfume|oud|abaya|jewel|hotel|wedding|spa|hospitality|restaurant)/i,
+    wrong: /\b(gaming|esport|discount)/i,
+    headline: "El Messiri",
+    text: "Almarai",
+    script: "arabic",
+    languages: ["Arabic"],
+  },
+  {
+    id: "arabic-display-bold",
+    describe: "fat, heavy Arabic display lettering, loud and warm, rounded joins",
+    setting: "two or three words only, strong colour behind",
+    fits: /\b(food|burger|shawarma|sweets|dessert|cafe|offer|sale|festival|ramadan|eid)/i,
+    wrong: /\b(law|clinic|bank|funeral|luxury)/i,
+    headline: "Lalezar",
+    text: "Cairo",
+    singleWeight: true,
+    script: "arabic",
+    languages: ["Arabic"],
+  },
+  {
+    id: "arabic-ruqaa-heritage",
+    describe: "hand-lettered Ruqaa calligraphy headline with a plain modern Arabic line",
+    setting: "calligraphic words large and few, plain text small beneath",
+    fits: /\b(dates|coffee|qahwa|oud|bakhoor|heritage|traditional|souq|majlis|ramadan)/i,
+    wrong: /\b(tech|software|gaming|fintech)/i,
+    headline: "Aref Ruqaa",
+    text: "Almarai",
+    script: "arabic",
+    languages: ["Arabic"],
+  },
+  {
+    id: "perso-urdu-clear",
+    describe: "clear modern Naskh-style letters for Urdu and Persian, open and evenly weighted",
+    setting: "generous line height, right aligned, never squeezed",
+    fits: /./,
+    wrong: /^$/,
+    headline: "Vazirmatn",
+    text: "Vazirmatn",
+    script: "arabic",
+    languages: ["Urdu", "Persian"],
+  },
+  {
+    id: "hebrew-modern",
+    describe: "clean modern Hebrew sans, bold headline, even strokes",
+    setting: "right aligned, short lines, plain sans line beneath",
+    fits: /./,
+    wrong: /^$/,
+    headline: "Heebo",
+    text: "Rubik",
+    script: "hebrew",
+  },
+  {
+    id: "devanagari-editorial",
+    describe: "classic Devanagari book serif headline with an open friendly sans line",
+    setting: "headline bar aligned, line height 1.4 or more, matras never clipped",
+    fits: /\b(education|publish|culture|heritage|jewel|wedding|ayurved|temple|tea)/i,
+    wrong: /\b(gaming|esport|kids)/i,
+    headline: "Tiro Devanagari Hindi",
+    text: "Mukta",
+    singleWeight: true,
+    script: "devanagari",
+  },
+  {
+    id: "bengali-clean",
+    describe: "clean open Bengali sans, bold headline, generous line height",
+    setting: "short lines, matra line kept whole",
+    fits: /./,
+    wrong: /^$/,
+    headline: "Hind Siliguri",
+    text: "Noto Sans Bengali",
+    script: "bengali",
+  },
+  {
+    id: "tamil-clean",
+    describe: "open friendly Tamil sans, bold headline, roomy spacing",
+    setting: "short lines, never condensed",
+    fits: /./,
+    wrong: /^$/,
+    headline: "Mukta Malar",
+    text: "Noto Sans Tamil",
+    script: "tamil",
+  },
+  {
+    id: "thai-modern",
+    describe: "squarish modern loopless Thai sans, bold, contemporary",
+    setting: "headline large, tone marks given room above",
+    fits: /./,
+    wrong: /^$/,
+    headline: "Kanit",
+    text: "Prompt",
+    script: "thai",
+  },
+  {
+    id: "japanese-gothic",
+    describe: "clean Japanese gothic, even strokes, bold headline, crisp and modern",
+    setting: "short lines, looser line height, never condensed",
+    fits: /\b(tech|app|beauty|skincare|fashion|retail|b2b|clinic)/i,
+    wrong: /\b(kids|sweets)/i,
+    headline: "Noto Sans JP",
+    text: "Noto Sans JP",
+    script: "japanese",
+  },
+  {
+    id: "japanese-rounded",
+    describe: "soft rounded Japanese gothic, friendly and warm",
+    setting: "rounded headline, plenty of padding",
+    fits: /\b(cafe|sweets|bakery|kids|pet|food|lifestyle)/i,
+    wrong: /\b(law|finance|luxury)/i,
+    headline: "Zen Maru Gothic",
+    text: "M PLUS Rounded 1c",
+    script: "japanese",
+  },
+  {
+    id: "korean-gothic",
+    describe: "clean Korean gothic, even strokes, bold headline, modern",
+    setting: "short lines, slightly looser tracking",
+    fits: /./,
+    wrong: /^$/,
+    headline: "Noto Sans KR",
+    text: "Noto Sans KR",
+    script: "korean",
+  },
+  {
+    id: "chinese-hei-simplified",
+    describe: "clean Chinese hei sans, even strokes, bold headline",
+    setting: "short lines, looser line height, never condensed",
+    fits: /./,
+    wrong: /^$/,
+    headline: "Noto Sans SC",
+    text: "Noto Sans SC",
+    script: "chinese-simplified",
+  },
+  {
+    id: "chinese-hei-traditional",
+    describe: "clean Chinese hei sans, even strokes, bold headline",
+    setting: "short lines, looser line height, never condensed",
+    fits: /./,
+    wrong: /^$/,
+    headline: "Noto Sans TC",
+    text: "Noto Sans TC",
+    script: "chinese-traditional",
+  },
 ];
 
 const BY_ID = new Map(TYPE_VOICES.map((v) => [v.id, v]));
@@ -375,7 +562,8 @@ function hash(text: string): number {
 /** Voices that fit this business, best first (string work on its industry and text). */
 export function voicesFor(business: string): TypeVoice[] {
   const text = business.slice(0, 2000);
-  const fitting = TYPE_VOICES.filter((v) => v.fits.test(text) && !v.wrong.test(text));
+  const latin = TYPE_VOICES.filter((v) => !v.script);
+  const fitting = latin.filter((v) => v.fits.test(text) && !v.wrong.test(text));
   if (fitting.length) return fitting;
   return GENERAL.map((id) => BY_ID.get(id)!).filter((v) => !v.wrong.test(text));
 }
@@ -428,8 +616,10 @@ export function pickTypeVoice(args: {
  * characters. Taste, not orders; never a font name for a voice.
  */
 export function typeVoiceLine(choice: TypeChoice): string {
+  // Round 10: the brand's own face is described in words, never named (image
+  // models draw named fonts badly). Only read with the type pack on.
   if (choice.kind === "own")
-    return `Type voice: the brand's own headline face (${choice.headline.slice(0, 40)}) in every post; describe its character, set big, one weight.`;
+    return `Type voice: the brand's own headline face in every post, ${describeFont(choice.headline)}; set big, one weight.`;
   return `Type voice: ${choice.voice.describe}; ${choice.voice.setting}.`;
 }
 
@@ -445,4 +635,79 @@ export function typeVoiceFonts(choice: TypeChoice): { heading: string; body: str
 /** The stored id of a choice (`meta.type_voice`); null for the brand's own. */
 export function typeVoiceId(choice: TypeChoice): TypeVoiceId | null {
   return choice.kind === "voice" ? choice.voice.id : null;
+}
+
+/* ── Round 10: a second pair for the content language's script ──────────── */
+
+/** Script voices for this script and language, best fitting first. */
+export function scriptVoicesFor(
+  script: FontScript,
+  language: string | null | undefined,
+  business = "",
+): TypeVoice[] {
+  const lang = (language ?? "").trim();
+  const forScript = TYPE_VOICES.filter(
+    (v) => v.script === script && (!v.languages || v.languages.includes(lang)),
+  );
+  const text = business.slice(0, 2000);
+  const fitting = forScript.filter((v) => v.fits.test(text) && !v.wrong.test(text));
+  return fitting.length ? fitting : forScript;
+}
+
+/**
+ * The brand's script voice, decided once per brand like the Latin one: a
+ * stored id for this script wins, else a stable pick among the fitting
+ * voices. Null for a language the Latin pair already sets.
+ */
+export function pickScriptVoice(args: {
+  workspaceId: string;
+  language: string | null | undefined;
+  business?: string;
+  stored?: string | null;
+}): TypeVoice | null {
+  const script = scriptForLanguage(args.language);
+  if (script === "latin" || script === "cyrillic" || script === "greek") return null;
+  const stored = typeVoiceById(args.stored);
+  if (stored?.script === script) return stored;
+  const list = scriptVoicesFor(script, args.language, args.business).slice(0, 3);
+  if (!list.length) return null;
+  return list[hash(`${args.workspaceId}:type:${script}`) % list.length];
+}
+
+/** How to set two scripts together in one piece (bilingual posts). */
+const BILINGUAL: Partial<Record<FontScript, string>> = {
+  arabic:
+    "With Latin too: Arabic leads, about 15% larger to match the Latin x-height, same weight, right aligned or mirrored.",
+  hebrew: "With Latin too: Hebrew leads, right aligned, Latin beneath at the same weight.",
+  devanagari:
+    "With Latin too: Devanagari 10-20% larger to match the Latin x-height, headline bars aligned, line height 1.4+.",
+  bengali: "With Latin too: Bengali slightly larger to match the Latin x-height, line height 1.4+.",
+  tamil: "With Latin too: Tamil slightly larger, line height 1.4+, never condensed.",
+  thai: "With Latin too: Thai slightly larger than the Latin, room above for tone marks.",
+  japanese:
+    "With Latin too: CJK slightly under the Latin cap height, looser lines, a plain geometric Latin.",
+  korean:
+    "With Latin too: Hangul slightly under the Latin cap height, looser lines, a plain geometric Latin.",
+  "chinese-simplified":
+    "With Latin too: Chinese slightly under the Latin cap height, looser lines, a plain geometric Latin.",
+  "chinese-traditional":
+    "With Latin too: Chinese slightly under the Latin cap height, looser lines, a plain geometric Latin.",
+};
+
+/** The pairing rule for Latin plus this script, or null. */
+export function bilingualRule(script: FontScript): string | null {
+  return BILINGUAL[script] ?? null;
+}
+
+/**
+ * One short line for the director about the script pair (words only, no font
+ * names): how the script is set, plus the pairing rule for bilingual pieces.
+ * A brand's own script face (`ownFamily`) is described in words instead.
+ */
+export function scriptVoiceLine(voice: TypeVoice, ownFamily?: string | null): string {
+  const rule = voice.script ? bilingualRule(voice.script) : null;
+  const how = ownFamily?.trim()
+    ? `the brand's own face, ${describeFont(ownFamily)}`
+    : voice.describe;
+  return `Script type: ${how}.${rule ? ` ${rule}` : ""}`;
 }

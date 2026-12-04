@@ -11,6 +11,7 @@
 import { z } from "zod";
 import { videoKind, type PeopleRule, type VideoKindId } from "./kinds";
 import type { ClipPlan } from "./lengths";
+import { normalText, unknownNumbersIn, wholeWord, wordUnits } from "./text";
 
 /** The people line every prompt carries, from the decided rule. */
 export function peopleDirection(people: PeopleRule): string {
@@ -139,26 +140,39 @@ export type StoryboardCheckContext = {
   people?: PeopleRule;
 };
 
-const words = (value: string) => value.split(/\s+/).filter(Boolean).length;
-const normal = (value: string) =>
-  value
-    .toLowerCase()
-    .replace(/[^a-z0-9 ]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+/** Spoken or read words in any script (CJK and Thai counted by characters, text.ts). */
+const words = (value: string) => wordUnits(value);
+/** Comparable text in any script: letters of every alphabet, digits as 0-9 (text.ts). */
+const normal = normalText;
 
-/** Numbers in a line that the brand never gave. */
+/** Numbers in a line that the brand never gave (٠-٩ and ۰-۹ read as 0-9). */
 function unknownNumbers(line: string, known: string): string[] {
-  const facts = normal(known);
-  return (line.match(/\d+(?:[.,]\d+)?/g) ?? []).filter((n) => !facts.includes(n));
+  return unknownNumbersIn(line, known);
 }
 
 /**
  * Claims a video must never make unless the brand said so: the kind a viewer
- * would take as fact and a regulator would ask about.
+ * would take as fact and a regulator would ask about. English first, then
+ * the same claims in Spanish, French, Portuguese, Arabic and Urdu. Whole
+ * words in any script (a letter of any alphabet ends a word, not only a-z).
  */
-const CLAIMS =
-  /(#\s?1\b|\bnumber one\b|\bno\.? ?1\b|\baward[- ]winning\b|\bclinically\b|\bproven\b|\bguarantee\w*|\bcertified\b|\borganic\b|\bvegan\b|\bcruelty[- ]free\b|\bsugar[- ]free\b|\bgluten[- ]free\b|\bdermatologist\w*|\bpatented\b|\bfree shipping\b|\bbest[- ]selling\b|\bbestsell\w*)/gi;
+const CLAIMS = new RegExp(
+  [
+    "#\\s?1(?![\\p{N}])",
+    wholeWord(
+      [
+        "number one|no\\.? ?1|award[- ]winning|clinically|proven|guarantee\\p{L}*|certified|organic|vegan|cruelty[- ]free|sugar[- ]free|gluten[- ]free|dermatologist\\p{L}*|patented|free shipping|best[- ]selling|bestsell\\p{L}*",
+        // Spanish and Portuguese.
+        "n[uú]mero uno|garantizad[oa]s?|garantid[oa]s?|certificad[oa]s?|org[aá]nic[oa]s?|org[aâ]nic[oa]s?|cl[ií]nicamente|comprobad[oa]|comprovad[oa]|patentad[oa]|env[ií]o gratis|frete gr[aá]tis|m[aá]s vendid[oa]|mais vendid[oa]|sin az[uú]car|sem a[cç][uú]car|sin gluten|sem gl[uú]ten",
+        // French.
+        "num[ée]ro un|garanti[es]*|certifi[ée]e?s?|biologique|cliniquement|prouv[ée]e?s?|brevet[ée]e?|livraison gratuite|sans sucre|sans gluten|meilleure? vente",
+      ].join("|"),
+    ).source,
+    // Arabic and Urdu: prefixes join the word, so matched inside the text.
+    "رقم (?:1|١)(?![\\p{N}])|الأول عالميا|مضمون|مضمونة|معتمد|معتمدة|عضوي|عضوية|مثبت علميا|مجرب سريريا|حائز على جائزة|توصيل مجاني|شحن مجاني|خالي من السكر|خالي من الغلوتين|الأكثر مبيعا|نمبر ون|گارنٹی|تصدیق شدہ|نامیاتی|مفت ڈیلیوری|سب سے زیادہ بکنے",
+  ].join("|"),
+  "giu",
+);
 
 /** Claims in a line that the brand never made. */
 export function unknownClaims(line: string, known: string): string[] {
@@ -277,7 +291,10 @@ export function storyboardIssues(sb: VideoStoryboard, ctx: StoryboardCheckContex
   const all = normal(JSON.stringify(sb));
   for (const name of ctx.competitors ?? []) {
     const n = normal(name);
-    if (n.length >= 3 && new RegExp(`\\b${n.replace(/ /g, "\\s")}\\b`).test(all))
+    if (
+      n.length >= 3 &&
+      wholeWord(n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s"), "u").test(all)
+    )
       issues.push(`Never name ${name}.`);
   }
   return [...new Set(issues)];
@@ -315,6 +332,8 @@ export type ClipPromptOptions = {
   keepLogo?: boolean;
   /** A product photo is among the images. */
   productPhoto?: boolean;
+  /** Clip 1 opens on the catalogue product's own photo (not a post). */
+  opensOnProduct?: boolean;
   audio: boolean;
   /** Who may be on screen (`peoplePolicy`); absent: the kind's own rule. */
   people?: PeopleRule;
@@ -374,11 +393,13 @@ export function clipPrompt(sb: VideoStoryboard, index: number, opts: ClipPromptO
     index > 0 && opts.chained
       ? "FIRST FRAME: the first image is the last frame of the clip before this one. Start on exactly that frame and carry straight on: the same people, product, place, light and camera position. Do not restart, re-introduce or repeat anything."
       : "",
-    index === 0 && opts.fromPicture
-      ? opts.keepLogo
-        ? "SOURCE PICTURE: the first image is the brand's approved post, already at this video's shape. Open on exactly this picture as the first frame: the same composition, product, colours, people and any words or logo in it. Bring it to life; do not redesign it. Words and logos stay perfectly still."
-        : "SOURCE PICTURE: the first image is the brand's approved post, already at this video's shape. Open on exactly this picture as the first frame: the same composition, product, colours, people and any words in it. Bring it to life; do not redesign it. Words and the product's label stay perfectly still. It fills the whole frame: never add bars, borders, a corner logo badge or a watermark."
-      : "",
+    index === 0 && opts.fromPicture && opts.opensOnProduct
+      ? "SOURCE PICTURE: the first image is the product's own photo, already at this video's shape. Open on exactly this picture as the first frame: the same product, shape, colours and printed label, untouched. Bring it to life from there; never redraw, re-letter or restyle the product. It fills the whole frame: no bars, borders or a picture inside a picture."
+      : index === 0 && opts.fromPicture
+        ? opts.keepLogo
+          ? "SOURCE PICTURE: the first image is the brand's approved post, already at this video's shape. Open on exactly this picture as the first frame: the same composition, product, colours, people and any words or logo in it. Bring it to life; do not redesign it. Words and logos stay perfectly still."
+          : "SOURCE PICTURE: the first image is the brand's approved post, already at this video's shape. Open on exactly this picture as the first frame: the same composition, product, colours, people and any words in it. Bring it to life; do not redesign it. Words and the product's label stay perfectly still. It fills the whole frame: never add bars, borders, a corner logo badge or a watermark."
+        : "",
     `THE STORY: ${sb.logline}`,
     bible.length
       ? `KEEP IDENTICAL IN EVERY SHOT (the same in every clip of this video):\n${bible.join("\n")}`

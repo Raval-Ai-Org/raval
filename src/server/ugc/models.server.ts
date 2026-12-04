@@ -95,6 +95,28 @@ export function videoMaxUsdPerJob(): number {
   return envNumber("VIDEO_MAX_USD_PER_JOB") ?? 5;
 }
 
+/**
+ * Whether a Studio video render stays under `VIDEO_MAX_USD_PER_JOB`, checked
+ * again right before the provider is called (the quote checks it before any
+ * price is shown; this catches a job whose length, model or price changed
+ * after the quote). Returns the estimate, or null when it is over the cap.
+ * A resolution with no price is not refused here (the provider decides).
+ */
+export function withinVideoCap(
+  model: UgcModel,
+  resolution: UgcResolution,
+  durationSec: number,
+  imageCount = 0,
+): { usd: number } | null {
+  let usd: number;
+  try {
+    usd = estimateRender(model, resolution, durationSec, imageCount).usd;
+  } catch {
+    return { usd: 0 };
+  }
+  return usd > videoMaxUsdPerJob() ? null : { usd };
+}
+
 export function maxConcurrentRenders(): number {
   return Math.max(1, Math.round(envNumber("UGC_MAX_CONCURRENT_RENDERS") ?? 3));
 }

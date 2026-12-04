@@ -6,7 +6,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft,
   Calendar,
   Check,
   Copy,
@@ -88,19 +87,8 @@ function Detail({
   return (
     <div className="mx-auto w-full max-w-[1120px] px-4 pb-16 @3xl/campaigns:px-8">
       {/* Header */}
-      <div className="relative pb-6 pt-5">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-20 right-0 h-48 w-1/2 rounded-full bg-primary/10 blur-3xl"
-        />
-        <button
-          type="button"
-          onClick={() => handlers.go({ kind: "home" })}
-          className="relative mb-4 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" />
-          Campaigns
-        </button>
+      {/* The window's Back pill returns to the list; no second back link here. */}
+      <div className="relative pb-6 pt-3">
         <div className="relative flex flex-wrap items-start gap-4">
           <CampaignArt title={c.name} type={c.type} size="tile" className="size-12" />
           <div className="min-w-0 flex-1">

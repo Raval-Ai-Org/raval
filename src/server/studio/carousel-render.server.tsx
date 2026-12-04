@@ -3,14 +3,13 @@
 // (next/og: satori + resvg), then encodes JPEG, which every social network
 // accepts. No model call and no provider: rendering costs nothing.
 //
-// Fonts come from Google Fonts for catalogue families only (a fixed host; the
-// family is matched against FONT_CATALOG first), cached for the life of the
-// process. If they can't be fetched the renderer's built-in face is used, so a
-// slide is never lost to a font.
+// Fonts come from src/server/fonts/font-data.server.ts: the brand's uploaded
+// file when its font is an upload, else catalogue families from the bundled
+// copy, the disk cache or Google Fonts once. If none loads the renderer's
+// built-in face is used, so a slide is never lost to a font.
 import "server-only";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
-import { catalogFont, isSingleWeight } from "@/lib/brand-look/fonts";
 import { SlideArt } from "@/lib/studio/carousel/SlideArt";
 import {
   canRenderText,
@@ -23,80 +22,15 @@ import {
 } from "@/lib/studio/carousel/design";
 import { SCREEN_ASPECT, type PhotoFrame } from "@/lib/studio/carousel/photos";
 import type { CarouselSlide } from "@/lib/studio/jobs";
-import { safeFetch } from "@/server/safe-fetch";
+import { loadFontFaces, type FontFace } from "@/server/fonts/font-data.server";
 import { PHOTO_PIXEL_LIMIT } from "@/server/assets/image-limits";
 
-type FontFace = { name: string; data: ArrayBuffer; weight: 400 | 700; style: "normal" };
-
-// An old Safari gets plain TrueType files; satori can't read woff2.
-const TTF_UA =
-  "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1";
-const FONT_MAX_BYTES = 3 * 1024 * 1024;
-const fontCache = new Map<string, Promise<FontFace[]>>();
-
-async function fetchFamily(family: string): Promise<FontFace[]> {
-  const known = catalogFont(family);
-  if (!known) return [];
-  const single =
-    known.category === "display" ||
-    known.category === "handwriting" ||
-    isSingleWeight(known.family);
-  const name = known.family.replace(/ /g, "+");
-  const css = await safeFetch(
-    `https://fonts.googleapis.com/css2?family=${name}${single ? "" : ":wght@400;700"}`,
-    { headers: { "User-Agent": TTF_UA }, timeoutMs: 8_000, maxBytes: 200_000 },
-  );
-  if (!css.ok) return [];
-  const faces: FontFace[] = [];
-  const blocks = css.text().match(/@font-face\s*{[^}]*}/g) ?? [];
-  for (const block of blocks) {
-    const url = block.match(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+\.(?:ttf|otf))\)/)?.[1];
-    if (!url) continue;
-    const weight = Number(block.match(/font-weight:\s*(\d+)/)?.[1] ?? 400) >= 600 ? 700 : 400;
-    if (faces.some((f) => f.weight === weight)) continue;
-    const file = await safeFetch(url, {
-      timeoutMs: 10_000,
-      maxBytes: FONT_MAX_BYTES,
-      onOverflow: "error",
-    });
-    if (!file.ok || !file.bytes.byteLength) continue;
-    const data = file.bytes.buffer.slice(
-      file.bytes.byteOffset,
-      file.bytes.byteOffset + file.bytes.byteLength,
-    ) as ArrayBuffer;
-    faces.push({ name: known.family, data, weight, style: "normal" });
-  }
-  // A one-weight face is also the answer when bold is asked for.
-  if (faces.length === 1) {
-    faces.push({ ...faces[0], weight: faces[0].weight === 400 ? 700 : 400 });
-  }
-  return faces;
-}
-
-function loadFamily(family: string): Promise<FontFace[]> {
-  const key = family.toLowerCase();
-  let hit = fontCache.get(key);
-  if (!hit) {
-    hit = fetchFamily(family).catch((error) => {
-      console.warn(
-        "[carousel] font unavailable",
-        family,
-        error instanceof Error ? error.message : error,
-      );
-      return [];
-    });
-    fontCache.set(key, hit);
-    // A failed load is retried on the next carousel, not remembered forever.
-    void hit.then((faces) => {
-      if (!faces.length) fontCache.delete(key);
-    });
-  }
-  return hit;
-}
-
-/** The faces for these catalogue families (cached; empty when unavailable). */
-export async function loadFonts(families: string[]): Promise<FontFace[]> {
-  return (await Promise.all([...new Set(families)].map(loadFamily))).flat();
+/** The faces for these families (font-data.server: upload, cache, then Google once). */
+export async function loadFonts(
+  families: string[],
+  opts: { workspaceId?: string | null } = {},
+): Promise<FontFace[]> {
+  return loadFontFaces(families, opts);
 }
 
 export type CarouselRenderInput = {
@@ -112,6 +46,8 @@ export type CarouselRenderInput = {
   photos?: ({ bytes: Buffer; frame: PhotoFrame } | null)[] | null;
   /** The story structure; a running joke has its own layout. */
   structure?: string | null;
+  /** The verified workspace: its uploaded font is drawn when the theme uses it. */
+  workspaceId?: string | null;
 };
 
 /**
@@ -159,7 +95,9 @@ export async function renderCarouselSlides(input: CarouselRenderInput): Promise<
   // Arabic-script slides use the one font that draws joined letters correctly.
   const rtl = input.slides.some((s) => isRtlText(`${s.heading} ${s.body} ${s.kicker ?? ""}`));
   const theme = rtl ? { ...input.theme, headingFont: RTL_FONT, bodyFont: RTL_FONT } : input.theme;
-  const fonts = await loadFonts([theme.headingFont, theme.bodyFont]);
+  const fonts = await loadFonts([theme.headingFont, theme.bodyFont], {
+    workspaceId: input.workspaceId,
+  });
   // Without its font, next/og reaches for a fallback that breaks joined
   // letters (or crashes); the caller then keeps the old carousel instead.
   if (rtl && !fonts.some((f) => f.name === RTL_FONT)) {

@@ -74,6 +74,7 @@ import { HomeInbox } from "./engage/home/HomeInbox";
 import { shouldAskClarify } from "@/lib/chat/clarify-gate";
 import { useStartHere } from "./home/use-start-here";
 import { useOpenCreate } from "@/components/studio/use-open-create";
+import { useComingUp } from "@/components/studio/ComingUpChip";
 import { IdeaSwipeDeck } from "@/components/studio/IdeaSwipeDeck";
 import type { StudioType } from "@/lib/studio/formats";
 import { AssistantMessage, ErrorMessage, NoticeMessage, UserMessage } from "./chat/ChatMessages";
@@ -323,6 +324,8 @@ export function ChatPanel({
   const preserveMessagesOnRouteRef = useRef(false);
   const skipNextHistoryLoadRef = useRef(false);
   const { dna } = useBrandDna(workspaceId);
+  // Home's "Coming up": the next dates that fit the brand (free, pure dates).
+  const comingUp = useComingUp(workspaceId, 3);
   // Used by an APPROVED "save to memory" suggestion from a chat reply (the
   // path without chat tools). It lands in the brand's memory (ADR-0033).
   const saveMemoryNote = async (title: string, body: string) => {
@@ -1712,6 +1715,7 @@ export function ChatPanel({
                 onCommunities={() => navigate({ to: communitiesPath(workspaceId) })}
                 autopilot={<HomeAutopilot workspaceId={workspaceId} campaigns={pulse?.campaigns} />}
                 inbox={(v) => <HomeInbox workspaceId={workspaceId} {...v} />}
+                comingUp={comingUp}
               />
             </div>
           ) : empty ? (

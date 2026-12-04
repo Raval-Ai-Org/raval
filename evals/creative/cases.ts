@@ -11,7 +11,10 @@ export type BenchBrand = {
   industry: string;
   audience: string;
   website: string;
-  language: "English" | "Urdu" | "Roman Urdu";
+  /** The writing language (Round 10 regional cases add more than these). */
+  language: "English" | "Urdu" | "Roman Urdu" | (string & {});
+  /** ISO country of the brand's main market (Round 10 regional cases). */
+  country?: string;
   /** Brand DNA as the generators see it (serializeBrandContext-like). */
   dna: string;
   products: string[];

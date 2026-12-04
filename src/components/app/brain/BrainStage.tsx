@@ -10,17 +10,12 @@
 import type { ComponentType, ReactNode } from "react";
 import { motion } from "framer-motion";
 import { BRAIN_META, type BrainId } from "@/lib/brain/brain";
+import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { cn } from "@/lib/utils";
 import { BrainMark } from "./BrainMark";
 
 /** Full-canvas scroll area with the same padding as Brand. */
-export function BrainStage({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function BrainStage({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin [scrollbar-gutter:stable]">
       <div
@@ -44,14 +39,22 @@ export type BrainFigure = {
   onClick?: () => void;
 };
 
-/** A brain's hero: mark, title, one line, one action, then the figures. */
+/**
+ * A brain's hero, Holo style: a coloured card with a small badge, one big
+ * title (`BrainWord` paints the brain's word in its gradient), at most one
+ * short line, big bare numbers, the action, and the brain's art on the right:
+ * its mark on a floating tile with rings and the brain's own things orbiting
+ * (group faces, competitor icons, keywords).
+ */
 export function BrainHero({
   brain,
   title,
   line,
   action,
   figures,
+  orbit,
   busy = false,
+  figuresTestId,
   children,
 }: {
   brain: BrainId;
@@ -59,99 +62,186 @@ export function BrainHero({
   line?: ReactNode;
   action?: ReactNode;
   figures?: BrainFigure[];
-  /** Work is running here: the mark pulses. */
+  /** Up to four small things that float around the art (faces, icons, words). */
+  orbit?: ReactNode[];
+  /** Work is running here: the mark pulses and the rings turn. */
   busy?: boolean;
+  /** A test hook on the row of figures. */
+  figuresTestId?: string;
   children?: ReactNode;
 }) {
   const color = BRAIN_META[brain].color;
   return (
     <section
       aria-label={BRAIN_META[brain].label}
-      className="ds-card relative isolate overflow-hidden p-4 sm:p-6"
+      className="ds-card @container/hero relative isolate overflow-hidden"
     >
+      {/* The wash: the brain's colour, brightest behind the art. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute -right-[10%] -top-[40%] -z-10 h-[180%] w-[70%]"
+        className="pointer-events-none absolute inset-0 -z-10"
         style={{
-          background: `radial-gradient(45% 40% at 70% 35%, color-mix(in srgb, ${color} 16%, transparent), transparent 70%), radial-gradient(40% 35% at 95% 70%, color-mix(in srgb, ${color} 10%, transparent), transparent 70%)`,
+          background: `radial-gradient(60% 90% at 88% 40%, color-mix(in srgb, ${color} 22%, transparent), transparent 70%), radial-gradient(40% 60% at 70% 110%, color-mix(in srgb, ${color} 12%, transparent), transparent 70%), linear-gradient(180deg, transparent, color-mix(in srgb, ${color} 4%, transparent))`,
         }}
       />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <span
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl ring-1 sm:h-16 sm:w-16"
-          style={{
-            background: `color-mix(in srgb, ${color} 12%, transparent)`,
-            ["--tw-ring-color" as string]: `color-mix(in srgb, ${color} 26%, transparent)`,
-          }}
-        >
-          <BrainMark brain={brain} size={34} active={busy} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[22px] font-bold leading-tight tracking-[-0.025em] sm:text-[26px]">
+      <div className="grid items-center gap-4 p-5 sm:p-7 @2xl/hero:grid-cols-[minmax(0,1fr)_280px] @4xl/hero:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ds-card-bg)]/80 py-1 pl-1.5 pr-3 text-[12px] font-semibold shadow-sm ring-1 ring-[var(--ds-card-border)] backdrop-blur">
+            <BrainMark brain={brain} size={16} active={busy} />
+            {BRAIN_META[brain].label} brain
+          </span>
+          <h2 className="mt-3 text-[30px] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[38px]">
             {title}
           </h2>
-          {line && (
-            <p className="mt-1 line-clamp-2 text-[13.5px] text-muted-foreground">{line}</p>
-          )}
-        </div>
-        {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
-      </div>
+          {line && <p className="mt-2 line-clamp-1 text-[14px] text-muted-foreground">{line}</p>}
 
-      {figures && figures.length > 0 && (
-        <div
-          className={cn(
-            "mt-5 grid grid-cols-2 gap-2.5",
-            figures.length >= 4 ? "@3xl:grid-cols-4" : "@3xl:grid-cols-3",
+          {figures && figures.length > 0 && (
+            <div
+              data-testid={figuresTestId}
+              className="mt-6 flex flex-wrap items-stretch gap-x-2 gap-y-3"
+            >
+              {figures.map((figure, i) => (
+                <Figure key={figure.label} figure={figure} index={i} first={i === 0} />
+              ))}
+            </div>
           )}
-        >
-          {figures.map((figure, i) => (
-            <Figure key={figure.label} figure={figure} color={color} index={i} />
-          ))}
+          {action && <div className="mt-6 flex flex-wrap items-center gap-2">{action}</div>}
         </div>
-      )}
-      {children && <div className="mt-4">{children}</div>}
+
+        <BrainArt brain={brain} orbit={orbit} busy={busy} />
+      </div>
+      {children && <div className="px-5 pb-5 sm:px-7 sm:pb-7">{children}</div>}
     </section>
   );
 }
 
-function Figure({ figure, color, index }: { figure: BrainFigure; color: string; index: number }) {
-  const Icon = figure.icon;
+/** The brain's own word in its gradient, for the hero title. */
+export function BrainWord({ brain, children }: { brain: BrainId; children: ReactNode }) {
+  const color = BRAIN_META[brain].color;
+  return (
+    <span
+      className="bg-clip-text text-transparent"
+      style={{
+        backgroundImage: `linear-gradient(100deg, ${color}, color-mix(in srgb, ${color} 55%, #22d3a6))`,
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
+const ORBIT_SPOTS = [
+  "left-[4%] top-[14%]",
+  "right-[2%] top-[8%]",
+  "right-[6%] bottom-[10%]",
+  "left-[8%] bottom-[6%]",
+];
+
+function BrainArt({
+  brain,
+  orbit = [],
+  busy,
+}: {
+  brain: BrainId;
+  orbit?: ReactNode[];
+  busy: boolean;
+}) {
+  const reduce = useReducedMotionSafe();
+  const color = BRAIN_META[brain].color;
+  const ring = (pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+  return (
+    <div
+      aria-hidden
+      className="relative mx-auto hidden h-[220px] w-full max-w-[340px] @2xl/hero:block"
+    >
+      {/* Rings */}
+      {[200, 150, 104].map((size, i) => (
+        <span
+          key={size}
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border"
+          style={{
+            width: size,
+            height: size,
+            borderColor: ring(i === 0 ? 14 : i === 1 ? 22 : 30),
+            background: i === 2 ? ring(10) : undefined,
+          }}
+        />
+      ))}
+      <motion.span
+        className="absolute left-1/2 top-1/2 h-[200px] w-[200px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{
+          background: `conic-gradient(from 0deg, transparent 0 70%, ${ring(60)}, transparent 90%)`,
+          WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0)",
+          mask: "radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0)",
+        }}
+        animate={reduce ? undefined : { rotate: 360 }}
+        transition={{ duration: busy ? 3 : 14, repeat: Infinity, ease: "linear" }}
+      />
+      {/* The mark on its floating tile */}
+      <motion.span
+        className="absolute left-1/2 top-1/2 grid h-[84px] w-[84px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[26px] bg-[var(--ds-card-bg)]"
+        style={{
+          boxShadow: `0 18px 40px -14px ${ring(55)}, 0 2px 6px hsl(160 20% 10% / 0.06)`,
+        }}
+        animate={reduce ? undefined : { y: [0, -6, 0] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <BrainMark brain={brain} size={46} active={busy} />
+      </motion.span>
+      {/* The brain's own things, floating */}
+      {orbit.slice(0, 4).map((item, i) => (
+        <motion.span
+          key={i}
+          className={cn("absolute", ORBIT_SPOTS[i])}
+          initial={{ opacity: 0, scale: 0.7 }}
+          animate={
+            reduce ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1, y: [0, i % 2 ? 5 : -5, 0] }
+          }
+          transition={{
+            opacity: { duration: 0.4, delay: 0.15 + i * 0.08 },
+            scale: { duration: 0.4, delay: 0.15 + i * 0.08 },
+            y: { duration: 3.6 + i * 0.5, repeat: Infinity, ease: "easeInOut" },
+          }}
+        >
+          {item}
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+
+/** A floating pill for the art: an icon or face, and a word or two. */
+export function OrbitChip({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex max-w-[150px] items-center gap-1.5 rounded-full bg-[var(--ds-card-bg)] py-1 pl-1 pr-3 text-[12px] font-semibold shadow-[0_8px_22px_-10px_hsl(160_30%_12%/0.35)] ring-1 ring-[var(--ds-card-border)]">
+      {children}
+    </span>
+  );
+}
+
+function Figure({ figure, index, first }: { figure: BrainFigure; index: number; first: boolean }) {
   const body = (
     <>
-      <span className="flex items-center gap-2">
-        {Icon && (
-          <span
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full"
-            style={{
-              background: `color-mix(in srgb, ${color} 13%, transparent)`,
-              color,
-            }}
-          >
-            <Icon className="h-4 w-4" strokeWidth={2.2} />
-          </span>
-        )}
-        <span className="min-w-0 truncate text-[12.5px] font-medium text-muted-foreground">
-          {figure.label}
-        </span>
-      </span>
       <span
         className={cn(
-          "mt-2.5 block truncate text-[26px] font-semibold leading-none tracking-tight tabular-nums",
+          "block text-[32px] font-bold leading-none tracking-[-0.03em] tabular-nums sm:text-[36px]",
           figure.attention && "text-warning",
         )}
       >
         {figure.value}
       </span>
+      <span className="mt-1.5 block truncate text-[12.5px] font-medium text-muted-foreground">
+        {figure.label}
+      </span>
     </>
   );
-  const cls =
-    "min-w-0 rounded-[var(--ds-radius-tile,20px)] bg-[var(--ds-well-bg)] px-4 py-3.5 text-left";
+  const cls = cn("min-w-[84px] px-3 py-1 text-left", !first && "border-l border-border/60");
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: index * 0.04, ease: [0.16, 1, 0.3, 1] }}
-      className="min-w-0"
+      transition={{ duration: 0.3, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+      className={cn("min-w-0", first && "-ml-3")}
     >
       {figure.onClick ? (
         <button
@@ -159,7 +249,7 @@ function Figure({ figure, color, index }: { figure: BrainFigure; color: string; 
           onClick={figure.onClick}
           className={cn(
             cls,
-            "block w-full transition-colors hover:bg-foreground/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+            "block rounded-xl transition-colors hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
           )}
         >
           {body}

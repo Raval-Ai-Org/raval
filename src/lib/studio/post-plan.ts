@@ -16,6 +16,7 @@ import { briefReadLines, readBrief } from "./brief-read";
 import { HEADLINE_MAX_WORDS } from "./brief-fit";
 import { capBlock } from "./caps";
 import { visualStyleBlock } from "@/lib/brand-look/prompt";
+import { languageNote } from "@/lib/brand-look/languages";
 import { skillLinesBody } from "./skill-lines";
 import { businessKindOf, sellsNoThing } from "./sectors/kinds";
 import { PLATFORM_FEEL, stylePlatform } from "./post-styles";
@@ -227,6 +228,12 @@ export function buildPostPlanPrompt(
     { label: "The brief (this is the post; never change its subject)", body: args.intent.brief },
     { label: "Facts in the brief", body: briefReadLines(read).join("\n") },
     sourceSection(args.source, "image"),
+    // The brand's content language (Settings → Language). English brands, and a
+    // brand with no language set, get exactly the old prompt.
+    {
+      label: "Language of the headline and lines (every word on the picture is in it)",
+      body: pictureLanguage(args.ctx.style?.writing?.language),
+    },
     radarSection(args),
     {
       label: "Brand (facts, colours, fonts and voice)",
@@ -301,4 +308,12 @@ export function buildPostPlanPrompt(
     maxTokens: 4000,
     temperature: args.refine ? 0.5 : 0.85,
   };
+}
+
+/** The content language for the words on the picture; null for English or none. */
+export function pictureLanguage(label: string | null | undefined): string | null {
+  const clean = (label ?? "").trim();
+  if (!clean || /^english$/i.test(clean)) return null;
+  const note = (languageNote(clean) ?? clean).replace(/\.\s*$/, "");
+  return `${note}. Brand and product names stay as the brand writes them.`;
 }

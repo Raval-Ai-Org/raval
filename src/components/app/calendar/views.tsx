@@ -451,7 +451,12 @@ export function ListView({
         return (
           <div key={date}>
             <div className="mb-1.5 flex items-center gap-2 px-1">
-              <h3 className={cn("text-[12.5px] font-semibold", date === p.today && "text-primary-ink")}>
+              <h3
+                className={cn(
+                  "text-[12.5px] font-semibold",
+                  date === p.today && "text-primary-ink",
+                )}
+              >
                 {d.toLocaleDateString(undefined, {
                   weekday: "long",
                   month: "short",
@@ -527,6 +532,7 @@ export function DayPanel({
   onPickPlanned,
   onStep,
   onAdd,
+  onPlanMoment,
 }: {
   date: string;
   today: string;
@@ -538,6 +544,8 @@ export function DayPanel({
   onPickPlanned: (slot: PlannedSlot) => void;
   onStep: (dir: 1 | -1) => void;
   onAdd: (date: string, title?: string) => void;
+  /** Round 10: "Plan this" opens the campaign designer on the moment. */
+  onPlanMoment?: (moment: MarketingMoment) => void;
 }) {
   const d = parseYMD(date);
   const total = entries.length + planned.length;
@@ -579,6 +587,15 @@ export function DayPanel({
           >
             Add a post for this
           </button>
+          {onPlanMoment && (
+            <button
+              type="button"
+              onClick={() => onPlanMoment(m)}
+              className="ml-3 mt-2 text-[11.5px] font-medium text-primary-ink hover:underline"
+            >
+              Plan this
+            </button>
+          )}
         </div>
       ))}
 

@@ -8,7 +8,9 @@
 // already good comes alive; a product gets a showcase; a story keeps one cast
 // in one place; words that must be exact are drawn by code, never by a model.
 
+import type { BriefRead } from "@/lib/studio/brief-read";
 import type { UgcModelKey } from "@/lib/ugc/models";
+import { wholeWord } from "./text";
 
 export type VideoKindId =
   | "living-picture"
@@ -22,7 +24,9 @@ export type VideoKindId =
   | "product-motion"
   | "product-demo"
   | "broll-hook"
-  | "motion-graphics";
+  | "motion-graphics"
+  | "unboxing"
+  | "demo-hands-closeup";
 
 /** How a kind's clips are put together. */
 export type VideoJoin =
@@ -302,6 +306,52 @@ export const VIDEO_KINDS: readonly VideoKind[] = [
     models: [],
     rules: [],
   },
+  {
+    // Round 10 (T6): the unboxing Reel. A sealed box, the first open, the
+    // reveal, the first touch, the product held up.
+    id: "unboxing",
+    label: "Unboxing",
+    group: "product",
+    hint: "Hands open the box, then the reveal",
+    join: "chain",
+    people: "hands",
+    defaultClips: 2,
+    maxClips: 3,
+    ending: "hero-frame",
+    models: ["standard", "premium", "draft"],
+    rules: [
+      "Open on the closed box or parcel already in the hands, the first pull, tear or lift happening in the first second. Never a slow approach.",
+      "The packaging is only what the product facts and photos show: plain if they show none. Never invent printed packaging words, a logo or a second brand on the box.",
+      "One reveal: the lid lifts or the wrap opens and the product is seen for the first time, lit, in one motivated move. Never reveal twice.",
+      "Then the first touch: a hand turns it, feels the texture, shows one detail close, the way a real first look does.",
+      "The product looks exactly like its photo the moment it appears and in every shot after: the same shape, colour, label and size relative to the hands.",
+      "Hands only, never a face. A clean table or bed, one window light, mostly top-down or a steady 45-degree angle, so every move can be followed.",
+      "Real sound of the moment: tape, paper, the lid, the click of the product. No narration unless a voice was asked for.",
+      "End on the product held up or set down beside its open box, label to camera, still and held.",
+    ],
+  },
+  {
+    // Round 10 (T6): the hands-on close-up demo (the "ASMR" product Reel):
+    // a macro lens, one tactile action per shot, the real sound of use.
+    id: "demo-hands-closeup",
+    label: "Hands-on close-up",
+    group: "product",
+    hint: "Macro shots of hands using it, every sound clear",
+    join: "chain",
+    people: "hands",
+    defaultClips: 2,
+    maxClips: 3,
+    ending: "hero-frame",
+    models: ["standard", "premium", "draft"],
+    rules: [
+      "Very close and tactile: a macro lens on the hands and the product, one satisfying action per shot (a press, twist, pour, swipe, snap, squeeze, peel or click), finished before the next begins.",
+      "Only actions, textures and results the product facts state. If the facts don't say it does something, it is not shown doing it.",
+      "The product looks exactly like its photo in every shot: the same shape, colour, label and size relative to the hands.",
+      "Hands only, never a face. One surface, one soft light from one side so textures read, the camera steady or moving slowly; no fast cuts inside a shot.",
+      "The sound of each action is the point: crisp, close and real (clicks, pours, fabric, foam). Music, if any, stays very low under it.",
+      "Open mid-action on the most satisfying touch, then each shot shows one more tactile detail, then end on the product at rest, label to camera, held.",
+    ],
+  },
 ];
 
 const BY_ID = new Map(VIDEO_KINDS.map((kind) => [kind.id, kind]));
@@ -325,7 +375,7 @@ const TEMPLATE_KIND: Record<string, VideoKindId> = {
   "video-in-use": "brand-story",
   "video-offer-teaser": "offer-teaser",
   "video-place-tour": "mood-broll",
-  "video-unboxing": "product-showcase",
+  "video-unboxing": "unboxing",
   "video-demo": "product-demo",
   "video-broll-hook": "broll-hook",
   // One line on screen over phone-native footage: the meme and trend Reels (categories.ts).
@@ -346,8 +396,13 @@ const BEFORE = /\b(before (and|&) after|transformation|makeover|glow[- ]up)\b/i;
 const OFFER =
   /\b(sale|discount|offer|deal|% ?off|promo|coupon|free shipping|limited time|grand opening|giveaway)\b/i;
 const MOOD = /\b(mood|vibe|atmosphere|ambien\w*|tour|behind the scenes|bts)\b/i;
-/** A product revealed and shown off (the Unboxing and Product reveal templates). */
-const SHOWCASE = /\b(unbox\w*|reveal\w*|showcase|close-?ups?|launch\w*|introduc\w*)\b/i;
+/** A box opened on camera: the first look at the product. */
+const UNBOX =
+  /\b(unbox\w*|what'?s in the box|open(ing)? the (box|package|parcel)|first look|haul)\b/i;
+/** Macro, tactile, sound-led demos (the "ASMR" product Reels). */
+const HANDS_CLOSEUP = /\b(asmr|hands[- ]on|tactile|satisfying|macro (shots?|demo|video))\b/i;
+/** A product revealed and shown off (the Product reveal template). */
+const SHOWCASE = /\b(reveal\w*|showcase|close-?ups?|launch\w*|introduc\w*)\b/i;
 /** The Reels format: aesthetic footage with a line of text over it. */
 const BROLL =
   /\b(b-?roll|aesthetic|text (on|over)|with (a )?text|pov|things (you|nobody|no one)|reasons (to|why)|tips?)\b/i;
@@ -376,10 +431,100 @@ export type KindSource = {
    * product-only kind: the work is shown being done instead.
    */
   service?: boolean;
+  /**
+   * The brief as read once (readBrief, brief-read.ts): what kind of piece it
+   * is. Read before any keyword list.
+   */
+  read?: Pick<BriefRead, "deliverable">;
 };
 
+/**
+ * The same choices in the languages brands write most in after English
+ * (Arabic, Urdu, Spanish, French, Portuguese). Read after the brief's own
+ * read and before the English words. Arabic script joins prefixes (و، ال) to
+ * the word, so its words are matched inside the text.
+ */
+const WORLD_WORDS: readonly (readonly [VideoKindId, RegExp])[] = [
+  [
+    "offer-teaser",
+    wholeWord(
+      "oferta|ofertas|descuentos?|rebajas|promoci[oó]n|cup[oó]n|offres?|remise|r[ée]duction|soldes|desconto|descontos|promo[cç][aã]o|liquida[cç][aã]o|cupom",
+    ),
+  ],
+  ["offer-teaser", /(خصم|تخفيض|عرض خاص|عروض|كوبون|رعایت|ڈسکاؤنٹ|آفر|سیل)/u],
+  [
+    "unboxing",
+    wholeWord(
+      "unboxing|desempaquetado|desempacando|d[ée]ballage|recebidos|abrindo (a )?caixa|abriendo (la )?caja",
+    ),
+  ],
+  ["unboxing", /(فتح العلبة|فتح الصندوق|انبوكسينغ|أنبوكسينج|ان باکسنگ|ڈبہ کھول)/u],
+  [
+    "how-it-works",
+    wholeWord(
+      "c[oó]mo (se )?(hace|usar|funciona)|paso a paso|tutorial|comment (faire|utiliser|[çc]a marche)|[ée]tape par [ée]tape|tutoriel|como (fazer|usar|funciona)|passo a passo",
+    ),
+  ],
+  ["how-it-works", /(كيف|خطوات|طريقة|شرح|کیسے|طریقہ|مرحلہ)/u],
+  [
+    "product-demo",
+    wholeWord("demostraci[oó]n|en acci[oó]n|d[ée]monstration|demonstra[cç][aã]o|em a[cç][aã]o"),
+  ],
+  ["product-demo", /(عرض توضيحي|تجربة المنتج|ڈیمو)/u],
+  ["product-showcase", wholeWord("lanzamiento|lancement|nouveaut[ée]|lan[cç]amento|novidade")],
+  ["product-showcase", /(إطلاق|اطلاق|جديدنا|لانچ)/u],
+  ["brand-story", wholeWord("historia|histoire|hist[oó]ria")],
+  ["brand-story", /(قصة|حكاية|کہانی)/u],
+  [
+    "mood-broll",
+    wholeWord(
+      "ambiente|ambiance|atmosph[èe]re|atmosfera|detr[aá]s de c[aá]maras|coulisses|bastidores",
+    ),
+  ],
+  ["mood-broll", /(أجواء|اجواء|ماحول)/u],
+];
+
+/**
+ * What the brief read (readBrief, brief-read.ts) already says about the
+ * piece, as a kind. Only deliverables with one clear video answer; anything
+ * else falls through to the words.
+ */
+function kindFromRead(
+  read: Pick<BriefRead, "deliverable"> | undefined,
+  brief: string,
+): VideoKindId | null {
+  switch (read?.deliverable) {
+    case "promo-offer":
+    case "event":
+      return "offer-teaser";
+    case "launch":
+      return UNBOX.test(brief) ? "unboxing" : "product-showcase";
+    case "feature-board":
+      return "product-demo";
+    case "tips":
+      return HOW.test(brief) ? "how-it-works" : "broll-hook";
+    case "humour":
+      return "broll-hook";
+    case "hiring":
+    case "intro":
+    case "quote":
+      return "brand-story";
+    case "greeting":
+    case "milestone":
+      return "mood-broll";
+    default:
+      return null;
+  }
+}
+
 /** Kinds that show a physical product alone; a service with no product gets none. */
-const PRODUCT_ONLY: readonly VideoKindId[] = ["product-motion", "product-showcase", "product-demo"];
+const PRODUCT_ONLY: readonly VideoKindId[] = [
+  "product-motion",
+  "product-showcase",
+  "product-demo",
+  "unboxing",
+  "demo-hands-closeup",
+];
 
 /** The service fallback: the work shown being done, with hands (same model and price tier). */
 function forService(kind: VideoKindId, source: KindSource): VideoKindId {
@@ -408,6 +553,10 @@ function pickVideoKindBase(brief: string, source: KindSource, template?: string)
   // A product's picture becomes a product film; any other picture comes alive.
   if (source.picture) return source.product ? "product-motion" : "living-picture";
   if (source.script) return "brand-story";
+  const fromRead = kindFromRead(source.read, brief);
+  if (fromRead) return fromRead;
+  const world = WORLD_WORDS.find(([, re]) => re.test(brief));
+  if (world) return world[0];
   if (OFFER.test(brief)) return "offer-teaser";
   // Before/after is retired from Auto (2026-11, like the post kind): such a
   // brief is made as a product demo, which shows the change honestly.
@@ -415,6 +564,8 @@ function pickVideoKindBase(brief: string, source: KindSource, template?: string)
   if (DEMO.test(brief)) return "product-demo";
   if (HOW.test(brief)) return "how-it-works";
   if (ANIMATE.test(brief)) return "product-motion";
+  if (UNBOX.test(brief)) return "unboxing";
+  if (HANDS_CLOSEUP.test(brief)) return "demo-hands-closeup";
   if (SHOWCASE.test(brief)) return "product-showcase";
   if (BROLL.test(brief)) return "broll-hook";
   if (STORY.test(brief)) return "brand-story";

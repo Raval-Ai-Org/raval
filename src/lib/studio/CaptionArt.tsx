@@ -10,6 +10,7 @@ export function CaptionArt({
   height,
   fontSize,
   fontFamily,
+  rtl,
 }: {
   cue: Cue;
   colours: CaptionColours;
@@ -17,6 +18,8 @@ export function CaptionArt({
   height: number;
   fontSize: number;
   fontFamily?: string;
+  /** Arabic script: each line's words in a reversed row (the renderer has no bidi). */
+  rtl?: boolean;
 }) {
   return (
     <div
@@ -45,12 +48,13 @@ export function CaptionArt({
             key={l}
             style={{
               display: "flex",
+              flexDirection: rtl ? "row-reverse" : "row",
               justifyContent: "center",
               ...(fontFamily ? { fontFamily } : {}),
               fontSize,
               fontWeight: 700,
-              lineHeight: 1.22,
-              letterSpacing: -0.2,
+              lineHeight: rtl ? 1.45 : 1.22,
+              letterSpacing: rtl ? 0 : -0.2,
               color: colours.text,
               textShadow: "0 2px 8px rgba(0,0,0,0.35)",
             }}
@@ -61,7 +65,9 @@ export function CaptionArt({
                 <span
                   key={w}
                   style={{
-                    marginRight: w < line.length - 1 ? Math.round(fontSize * 0.26) : 0,
+                    // The gap sits after each word in reading order.
+                    [rtl ? "marginLeft" : "marginRight"]:
+                      w < line.length - 1 ? Math.round(fontSize * 0.26) : 0,
                     color: lit ? colours.highlight : colours.text,
                   }}
                 >

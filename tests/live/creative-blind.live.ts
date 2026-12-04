@@ -86,8 +86,27 @@ describeLive("creative blind benchmark (paid)", () => {
       const { readBrief } = await import("@/lib/studio/brief-read");
       const { postImagePrompt } = await import("@/server/studio/visual-prompts.server");
       const { skillLinesFor } = await import("@/server/studio/skill-lines.server");
-      const { BLIND_CASES, CONTROL_IDS, blindBrand, BLIND_VERSION } =
-        await import("../../evals/creative/blind-cases");
+      const { resolveLook } = await import("@/lib/brand-look/resolve");
+      const { upcomingMoments, momentPlaybookLine } = await import("@/lib/studio/moments");
+      const base = await import("../../evals/creative/blind-cases");
+      const regional = await import("../../evals/creative/regional-cases");
+      // Round 10: CREATIVE_BLIND_SET=regional judges brands from every Tier 1
+      // market in their own language; "all" runs both sets.
+      const SET = process.env.CREATIVE_BLIND_SET || "default";
+      const BLIND_CASES = [
+        ...(SET === "regional" ? [] : base.BLIND_CASES),
+        ...(SET === "default" ? [] : regional.REGIONAL_CASES),
+      ];
+      const CONTROL_IDS = [
+        ...(SET === "regional" ? [] : base.CONTROL_IDS),
+        ...(SET === "default" ? [] : regional.REGIONAL_CONTROL_IDS),
+      ];
+      const blindBrand = (id: string) =>
+        regional.REGIONAL_BRANDS.find((b) => b.id === id) ?? base.blindBrand(id);
+      const BLIND_VERSION =
+        SET === "default"
+          ? base.BLIND_VERSION
+          : `${base.BLIND_VERSION}+regional${regional.REGIONAL_VERSION}:${SET}`;
       mkdirSync(path.join(OUT, "img"), { recursive: true });
 
       const cases = LIMIT ? BLIND_CASES.slice(0, LIMIT) : BLIND_CASES;
@@ -116,11 +135,35 @@ describeLive("creative blind benchmark (paid)", () => {
           today: "2026-11-24",
         };
         const skills = armSkills(arm);
+        // Round 10: a regional brand reaches the director as in Studio: its
+        // content language and main market are its look (ctx.style), and the
+        // moments ahead are its country's with `culture` on, else the global list.
+        if (brand.country) {
+          const look = resolveLook({
+            brandName: brand.name,
+            industry: brand.industry,
+            look: { writing: { language: brand.language }, market: { country: brand.country } },
+          } as never);
+          Object.assign(ctx, { style: look.customized ? look : null });
+        }
+        const moments = upcomingMoments(new Date(`${ctx.today}T00:00:00Z`), {
+          limit: 4,
+          ...(skills.culture && brand.country ? { country: brand.country } : {}),
+        });
+        Object.assign(ctx, {
+          moments,
+          ...(skills.culture ? { momentNotes: moments.slice(0, 3).map(momentPlaybookLine) } : {}),
+        });
         const planKey = `${caseId}:${armSkillsPart(arm)}:${workspaceId}`;
         if (!plans.has(planKey)) plans.set(planKey, writePlan());
         const { built, plan } = await plans.get(planKey)!;
         async function writePlan() {
-          const pick = skillLinesFor({ workspaceId, ctx: ctx as never, skills });
+          const pick = skillLinesFor({
+            workspaceId,
+            ctx: ctx as never,
+            skills,
+            country: brand.country ?? null,
+          });
           const read = readBrief(c.brief);
           const built = buildPostPlanPrompt({
             ctx: ctx as never,

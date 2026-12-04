@@ -51,6 +51,8 @@ async function readBand(art: Buffer, top: boolean): Promise<BandRead> {
 export async function drawHeadlineOverlay(args: {
   art: Buffer;
   overlay: HeadlineOverlay;
+  /** The verified workspace (else the request scope's): its uploaded font is used. */
+  workspaceId?: string | null;
 }): Promise<Buffer> {
   const { headline, font } = args.overlay;
   if (!canRenderText(headline))
@@ -63,7 +65,7 @@ export async function drawHeadlineOverlay(args: {
     .resize(WIDTH, height, { fit: "cover" })
     .jpeg({ quality: 90 })
     .toBuffer();
-  const fonts = await loadFonts([font]);
+  const fonts = await loadFonts([font], { workspaceId: args.workspaceId });
   const family = fonts.some((f) => f.name === font) ? font : undefined;
   const size = overlayFontSize(headline, WIDTH);
   const ink = place.ink === "light" ? "#ffffff" : "#111111";

@@ -1,6 +1,6 @@
 ---
 name: sector-playbooks
-description: Mellox's 86 business types (sectors) and their playbooks (what to show, honest proof, buyer doubts, clichés) and the 567-brief example library. Use when a post is off for a kind of business (a plumber, web agency, clinic, game studio), when adding or changing a sector, when a brief's "why it sells" line looks wrong, or when the sectors skill pack is being tuned or benchmarked.
+description: Mellox's 126 business types (sectors) and their playbooks (what to show, honest proof, buyer doubts, clichés) and the 841-brief example library, plus per-market notes (what to show, trusted proof, offers, local clichés per market group). Use when a post is off for a kind of business (a plumber, web agency, clinic, game studio), when adding or changing a sector, when a brief's "why it sells" line looks wrong, or when the sectors skill pack is being tuned or benchmarked.
 ---
 
 # Sector playbooks (Round 9, pack `sectors`)
@@ -19,17 +19,37 @@ Decision record: `docs/adr/0053-creative-skill-packs.md`. Off unless
   `sectorPlaybook`, `sectorById` and `sectorLinesFor` in `select.server.ts`.
 - Both generated files come from `node scripts/sectors/build-sectors.mjs`.
   Never hand-edit them. Ids are stored, so add, never rename.
-- Example briefs: `evals/creative/briefs/g1..g6.json`, how to write them in
+- Example briefs: `evals/creative/briefs/g1..g10.json` (g7-g10 are Round 10), how to write them in
   `WRITING.md`, built by `scripts/briefs/build-briefs.mjs` into
-  `src/server/studio/example-briefs.generated.ts`. The owner keeps all 567;
+  `src/server/studio/example-briefs.generated.ts`. The owner keeps all 841 (567 from Round 9, 274 from Round 10);
   never cut any without a yes.
+
+- Research files: `sectors-products-*`, `sectors-services-*` (Round 9, 86
+  sectors), `sectors-round10-a/b` (Round 10, 40 more; the head of each lists
+  the candidates skipped as duplicates of an existing sector).
+- **Market notes** (Round 10, T11): `sectors-markets-a/b.md`, one JSON block
+  per sector (`{"marketsFor": id, "markets": {group: {show, proof, offer,
+  avoid}}}`), each field under 80 characters; one-word notes ("Stock") are
+  dropped by the build. Group ids are the list in `src/lib/studio/markets.ts`
+  (`north-america`, `uk-ireland`, `western-europe`, `gulf`, `south-asia`,
+  `southeast-asia`, `east-asia`, `latin-america` are Tier 1, plus
+  `nordics`, `central-eastern-europe`, `turkey`, `levant-north-africa`,
+  `africa`, `oceania`). 40 common sectors have Tier 1 notes; the schema is
+  optional, so add a group or a sector any time and rebuild.
+- `moments` (at most 6 per sector) are read by the events work (Round 10 E27);
+  use the same names as other sectors ("Ramadan", "Eid", "Back to school").
 
 ## How it reaches a piece
 
 `skillLinesFor` (`src/server/studio/skill-lines.server.ts`) picks at most
 three short lines:
 
-- the sector's facts;
+- the sector's facts (what to show), then, when the brand's country (the
+  caller's `country`, else `countryOf` from the "Main market", the site's
+  domain or the content language) has a market note, one market line
+  (`sectorMarketLine`: pictures get show + avoid, words get trusted proof +
+  offers). The note replaces the general clichés line; an advertising rule
+  always stays. No country or no note: exactly the Round 9 lines;
 - one "why it sells" mechanism from `mechanismLineFor`, matched on the same
   goal and format, skipping ids used recently;
 - the brand's type voice.
@@ -45,3 +65,7 @@ prompt.
    check that every sector is complete, has at least 6 briefs across 3 goals
    and 3 formats, and has no fake-proof or brand names.
 4. Check that the 20 bench brands still map to the same industry.
+5. Add 6 briefs (product, digital) or 7 (service, venue, hybrid) in a new
+   `gN.json`, run `node scripts/briefs/build-briefs.mjs`, then prettier on
+   the generated files (the build writes unformatted JSON).
+6. Flags off must stay byte-identical: `creative-golden.test.ts`.

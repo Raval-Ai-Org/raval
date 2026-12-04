@@ -8,6 +8,8 @@ import { BRAINS, BRAIN_META, type BrainId } from "@/lib/brain/brain";
 import { cn } from "@/lib/utils";
 import type { BrandEdits, EditableField } from "../BrandReveal";
 import { LanguageGrid } from "../LanguageStep";
+import { BrandFontFields } from "@/components/app/brain/brand/look/BrandFonts";
+import type { StyleTypography } from "@/lib/brand-look/spec";
 import { BrandMark } from "../ui";
 import { hostOf } from "../url";
 import { BrainRing } from "./ScanDock";
@@ -352,11 +354,20 @@ export function LanguagePick({
   reduce,
   headingRef,
   onChange,
+  fonts,
+  onFontsChange,
+  workspaceId,
+  brandName,
 }: {
   value: string;
   reduce: boolean;
   headingRef?: Ref<HTMLHeadingElement>;
   onChange: (language: string) => void;
+  /** Round 10 "Your fonts": the detected fonts, pre-picked. */
+  fonts?: StyleTypography;
+  onFontsChange?: (next: StyleTypography) => void;
+  workspaceId?: string | null;
+  brandName?: string;
 }) {
   return (
     <div className="flex h-full min-h-0 flex-col items-center">
@@ -373,6 +384,18 @@ export function LanguagePick({
         className="mt-4 flex min-h-0 w-full max-w-[720px] flex-1 flex-col"
         listClassName="min-h-0 flex-1"
       />
+      {fonts && onFontsChange && (
+        <div className="mt-4 w-full max-w-[720px] shrink-0">
+          <div className="mb-2 text-[13px] font-semibold">Your fonts</div>
+          <BrandFontFields
+            workspaceId={workspaceId}
+            language={value}
+            value={fonts}
+            sampleText={brandName}
+            onChange={onFontsChange}
+          />
+        </div>
+      )}
     </div>
   );
 }

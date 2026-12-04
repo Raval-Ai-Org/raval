@@ -286,7 +286,7 @@ function planUser(
       }
       const shape = input.shape.get(s.index);
       const aim = shareAim(shape?.aim);
-      return `[${s.index}] ${s.date} ${s.time} · ${s.platform ?? "blog"} · format: ${s.type} · allowed: ${s.allowedTypes.join(", ")}${aim ? ` · for: ${aim.label.toLowerCase()}` : ""}${opening(shape?.hook) ? ` · opening: ${opening(shape?.hook)!.label.toLowerCase()}` : ""}${shape?.pillar ? ` · theme: ${shape.pillar}` : ""}${shape?.stage ? ` · stage: ${shape.stage}` : ""}${s.moment ? ` · key date: ${s.moment}` : ""}`;
+      return `[${s.index}] ${s.date} ${s.time} · ${s.platform ?? "blog"} · format: ${s.type} · allowed: ${s.allowedTypes.join(", ")}${aim ? ` · for: ${aim.label.toLowerCase()}` : ""}${opening(shape?.hook) ? ` · opening: ${opening(shape?.hook)!.label.toLowerCase()}` : ""}${shape?.pillar ? ` · theme: ${shape.pillar}` : ""}${shape?.stage ? ` · stage: ${shape.stage}` : ""}${s.moment ? ` · key date: ${s.moment}` : shape?.moment ? ` · key date: ${shape.moment.name} (${shape.moment.date}), only if it fits` : ""}`;
     })
     .join("\n");
   const aims = [...new Set([...input.shape.values()].map((v) => v.aim))]
@@ -698,6 +698,7 @@ export const realPorts: AutopilotPorts = {
             pillar: action.result.pillar,
             stage: action.result.stage,
             stageMessage: action.result.stageMessage,
+            moment: action.result.moment,
             use: readBrainUse(action.result.brains),
           }),
           goal: action.goal ? STUDIO_GOAL[action.goal] : undefined,
@@ -815,6 +816,27 @@ export const realPorts: AutopilotPorts = {
       const { audienceLearnings } = await import("@/server/audience/service.server");
       const audience = await audienceLearnings(workspaceId).catch(() => [] as string[]);
       return [...new Set([...own, ...audience])].slice(0, 5);
+    },
+
+    async moments(workspaceId, range) {
+      const { creativeSkillsFor } = await import("@/lib/feature-flags");
+      if (!creativeSkillsFor(workspaceId).culture) return [];
+      const [{ brandMarket }, m] = await Promise.all([
+        import("@/server/studio/market.server"),
+        import("@/lib/studio/moments"),
+      ]);
+      const market = await brandMarket(workspaceId);
+      return m
+        .momentsBetween(range.from, range.to, market.country)
+        .filter((x) => !x.tags.includes("planning"))
+        .filter((x) => m.momentFitsSector(x.id, market.sectorParent))
+        .slice(0, 3)
+        .map((x) => ({
+          name: x.name,
+          date: x.date,
+          angle: x.angle,
+          line: m.momentPlaybookLine(x),
+        }));
     },
 
     async storyHours(workspaceId, timeZone) {

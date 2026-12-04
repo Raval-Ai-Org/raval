@@ -32,6 +32,7 @@ import { useBrandDna } from "@/hooks/use-brand-dna";
 import { LanguageGrid } from "@/components/onboarding/LanguageStep";
 import { contentLanguageOf, withLanguage } from "@/lib/brand-look/languages";
 import { tidyLook } from "@/lib/inspo/look";
+import { MainMarket } from "@/components/app/MainMarket";
 import { cn } from "@/lib/utils";
 import {
   GroupLabel,
@@ -468,7 +469,14 @@ function SettingsDialog({
           )}
           {section === "language" && (
             <SurfacePage title="Language" subtitle="What Mox writes your posts in" width="narrow">
-              {workspaceId ? <ContentLanguage workspaceId={workspaceId} /> : noWorkspace}
+              {workspaceId ? (
+                <>
+                  <ContentLanguage workspaceId={workspaceId} />
+                  <MainMarket workspaceId={workspaceId} />
+                </>
+              ) : (
+                noWorkspace
+              )}
             </SurfacePage>
           )}
           {section === "preferences" && (

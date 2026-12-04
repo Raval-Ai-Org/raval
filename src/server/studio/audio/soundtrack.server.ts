@@ -21,6 +21,8 @@ import {
   mixPlan,
   musicStyle,
   pickVoice,
+  voiceLanguageInput,
+  voiceRequestFor,
   voiceSpeed,
   voiceoverText,
   type MusicMood,
@@ -35,6 +37,9 @@ const ffmpeg = () => process.env.FFMPEG_PATH || "ffmpeg";
 /** KIE model ids, switchable without a deploy. */
 const voiceModel = () =>
   process.env.KIE_VOICE_MODEL?.trim() || "elevenlabs/text-to-speech-turbo-2-5";
+/** ElevenLabs Multilingual v2 on KIE, for a voiceover that isn't English. */
+const multilingualVoiceModel = () =>
+  process.env.KIE_VOICE_MODEL_MULTILINGUAL?.trim() || "elevenlabs/text-to-speech-multilingual-v2";
 const musicModel = () => process.env.KIE_MUSIC_MODEL?.trim() || "ai-music-api/generate";
 const musicVersion = () => process.env.KIE_MUSIC_VERSION?.trim() || "V6";
 
@@ -44,7 +49,7 @@ export function isSoundtrackEnabled(): boolean {
 }
 
 export type SoundtrackTasks = {
-  voice?: { taskId: string; text: string; voiceId: string };
+  voice?: { taskId: string; text: string; voiceId: string; model?: string };
   music?: { taskId: string; mood: MusicMood };
 };
 
@@ -58,6 +63,8 @@ export async function startSoundtrack(args: {
   voiceLines?: readonly string[];
   /** The brand's voice description, for the choice of voice. */
   brandVoice?: string;
+  /** The brand's content language label (dna.look.writing.language); none: English. */
+  language?: string;
   voiceGender?: "female" | "male";
   /** A music bed is wanted, and its feel. */
   music?: { mood: MusicMood; bpm?: number; look?: string; title?: string };
@@ -68,31 +75,43 @@ export async function startSoundtrack(args: {
   const tasks: SoundtrackTasks = {};
   const text = args.voiceLines?.length ? voiceoverText(args.voiceLines, args.seconds) : null;
   const starts: Promise<void>[] = [];
-  if (text) {
+  // A language no voice model reads well gets no voiceover (fails open).
+  const language = voiceRequestFor(args.language);
+  if (text && !language)
+    log.info("studio.soundtrack.voice_language_skipped", { language: args.language ?? null });
+  if (text && language) {
     const voice = pickVoice({
       brandVoice: args.brandVoice,
       gender: args.voiceGender,
       seed: args.seed,
+      multilingual: language.voice === "multilingual",
     });
-    starts.push(
-      createKieTask({
-        model: voiceModel(),
-        input: {
-          text,
-          voice: voice.id,
-          stability: 0.5,
-          similarity_boost: 0.75,
-          style: 0.2,
-          speed: voiceSpeed(text, args.seconds),
-        },
-      })
-        .then(({ taskId }) => {
-          tasks.voice = { taskId, text, voiceId: voice.id };
-        })
-        .catch((error) =>
-          log.warn("studio.soundtrack.voice_start_failed", { error: String(error) }),
-        ),
-    );
+    // English keeps its path exactly; another language goes to the
+    // multilingual model, then once to Turbo v2.5 with the language named.
+    const models =
+      language.voice === "multilingual" ? [multilingualVoiceModel(), voiceModel()] : [voiceModel()];
+    const attempt = async (index: number): Promise<void> => {
+      const model = models[index];
+      try {
+        const { taskId } = await createKieTask({
+          model,
+          input: {
+            text,
+            voice: voice.id,
+            stability: 0.5,
+            similarity_boost: 0.75,
+            style: 0.2,
+            speed: voiceSpeed(text, args.seconds),
+            ...voiceLanguageInput(model, language.code),
+          },
+        });
+        tasks.voice = { taskId, text, voiceId: voice.id, model };
+      } catch (error) {
+        log.warn("studio.soundtrack.voice_start_failed", { error: String(error), model });
+        if (index + 1 < models.length) await attempt(index + 1);
+      }
+    };
+    starts.push(attempt(0));
   }
   if (args.music) {
     const { mood, bpm, look, title } = args.music;
@@ -160,7 +179,12 @@ export async function collectSoundtrack(tasks: SoundtrackTasks): Promise<Soundtr
   const costs: SoundtrackResult["costs"] = [];
   const usd = (credits: number | null) =>
     Math.round(Math.max(0, credits ?? 0) * kieUsdPerCredit() * 1_000_000) / 1_000_000;
-  if (voice?.url) costs.push({ part: "voice", usd: usd(voice.credits), model: voiceModel() });
+  if (voice?.url)
+    costs.push({
+      part: "voice",
+      usd: usd(voice.credits),
+      model: tasks.voice?.model ?? voiceModel(),
+    });
   if (music?.url) costs.push({ part: "music", usd: usd(music.credits), model: musicModel() });
   return {
     voiceUrl: voice?.url,

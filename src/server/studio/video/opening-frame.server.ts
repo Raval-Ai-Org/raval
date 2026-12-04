@@ -113,7 +113,7 @@ async function coverTo(picture: Buffer, ratio: string): Promise<Buffer> {
 /** Problems with a recreated frame, before any video is made from it. */
 async function frameIssues(
   frame: Buffer,
-  ctx: { brandName: string; keepLogo: boolean; ratio: string },
+  ctx: { brandName: string; keepLogo: boolean; ratio: string; subject?: "post" | "product" },
 ): Promise<string[]> {
   const issues: string[] = [];
   const meta = await sharp(frame).metadata();
@@ -127,7 +127,7 @@ async function frameIssues(
   const review = await reviewGeneratedImage(
     `data:image/jpeg;base64,${(await sharp(frame).jpeg({ quality: 85 }).toBuffer()).toString("base64")}`,
     [
-      `The first frame of a ${ctx.ratio} video by ${ctx.brandName}, recreated from the brand's own post at this shape.`,
+      `The first frame of a ${ctx.ratio} video by ${ctx.brandName}, recreated from the brand's own ${ctx.subject === "product" ? "product photo (only the background extended)" : "post"} at this shape.`,
       "Flag: bars, borders, a blurred copy or a picture inside a picture; the product's shape, colours or label words changed; misspelled, cut or extra words; words, a logo or a badge overlapping each other or the product; headline words cut at an edge.",
       ctx.keepLogo
         ? "A small brand logo in one clear corner is expected."
@@ -162,6 +162,8 @@ export async function openingFrameForVideo(args: {
   keepLogo: boolean;
   /** The corner a code-placed logo sits in on the post, when it had one. */
   badgeCorner?: string | null;
+  /** A catalogue product's own photo (only its background is extended), not a post. */
+  subject?: "post" | "product";
 }): Promise<OpeningFrame> {
   const meta = await sharp(args.picture).metadata();
   const shape = { width: meta.width ?? 0, height: meta.height ?? 0 };
@@ -176,6 +178,7 @@ export async function openingFrameForVideo(args: {
     brandName: args.brandName,
     keepLogo: args.keepLogo,
     badgeCorner: args.badgeCorner,
+    subject: args.subject,
   });
   let prompt = base;
   let issues: string[] = [];

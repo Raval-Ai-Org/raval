@@ -65,7 +65,7 @@ describe("video kinds", () => {
     ["Anything", { picture: true }, "living-picture"],
     ["Anything", { picture: true, product: true }, "product-motion"],
     ["Anything", { carousel: true }, "motion-post"],
-    ["Unboxing our new headphones", {}, "product-showcase"],
+    ["Unboxing our new headphones", {}, "unboxing"],
     ["Launch video for our new perfume", {}, "product-showcase"],
     ["Behind the scenes at our workshop", {}, "mood-broll"],
     ["Our grand opening is this Saturday", {}, "offer-teaser"],

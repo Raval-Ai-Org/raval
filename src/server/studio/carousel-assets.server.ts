@@ -178,6 +178,7 @@ export async function storeCarouselSlides(args: {
       coverArt: await readCover(workspaceId, coverPath),
       photos: await readPhotos(workspaceId, spec.photos),
       structure: spec.structure,
+      workspaceId,
     });
     const stored: { id: string; path: string }[] = [];
     for (const [i, image] of images.entries()) {

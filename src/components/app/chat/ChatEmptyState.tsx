@@ -19,6 +19,8 @@ import {
   type StarterSource,
 } from "@/lib/chat/starters";
 import type { WorkspacePulse } from "@/lib/pulse/pulse";
+import { useComingUp } from "@/components/studio/ComingUpChip";
+import { useOptionalWorkspaceId } from "@/components/workspace/WorkspaceProvider";
 import { duration, ease } from "@/lib/motion";
 
 export type Starter = {
@@ -96,9 +98,15 @@ export function ChatStarters({
   const [open, setOpen] = useState<StarterGroupId | null>(null);
   // Read on click, so server and client render the same markup.
   const [day, setDay] = useState(0);
+  // The next date that fits the brand (free, pure dates): a named idea in
+  // Create and Plan, never sent by itself.
+  const [next] = useComingUp(useOptionalWorkspaceId());
+  const comingUp = next ? { name: next.name, days: next.days } : null;
+  const comingKey = comingUp ? `${comingUp.name}:${comingUp.days}` : "";
   const groups = useMemo(
-    () => buildStarters(starterFacts(source, pulse), day),
-    [source, pulse, day],
+    () => buildStarters(starterFacts(source, pulse, comingUp), day),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [source, pulse, day, comingKey],
   );
   const listRef = useRef<HTMLUListElement>(null);
   const group = groups.find((g) => g.id === open);

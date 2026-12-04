@@ -883,7 +883,11 @@ export const planContentCalendar = createServerFn({ method: "POST" })
   .inputValidator((data) => PlanSchema.parse(data))
   .handler(async ({ data, context }) => {
     const role = await requireWorkspaceRole(context, data.workspaceId, "editor");
+    // Round 10 (`culture` pack): the brand's own key dates; off, the global list.
+    const { brandMarket } = await import("@/server/studio/market.server");
+    const market = data.keyDates ? await brandMarket(data.workspaceId) : null;
     const slots = buildPlanSlots({
+      country: market?.country ?? null,
       startDate: data.startDate,
       weeks: data.weeks,
       postsPerWeek: data.postsPerWeek,

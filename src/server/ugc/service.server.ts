@@ -19,7 +19,8 @@ import {
   usableImageCount,
   type UgcModelKey,
 } from "@/lib/ugc/models";
-import { platformPreset } from "@/lib/ugc/options";
+import { platformPreset, ugcLanguageFor } from "@/lib/ugc/options";
+import { contentLanguageOf } from "@/lib/brand-look/languages";
 import { buildModelPrompt } from "@/lib/ugc/prompt-adapters";
 import { styleBlockFor, ugcStyleNotes } from "@/lib/brand-look/prompt";
 import { loadBrandLook } from "@/server/brand-look/resolve.server";
@@ -258,7 +259,11 @@ export async function createProject(
   },
 ) {
   const product = ProductSchema.parse(input.product);
-  const brief = BriefSchema.parse(input.brief ?? {});
+  const brief = await withBrandLanguage(
+    input.workspaceId,
+    input.brief,
+    BriefSchema.parse(input.brief ?? {}),
+  );
   const script = input.script ? ScriptSchema.parse(input.script) : null;
   const refs = await ownedImageAssetIds(input.workspaceId, input.referenceAssetIds);
   const brand = await workspaceBrand(db, input.workspaceId);
@@ -444,6 +449,25 @@ async function projectLook(workspaceId: string) {
     return loaded.look.customized ? loaded : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * A brief that names no language speaks the brand's content language
+ * (`dna.look.writing.language`, the label `lookTextFor` reads), mapped on
+ * the server by `ugcLanguageFor`, so API, chat and MCP projects match the
+ * composer. A language the person set is never changed. Never throws.
+ */
+async function withBrandLanguage(workspaceId: string, raw: unknown, brief: Brief): Promise<Brief> {
+  const named = (raw as { language?: unknown } | null | undefined)?.language;
+  if (typeof named === "string" && named.trim()) return brief;
+  try {
+    const loaded = await loadBrandLook(workspaceId);
+    const stored = (loaded.dna as { look?: unknown } | null)?.look;
+    const language = ugcLanguageFor(contentLanguageOf(stored ?? loaded.look));
+    return language ? { ...brief, language } : brief;
+  } catch {
+    return brief;
   }
 }
 

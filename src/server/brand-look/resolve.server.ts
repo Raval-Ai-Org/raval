@@ -105,8 +105,17 @@ export async function lookTextFor(workspaceId: string, format: string): Promise<
       import("@/lib/brand-look/prompt"),
       loadBrandLook(workspaceId),
     ]);
-    if (!loaded.look.customized) return "";
-    return styleBlockFor(loaded.look, format);
+    // Round 10 (`culture` pack): the market norms (modest imagery, weekend,
+    // currency, numerals). Off: exactly the old text.
+    const { creativeSkillsFor } = await import("@/lib/feature-flags");
+    const norms = creativeSkillsFor(workspaceId).culture
+      ? await import("@/server/studio/market.server")
+          .then((m) => m.marketNormsBlock(workspaceId, loaded.dna))
+          .catch(() => "")
+      : "";
+    if (!loaded.look.customized) return norms;
+    const block = styleBlockFor(loaded.look, format);
+    return norms ? `${block}\n\n${norms}` : block;
   } catch (error) {
     console.error("[brand-look] look text failed, using Brand DNA only", error);
     return "";

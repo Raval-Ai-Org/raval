@@ -34,6 +34,7 @@ import {
   LAB_HEALTH,
   LAB_OVERVIEW,
   LAB_USAGE,
+  LAB_QUALITY,
   labAudit,
   labEntitlements,
   labMe,
@@ -68,6 +69,7 @@ import { TeamScreen } from "./TeamScreen";
 import { SupportViewScreen } from "./SupportViewScreen";
 import { SupportScreen } from "./SupportScreen";
 import { UsageScreen } from "./UsageScreen";
+import { QualityScreen } from "./QualityScreen";
 import { UserDetailScreen } from "./UserDetailScreen";
 import { UsersScreen } from "./UsersScreen";
 import { WorkspaceDetailScreen } from "./WorkspaceDetailScreen";
@@ -99,6 +101,7 @@ const NEEDS: Record<string, Permission | "any"> = {
   "/api/admin/team": "admins.read",
   "/api/admin/health": "health.read",
   "/api/admin/usage": "usage.read",
+  "/api/admin/quality": "usage.read",
   "/api/admin/switches": "health.read",
   "/api/admin/flags": "flags.read",
   "/api/admin/analytics": "analytics.read",
@@ -181,6 +184,8 @@ function install(role: AdminRoleKey): () => void {
         return json(LAB_HEALTH);
       case "/api/admin/usage":
         return json(LAB_USAGE);
+      case "/api/admin/quality":
+        return json(LAB_QUALITY);
       case "/api/admin/switches":
         return post ? json({ key: "ai_text", engaged: true }) : json(labSwitches(pii));
       case "/api/admin/ai":
@@ -290,6 +295,9 @@ export function AdminLab() {
       break;
     case "usage":
       screen = <UsageScreen />;
+      break;
+    case "quality":
+      screen = <QualityScreen />;
       break;
     case "view":
       screen = <SupportViewScreen sessionId={USER_ID} />;

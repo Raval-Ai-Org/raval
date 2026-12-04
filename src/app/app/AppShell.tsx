@@ -352,12 +352,20 @@ function AppShell() {
       navigate({ to: inspoPath(workspaceId, event.detail?.section) });
       closeNavOnPhone();
     };
-    const onOpenCampaigns = (event: CustomEvent<{ campaignId?: string; type?: string } | null>) => {
+    const onOpenCampaigns = (
+      event: CustomEvent<{
+        campaignId?: string;
+        type?: string;
+        prefill?: { name?: string; keyDate?: string };
+      } | null>,
+    ) => {
       navigate({
         to: campaignsPath(workspaceId, {
           c: event.detail?.campaignId,
           v: event.detail?.type ? "new" : null,
           type: event.detail?.type,
+          name: event.detail?.prefill?.name,
+          date: event.detail?.prefill?.keyDate,
         }),
       });
       closeNavOnPhone();

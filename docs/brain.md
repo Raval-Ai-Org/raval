@@ -67,6 +67,43 @@ with no look behaves exactly like plain Brand DNA (`customized: false`, no style
 block in prompts). It is edited in Inspo (`inspoPath(id, "post" | "video" |
 "voice")`).
 
+## Fonts (Round 10)
+
+- **Detection** (`src/lib/crawl/fonts.ts` pure, `src/server/fonts/detect.server.ts`):
+  the scan reads Google links, inline styles, up to six linked stylesheets
+  (plus two `@import`s, 400 KB each, through `safeFetch`) for `@font-face`
+  families, self-hosted file names and the faces set on h1/h2/body/button
+  selectors and font custom properties, and Adobe Fonts kits
+  (`use.typekit.net/<id>.css`). Every signal scores a family
+  (`rankFonts`); the model only orders equal scores (`pickDetectedFonts`) and
+  can't add a family. When Inspo's site capture lands, the fonts the browser
+  really drew re-rank Brand DNA's fonts while they are still what the scan
+  wrote (`adopt-measured.server.ts`). A paid face's closest free one is shown
+  in the source note (`nearestCatalogFont`).
+- **Catalogue** (`FONT_CATALOG`, add never remove): every face has `scripts`.
+  `scriptForLanguage`, `scriptPairFor` and `needsScriptPair` give a second
+  pair (Arabic, Hebrew, Devanagari, Bengali, Tamil, Thai, CJK) when the
+  content language needs it; it is stored on `look.visual.typography`
+  (`script`, `scriptHeading`, `scriptBody`).
+- **Pickers:** `BrandFontFields` (`brain/brand/look/BrandFonts.tsx`) in Inspo →
+  Post look, Brand DNA → Typography (the Latin pair stays `dna.fonts`) and
+  onboarding's language step ("Your fonts", detected pair pre-picked).
+- **Uploads** (`/api/brand-fonts`, `src/server/fonts/uploads.server.ts`, pure
+  `src/lib/brand-look/font-uploads.ts`): WOFF2/WOFF/TTF/OTF read from the
+  bytes, 2 MB, licence tick, stored under `workspace/<id>/assets/fonts/` (or
+  R2), listed on `typography.uploads` and re-checked on every server read
+  (`uploadsOf`). Code drawing can't read WOFF2: upload a TTF/OTF for that.
+- **Drawing** (`src/server/fonts/font-data.server.ts`): `loadFontFaces` /
+  `fontDataFor(family, weight, script)` serve the brand's upload (its own name
+  or the catalogue face it was mapped to), then memory, `public/fonts/bundled/`
+  (`scripts/fonts/bundle-fonts.mjs`), the disk cache (`FONT_CACHE_DIR`, OS temp
+  by default) and Google once. `loadFonts` in `carousel-render.server.tsx` is
+  this.
+- **Prompts:** with the `type` pack on, image prompts describe type in words
+  (`describeFont`, `describeType` on `buildImagePromptDetailed`) and the
+  director gets a script line (`pickScriptVoice`, `scriptVoiceLine`, pairing
+  rules `bilingualRule`). Off, prompts are byte-identical.
+
 ## Updates and the Coach pill
 
 `getBrainOverview` returns each brain's health (0–100), one line of news, a

@@ -60,7 +60,7 @@ import {
   type ImageSize,
 } from "@/lib/openrouter-image.server";
 import type { UgcAspectRatio, UgcResolution } from "@/lib/ugc/models";
-import { activeModel } from "@/server/ugc/models.server";
+import { activeModel, withinVideoCap } from "@/server/ugc/models.server";
 import { routedVideoProvider } from "@/server/ugc/providers/routed.server";
 import { linkAssetToContent, persistAsset, signAssetPath } from "@/server/assets/persist.server";
 import { downloadAssetObject } from "@/server/assets/storage.server";
@@ -85,7 +85,12 @@ import {
   type VideoKindId,
 } from "@/lib/studio/video/kinds";
 import { acceptsEndFrame, END_FRAME_NOTE } from "@/lib/studio/video/end-frame";
-import { clipPlan, clipSeconds } from "@/lib/studio/video/lengths";
+import {
+  clipPlan,
+  clipSeconds,
+  MAX_STUDIO_VIDEO_SECONDS,
+  maxVideoSeconds,
+} from "@/lib/studio/video/lengths";
 import { pickVideoHook } from "@/lib/studio/video/hooks";
 import { textCues } from "@/lib/studio/video/overlay";
 import { isAiVideo } from "@/lib/studio/video/settle";
@@ -116,7 +121,8 @@ import {
   videoBuffer,
 } from "@/server/studio/video/finish.server";
 import { openingFrameForVideo } from "@/server/studio/video/opening-frame.server";
-import { wantsLogoInVideo } from "@/lib/studio/video/opening-frame";
+import { openingPhotoFor, wantsLogoInVideo } from "@/lib/studio/video/opening-frame";
+import { mapBounded, VIDEO_PARALLEL } from "@/lib/studio/video/parallel";
 import { stylesForPiece } from "@/lib/brand-look/picture-styles";
 import { checkStudioVideo } from "@/server/studio/video/qa.server";
 import {
@@ -279,6 +285,7 @@ import {
 import { cleanMentions } from "@/lib/stories/placement";
 import { isWorkspaceStoragePath } from "@/lib/workspace/storage-path";
 import { studioOutputQualityIssue } from "@/lib/studio/quality";
+import { recordQualityEvent } from "./quality-ledger.server";
 import { checkMemoryConformance } from "@/lib/memory/conformance";
 import { loadMemories } from "@/server/memory/context.server";
 import { reviewGeneratedImage, type ImageReview } from "./image-review.server";
@@ -1331,6 +1338,8 @@ function imagePrompt(args: {
   category?: Category | null;
   memeLayout?: string | null;
   onImageLines?: string[] | null;
+  /** Round 10 (pack `type`): describe the brand's face in words, never by name. */
+  describeType?: boolean;
 }): string {
   // The shared builder knows three canvases; 4:5 composes like square with a
   // taller safe area.
@@ -1354,6 +1363,7 @@ function imagePrompt(args: {
     avoidArtDirections: args.avoidArtDirections,
     noText: args.noText,
     onImageText: args.onImageText,
+    describeType: args.describeType,
   }).prompt;
   // The revision note, "no words", the source-photo rule and the brand's
   // visual rules go first: the built prompt alone is near the image model's
@@ -1399,10 +1409,12 @@ function videoVoice(input: CreateJobInput): boolean {
   );
 }
 
-/** The video opens on a photo the person chose (not a catalogue product's reference). */
+/**
+ * The video opens on a photo: one the person chose, or (product kinds) the
+ * catalogue product's own main photo (video/opening-frame.ts `openingPhotoFor`).
+ */
 function opensOnChosenPhoto(kind: VideoKindId, controls: CreateJobInput["controls"]): boolean {
-  if (!controls.referenceAssetIds?.length) return false;
-  return kind === "living-picture" || (kind === "product-motion" && !controls.productId);
+  return openingPhotoFor(kind, controls) !== null;
 }
 
 /**
@@ -1525,6 +1537,8 @@ async function prepareOpeningFrame(a: {
   keepLogo: boolean;
   badgeCorner: LogoCorner | null;
   wholeIfNotRecreated?: boolean;
+  /** A catalogue product's own photo: only its background is extended. */
+  subject?: "post" | "product";
 }): Promise<{ path: string | null; url: string | null }> {
   const downloaded = await downloadAssetObject(a.client, a.path);
   if (downloaded.error || !downloaded.data)
@@ -1537,6 +1551,7 @@ async function prepareOpeningFrame(a: {
     brandName: a.brandName,
     keepLogo: a.keepLogo,
     badgeCorner: a.badgeCorner,
+    subject: a.subject,
   });
   const frame =
     opening.frame ?? (a.wholeIfNotRecreated ? await frameForVideo(picture, a.ratio) : null);
@@ -1619,6 +1634,24 @@ async function startStoryboardVideo(a: {
     firstFramePath = opening.path ?? undefined;
     firstFrameUrl = opening.url;
     if (!opening.url) postReferenceUrl = postUrl;
+  } else if (picturePath && openingPhotoFor(plan.kind, input.controls) === "product") {
+    // A product video opens on the product's own photo, framed like a post:
+    // the same shape or a thin zoom as it is, another shape with only its
+    // background extended and checked; if that fails, the photo stays a
+    // reference (it is among the approved references) and nothing opens on bars.
+    const opening = await prepareOpeningFrame({
+      client: a.client,
+      job,
+      path: picturePath,
+      url: a.supplied[0].url,
+      ratio: a.ratio,
+      brandName: ctx.brandName,
+      keepLogo,
+      badgeCorner: null,
+      subject: "product",
+    });
+    firstFramePath = opening.path ?? undefined;
+    firstFrameUrl = opening.url;
   } else if (picturePath) {
     // The person's own photo is never redrawn: a thin edge is zoomed off, any
     // other shape is shown whole.
@@ -1713,6 +1746,8 @@ async function startStoryboardVideo(a: {
           ? plan.storyboard.clips.map((clip) => clip.voiceover ?? "").filter(Boolean)
           : undefined,
         brandVoice: ctx.style?.writing?.voice,
+        // The brand's content language (dna.look.writing.language): its words, its voice.
+        language: ctx.style?.writing?.language,
         music: {
           mood: musicMood(`${ctx.style?.video.music ?? ""} ${plan.storyboard.logline}`),
           look: ctx.style?.video.music,
@@ -1731,6 +1766,8 @@ async function startStoryboardVideo(a: {
       fromPicture: !!firstFrameUrl,
       keepLogo,
       productPhoto: !!input.controls.productId && a.supplied.length > 0,
+      opensOnProduct:
+        !a.sourceImagePath && openingPhotoFor(plan.kind, input.controls) === "product",
       audio,
       people: plan.people,
       // A made voiceover reads the words; the video model then doesn't speak.
@@ -1919,26 +1956,29 @@ async function startMedia(args: {
           input.controls.videoResolution === "1080P" ? ("1080P" as const) : ("720P" as const),
         audio: false,
       };
-      for (const [index, photo] of suppliedReferences.entries()) {
-        const prompt = videoPrompt(
-          [animateImageDirection(RECAP_AI_SECONDS), input.intent.brief].join("\n\n"),
-          ctx,
-          ratio,
-          RECAP_AI_SECONDS,
-        );
-        const started = await startStudioVideo({ ...settings, prompt, imageUrls: [photo.url] });
-        tasks.push({
-          slot: `${MOTION_SLOT}${index}`,
-          kind: "video",
-          ratio,
-          prompt,
-          startedAt: Date.now(),
-          state: "pending",
-          fallbacks: [],
-          video: { ...settings, imagePaths: [photo.storagePath], styleReferences: false },
-          ...started,
-        });
-      }
+      // Started a few at a time (video/parallel.ts), in slot order.
+      const prompt = videoPrompt(
+        [animateImageDirection(RECAP_AI_SECONDS), input.intent.brief].join("\n\n"),
+        ctx,
+        ratio,
+        RECAP_AI_SECONDS,
+      );
+      const started = await mapBounded(suppliedReferences, VIDEO_PARALLEL, (photo, index) =>
+        startStudioVideo({ ...settings, prompt, imageUrls: [photo.url] }).then(
+          (task): ProviderTask => ({
+            slot: `${MOTION_SLOT}${index}`,
+            kind: "video",
+            ratio,
+            prompt,
+            startedAt: Date.now(),
+            state: "pending",
+            fallbacks: [],
+            video: { ...settings, imagePaths: [photo.storagePath], styleReferences: false },
+            ...task,
+          }),
+        ),
+      );
+      tasks.push(...started);
     }
     const clipEdit: ClipEditTask = {
       mode: videoMode,
@@ -2089,7 +2129,20 @@ ${ctx.brandText}`,
       ];
     }
     const seconds = input.controls.durationSec ?? 10;
-    if (seconds > 60) throw new StudioJobError(400, "Videos can be up to 60 seconds long.");
+    if (seconds > MAX_STUDIO_VIDEO_SECONDS)
+      throw new StudioJobError(400, "Videos can be up to 60 seconds long.");
+    // A storyboard is at most MAX_VIDEO_CLIPS whole clips (lengths.ts); a
+    // longer total would be paid for and cut short, so it is refused here.
+    if (
+      output.videoPlan &&
+      isVideoStoryboardEnabled(job.workspace_id) &&
+      output.videoPlan.clipSeconds.reduce((sum, s) => sum + s, 0) >
+        maxVideoSeconds(output.videoPlan.model as UgcModelKey)
+    )
+      throw new StudioJobError(
+        400,
+        "This video is too long for this option. Choose a shorter length.",
+      );
     // A storyboard of whole clips (src/lib/studio/video/): its own path.
     if (output.videoPlan && isVideoStoryboardEnabled(job.workspace_id))
       return [
@@ -2686,6 +2739,7 @@ ${ctx.brandText}`,
           }),
         )
       : imagePrompt({
+          describeType: Boolean(creativeSkillsFor(job.workspace_id).type),
           body,
           scene: null,
           category: null,
@@ -4602,8 +4656,22 @@ async function startStudioVideo(opts: {
 }> {
   // The most expensive call in the product: quota + spend ceiling apply.
   await enforceBudget("video");
+  const videoModel = activeModel(opts.modelKey ?? STUDIO_VIDEO_MODEL);
+  // VIDEO_MAX_USD_PER_JOB holds at render time too, not only at the quote.
+  const capResolution = (
+    videoModel.resolutions.includes(opts.resolution.toLowerCase() as UgcResolution)
+      ? opts.resolution.toLowerCase()
+      : videoModel.defaultResolution
+  ) as UgcResolution;
+  if (
+    !withinVideoCap(videoModel, capResolution, opts.durationSec, Math.min(4, opts.imageUrls.length))
+  )
+    throw new StudioJobError(
+      400,
+      "This video is too long for this option. Choose a shorter length or another option.",
+    );
   const submitted = await routedVideoProvider.submit({
-    model: activeModel(opts.modelKey ?? STUDIO_VIDEO_MODEL),
+    model: videoModel,
     prompt: opts.prompt,
     durationSec: opts.durationSec,
     aspectRatio: opts.aspectRatio as UgcAspectRatio,
@@ -5639,19 +5707,15 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
             row.workspace_id,
             row.output.visualTaste,
           );
-          for (const [index, frame] of sampled.frames.entries()) {
+          // Frames reviewed a few at a time; their notes are kept in frame order.
+          const taste = row.output.visualTaste;
+          const notes = await mapBounded(sampled.frames, VIDEO_PARALLEL, async (frame, index) => {
             const review = await reviewGeneratedImage(
               `data:image/png;base64,${frame.bytes.toString("base64")}`,
-              `${row.output.concept ?? row.title} · Video frame at ${frame.time.toFixed(1)} seconds`,
+              `${row.output?.concept ?? row.title} · Video frame at ${frame.time.toFixed(1)} seconds`,
               undefined,
-              { rules: row.output.visualTaste.rules, references },
+              { rules: taste.rules, references },
             );
-            if (review?.status === "warn")
-              warnings.push(...review.issues.map((issue) => `Video brand review: ${issue}`));
-            else if (!review)
-              warnings.push(
-                "Video brand review was unavailable. Check the video before publishing.",
-              );
             await persistAsset({
               workspaceId: row.workspace_id,
               idempotencyKey: `video-review:${row.id}:${task.taskId}:${index}`,
@@ -5660,7 +5724,13 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
               mimeType: "image/png",
               metadata: { source: "video_review_frame", job_id: row.id, time: frame.time },
             });
-          }
+            if (review?.status === "warn")
+              return review.issues.map((issue) => `Video brand review: ${issue}`);
+            return review
+              ? []
+              : ["Video brand review was unavailable. Check the video before publishing."];
+          });
+          warnings.push(...notes.flat());
           warnings.push("Check audio and caption timing before publishing this video.");
         } catch {
           warnings.push(
@@ -5921,6 +5991,9 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
         { bestOfTwo },
       );
       const hardNow = hardImageDefects(artIssues).length > 0;
+      // Round 10 quality ledger: what the delivered take scored (the kept
+      // first take's numbers when it wins).
+      const ledger = { score: decision.score, hard: hardNow, keptFirst: false };
       // The redo came back: keep the first picture if it was clearly better.
       if (task.firstRender && finalImage && imageReview) {
         const keepFirst = keepFirstRender(task.firstRender, {
@@ -5937,6 +6010,11 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
           if (stored?.data) {
             finalImage = `data:image/png;base64,${Buffer.from(await stored.data.arrayBuffer()).toString("base64")}`;
             imageReview = task.firstRender.review;
+            Object.assign(ledger, {
+              score: task.firstRender.score,
+              hard: task.firstRender.hard,
+              keptFirst: true,
+            });
             // The kept take's own word-free picture stays the one "Edit text" uses.
             if (task.firstRender.artStoragePath && row.output?.artwork)
               row.output.artwork = {
@@ -5949,6 +6027,24 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
       }
       if (decision.redo && finalImage) {
         await requireActiveJob(c, row);
+        void recordQualityEvent({
+          workspaceId: row.workspace_id,
+          jobId: row.id,
+          slot: task.slot,
+          attempt: task.reviewAttempts ?? 0,
+          final: false,
+          studioType: row.type,
+          reviewKind,
+          review: imageReview,
+          score: decision.score,
+          hard: hardNow,
+          redoReason: decision.reason,
+          words: sentWords(task.prompt),
+          caption: row.output?.variants?.[0]?.body ?? null,
+          model: task.model,
+          renderMs: Date.now() - task.startedAt,
+          jobMs: Date.now() - Date.parse(row.created_at),
+        });
         // Every redo keeps the first picture, so the better of the two wins
         // (keepFirstRender): a redo that isn't better never replaces it.
         if (imageReview) {
@@ -6083,6 +6179,25 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
         return;
       }
       task.state = "done";
+      if (task.kind === "image" && !boardFrame && !restored)
+        void recordQualityEvent({
+          workspaceId: row.workspace_id,
+          jobId: row.id,
+          slot: task.slot,
+          attempt: task.reviewAttempts ?? 0,
+          final: true,
+          studioType: row.type,
+          reviewKind,
+          review: imageReview,
+          score: ledger.score,
+          hard: ledger.hard,
+          keptFirst: ledger.keptFirst,
+          words: sentWords(task.prompt),
+          caption: row.output?.variants?.[0]?.body ?? null,
+          model: task.model,
+          renderMs: Date.now() - task.startedAt,
+          jobMs: Date.now() - Date.parse(row.created_at),
+        });
       if (isMotionSlot(task.slot)) task.assetPath = persisted.asset.storage_path ?? undefined;
       if (row.output?.storyboard) {
         if (task.kind === "video")

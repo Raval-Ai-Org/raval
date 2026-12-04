@@ -1,5 +1,8 @@
 "use client";
 
+import { BrandFontFields } from "@/components/app/brain/brand/look/BrandFonts";
+import { useOptionalWorkspaceId } from "@/components/workspace/WorkspaceProvider";
+import { tidyLook as tidyFontLook } from "@/lib/inspo/look";
 import { InspoTilePreview } from "@/components/app/inspo/InspoTilePreview";
 import {
   GoalEditor,
@@ -2563,68 +2566,41 @@ function FontCard({
   save: (n: Partial<BrandDna>) => void;
   source?: BrandSource;
 }) {
-  const [val, setVal] = useState("");
-  const add = () => {
-    const v = val.trim();
-    if (!v) return;
-    save({ fonts: Array.from(new Set([...dna.fonts, v])).slice(0, 3) });
-    setVal("");
-  };
+  // Round 10: a real picker. The Latin pair stays Brand DNA's fonts; the
+  // script pair and uploaded files live on the look's typography.
+  const workspaceId = useOptionalWorkspaceId();
+  const look = dna.look ?? { v: 1 };
+  const type = look.visual?.typography ?? {};
+  const value = { ...type, heading: dna.fonts[0], body: dna.fonts[1] };
   return (
     <SectionCard icon={Type} title="Typography" hint={`${dna.fonts.length}/3`} source={source}>
-      {dna.fonts.length === 0 ? (
+      {dna.fonts.length === 0 && (
         <p className="mb-2 text-[11.5px] text-muted-foreground">
-          No fonts detected. Add the families you use.
+          No fonts detected. Pick the families you use, or upload your own.
         </p>
-      ) : (
-        <div className="space-y-2">
-          {dna.fonts.map((f, i) => (
-            <div
-              key={i}
-              className="flex items-center justify-between rounded-xl border border-border/60 bg-card/60 p-3"
-            >
-              <div className="min-w-0">
-                <div className="text-[10.5px] uppercase tracking-wider text-muted-foreground">
-                  {i === 0 ? "Display" : i === 1 ? "Body" : "Mono"}
-                </div>
-                <div
-                  className="truncate text-[22px] leading-tight text-foreground"
-                  style={{ fontFamily: `'${f}', ui-sans-serif, system-ui` }}
-                >
-                  {f}
-                </div>
-                <div
-                  className="mt-0.5 truncate text-[12px] text-muted-foreground"
-                  style={{ fontFamily: `'${f}', ui-sans-serif, system-ui` }}
-                >
-                  Aa Bb Cc Â· 0123 Â· The quick brown fox
-                </div>
-              </div>
-              <button
-                onClick={() => save({ fonts: dna.fonts.filter((_, idx) => idx !== i) })}
-                className="grid h-6 w-6 place-items-center rounded-md text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
-                aria-label="Remove font"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ))}
-        </div>
       )}
-      {dna.fonts.length < 3 && (
-        <div className="mt-2 flex items-center gap-2">
-          <Input
-            value={val}
-            onChange={(e) => setVal(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && add()}
-            placeholder="e.g. Inter"
-            className="h-8"
-          />
-          <Button size="sm" variant="outline" onClick={add}>
-            <Plus className="h-3.5 w-3.5" />
-          </Button>
-        </div>
-      )}
+      <BrandFontFields
+        workspaceId={workspaceId}
+        language={look.writing?.language}
+        sampleText={dna.brandName || "Your headline"}
+        value={value}
+        onChange={(next) => {
+          const { heading, body, ...rest } = next;
+          const fonts = [heading, body, dna.fonts[2]].filter(
+            (f, i, all): f is string => !!f && all.indexOf(f) === i,
+          );
+          save({
+            fonts,
+            look: tidyFontLook({
+              ...look,
+              visual: {
+                ...look.visual,
+                typography: { ...type, ...rest, heading: type.heading, body: type.body },
+              },
+            }),
+          });
+        }}
+      />
     </SectionCard>
   );
 }

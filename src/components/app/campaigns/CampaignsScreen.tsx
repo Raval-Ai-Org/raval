@@ -90,6 +90,52 @@ export function CampaignsScreen({
 
 /* ───────────────────────── home ───────────────────────── */
 
+function CampaignTabs({
+  tab,
+  counts,
+  onTab,
+}: {
+  tab: CampaignsTab;
+  counts: Record<CampaignsTab, number | null>;
+  onTab: (t: CampaignsTab) => void;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Campaigns"
+      className="relative inline-flex max-w-full overflow-x-auto rounded-full bg-[var(--ds-well-bg)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {(Object.keys(TAB_LABELS) as CampaignsTab[]).map((t) => {
+        const on = tab === t;
+        const n = counts[t];
+        return (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onTab(t)}
+            className={cn(
+              "relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+              on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {on && (
+              <motion.span
+                layoutId="campaigns-tab"
+                className="absolute inset-0 rounded-full bg-[var(--ds-tile-bg)] shadow-1 ring-1 ring-border/70"
+                transition={{ duration: duration.medium, ease: ease.emphasized }}
+              />
+            )}
+            <span className="relative">{TAB_LABELS[t]}</span>
+            {n ? <span className="relative tabular-nums text-muted-foreground">{n}</span> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function Home({
   view,
   tab,
@@ -115,14 +161,14 @@ function Home({
   return (
     <div className="mx-auto w-full max-w-[1120px] px-4 pb-16 @3xl/campaigns:px-8">
       {/* Hero */}
-      {/* On the canvas: its wash is the only glow, so nothing is clipped at the top. */}
-      <div className="relative pb-5 pt-6 @3xl/campaigns:pt-8">
-        <div className="relative flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0 max-w-xl">
-            <h1 className="ds-page-title text-[26px] font-semibold leading-tight tracking-tight @3xl/campaigns:text-[32px]">
-              Campaigns
-            </h1>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
+      {/* The window's title pill already names the page, so no second big
+          title here: one toolbar row (tabs left, actions right). */}
+      <div className="relative pb-6 pt-3 @3xl/campaigns:pt-4">
+        <h1 className="sr-only">Campaigns</h1>
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+            <CampaignTabs tab={tab} counts={counts} onTab={handlers.tab} />
+            <p className="text-[13px] text-muted-foreground">
               {running.length
                 ? `${running.length} running${waiting ? ` · ${waiting} waiting for you` : ""}`
                 : "Launches, events, seasons and sales."}
@@ -150,43 +196,6 @@ function Home({
               </button>
             )}
           </div>
-        </div>
-
-        {/* Tabs */}
-        <div
-          role="tablist"
-          aria-label="Campaigns"
-          className="relative mt-5 inline-flex max-w-full overflow-x-auto rounded-full bg-[var(--ds-well-bg)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {(Object.keys(TAB_LABELS) as CampaignsTab[]).map((t) => {
-            const on = tab === t;
-            const n = counts[t];
-            return (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                onClick={() => handlers.tab(t)}
-                className={cn(
-                  "relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-                  on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {on && (
-                  <motion.span
-                    layoutId="campaigns-tab"
-                    className="absolute inset-0 rounded-full bg-[var(--ds-tile-bg)] shadow-1 ring-1 ring-border/70"
-                    transition={{ duration: duration.medium, ease: ease.emphasized }}
-                  />
-                )}
-                <span className="relative">{TAB_LABELS[t]}</span>
-                {n ? (
-                  <span className="relative tabular-nums text-muted-foreground">{n}</span>
-                ) : null}
-              </button>
-            );
-          })}
         </div>
       </div>
 

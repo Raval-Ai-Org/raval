@@ -331,6 +331,18 @@ export async function advanceVisualCapture(id: string, workspaceId?: string): Pr
       // The pictures the site really shows (desktop pages only): kept once as
       // Inspo → Media "Site art", so posts, carousels, ads and videos can use
       // them. A failure here never fails the website read.
+      // Round 10: the fonts the browser really drew re-rank the scan's fonts
+      // (only while they are still what the scan wrote). Never fails the read.
+      if (!mobile && row.next_page === 0)
+        await import("@/server/fonts/adopt-measured.server")
+          .then(({ adoptMeasuredFonts }) =>
+            adoptMeasuredFonts({
+              workspaceId: row.workspace_id,
+              userId: row.created_by,
+              tokens: captured.tokens,
+            }),
+          )
+          .catch(() => false);
       if (!mobile)
         await keepSiteElements(row, id, captured, stillActive).catch((error) =>
           console.warn("[brand-visuals] site art skipped", upstreamDetail(error).slice(0, 300)),

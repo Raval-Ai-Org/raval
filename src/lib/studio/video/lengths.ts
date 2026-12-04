@@ -68,9 +68,19 @@ export function snapLength(seconds: number | undefined, model: UgcModelKey, kind
   );
 }
 
-/** The clips a length is made of, back to back. */
+/**
+ * The longest storyboard video a model makes: `MAX_VIDEO_CLIPS` whole clips,
+ * never past `MAX_STUDIO_VIDEO_SECONDS`. The runner refuses anything longer,
+ * so a length the storyboard (at most four clips) can't hold is never paid for.
+ */
+export function maxVideoSeconds(model: UgcModelKey): number {
+  const each = clipSeconds(model);
+  return Math.min(MAX_VIDEO_CLIPS, Math.floor(MAX_STUDIO_VIDEO_SECONDS / each)) * each;
+}
+
+/** The clips a length is made of, back to back (never more than `MAX_VIDEO_CLIPS`). */
 export function clipPlan(seconds: number, model: UgcModelKey): ClipPlan {
   const each = clipSeconds(model);
-  const count = clipCount(seconds, model);
+  const count = Math.min(MAX_VIDEO_CLIPS, clipCount(seconds, model));
   return Array.from({ length: count }, (_, i) => ({ start: i * each, seconds: each }));
 }

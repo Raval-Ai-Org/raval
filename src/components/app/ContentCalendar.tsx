@@ -41,7 +41,9 @@ import {
 import { ServerFnError } from "@/lib/rpc-client";
 import { AutosaveQueue } from "@/lib/calendar/autosave";
 import { cancelScheduled, getSdrStatus, scheduleContentItems } from "@/lib/sdr.functions";
-import { momentsBetween, type MarketingMoment } from "@/lib/studio/moments";
+import { momentFitsSector, momentsBetween, type MarketingMoment } from "@/lib/studio/moments";
+import { seasonalKindFor } from "@/lib/campaigns/suggest";
+import { useBrandMarket } from "@/hooks/use-brand-market";
 import {
   addDays,
   channelInfo,
@@ -139,6 +141,18 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
   const [isNarrow, setIsNarrow] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
   const [publishPlatforms, setPublishPlatforms] = useState<Set<string>>(new Set());
+  // Round 10: the brand's own country's key dates, filtered to the business or hidden.
+  const market = useBrandMarket(workspaceId);
+  const [dateFilter, setDateFilter] = useState<"all" | "mine" | "off">("all");
+  const shownMoments = useCallback(
+    (list: MarketingMoment[]) =>
+      dateFilter === "off"
+        ? []
+        : dateFilter === "mine"
+          ? list.filter((m) => momentFitsSector(m.id, market.sectorParent))
+          : list,
+    [dateFilter, market.sectorParent],
+  );
 
   // Text edits wait here until they are saved; a reload must not undo them.
   const edits = useRef(new AutosaveQueue<EntryPatch>());
@@ -385,9 +399,10 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
     const from = activeView === "month" ? fmtYMD(grid[0]) : range.from;
     const to = activeView === "month" ? fmtYMD(grid[41]) : range.to;
     const map = new Map<string, MarketingMoment[]>();
-    for (const m of momentsBetween(from, to)) map.set(m.date, [...(map.get(m.date) ?? []), m]);
+    for (const m of shownMoments(momentsBetween(from, to, market.country)))
+      map.set(m.date, [...(map.get(m.date) ?? []), m]);
     return map;
-  }, [activeView, grid, range.from, range.to]);
+  }, [activeView, grid, range.from, range.to, market.country, shownMoments]);
 
   const selected = selectedId ? (entries.find((e) => e.id === selectedId) ?? null) : null;
   const scheduledCount = inRange.filter((e) => e.status === "scheduled").length;
@@ -781,7 +796,13 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
         entries={byDate.get(day) ?? []}
         planned={plannedByDate.get(day) ?? []}
         autopilotIds={autopilotIds}
-        moments={momentsBetween(day, day)}
+        moments={shownMoments(momentsBetween(day, day, market.country))}
+        onPlanMoment={(m) =>
+          emitAppEvent("open:campaigns", {
+            type: seasonalKindFor(m),
+            prefill: { name: m.name, keyDate: m.date },
+          })
+        }
         onPickEntry={openEntry}
         onPickPlanned={() => setRail("plan")}
         onStep={stepDay}
@@ -877,7 +898,7 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
 
   return (
     <AppModalShell
-        navId="calendar"
+      navId="calendar"
       open={open}
       onOpenChange={setOpen}
       size="2xl"
@@ -932,6 +953,19 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
               onFilter={setFilter}
               onNewPost={() => void createPost(selectedDate ?? undefined)}
             />
+            <div className="flex items-center gap-2 px-4 pb-2 text-[11.5px] text-muted-foreground">
+              <span>Key dates</span>
+              <SegmentedControl
+                label="Key dates"
+                value={dateFilter}
+                onValueChange={setDateFilter}
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "mine", label: "For my business" },
+                  { value: "off", label: "Hidden" },
+                ]}
+              />
+            </div>
 
             {draggingId && (
               <ChannelLanes

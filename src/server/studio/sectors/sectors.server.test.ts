@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { SECTOR_PLAYBOOKS } from "./data.generated";
-import { sectorLinesFor, sectorPlaybook } from "./select.server";
+import { sectorLinesFor, sectorMarketLine, sectorPlaybook, sectorById } from "./select.server";
+import {
+  SECTOR_MARKET_GROUPS,
+  TIER1_MARKET_GROUPS,
+  sectorMarketGroupOf,
+} from "@/lib/studio/sectors/markets";
 import { SECTOR_KINDS } from "@/lib/studio/sectors/kinds.generated";
 import { businessKindOf, sectorOf } from "@/lib/studio/sectors/kinds";
 import { typeVoiceById } from "@/lib/studio/type-voices";
@@ -12,6 +17,7 @@ import { BRANDS } from "../../../../evals/creative/cases";
 import { skillLinesBody } from "@/lib/studio/skill-lines";
 import { sellsService } from "@/lib/studio/post-plan";
 import { emptyContext } from "@/lib/studio/prompts";
+import { brandCountry, skillLinesFor } from "../skill-lines.server";
 
 const ctx = (industry: string, brandText = "") => ({ industry, brandText });
 
@@ -98,5 +104,104 @@ describe("sector playbooks (round 9)", () => {
       // With the pack on, a sector may refine it, and the playbook lookup never throws.
       sectorPlaybook({ industry: brand.industry, brandText: brand.dna });
     }
+  });
+
+  it("round 10: 126 sectors, every new one with moments and a match of its own", () => {
+    expect(SECTOR_PLAYBOOKS.length).toBeGreaterThanOrEqual(126);
+    for (const id of [
+      "holiday-homes",
+      "hajj-umrah",
+      "aesthetic-clinic",
+      "business-setup",
+      "cloud-kitchen",
+      "live-commerce-seller",
+      "mortgage-broker",
+      "nursery-childcare",
+    ]) {
+      const s = sectorById(id);
+      expect(s, id).not.toBeNull();
+      expect(s!.moments.length, id).toBeGreaterThanOrEqual(5);
+    }
+    expect(sectorOf("Holiday homes", "Short-term rental apartments in Dubai Marina")?.id).toBe(
+      "holiday-homes",
+    );
+    expect(sectorOf("Umrah operator", "Hajj and Umrah packages from Lahore")?.id).toBe(
+      "hajj-umrah",
+    );
+    expect(sectorOf("Aesthetic clinic", "Botox, fillers and laser hair removal")?.id).toBe(
+      "aesthetic-clinic",
+    );
+    expect(sectorOf("Business setup", "Free zone company formation and trade licence")?.id).toBe(
+      "business-setup",
+    );
+    expect(sectorOf("Cloud kitchen", "Delivery-only burgers")?.id).toBe("cloud-kitchen");
+    expect(sectorOf("Travel agency", "Holiday packages and tours")?.id).toBe("travel-agency");
+  });
+
+  it("market notes use known groups, cover tier 1 for the common sectors, stay short", () => {
+    const groups = new Set(SECTOR_MARKET_GROUPS);
+    let noted = 0;
+    for (const s of SECTOR_PLAYBOOKS) {
+      if (!s.markets) continue;
+      noted++;
+      for (const [g, note] of Object.entries(s.markets)) {
+        expect(groups.has(g), `${s.id} ${g}`).toBe(true);
+        for (const v of Object.values(note))
+          expect((v as string).length, s.id).toBeLessThanOrEqual(80);
+      }
+      for (const g of TIER1_MARKET_GROUPS) expect(s.markets[g], `${s.id} ${g}`).toBeDefined();
+    }
+    expect(noted).toBeGreaterThanOrEqual(40);
+  });
+
+  it("passes one market line by country, inside the skill-line budget", () => {
+    expect(sectorMarketGroupOf("ae")).toBe("gulf");
+    expect(sectorMarketGroupOf("UK")).toBe("uk-ireland");
+    expect(sectorMarketGroupOf("ZZ")).toBeNull();
+    const c = ctx("Cafe", "Specialty coffee shop and karak, brunch all day");
+    const plain = sectorLinesFor(c);
+    const gulf = sectorLinesFor(c, { country: "AE" });
+    expect(gulf[0]).toBe(plain[0]);
+    expect(gulf[1]).toMatch(/^In (the )?Gulf: show /);
+    expect(sectorLinesFor(c, { country: "PK", visual: false })[1]).toMatch(/people trust/);
+    // A regulated sector keeps its rule after the market note.
+    const food = sectorLinesFor(ctx("Restaurant", "Family restaurant, karahi and biryani"), {
+      country: "AE",
+    });
+    expect(food[1]).toMatch(/Gulf/);
+    expect(food[2]).toMatch(/Advertising rule/);
+    expect(sectorLinesFor(c, { country: null })).toEqual(plain);
+    expect(skillLinesBody(gulf).join(" ").length).toBeLessThanOrEqual(450);
+    for (const s of SECTOR_PLAYBOOKS)
+      for (const g of Object.keys(s.markets ?? {})) {
+        const country = { gulf: "AE", "north-america": "US" }[g];
+        if (!country) continue;
+        const line = sectorMarketLine(s, country);
+        expect(line, s.id).not.toBeNull();
+        expect(line!.length, s.id).toBeLessThanOrEqual(220);
+      }
+    // A regulated sector keeps its advertising rule.
+    const clinic = sectorLinesFor(ctx("Dental clinic", "Braces and implants"), { country: "AE" });
+    expect(clinic.join(" ")).toMatch(/Advertising rule|Gulf/);
+  });
+
+  it("skill lines: the market note follows what to show; no country, Round 9 order", () => {
+    const base = {
+      ...emptyContext("Bean House"),
+      industry: "Cafe",
+      brandText: "Specialty coffee shop and karak, brunch all day",
+    };
+    const args = { workspaceId: "ws", skills: { sectors: true }, format: "image", seed: "s1" };
+    const gulf = skillLinesFor({ ...args, ctx: base, country: "AE" }).lines;
+    expect(gulf[0]).toMatch(/^For a /);
+    expect(gulf[1]).toMatch(/Gulf/);
+    expect(gulf[2]).toMatch(/^Why this kind of post sells/);
+    const none = skillLinesFor({ ...args, ctx: base }).lines;
+    expect(none[1]).toMatch(/^Why this kind of post sells/);
+    expect(none.join(" ")).not.toMatch(/Gulf/);
+    // The country can come from the site's own domain.
+    expect(brandCountry({ ctx: { ...base, website: "https://beanhouse.ae" } })).toBe("AE");
+    // Pack off: nothing at all.
+    expect(skillLinesFor({ ...args, skills: {}, ctx: base, country: "AE" }).lines).toEqual([]);
   });
 });

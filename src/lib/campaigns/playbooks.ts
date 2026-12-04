@@ -19,6 +19,7 @@ import type {
   ShareAimId,
   StoryThemeId,
 } from "./contracts";
+import { SEASONAL_PLAYBOOKS } from "./seasonal-playbooks";
 
 /** Where a phase sits: before the key date, on it, or after it. */
 export type PhaseWhen = "before" | "day" | "after";
@@ -52,7 +53,7 @@ export type Playbook = {
   line: string;
   /** Icon name from @/components/icons (mapped in the UI). */
   icon: string;
-  group: "launch" | "sell" | "grow" | "people" | "moment";
+  group: "launch" | "sell" | "grow" | "people" | "moment" | "season";
   defaultWeeks: number;
   /** Days after the key date the follow-up runs. */
   afterDays: number;
@@ -1179,6 +1180,8 @@ export const PLAYBOOKS: readonly Playbook[] = [
       "Never use a cause to sell. Never claim a donation or a partnership the brief doesn't give.",
     ],
   },
+  // Round 10: seasonal kinds (seasonal-playbooks.ts).
+  ...SEASONAL_PLAYBOOKS,
 ];
 
 const BY_ID = new Map(PLAYBOOKS.map((p) => [p.id, p]));
@@ -1200,6 +1203,7 @@ export const PLAYBOOK_GROUPS: { id: Playbook["group"]; label: string }[] = [
   { id: "sell", label: "Sell more" },
   { id: "grow", label: "Grow your following" },
   { id: "moment", label: "Moments" },
+  { id: "season", label: "Seasons and holidays" },
   { id: "people", label: "People" },
 ];
 

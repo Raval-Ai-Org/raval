@@ -1,6 +1,12 @@
 // Writing the one look (`dna.look`, ADR-0032) from Inspo. Pure.
 
-import type { BrandLookSpec, VideoStyle, VisualStyle, WritingStyle } from "@/lib/brand-look/spec";
+import type {
+  BrandLookSpec,
+  MarketStyle,
+  VideoStyle,
+  VisualStyle,
+  WritingStyle,
+} from "@/lib/brand-look/spec";
 
 const filled = (o: object | undefined) =>
   !!o &&
@@ -13,6 +19,8 @@ export function tidyLook(next: BrandLookSpec): BrandLookSpec {
     writing: filled(next.writing) ? (next.writing as WritingStyle) : undefined,
     visual: filled(next.visual) ? (next.visual as VisualStyle) : undefined,
     video: filled(next.video) ? (next.video as VideoStyle) : undefined,
+    // Round 10: the main market (Settings → Language) is kept through every save.
+    market: filled(next.market) ? (next.market as MarketStyle) : undefined,
   };
 }
 

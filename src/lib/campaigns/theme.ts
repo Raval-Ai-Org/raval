@@ -169,6 +169,18 @@ const KINDS: Record<string, CampaignTheme> = {
   "grand-opening": k("kind-grand-opening", "MapPin", "#ef476f", "#ffd166"),
   hiring: k("kind-hiring", "Users", "#2f80ed", "#06d6a0"),
   "awareness-day": k("kind-awareness-day", "Heart", "#2f80ed", "#56ccf2"),
+  // Round 10 seasonal kinds reuse their moment's photo.
+  "black-friday": k("black-friday", "Tag", "#2b2b2b", "#5a5a5a"),
+  "white-friday": k("kind-sale", "Tag", "#f5f5f5", "#c9a227"),
+  ramadan: k("ramadan", "Moon", "#24306b", "#c9a227"),
+  eid: k("eid-fitr", "Moon", "#1f8a70", "#c9a227"),
+  christmas: k("christmas", "Gift", "#d6334b", "#1f8a4c"),
+  "new-year": k("new-year", "Sparkles", "#ffd166", "#5b4bdb"),
+  "back-to-school": k("back-to-school", "GraduationCap", "#ffb703", "#219ebc"),
+  valentines: k("valentines", "Heart", "#ff5c8a", "#ff9eb5"),
+  "national-day": k("independence", "Flag", "#2f80ed", "#eb5757"),
+  "singles-day": k("kind-sale", "Tag", "#ff5c5c", "#ffb347"),
+  "summer-sale": k("summer", "Sun", "#ffbe0b", "#fb5607"),
 };
 
 const DEFAULT_THEME: CampaignTheme = k("default", "Megaphone", "#2ee66b", "#18c7b9");

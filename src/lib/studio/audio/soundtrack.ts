@@ -12,6 +12,7 @@
 //     same loudness as every other Mellox video (-14 LUFS).
 
 import { LOUDNESS_FILTER } from "@/lib/studio/smart-cut";
+import { wordUnits } from "@/lib/studio/video/text";
 
 /* ─────────────────────────────── voice ─────────────────────────────── */
 
@@ -40,6 +41,22 @@ export const VOICES: readonly {
   { id: "EkK5I93UQWFDigLMpZcX", name: "James", gender: "male", tone: "warm" },
 ];
 
+/**
+ * More ElevenLabs premade voices (all speak every multilingual-model
+ * language, with a neutral read), offered only for a voiceover in another
+ * language, so an English brand keeps the voice it always had.
+ */
+export const MULTILINGUAL_VOICES: readonly (typeof VOICES)[number][] = [
+  { id: "EXAVITQu4vr4xnSDxMaL", name: "Sarah", gender: "female", tone: "calm" },
+  { id: "XrExE9yKIg1WjnnlVkGX", name: "Matilda", gender: "female", tone: "warm" },
+  { id: "cgSgspJ2msm6clMCkdW9", name: "Jessica", gender: "female", tone: "bright" },
+  { id: "XB0fDUnXU5powFXDhCwa", name: "Charlotte", gender: "female", tone: "bold" },
+  { id: "JBFqnCBsd6RMkjVDRZzb", name: "George", gender: "male", tone: "warm" },
+  { id: "onwK4e9ZLuTAKqWW03F9", name: "Daniel", gender: "male", tone: "calm" },
+  { id: "cjVigY5qzO86Huf0OWal", name: "Eric", gender: "male", tone: "bright" },
+  { id: "IKne3meq5aSn9XLyUdCD", name: "Charlie", gender: "male", tone: "bold" },
+];
+
 const TONE_WORDS: Record<VoiceTone, RegExp> = {
   warm: /\b(warm|friendly|caring|cosy|cozy|gentle|kind|homely|soft)\b/i,
   calm: /\b(calm|trusted|expert|premium|luxur\w*|elegant|minimal|serious|professional)\b/i,
@@ -64,16 +81,96 @@ export function pickVoice(args: {
   gender?: "female" | "male";
   /** Usually the workspace id. */
   seed: string;
+  /** A voiceover in another language draws from the larger multilingual set. */
+  multilingual?: boolean;
 }): (typeof VOICES)[number] {
   const text = args.brandVoice ?? "";
+  const all = args.multilingual ? [...VOICES, ...MULTILINGUAL_VOICES] : VOICES;
   const tone =
     (Object.keys(TONE_WORDS) as VoiceTone[]).find((t) => TONE_WORDS[t].test(text)) ?? "warm";
-  const pool = VOICES.filter((v) => v.tone === tone && (!args.gender || v.gender === args.gender));
-  const list = pool.length ? pool : VOICES.filter((v) => !args.gender || v.gender === args.gender);
+  const pool = all.filter((v) => v.tone === tone && (!args.gender || v.gender === args.gender));
+  const list = pool.length ? pool : all.filter((v) => !args.gender || v.gender === args.gender);
   return list[hash(args.seed) % list.length];
 }
 
-const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+/** Spoken words in any script: CJK and Thai-like scripts counted by characters (video/text.ts). */
+const wordCount = (text: string) => wordUnits(text);
+
+/* ─────────────────────────── voice language ─────────────────────────── */
+
+/**
+ * The languages the ElevenLabs multilingual voice reads well, by the content
+ * language's English label (`dna.look.writing.language`), as ISO 639-1. A
+ * language missing here (Urdu in Urdu script, Hebrew, Persian, Bengali,
+ * Thai…) gets no voiceover: a voice that mispronounces every word is worse
+ * than the video's own sound and its drawn words. English is unchanged.
+ */
+export const VOICE_LANGUAGES: Record<string, string> = {
+  English: "en",
+  Spanish: "es",
+  Portuguese: "pt",
+  French: "fr",
+  German: "de",
+  Italian: "it",
+  Dutch: "nl",
+  Swedish: "sv",
+  Danish: "da",
+  Finnish: "fi",
+  Polish: "pl",
+  Czech: "cs",
+  Romanian: "ro",
+  Greek: "el",
+  Ukrainian: "uk",
+  Russian: "ru",
+  Turkish: "tr",
+  Arabic: "ar",
+  Hindi: "hi",
+  Tamil: "ta",
+  Indonesian: "id",
+  Malay: "ms",
+  Filipino: "fil",
+  "Chinese (Simplified)": "zh",
+  "Chinese (Traditional)": "zh",
+  Japanese: "ja",
+  Korean: "ko",
+  // Turbo v2.5 only (language enforcement); the multilingual model is skipped for these.
+  Hungarian: "hu",
+  Norwegian: "no",
+  Vietnamese: "vi",
+  // Roman Urdu is written in Latin letters and reads naturally with a Hindi voice.
+  "Roman Urdu": "hi",
+};
+
+/** Codes only the Turbo v2.5 model speaks. */
+const TURBO_ONLY = new Set(["hu", "no", "vi"]);
+
+export type VoiceRequest = {
+  /** "default": the English path, unchanged. "multilingual": another language. */
+  voice: "default" | "multilingual";
+  /** ISO 639-1, sent only to a model that accepts it (Turbo / Flash v2.5). */
+  code: string;
+};
+
+/**
+ * How a voiceover in this content language is made, or null when no
+ * ElevenLabs model speaks it well (the video keeps its own sound).
+ */
+export function voiceRequestFor(language: string | null | undefined): VoiceRequest | null {
+  const label = (language ?? "").trim() || "English";
+  const code = VOICE_LANGUAGES[label];
+  if (!code) return null;
+  if (code === "en") return { voice: "default", code };
+  return { voice: TURBO_ONLY.has(code) ? "default" : "multilingual", code };
+}
+
+/**
+ * The input fields that name the language: only Turbo / Flash v2.5 accept
+ * `language_code` (ElevenLabs refuses it on other models); the multilingual
+ * model reads the language from the words themselves.
+ */
+export function voiceLanguageInput(model: string, code: string): { language_code?: string } {
+  return /turbo|flash/i.test(model) && code !== "en" ? { language_code: code } : {};
+}
 
 /**
  * The words the voice reads: the storyboard's lines in order, as many whole

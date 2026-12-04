@@ -8,6 +8,7 @@
 // Ids are stored on jobs and content rows — add templates, never rename ids.
 import type { StudioType } from "./formats";
 import type { GoalId, StudioControls } from "./jobs";
+import { SEASONAL_TEMPLATES } from "./seasonal-templates";
 
 export type ThumbLayout =
   | "list"
@@ -1122,6 +1123,8 @@ export const STUDIO_TEMPLATES: StudioTemplate[] = [
     goal: "engagement",
     thumb: "story",
   },
+  /* ───────────── Seasons and holidays (Round 10, seasonal-templates.ts) ───────────── */
+  ...SEASONAL_TEMPLATES,
 ];
 
 /** A cross-format shortlist for the start screen. */

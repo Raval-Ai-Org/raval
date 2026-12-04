@@ -228,7 +228,7 @@ test.describe("Market Brain UI", () => {
     await expect(page.getByText(/searching the web for market signals/i)).toBeVisible();
     await expect(page.getByText("Market pulse")).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText(/Interest around AI marketing is strong/i)).toBeVisible();
-    await expect(page.getByTestId("market-brain-kpis")).toContainText("Sources found");
+    await expect(page.getByTestId("market-brain-kpis")).toContainText("Sources");
     await expect(page.getByRole("tab", { name: /next moves/i })).toHaveAttribute(
       "aria-selected",
       "true",
@@ -250,7 +250,7 @@ test.describe("Market Brain UI", () => {
 
     await openMarketBrain(page, context, { latest: storedLatest });
     await expect(page.getByText("Market pulse")).toBeVisible();
-    await expect(page.getByTestId("market-brain-kpis")).toContainText("Sources found");
+    await expect(page.getByTestId("market-brain-kpis")).toContainText("Sources");
     await expect(page.getByTestId("market-brain-lens")).toContainText("United States");
     await expect(page.getByTestId("market-brain-freshness")).toContainText("Updated 2h ago");
     await expect(page.getByText("Set your market lens")).toHaveCount(0);

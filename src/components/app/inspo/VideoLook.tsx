@@ -473,6 +473,8 @@ const KIND_ART: Record<string, { poster: string; video?: string; move: keyof typ
   "how-it-works": { poster: "/Home/wall/wallet-3.webp", move: "tilt" },
   "mood-broll": { poster: "/Home/wall/build-3.webp", move: "pan" },
   "product-demo": { poster: "/Home/wall/wallet-1.webp", move: "tilt" },
+  unboxing: { poster: "/Home/wall/wallet-3.webp", move: "pop" },
+  "demo-hands-closeup": { poster: "/Home/wall/sunscreen-5.webp", move: "zoom" },
   "broll-hook": { poster: "/Home/wall/reel-2.webp", video: "/Home/wall/reel-2.mp4", move: "zoom" },
   "offer-teaser": { poster: "/Home/wall/reel-1.webp", video: "/Home/wall/reel-1.mp4", move: "pop" },
 };

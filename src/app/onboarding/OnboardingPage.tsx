@@ -20,6 +20,8 @@ import { ProductsStep } from "@/components/onboarding/ProductsStep";
 import { browserContentLanguage } from "@/components/onboarding/LanguageStep";
 import { withLanguage } from "@/lib/brand-look/languages";
 import { tidyLook } from "@/lib/inspo/look";
+import { catalogFont, nearestCatalogFont } from "@/lib/brand-look/fonts";
+import type { StyleTypography } from "@/lib/brand-look/spec";
 import { VisorTransition, markEntryBloom } from "@/components/brand/mox/VisorTransition";
 import { SocialAccountsSection } from "@/components/app/SocialAccountsSection";
 import { hostOf, normalizeUrl, validUrl } from "@/components/onboarding/url";
@@ -158,6 +160,9 @@ function Onboarding() {
   // The brand's content language (Mellox 2.0): what Mox writes in.
   const [language, setLanguage] = useState("English");
   useEffect(() => setLanguage(browserContentLanguage()), []);
+  // Round 10 "Your fonts" (language step): null until the person changes the
+  // detected pair, so the scan's own names are kept otherwise.
+  const [fontEdit, setFontEdit] = useState<StyleTypography | null>(null);
   const [discoveries, setDiscoveries] = useState<Discoveries>({});
   const [phase, setPhase] = useState(0);
   const [scanStatus, setScanStatus] = useState<ScanStatus>("idle");
@@ -539,11 +544,12 @@ function Onboarding() {
         : buildBrandDna(result, edits, finalUrl);
     const summary = productsSummary(catalogue.products);
     const picked = (audience ?? []).filter(Boolean);
+    const withFonts = fontEdit ? fontsInto(base, fontEdit) : base;
     return {
-      ...base,
+      ...withFonts,
       // Every answer reaches the generators through the look (styleBlockFor)
       // and the profile ("Who runs it"); a value the person set wins.
-      look: tidyLook(withLanguage(answersToLook(answers, base.look), language)),
+      look: tidyLook(withLanguage(answersToLook(answers, withFonts.look), language)),
       profile: answersToProfile(answers, base.profile),
       ...(picked.length ? { audienceTags: picked } : {}),
       products: summary || base.products,
@@ -1139,6 +1145,9 @@ function Onboarding() {
               reduce={reduce}
               headingRef={headingRef}
               onChange={setLanguage}
+              workspaceId={workspaceId}
+              fonts={fontEdit ?? detectedFontPair(currentDna().fonts)}
+              onFontsChange={setFontEdit}
             />
           )}
           {step === "connect" && (
@@ -1164,3 +1173,23 @@ function Onboarding() {
 }
 
 export default Onboarding;
+
+/** The scan's fonts as a pre-picked pair Mellox can draw (paid faces mapped). */
+function detectedFontPair(fonts: string[] | undefined): StyleTypography {
+  const free = (f?: string) =>
+    f ? (catalogFont(f)?.family ?? nearestCatalogFont(f).family) : undefined;
+  return { heading: free(fonts?.[0]), body: free(fonts?.[1]) };
+}
+
+/** The person's font picks into Brand DNA: the Latin pair as its fonts, the rest on the look. */
+function fontsInto(base: BrandDna, pick: StyleTypography): BrandDna {
+  const { heading, body, ...rest } = pick;
+  const fonts = [heading, body].filter((f, i, all): f is string => !!f && all.indexOf(f) === i);
+  const look = base.look ?? { v: 1 };
+  const type = look.visual?.typography ?? {};
+  return {
+    ...base,
+    fonts: fonts.length ? fonts : base.fonts,
+    look: { ...look, visual: { ...look.visual, typography: { ...type, ...rest } } },
+  };
+}

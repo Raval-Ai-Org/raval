@@ -44,3 +44,15 @@ Decision record: `docs/adr/0053-creative-skill-packs.md`.
 
 - `fontFamily: undefined` crashes it. Spread the font only when it loaded.
 - Fonts with GSUB lookupType 5 format 3 crash it.
+
+## Script voices and fonts (Round 10)
+
+- Script voices (`script` set on the voice: Arabic, Urdu/Persian, Hebrew,
+  Devanagari, Bengali, Tamil, Thai, Japanese, Korean, Chinese) are the second
+  pair for a content language in another script. `voicesFor` never returns
+  them; `pickScriptVoice` does, stable per brand. `scriptVoiceLine` adds the
+  pairing rule (`bilingualRule`) for Latin + that script.
+- The brand's own face is described in words (`describeFont`), never named.
+- Code drawing loads fonts only through `src/server/fonts/font-data.server.ts`
+  (`loadFontFaces`, `fontDataFor(family, weight, script)`): the brand's
+  uploaded TTF/OTF, then bundled, disk cache, Google once.

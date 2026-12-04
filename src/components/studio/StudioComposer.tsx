@@ -85,6 +85,7 @@ import { GenerationProgress } from "./GenerationProgress";
 import { VideoCanvasSettings } from "./VideoCanvasSettings";
 import { ReviewPanel, type ReviewRow } from "./ReviewPanel";
 import { usePromptWriter, WriteForMeButton, WritingOverlay, WrittenNote } from "./PromptWriter";
+import { ComingUpChip } from "./ComingUpChip";
 import { ScriptPreview } from "./previews/ScriptPreview";
 import { BeatPills, TemplateGallery } from "./TemplateGallery";
 import { ChipButton, TypeGlyph } from "./studio-ui";
@@ -983,6 +984,12 @@ export function IntentStep({
                   <div className="flex flex-wrap items-center gap-3 px-3 pb-3 pt-1.5 text-xs">
                     <WriteForMeButton writer={writer} />
                     <AttachButtons media={media} />
+                    {!session.brief.trim() && !writer.busy ? (
+                      <ComingUpChip
+                        workspaceId={session.workspaceId}
+                        onUse={(brief) => updateSession(session.id, { brief, error: null })}
+                      />
+                    ) : null}
                     {!hasBrand ? (
                       <button
                         type="button"

@@ -250,11 +250,19 @@ function sampleHome(empty: boolean): CampaignsHome {
       : [
           {
             id: "s1",
-            type: "seasonal",
+            type: "christmas",
             title: "Christmas",
             why: "In 7 weeks. Gift guides and last order dates do well.",
             source: "moment",
             brief: { name: "Christmas gifting" },
+          },
+          {
+            id: "s4",
+            type: "ramadan",
+            title: "Ramadan",
+            why: "In 11 weeks. Useful hours and iftar ideas, greeted with care.",
+            source: "moment",
+            brief: { name: "Ramadan with us" },
           },
           {
             id: "s2",

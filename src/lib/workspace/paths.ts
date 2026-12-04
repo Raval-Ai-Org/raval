@@ -76,12 +76,22 @@ export function inspoPath(workspaceId: string, section?: string | null): string 
  */
 export function campaignsPath(
   workspaceId: string,
-  opts: { c?: string | null; v?: "new" | null; type?: string | null; tab?: string | null } = {},
+  opts: {
+    c?: string | null;
+    v?: "new" | null;
+    type?: string | null;
+    tab?: string | null;
+    /** Round 10: a moment's name and date prefill the designer. */
+    name?: string | null;
+    date?: string | null;
+  } = {},
 ): string {
   return workspacePath(workspaceId, "campaigns", {
     c: opts.c,
     v: opts.v,
     type: opts.type,
+    name: opts.name ? opts.name.slice(0, 80) : undefined,
+    date: opts.date && /^\d{4}-\d{2}-\d{2}$/.test(opts.date) ? opts.date : undefined,
     tab: opts.tab && opts.tab !== "overview" ? opts.tab : undefined,
   });
 }

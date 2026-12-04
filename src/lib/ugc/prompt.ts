@@ -18,6 +18,7 @@ import {
 } from "./options";
 import { creatorPrompt, stockCreator } from "./creators";
 import type { Brief, Product, Scene, Script } from "./schemas";
+import { unspacedScript, wordUnits } from "@/lib/studio/video/text";
 
 /** Natural conversational speech runs ~2.5 words/s; leave room to breathe. */
 export const WORDS_PER_SECOND = 2.3;
@@ -33,6 +34,8 @@ export function spokenWords(text: string, language = "en"): number {
   const clean = text.replace(/["“”]/g, "").trim();
   if (!clean) return 0;
   if (CHARACTER_LANGUAGES.has(language)) return Math.ceil(clean.replace(/\s+/g, "").length / 2);
+  // Thai has no spaces either; its syllables are short (video/text.ts wordUnits).
+  if (language === "th" || unspacedScript(clean)) return wordUnits(clean);
   return clean.split(/\s+/).filter(Boolean).length;
 }
 

@@ -665,6 +665,7 @@ export async function editVisualArtwork(
         await import("@/server/studio/headline-overlay.server")
       ).drawHeadlineOverlay({
         art: artBytes,
+        workspaceId: c.workspaceId,
         overlay: {
           headline: args.headline,
           brandName: output.artwork.brandName,

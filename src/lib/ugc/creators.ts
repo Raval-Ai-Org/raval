@@ -38,7 +38,27 @@ export type StockCreator = {
   /** Topics this creator fits; used only to suggest, never to refuse. */
   tags: readonly string[];
   portrait: CreatorPortraitTraits;
+  /** The market group this persona is written for (Round 10); absent: `CREATOR_MARKETS`. */
+  region?: CreatorRegion;
+  /** Languages they speak on camera, as creator language ids (options.ts); first is the main one. */
+  languages?: readonly string[];
+  /** How they talk, for the script writer. Written persona only. */
+  speakingStyle?: string;
 };
+
+/** Market groups (Round 10, T6). Ids are stored nowhere yet but treat them as append-only. */
+export type CreatorRegion =
+  | "us"
+  | "europe"
+  | "gulf"
+  | "levant"
+  | "egypt"
+  | "south-asia"
+  | "southeast-asia"
+  | "east-asia"
+  | "africa"
+  | "latam"
+  | "global";
 
 export const STOCK_CREATORS: readonly StockCreator[] = [
   {
@@ -500,7 +520,463 @@ export const STOCK_CREATORS: readonly StockCreator[] = [
       backdrop: "#f2e1dc",
     },
   },
+  // Round 10 (T6): original, fictional personas for each market group, drawn
+  // portraits only (no photos until a paid, quoted portrait run).
+  {
+    id: "khalid",
+    name: "Khalid",
+    gender: "man",
+    age: "35-44",
+    vibe: "expert",
+    setting: "car",
+    tagline: "Gulf reviews, calm and exact",
+    look: "warm medium-brown skin, neatly trimmed black beard, crisp white thobe with a white ghutra headdress held by a black agal",
+    tags: ["auto", "fragrance", "oud", "tech", "gadget", "real estate", "finance", "coffee"],
+    region: "gulf",
+    languages: ["ar", "en"],
+    speakingStyle:
+      "Gulf Arabic, measured and polite, a few English product words as people say them",
+    portrait: {
+      skin: "#b07850",
+      hair: "#f4f4f2",
+      hairStyle: "covered",
+      top: "#f7f7f5",
+      backdrop: "#e9e4d8",
+      beard: true,
+    },
+  },
+  {
+    id: "noura",
+    name: "Noura",
+    gender: "woman",
+    age: "25-34",
+    vibe: "friendly",
+    setting: "home",
+    tagline: "Modest fashion and beauty, Gulf style",
+    look: "light-medium skin, soft natural makeup, a black abaya with a deep navy shayla headscarf framing her face, small gold earrings",
+    tags: ["fashion", "modest", "beauty", "fragrance", "abaya", "skincare", "lifestyle", "food"],
+    region: "gulf",
+    languages: ["ar", "en"],
+    speakingStyle: "Khaleeji Arabic, warm and quick, says what she likes and why",
+    portrait: {
+      skin: "#d6a57e",
+      hair: "#1d2438",
+      hairStyle: "covered",
+      top: "#16161a",
+      backdrop: "#efe3dc",
+    },
+  },
+  {
+    id: "rami",
+    name: "Rami",
+    gender: "man",
+    age: "25-34",
+    vibe: "relatable",
+    setting: "kitchen",
+    tagline: "Levant food and everyday finds",
+    look: "light-olive skin, short wavy dark-brown hair, light stubble, olive-green overshirt over a white tee",
+    tags: ["food", "restaurant", "coffee", "kitchen", "cooking", "snack", "local", "home"],
+    region: "levant",
+    languages: ["ar", "en", "fr"],
+    speakingStyle: "Levantine Arabic with easy humour, mixes in a French or English word",
+    portrait: {
+      skin: "#dcb08a",
+      hair: "#3b2a1e",
+      hairStyle: "wavy",
+      top: "#6b7448",
+      backdrop: "#f0e8d9",
+      beard: true,
+    },
+  },
+  {
+    id: "yara",
+    name: "Yara",
+    gender: "woman",
+    age: "25-34",
+    vibe: "hype",
+    setting: "bathroom",
+    tagline: "Beauty finds, Beirut energy",
+    look: "light-olive skin, long glossy dark-brown waves, bold brows, gold hoop earrings, black fitted top",
+    tags: ["beauty", "skincare", "cosmetic", "fashion", "hair", "self-care", "fragrance"],
+    region: "levant",
+    languages: ["ar", "fr", "en"],
+    speakingStyle: "Lebanese Arabic, expressive, switches to French for a punchline",
+    portrait: {
+      skin: "#d9aa82",
+      hair: "#2c1d14",
+      hairStyle: "wavy",
+      top: "#1c1c1e",
+      backdrop: "#f7dfe0",
+    },
+  },
+  {
+    id: "mostafa",
+    name: "Mostafa",
+    gender: "man",
+    age: "18-24",
+    vibe: "hype",
+    setting: "bedroom",
+    tagline: "Cairo gadgets and street-price verdicts",
+    look: "medium-brown skin, short black curly hair faded at the sides, thin moustache, navy track jacket",
+    tags: ["tech", "gadget", "phone", "gaming", "student", "budget", "app", "ecommerce"],
+    region: "egypt",
+    languages: ["ar", "en"],
+    speakingStyle: "Egyptian Arabic, fast and funny, talks about value for money",
+    portrait: {
+      skin: "#a87650",
+      hair: "#120e0b",
+      hairStyle: "curly",
+      top: "#22304f",
+      backdrop: "#e3e8f2",
+    },
+  },
+  {
+    id: "salma",
+    name: "Salma",
+    gender: "woman",
+    age: "35-44",
+    vibe: "friendly",
+    setting: "kitchen",
+    tagline: "Family kitchen, honest tips",
+    look: "medium skin, warm smile, a light beige hijab, rose-pink long-sleeve blouse",
+    tags: ["food", "family", "parent", "home", "cleaning", "kitchen", "cooking", "health"],
+    region: "egypt",
+    languages: ["ar"],
+    speakingStyle: "Egyptian Arabic like a trusted older sister, practical and kind",
+    portrait: {
+      skin: "#c08b62",
+      hair: "#dccbb0",
+      hairStyle: "covered",
+      top: "#d99aa5",
+      backdrop: "#f5e6d8",
+    },
+  },
+  {
+    id: "bilal",
+    name: "Bilal",
+    gender: "man",
+    age: "25-34",
+    vibe: "relatable",
+    setting: "home",
+    tagline: "Lahore everyday picks, no drama",
+    look: "medium-brown skin, short side-swept black hair, neat full black beard, plain white cotton kurta",
+    tags: ["tech", "fashion", "food", "family", "budget", "phone", "ecommerce", "grooming"],
+    region: "south-asia",
+    languages: ["ur", "ur-Latn", "en"],
+    speakingStyle: "Everyday Urdu with English words as Pakistanis use them, relaxed and direct",
+    portrait: {
+      skin: "#a36f47",
+      hair: "#100c0a",
+      hairStyle: "short",
+      top: "#f4f2ec",
+      backdrop: "#e4eadf",
+      beard: true,
+    },
+  },
+  {
+    id: "ananya",
+    name: "Ananya",
+    gender: "woman",
+    age: "18-24",
+    vibe: "friendly",
+    setting: "bedroom",
+    tagline: "Campus life, skincare on a budget",
+    look: "medium-brown skin, long thick black hair in a side braid, small nose stud, mustard-yellow kurti top",
+    tags: ["skincare", "beauty", "student", "fashion", "app", "snack", "budget", "self-care"],
+    region: "south-asia",
+    languages: ["hi", "en"],
+    speakingStyle: "Hinglish, chatty and upbeat, like texting a friend",
+    portrait: {
+      skin: "#9e6a44",
+      hair: "#110d0b",
+      hairStyle: "long",
+      top: "#d9a441",
+      backdrop: "#f6e7d3",
+    },
+  },
+  {
+    id: "putri",
+    name: "Putri",
+    gender: "woman",
+    age: "25-34",
+    vibe: "calm",
+    setting: "home",
+    tagline: "Modest style and home finds",
+    look: "light-tan skin, soft makeup, a dusty-lilac pashmina hijab, cream long-sleeve tunic",
+    tags: ["modest", "fashion", "beauty", "skincare", "home", "food", "lifestyle", "parent"],
+    region: "southeast-asia",
+    languages: ["id", "ms"],
+    speakingStyle: "Casual Bahasa, gentle and clear, says 'kak' to her viewers",
+    portrait: {
+      skin: "#d3a47b",
+      hair: "#b9a3c4",
+      hairStyle: "covered",
+      top: "#ede3d0",
+      backdrop: "#eee6f2",
+    },
+  },
+  {
+    id: "minh",
+    name: "Minh",
+    gender: "man",
+    age: "25-34",
+    vibe: "expert",
+    setting: "office",
+    tagline: "Apps and gadgets, explained fast",
+    look: "light-tan skin, short straight black hair with a textured fringe, thin silver-framed glasses, black crew-neck tee",
+    tags: ["tech", "app", "saas", "gadget", "productivity", "finance", "gaming", "education"],
+    region: "southeast-asia",
+    languages: ["vi", "en"],
+    speakingStyle: "Vietnamese, crisp and structured, one point at a time",
+    portrait: {
+      skin: "#e0b48c",
+      hair: "#121012",
+      hairStyle: "short",
+      top: "#1e1f22",
+      backdrop: "#e2e9ee",
+      glasses: true,
+    },
+  },
+  {
+    id: "jiwoo",
+    name: "Ji-woo",
+    gender: "woman",
+    age: "25-34",
+    vibe: "calm",
+    setting: "bathroom",
+    tagline: "Vlog-style skincare, soft and slow",
+    look: "fair skin with a dewy finish, straight dark-brown hair with see-through bangs, white oversized shirt",
+    tags: ["skincare", "beauty", "cosmetic", "self-care", "wellness", "home", "stationery"],
+    region: "east-asia",
+    languages: ["ko", "en"],
+    speakingStyle: "Korean, soft-spoken vlog voice, shows rather than sells",
+    portrait: {
+      skin: "#f3d6c0",
+      hair: "#2a1c16",
+      hairStyle: "long",
+      top: "#f6f5f1",
+      backdrop: "#f4ebe6",
+    },
+  },
+  {
+    id: "wei",
+    name: "Wei",
+    gender: "man",
+    age: "35-44",
+    vibe: "expert",
+    setting: "office",
+    tagline: "Tech specs without the jargon",
+    look: "light skin with warm undertone, short neat black hair, clean-shaven, grey merino sweater over a collared shirt",
+    tags: ["tech", "gadget", "saas", "b2b", "finance", "productivity", "auto", "education"],
+    region: "east-asia",
+    languages: ["zh", "en"],
+    speakingStyle: "Mandarin, precise and calm, compares before he recommends",
+    portrait: {
+      skin: "#eccaa8",
+      hair: "#0f0d0d",
+      hairStyle: "short",
+      top: "#8a8f96",
+      backdrop: "#e6e9ec",
+    },
+  },
+  {
+    id: "chidi",
+    name: "Chidi",
+    gender: "man",
+    age: "25-34",
+    vibe: "hype",
+    setting: "outdoors",
+    tagline: "Lagos street energy, real reactions",
+    look: "deep brown skin, short high-top fade, small gold stud earring, bright green and white patterned shirt",
+    tags: ["fashion", "food", "music", "drink", "phone", "fintech", "app", "snack"],
+    region: "africa",
+    languages: ["en"],
+    speakingStyle: "Nigerian English with a little Pidgin, loud, warm and funny",
+    portrait: {
+      skin: "#4f2e1c",
+      hair: "#0c0907",
+      hairStyle: "buzz",
+      top: "#2f9e5a",
+      backdrop: "#f4eccd",
+    },
+  },
+  {
+    id: "wanjiru",
+    name: "Wanjiru",
+    gender: "woman",
+    age: "35-44",
+    vibe: "expert",
+    setting: "office",
+    tagline: "Small-business money, plainly",
+    look: "dark brown skin, short natural hair, beaded earrings, burnt-orange blazer over a black top",
+    tags: ["finance", "fintech", "b2b", "education", "saas", "insurance", "consulting", "health"],
+    region: "africa",
+    languages: ["en"],
+    speakingStyle: "Kenyan English, steady and encouraging, one practical tip at a time",
+    portrait: {
+      skin: "#5b3622",
+      hair: "#0e0a08",
+      hairStyle: "curly",
+      top: "#c45a24",
+      backdrop: "#ece4d6",
+    },
+  },
+  {
+    id: "camila",
+    name: "Camila",
+    gender: "woman",
+    age: "25-34",
+    vibe: "hype",
+    setting: "outdoors",
+    tagline: "Brazilian humour, beach-day finds",
+    look: "tan skin, long curly honey-brown hair, light freckles, bright coral sundress strap top",
+    tags: ["beauty", "fashion", "drink", "travel", "fitness", "snack", "sun", "hair"],
+    region: "latam",
+    languages: ["pt", "es"],
+    speakingStyle: "Brazilian Portuguese, playful skits, big reactions",
+    portrait: {
+      skin: "#c99168",
+      hair: "#8a5a32",
+      hairStyle: "curly",
+      top: "#f07a68",
+      backdrop: "#fde7d6",
+    },
+  },
+  {
+    id: "diego",
+    name: "Diego",
+    gender: "man",
+    age: "35-44",
+    vibe: "friendly",
+    setting: "kitchen",
+    tagline: "Family food and home, CDMX style",
+    look: "medium-tan skin, short dark hair, full dark moustache, denim shirt with rolled sleeves",
+    tags: ["food", "family", "home", "parent", "coffee", "restaurant", "tools", "local"],
+    region: "latam",
+    languages: ["es"],
+    speakingStyle: "Mexican Spanish, warm and unhurried, like a neighbour's tip",
+    portrait: {
+      skin: "#b8835a",
+      hair: "#1a120c",
+      hairStyle: "short",
+      top: "#4f6f99",
+      backdrop: "#f3e5d2",
+      beard: true,
+    },
+  },
+  {
+    id: "lena",
+    name: "Lena",
+    gender: "woman",
+    age: "35-44",
+    vibe: "calm",
+    setting: "home",
+    tagline: "Sustainable home, no fuss",
+    look: "fair skin, straight ash-blonde shoulder-length hair, no makeup look, grey-green wool cardigan",
+    tags: ["home", "eco", "sustainable", "cleaning", "parent", "decor", "garden", "wellness"],
+    region: "europe",
+    languages: ["de", "en"],
+    speakingStyle: "German, plain and thorough, says what it does and what it doesn't",
+    portrait: {
+      skin: "#f1d0b6",
+      hair: "#c3ad84",
+      hairStyle: "bob",
+      top: "#7d8f7a",
+      backdrop: "#eaeae2",
+    },
+  },
 ];
+
+/** The market and languages of the original creators (before Round 10 added them inline). */
+const CREATOR_MARKETS: Record<string, { region: CreatorRegion; languages: readonly string[] }> = {
+  maya: { region: "us", languages: ["en"] },
+  jordan: { region: "us", languages: ["en"] },
+  priya: { region: "south-asia", languages: ["en", "hi"] },
+  lucas: { region: "europe", languages: ["en"] },
+  amara: { region: "africa", languages: ["en"] },
+  daniel: { region: "europe", languages: ["en"] },
+  sofia: { region: "europe", languages: ["en", "es", "it"] },
+  kenji: { region: "east-asia", languages: ["ja", "en"] },
+  leila: { region: "gulf", languages: ["ar", "en"] },
+  marcus: { region: "us", languages: ["en"] },
+  elena: { region: "europe", languages: ["en"] },
+  noah: { region: "us", languages: ["en"] },
+  zara: { region: "global", languages: ["en"] },
+  omar: { region: "levant", languages: ["ar", "en"] },
+  chloe: { region: "us", languages: ["en"] },
+  ravi: { region: "south-asia", languages: ["en", "hi"] },
+  grace: { region: "africa", languages: ["en"] },
+  theo: { region: "europe", languages: ["en"] },
+  hana: { region: "east-asia", languages: ["ja", "ko", "en"] },
+  sam: { region: "us", languages: ["en"] },
+  isabel: { region: "latam", languages: ["es", "pt", "en"] },
+  ade: { region: "africa", languages: ["en"] },
+  nina: { region: "europe", languages: ["en"] },
+  mateo: { region: "latam", languages: ["es", "en"] },
+};
+
+/** A creator's market group. */
+export function creatorRegion(c: StockCreator): CreatorRegion {
+  return c.region ?? CREATOR_MARKETS[c.id]?.region ?? "global";
+}
+
+/** The languages a creator speaks on camera (creator language ids), main one first. */
+export function creatorLanguages(c: StockCreator): readonly string[] {
+  return c.languages ?? CREATOR_MARKETS[c.id]?.languages ?? ["en"];
+}
+
+const REGION_COUNTRIES: Record<Exclude<CreatorRegion, "global">, readonly string[]> = {
+  us: ["US", "CA"],
+  europe: [
+    "GB",
+    "IE",
+    "DE",
+    "AT",
+    "CH",
+    "FR",
+    "BE",
+    "NL",
+    "LU",
+    "ES",
+    "PT",
+    "IT",
+    "SE",
+    "NO",
+    "DK",
+    "FI",
+    "IS",
+    "PL",
+    "CZ",
+    "SK",
+    "HU",
+    "RO",
+    "BG",
+    "GR",
+    "HR",
+    "SI",
+    "EE",
+    "LV",
+    "LT",
+    "UA",
+  ],
+  gulf: ["SA", "AE", "KW", "QA", "BH", "OM"],
+  levant: ["LB", "JO", "SY", "PS", "IQ"],
+  egypt: ["EG", "LY", "SD"],
+  "south-asia": ["PK", "IN", "BD", "LK", "NP"],
+  "southeast-asia": ["ID", "MY", "SG", "PH", "VN", "TH", "BN"],
+  "east-asia": ["JP", "KR", "CN", "TW", "HK"],
+  africa: ["NG", "KE", "ZA", "GH", "ET", "TZ", "UG", "RW", "SN", "CI", "CM", "MA", "DZ", "TN"],
+  latam: ["MX", "BR", "AR", "CO", "CL", "PE", "EC", "VE", "UY", "PY", "BO", "CR", "PA", "DO", "GT"],
+};
+
+/** The market group of an ISO country code, or null. */
+export function regionForCountry(country: string | null | undefined): CreatorRegion | null {
+  const code = (country ?? "").trim().toUpperCase();
+  if (!code) return null;
+  for (const [region, list] of Object.entries(REGION_COUNTRIES))
+    if (list.includes(code)) return region as CreatorRegion;
+  return null;
+}
 
 export const STOCK_CREATOR_IDS = STOCK_CREATORS.map((c) => c.id) as [string, ...string[]];
 
@@ -554,6 +1030,10 @@ export type BrandProfile = {
   audienceTags?: readonly string[] | null;
   /** Product names and categories from the Brand DNA catalogue. */
   products?: readonly string[] | null;
+  /** The brand's country (ISO 3166 alpha-2), e.g. from its site's domain. */
+  country?: string | null;
+  /** The brief's creator language id (options.ts), e.g. "ar". */
+  language?: string | null;
 };
 
 const AGE_HINTS: Array<[RegExp, StockCreator["age"]]> = [
@@ -578,7 +1058,10 @@ export function suggestCreators(profile: BrandProfile, limit = 6): string[] {
   ]
     .join(" ")
     .toLowerCase();
-  if (!text.trim()) return [];
+  const region = regionForCountry(profile.country);
+  // English is spoken by nearly every creator, so it says nothing about who fits.
+  const language = profile.language && profile.language !== "en" ? profile.language : null;
+  if (!text.trim() && !region && !language) return [];
   const audience = `${profile.audience ?? ""} ${(profile.audienceTags ?? []).join(" ")}`;
   const ages = AGE_HINTS.filter(([re]) => re.test(audience)).map(([, age]) => age);
   const women = /\b(women|woman|female|moms?|mums?|her)\b/i.test(audience);
@@ -590,6 +1073,9 @@ export function suggestCreators(profile: BrandProfile, limit = 6): string[] {
     if (ages.includes(c.age)) score += 2;
     if (women && !men && c.gender === "woman") score += 2;
     if (men && !women && c.gender === "man") score += 2;
+    // The brand's own market and language: a Riyadh brand meets Gulf creators first.
+    if (region && creatorRegion(c) === region) score += 3;
+    if (language && creatorLanguages(c).includes(language)) score += 4;
     return { id: c.id, score, index };
   })
     .filter((s) => s.score >= 3)

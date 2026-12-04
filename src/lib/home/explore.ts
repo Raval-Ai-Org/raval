@@ -6,6 +6,8 @@
 
 import type { BrainId, BrainOverview } from "@/lib/brain/brain";
 import type { WorkspacePulse } from "@/lib/pulse/pulse";
+import { seasonalKindFor } from "@/lib/campaigns/suggest";
+import { momentBrief, type ComingUp } from "@/lib/studio/moments";
 
 export type BrainTileId = BrainId | "strategy";
 
@@ -158,4 +160,38 @@ export function latestUpdates(
     .sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0))
     .slice(0, max)
     .map((u) => ({ id: u.id, brain: u.brain, title: u.title, when: timeAgo(u.at, now) }));
+}
+
+/* ── Coming up (Round 10) ─────────────────────────────────────────────── */
+
+export type ComingUpCard = {
+  id: string;
+  name: string;
+  /** "Today", "Tomorrow", "In 12 days". */
+  when: string;
+  date: string;
+  /** How to mark it (the moment's angle). */
+  line: string;
+  /** What Create puts in the brief; a pick never makes anything. */
+  brief: string;
+  /** The campaign kind "Plan campaign" opens the designer on. */
+  kind: string;
+};
+
+export const MAX_COMING_UP = 3;
+
+/** The next dates that fit the brand (moments.ts `comingUp`), as Home cards. */
+export function comingUpCards(
+  moments: readonly ComingUp[] | null | undefined,
+  max = MAX_COMING_UP,
+): ComingUpCard[] {
+  return (moments ?? []).slice(0, max).map((m) => ({
+    id: m.id,
+    name: m.name,
+    when: m.days <= 0 ? "Today" : m.days === 1 ? "Tomorrow" : `In ${m.days} days`,
+    date: m.date,
+    line: m.angle,
+    brief: momentBrief(m),
+    kind: seasonalKindFor(m),
+  }));
 }

@@ -142,6 +142,7 @@ export { Dices } from "lucide-react";
 export { Shapes } from "lucide-react";
 // Admin console: the Stripe balance card, lucide until a bespoke glyph exists.
 export { CreditCard } from "lucide-react";
+export { CopyPlus } from "lucide-react";
 // Studio post categories (categories.ts), lucide until bespoke glyphs exist.
 export {
   Ban,

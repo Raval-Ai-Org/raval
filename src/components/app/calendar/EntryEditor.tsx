@@ -7,6 +7,7 @@ import {
   Check,
   Clock,
   Copy,
+  CopyPlus,
   History,
   Image as ImageIcon,
   Loader2,
@@ -29,7 +30,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { dsIconBtn } from "@/components/app/surface/buttons";
+import { dsGhostBtn, dsIconBtn } from "@/components/app/surface/buttons";
 import { cn } from "@/lib/utils";
 import { streamImage } from "@/lib/streamImage";
 import { persistGeneratedAsset } from "@/lib/persistent-assets";
@@ -264,7 +265,8 @@ export function EntryEditor({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="absolute inset-0 z-20 bg-background/60 backdrop-blur-sm"
+      // A light veil, no blur: the calendar stays readable beside the post.
+      className="absolute inset-0 z-20 bg-foreground/[0.04]"
       // Only a click on the backdrop itself closes: clicks inside the panel or
       // the (portalled) delete dialog bubble here too.
       onClick={(e) => e.target === e.currentTarget && onClose()}
@@ -276,7 +278,7 @@ export function EntryEditor({
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: 40, opacity: 0 }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-border bg-card"
+        className="absolute inset-y-0 right-0 flex w-full flex-col overflow-hidden bg-card shadow-[0_24px_60px_-24px_rgb(0_0_0/0.28)] sm:inset-y-3 sm:right-3 sm:w-[min(440px,calc(100%-24px))] sm:rounded-[22px] sm:border sm:border-[var(--ds-card-border)]"
       >
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
@@ -376,7 +378,11 @@ export function EntryEditor({
               rows={9}
               onFocus={() => snapshot()}
               onChange={(e) => onChange({ caption: e.target.value })}
-              className={cn(input, "resize-y py-2 leading-relaxed")}
+              // Grows with the words (no inner scrollbar or drag handle).
+              className={cn(
+                input,
+                "field-sizing-content min-h-[160px] max-h-[420px] resize-none py-2.5 leading-relaxed",
+              )}
             />
           </Field>
 
@@ -468,7 +474,12 @@ export function EntryEditor({
         </div>
 
         <div className="space-y-2 border-t border-border p-3">
-          <div className="flex items-center gap-2">
+          <div
+            className={cn(
+              "flex items-center gap-2",
+              locked && entry.status !== "scheduled" && "hidden",
+            )}
+          >
             {entry.status === "scheduled" ? (
               <Button
                 variant="outline"
@@ -502,49 +513,43 @@ export function EntryEditor({
               </>
             )}
           </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-0.5">
-              {!locked && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    snapshot();
-                    onRegenerate();
-                  }}
-                  className={dsIconBtn}
-                  aria-label="Rewrite"
-                  title="Rewrite"
-                >
-                  {busy ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-4 w-4" />
-                  )}
-                </button>
-              )}
+          {/* One row of labelled pills: every tool reads the same way. */}
+          <div className="flex items-center gap-1.5">
+            {!locked && (
               <button
                 type="button"
-                onClick={copy}
-                className={dsIconBtn}
-                aria-label="Copy text"
-                title="Copy text"
+                disabled={busy}
+                onClick={() => {
+                  snapshot();
+                  onRegenerate();
+                }}
+                className={cn(dsGhostBtn, "h-8 px-3 text-[12px]")}
               >
-                <Copy className="h-4 w-4" />
+                {busy ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-3.5 w-3.5" />
+                )}
+                Rewrite
               </button>
-              <button
-                type="button"
-                onClick={onDuplicate}
-                className={cn(dsIconBtn, "w-auto px-2.5 text-[12px] font-medium")}
-              >
-                Duplicate
-              </button>
-            </div>
+            )}
+            <button type="button" onClick={copy} className={cn(dsGhostBtn, "h-8 px-3 text-[12px]")}>
+              <Copy className="h-3.5 w-3.5" />
+              Copy
+            </button>
+            <button
+              type="button"
+              onClick={onDuplicate}
+              className={cn(dsGhostBtn, "h-8 px-3 text-[12px]")}
+            >
+              <CopyPlus className="h-3.5 w-3.5" />
+              Duplicate
+            </button>
             {entry.status !== "scheduled" && entry.status !== "publishing" && (
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className={cn(dsIconBtn, "hover:text-destructive")}
+                className={cn(dsIconBtn, "ml-auto hover:text-destructive")}
                 aria-label="Delete post"
                 title="Delete post"
               >

@@ -136,6 +136,19 @@ export function stageLine(stage: unknown, message: unknown): string | null {
   return `${job}${said}`;
 }
 
+/** The week's moment as one line, offered, never forced. */
+function momentLine(moment: unknown): string | null {
+  if (!moment || typeof moment !== "object") return null;
+  const m = moment as { name?: unknown; date?: unknown; angle?: unknown; line?: unknown };
+  if (typeof m.name !== "string" || typeof m.date !== "string") return null;
+  const angle = typeof m.angle === "string" ? ` ${m.angle}` : "";
+  const line = typeof m.line === "string" ? ` ${m.line}` : "";
+  return `This week leads up to ${m.name.slice(0, 80)} (${m.date.slice(0, 10)}). Tie the piece to it only if it fits naturally.${angle}${line}`.slice(
+    0,
+    700,
+  );
+}
+
 export function creativeBrief(args: {
   title: string;
   brief: string;
@@ -144,6 +157,8 @@ export function creativeBrief(args: {
   /** The funnel stage the week's shape gave this piece, and the strategy's message for it. */
   stage?: unknown;
   stageMessage?: unknown;
+  /** Round 10: the moment the week's shape gave this piece (shapeWeek). */
+  moment?: unknown;
   use: BrainUse;
   maxChars?: number;
 }): string {
@@ -159,6 +174,7 @@ export function creativeBrief(args: {
       `Written for one group of customers: ${withDetail(use.audience)} Speak to their situation in their words; everyone else is a bonus.`,
     typeof args.pillar === "string" && args.pillar.trim() && `Brand theme: ${args.pillar.trim()}`,
     stageLine(args.stage, args.stageMessage),
+    momentLine(args.moment),
     use.market &&
       `What is happening in the market (context, not a claim to repeat): ${withDetail(use.market)}`,
     use.competitor &&

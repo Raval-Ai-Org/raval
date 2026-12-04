@@ -14,6 +14,7 @@ import sharp from "sharp";
 import type { VideoProbe } from "@/lib/studio/video/checks";
 import { cueFades, type TextCue } from "@/lib/studio/video/overlay";
 import { coverCrop, MAX_ZOOM_CROP } from "@/lib/studio/video/opening-frame";
+import { allDrawable, drawPlan } from "@/lib/studio/video/text";
 import type { HookCue } from "@/lib/ugc/hook-text";
 import { loadFonts } from "@/server/studio/carousel-render.server";
 
@@ -207,8 +208,15 @@ const HEX = /^#[0-9a-f]{6}$/i;
 /** The offer's last card, drawn by code with the exact words. */
 export async function renderEndCard(input: EndCardInput): Promise<Buffer> {
   const { width, height } = videoCanvasFor(input.ratio);
-  const fonts = input.font ? await loadFonts([input.font]) : [];
-  const family = fonts[0]?.name ?? "sans-serif";
+  // Exact words or no card: Arabic right to left in Vazirmatn, other
+  // scripts the renderer can't draw faithfully are refused (the caller
+  // leaves the card out).
+  const faces = await wordFaces(
+    `${input.headline} ${input.detail ?? ""} ${input.logo ? "" : input.brandName}`,
+    input.font,
+  );
+  if (!faces) throw new Error("[end-card] these words can't be drawn faithfully");
+  const { fonts, family, rtl } = faces;
   const background = HEX.test(input.background) ? input.background : "#111111";
   const ink = HEX.test(input.ink) ? input.ink : "#ffffff";
   const accent = input.accent && HEX.test(input.accent) ? input.accent : ink;
@@ -244,18 +252,18 @@ export async function renderEndCard(input: EndCardInput): Promise<Buffer> {
             opacity: 0.85,
           }}
         >
-          {input.brandName.toUpperCase()}
+          {wordRow(input.brandName.toUpperCase(), rtl, Math.round(unit * 0.012))}
         </div>
       )}
       <div
         style={{
           fontSize: Math.round(unit * 0.11),
           fontWeight: 700,
-          lineHeight: 1.05,
+          lineHeight: rtl ? 1.35 : 1.05,
           display: "flex",
         }}
       >
-        {input.headline}
+        {wordRow(input.headline, rtl, Math.round(unit * 0.03))}
       </div>
       {input.detail ? (
         <div
@@ -266,7 +274,7 @@ export async function renderEndCard(input: EndCardInput): Promise<Buffer> {
             display: "flex",
           }}
         >
-          {input.detail}
+          {wordRow(input.detail, rtl, Math.round(unit * 0.015))}
         </div>
       ) : null}
     </div>,
@@ -279,15 +287,71 @@ export async function renderEndCard(input: EndCardInput): Promise<Buffer> {
 
 export type WordStyle = { font?: string; accent?: string };
 
+/**
+ * The faces to draw these words with, or null when they can't be drawn
+ * faithfully (video/text.ts `drawPlan`): Latin-like scripts in the brand's
+ * font, Arabic script right to left in Vazirmatn (left out if Vazirmatn
+ * can't be loaded), anything else left out. Never a line of boxes.
+ */
+export async function wordFaces(
+  text: string,
+  font: string | undefined,
+): Promise<{ fonts: Awaited<ReturnType<typeof loadFonts>>; family: string; rtl: boolean } | null> {
+  const plan = drawPlan(text);
+  if (!plan.draw) return null;
+  if (plan.rtl) {
+    const fonts = await loadFonts([plan.font]);
+    if (!fonts.some((f) => f.name === plan.font)) return null;
+    return { fonts, family: plan.font, rtl: true };
+  }
+  const fonts = font ? await loadFonts([font]) : [];
+  return { fonts, family: fonts[0]?.name ?? "sans-serif", rtl: false };
+}
+
+/**
+ * Words as they are laid out: as written, or for right-to-left text one box
+ * per word in a reversed, wrapping row (the renderer has no bidi), so the
+ * first word sits on the right and wrapped lines read top to bottom.
+ */
+export function wordRow(
+  text: string,
+  rtl: boolean,
+  gap: number,
+  colour?: (word: string, index: number) => string | undefined,
+) {
+  if (!rtl && !colour) return text;
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: rtl ? "row-reverse" : "row",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        columnGap: gap,
+      }}
+    >
+      {text
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word, i) => (
+          <span key={i} style={colour?.(word, i) ? { color: colour(word, i) } : {}}>
+            {word}
+          </span>
+        ))}
+    </div>
+  );
+}
+
 /** One cue's words as a transparent picture the size of the video, drawn with the brand's font. */
 async function renderCue(
   cue: TextCue,
   size: { width: number; height: number },
   style: WordStyle,
-): Promise<Buffer> {
+): Promise<Buffer | null> {
   const { width, height } = size;
-  const fonts = style.font ? await loadFonts([style.font]) : [];
-  const family = fonts[0]?.name ?? "sans-serif";
+  const faces = await wordFaces(cue.text, style.font);
+  if (!faces) return null;
+  const { fonts, family, rtl } = faces;
   const unit = Math.min(width, height);
   const hook = cue.role === "hook";
   const fontSize = Math.round(unit * (hook ? (cue.text.length > 40 ? 0.062 : 0.075) : 0.06));
@@ -314,7 +378,7 @@ async function renderCue(
           fontFamily: family,
           fontSize,
           fontWeight: 700,
-          lineHeight: 1.15,
+          lineHeight: rtl ? 1.4 : 1.15,
           padding: `${Math.round(fontSize * 0.35)}px ${Math.round(fontSize * 0.55)}px`,
           borderRadius: Math.round(fontSize * 0.4),
           background: "rgba(0,0,0,0.42)",
@@ -325,7 +389,7 @@ async function renderCue(
             : {}),
         }}
       >
-        {cue.text}
+        {wordRow(cue.text, rtl, Math.round(fontSize * 0.28))}
       </div>
     </div>,
     { width, height, ...(fonts.length ? { fonts } : {}) },
@@ -370,14 +434,18 @@ export async function renderHookCue(
   style: WordStyle,
 ): Promise<Buffer> {
   const { width, height } = size;
-  const fonts = await loadFonts([style.font ?? "Montserrat"]);
-  const family = fonts[0]?.name ?? "sans-serif";
+  // Arabic script right to left in Vazirmatn; a script that can't be drawn
+  // faithfully is refused (overlayHookText checks first and leaves it out).
+  const faces = await wordFaces(`${cue.text} ${cue.label ?? ""}`, style.font ?? "Montserrat");
+  if (!faces) throw new Error("[hook-text] these words can't be drawn faithfully");
+  const { fonts, family, rtl } = faces;
   const unit = Math.min(width, height);
   const accent = style.accent && HEX.test(style.accent) ? style.accent : "#ffe14d";
   const big = cue.preset === "stacked";
   const fontSize = Math.round(
     unit * (big ? 0.11 : cue.preset === "pov" ? 0.068 : cue.text.length > 36 ? 0.07 : 0.08),
   );
+  const show = (text: string) => wordRow(text, rtl, Math.round(fontSize * 0.26));
   const lines = wrapLines(cue.text, big ? 12 : cue.preset === "headline" ? 24 : 18);
   const lower = cue.preset === "headline";
   const side = cue.side;
@@ -406,7 +474,7 @@ export async function renderHookCue(
               marginTop: i ? -Math.round(fontSize * 0.08) : 0,
             }}
           >
-            {text}
+            {show(text)}
           </div>
         );
       case "highlight":
@@ -422,7 +490,7 @@ export async function renderHookCue(
               marginTop: Math.round(fontSize * 0.08),
             }}
           >
-            {text}
+            {show(text)}
           </div>
         );
       case "stacked": {
@@ -437,6 +505,8 @@ export async function renderHookCue(
               color: "#ffffff",
               textShadow: OUTLINE(Math.max(3, Math.round(fontSize * 0.07))),
               gap: Math.round(fontSize * 0.22),
+              // Right to left: the first word sits on the right (no bidi in the renderer).
+              ...(rtl ? { flexDirection: "row-reverse" as const } : {}),
             }}
           >
             {words.map((w, j) => (
@@ -458,7 +528,7 @@ export async function renderHookCue(
               textShadow: "0 2px 10px rgba(0,0,0,0.65)",
             }}
           >
-            {text}
+            {show(text)}
           </div>
         );
       default:
@@ -473,7 +543,7 @@ export async function renderHookCue(
               textShadow: `0 ${Math.max(2, Math.round(fontSize * 0.06))}px 0 #000000`,
             }}
           >
-            {text}
+            {show(text)}
           </div>
         );
     }
@@ -524,10 +594,10 @@ export async function renderHookCue(
             fontSize: Math.round(fontSize * 0.8),
             fontWeight: 700,
             color: "#111111",
-            lineHeight: 1.2,
+            lineHeight: rtl ? 1.4 : 1.2,
           }}
         >
-          {cue.text}
+          {show(cue.text)}
         </div>
       </div>
     );
@@ -537,7 +607,7 @@ export async function renderHookCue(
         style={{
           display: "flex",
           flexDirection: "column",
-          alignItems: "flex-start",
+          alignItems: rtl ? "flex-end" : "flex-start",
           width: width - pad * 2,
         }}
       >
@@ -567,7 +637,7 @@ export async function renderHookCue(
             textTransform: "uppercase",
           }}
         >
-          {cue.text}
+          {show(cue.text)}
         </div>
       </div>
     );
@@ -624,6 +694,9 @@ export async function overlayHookText(
   style: WordStyle = {},
 ): Promise<string> {
   if (!cues.length) return dataUrl;
+  // Words in a script that can't be drawn faithfully (Hebrew, CJK, Devanagari,
+  // Thai…) are left out whole: never boxes, never Arabic in the wrong order.
+  if (!allDrawable(cues.flatMap((c) => [c.text, c.label ?? ""])).draw) return dataUrl;
   const probe = await probeVideo(dataUrl);
   if (!probe.width || !probe.height || probe.duration < 1) return dataUrl;
   const timed: TextCue[] = cues.map((c) => ({
@@ -650,8 +723,14 @@ export async function overlayWords(
   opts: { duration: number; width: number; height: number; style: WordStyle },
 ): Promise<string> {
   if (!cues.length || !opts.width || !opts.height) return dataUrl;
+  // All or nothing: one line that can't be drawn faithfully leaves every word out.
+  if (!allDrawable(cues.map((c) => c.text)).draw) return dataUrl;
   const drawn: Buffer[] = [];
-  for (const cue of cues) drawn.push(await renderCue(cue, opts, opts.style));
+  for (const cue of cues) {
+    const png = await renderCue(cue, opts, opts.style);
+    if (!png) return dataUrl;
+    drawn.push(png);
+  }
   return overlayPictures(dataUrl, cues, drawn, opts.duration);
 }
 

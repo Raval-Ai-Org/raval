@@ -57,6 +57,37 @@ export function openingFrameFit(
   return "reframe";
 }
 
+/**
+ * Product kinds that open on the catalogue product's own photo. An unboxing
+ * is left out on purpose: it opens on the closed box, and showing the
+ * product first would spoil its one reveal.
+ */
+export const PRODUCT_OPENING_KINDS: readonly string[] = [
+  "product-motion",
+  "product-showcase",
+  "product-demo",
+  "demo-hands-closeup",
+];
+
+/**
+ * Which photo a new AI video opens on, if any (a post's own picture is
+ * decided before this). "chosen": a photo the person picked to bring to
+ * life (a living picture, or a product film of a photo that is not a
+ * catalogue product's). "product": a catalogue product's main photo, for a
+ * product kind; framed at the video's shape like a post (`openingFrameFit`:
+ * the same shape or a thin zoom as it is, any other shape recreated and
+ * checked, else it stays a reference).
+ */
+export function openingPhotoFor(
+  kind: string,
+  controls: { referenceAssetIds?: readonly string[] | null; productId?: string | null },
+): "chosen" | "product" | null {
+  if (!controls.referenceAssetIds?.length) return null;
+  if (kind === "living-picture") return "chosen";
+  if (controls.productId) return PRODUCT_OPENING_KINDS.includes(kind) ? "product" : null;
+  return kind === "product-motion" ? "chosen" : null;
+}
+
 const NO_LOGO =
   /\b(no|without|remove|hide|drop|skip|lose|ditch|leave out|don'?t (?:add|use|show|put|include))\s+(?:the\s+|my\s+|our\s+|a\s+|any\s+)?(?:brand\s+)?(?:logo|watermark|badge)s?\b|\blogo[- ]?free\b/i;
 const WANTS_LOGO = /\b(?:logo|watermark)s?\b|\bbrand(?:ed)?\s+(?:badge|bug|mark)\b|\bbranding\b/i;
@@ -89,8 +120,17 @@ export function reframePrompt(args: {
   keepLogo: boolean;
   /** Where the post's code-placed badge sits, when it had one. */
   badgeCorner?: string | null;
+  /** The picture is a catalogue product's own photo, not a designed post. */
+  subject?: "post" | "product";
 }): string {
   const shape = SHAPE_WORDS[args.ratio] ?? args.ratio;
+  if (args.subject === "product")
+    return [
+      `Extend the supplied product photo by ${args.brandName} into one ${shape} picture that fills the whole frame edge to edge. It opens a video of this product.`,
+      "The product itself is kept exactly as photographed: the same shape, proportions, colours, materials and every word printed on it. Do not redraw, re-letter, restyle or move it.",
+      "Only add space around it: continue the photo's own background, surface and light naturally into the new area. If the product would be small, keep it large and centred.",
+      "Never add borders, bars, a blurred copy, a frame, a card, a picture inside a picture, words, a logo, props or people.",
+    ].join("\n");
   return [
     `Recreate the supplied social post by ${args.brandName} as one ${shape} picture that fills the whole frame edge to edge. It opens a video, so it must be the same post, made for this shape.`,
     "Keep exactly: the product (same shape, colours and the words printed on it), the people, the scene, the light, the colours and the style. Do not redesign it.",

@@ -88,6 +88,23 @@ export function collectSignals(
       goal: m.tags.includes("retail") ? "offer" : "engagement",
     });
   }
+  // Round 10 (`culture` pack, present only when ctx.momentNotes is): always
+  // OFFER the next fitting moment, never force it. It weighs less than a
+  // trend, so a brief with something better to say keeps it.
+  const offered = ctx.moments[0];
+  if (ctx.momentNotes?.length && offered && !signals.some((s) => s.source === "season")) {
+    const days = daysUntil(offered.date, today);
+    if (days >= 0 && days <= offered.leadDays + 14) {
+      signals.push({
+        source: "season",
+        headline: `Coming up: ${offered.name} ${days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`}`,
+        detail: `${offered.angle} Only if it fits the brand. ${ctx.momentNotes[0]}`.slice(0, 600),
+        weight: 70 - Math.min(20, Math.max(0, days - offered.leadDays)),
+        suggestedType: "image",
+        goal: "engagement",
+      });
+    }
+  }
 
   // Trend Radar (ADR-0052): what Mellox staff flagged as trending now for
   // this brand. The strongest signal there is while it is live.

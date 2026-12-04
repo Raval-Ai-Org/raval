@@ -46,3 +46,20 @@ working reference.
 - Never write `content_items` from Campaigns. Never approve a piece here.
 - A new campaign kind is a new playbook entry. The integrity test checks its
   aims, deliverable and hooks.
+
+## Seasonal kinds (Round 10)
+
+`src/lib/campaigns/seasonal-playbooks.ts` adds the "Seasons and holidays"
+group: `black-friday`, `white-friday`, `ramadan`, `eid`, `christmas`,
+`new-year`, `back-to-school`, `valentines`, `national-day`, `singles-day`,
+`summer-sale`. Sales run teaser → launch → last chance → thanks; Ramadan,
+Eid and national days lead with the greeting (no offer on the greeting
+itself; Ramadan is never a discount by default; a flag is never on a sale).
+Ids are stored: add, never rename.
+
+- `suggestCampaigns` maps a calendar moment to a kind with `seasonalKindFor`
+  (`KEY_KIND`, then the name), uses the brand's country (`brandMarket`, behind
+  the `culture` pack) and skips moments that don't fit the brand's sector.
+- The content calendar's "Plan this" on a key date, and Home's Coming up
+  cards, open the designer on that kind with the name and date filled
+  (`open:campaigns` `prefill`, `campaignsPath(id, { type, name, date })`).

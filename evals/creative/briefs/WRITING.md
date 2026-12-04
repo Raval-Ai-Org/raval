@@ -2,7 +2,7 @@
 
 Study and benchmark data (ADR-0053). Never bundled, never pasted into a prompt.
 Only each brief's `mechanism` line ever reaches a writer, one at a time.
-Schema: `types.ts` (`ExampleBrief`). One JSON file per group: `g1.json` … `g6.json`,
+Schema: `types.ts` (`ExampleBrief`). One JSON file per group: `g1.json` … `g10.json` (g7-g10: Round 10),
 each an array of `ExampleBrief`.
 
 ## Per sector
@@ -61,4 +61,4 @@ Bad: "Use a bold headline!" / "Show quality."
 ## Other fields
 
 - `expect`: one sentence, what a good result shows (benchmark only).
-- `source`: `"mellox-round9-original"`; `license`: `"proprietary, written for Mellox"`.
+- `source`: `"mellox-round9-original"` (Round 10: `"mellox-round10-original"`); `license`: `"proprietary, written for Mellox"`.

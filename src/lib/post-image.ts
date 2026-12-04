@@ -15,6 +15,7 @@ import { industryOf } from "@/lib/studio/knowledge/industries";
 import { emitAppEvent } from "@/lib/app-events";
 import type { PlatformId } from "@/lib/social-platforms";
 import { PLATFORMS } from "@/lib/social-platforms";
+import { describeFont } from "@/lib/brand-look/fonts";
 import { deriveCreativeBrief, validateCreativeBrief } from "./creative-brief";
 import { deriveCreativeStrategy, strategyPromptLines } from "./creative-strategy";
 import {
@@ -327,13 +328,18 @@ function paletteFromBrand(
 function typographyFromBrand(
   brand: BrandDnaLite | null,
   _fallback: (typeof TYPOGRAPHIES)[number],
+  describeType = false,
 ): (typeof TYPOGRAPHIES)[number] | null {
   const fonts = (brand?.fonts ?? []).map((f) => (f || "").trim()).filter(Boolean);
   if (fonts.length === 0) return null;
   const primary = fonts[0];
   const secondary = fonts[1];
   return {
-    promptDescription: `EXACT brand typography — headline set in "${primary}"${secondary ? `, body/support set in "${secondary}"` : ""}. Match the weight, tracking, and rhythm of the real brand type system.`,
+    // Round 10 (type pack): the image model gets the type in words, never a
+    // font name it can't draw. Off: the original line, byte for byte.
+    promptDescription: describeType
+      ? `Brand typography — headline set in ${describeFont(primary)}${secondary && secondary !== primary ? `, supporting words in ${describeFont(secondary)}` : ""}. Match the weight, tracking and rhythm of the brand's real type.`
+      : `EXACT brand typography — headline set in "${primary}"${secondary ? `, body/support set in "${secondary}"` : ""}. Match the weight, tracking, and rhythm of the real brand type system.`,
     fontFamily: `"${primary}", ${secondary ? `"${secondary}", ` : ""}system-ui, sans-serif`,
     weight: 700,
     tracking: "-0.015em",
@@ -344,6 +350,8 @@ export function getBrandVisualSystem(
   brand: BrandDnaLite | null,
   seedKey: string,
   workspaceName?: string | null,
+  /** Round 10, type pack on: describe the brand's fonts in words (no names). */
+  describeType = false,
 ): BrandVisualSystem & { paletteSource: "brand" | "seeded"; typographySource: "brand" | "seeded" } {
   const brandName = (brand?.brandName || workspaceName || "brand").trim().toLowerCase() || "brand";
   const h = fnv1a(`${brandName}::${seedKey || "default"}`);
@@ -353,7 +361,7 @@ export function getBrandVisualSystem(
   const fallbackPalette = PALETTES[paletteIdx];
   const fallbackTypo = TYPOGRAPHIES[typoIdx];
   const brandPalette = paletteFromBrand(brand, fallbackPalette);
-  const brandTypo = typographyFromBrand(brand, fallbackTypo);
+  const brandTypo = typographyFromBrand(brand, fallbackTypo, describeType);
   return {
     palette: brandPalette ?? fallbackPalette,
     composition: COMPOSITIONS[compIdx],
@@ -529,7 +537,10 @@ export function restyleImagePrompt(prompt: string, style: ImageStyleInput): stri
     .filter((line) => {
       if (style.colors.length && /^• (EXACT brand palette|Palette \(seeded)/.test(line))
         return false;
-      if (style.fonts.length && /^• (EXACT brand fonts|Typography \(seeded)/.test(line))
+      if (
+        style.fonts.length &&
+        /^• (EXACT brand fonts|Brand type, described|Typography \(seeded)/.test(line)
+      )
         return false;
       if (layout && /^• Composition:/.test(line)) return false;
       if (style.mood && /^• Visual mood/.test(line)) return false;
@@ -574,6 +585,8 @@ export function buildImagePromptDetailed(args: {
   /** Meme: the layout id and its exact lines, in order. */
   memeLayout?: string | null;
   onImageLines?: string[] | null;
+  /** Round 10 (type pack on): fonts described in words, never named. */
+  describeType?: boolean;
 }): PromptInspection {
   const { postBody, postTitle, brand, workspaceName, platform, size, seedKey, autoSize, style } =
     args;
@@ -658,7 +671,7 @@ export function buildImagePromptDetailed(args: {
         ...(style.fonts.length ? { fonts: style.fonts } : {}),
       }
     : brand;
-  const vis = getBrandVisualSystem(visualBrand, seedKey, workspaceName);
+  const vis = getBrandVisualSystem(visualBrand, seedKey, workspaceName, args.describeType);
   const styleSeed = getStyleSeed(visualBrand, seedKey, workspaceName);
   const moodLine = deriveMoodFromVoice(voice, values, industry);
   const creativeBrief = deriveCreativeBrief({
@@ -875,7 +888,12 @@ export function buildImagePromptDetailed(args: {
         ? `• EXACT brand palette (use ONLY these hex values, do NOT invent new colors): ${brandColors.join(", ")}.${style?.colors.length ? " Each colour's job is set in the brand style above." : ` Canvas defaults — bg ${vis.palette.bg}, surface ${vis.palette.surface}, text ${vis.palette.fg}, accent ${vis.palette.accent}.`}`
         : `• Palette (seeded fallback — no brand colors provided): ${vis.palette.promptDescription} Use bg ${vis.palette.bg}, surface ${vis.palette.surface}, text ${vis.palette.fg}, accent ${vis.palette.accent}.`,
     brandFonts.length > 0
-      ? `• EXACT brand fonts (or the closest visual equivalent): ${brandFonts.map((f) => `"${f}"`).join(", ")}. Match weight, tracking, and rhythm.`
+      ? args.describeType
+        ? `• Brand type, described (draw letters like this, never a named font): ${brandFonts
+            .slice(0, 2)
+            .map((f, i) => `${i ? "supporting words" : "headline"} in ${describeFont(f)}`)
+            .join("; ")}. Match weight, tracking, and rhythm.`
+        : `• EXACT brand fonts (or the closest visual equivalent): ${brandFonts.map((f) => `"${f}"`).join(", ")}. Match weight, tracking, and rhythm.`
       : archetype && allowText
         ? `• Typography (seeded fallback — no brand fonts provided): follow the treatment in ART DIRECTION above; for any support line, ${vis.typography.promptDescription}`
         : `• Typography (seeded fallback — no brand fonts provided): ${vis.typography.promptDescription}`,

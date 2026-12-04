@@ -42,12 +42,14 @@ import type { BrainOverview } from "@/lib/brain/brain";
 import {
   askPrompts,
   brainTiles,
+  comingUpCards,
   homeNeeds,
   latestUpdates,
   type BrainTileId,
 } from "@/lib/home/explore";
 import type { WorkspacePulse } from "@/lib/pulse/pulse";
 import type { StudioType } from "@/lib/studio/formats";
+import type { ComingUp } from "@/lib/studio/moments";
 import type { StudioControls } from "@/lib/studio/jobs";
 import { CREATOR_PHOTO_IDS } from "@/lib/ugc/creator-photos";
 import { stockCreator } from "@/lib/ugc/creators";
@@ -651,6 +653,68 @@ function PlanAndGrow({ index, onCommunities }: { index: number; onCommunities?: 
   );
 }
 
+/* ── Coming up (Round 10) ────────────────────────────────────────────── */
+
+/**
+ * The next dates that fit the brand (free, pure dates). Create opens Studio
+ * with a brief that offers the moment; Plan campaign opens the designer on
+ * the matching kind and date. Nothing is made until a person presses Generate.
+ */
+function ComingUpSection({ moments, index }: { moments?: ComingUp[] | null; index: number }) {
+  const cards = comingUpCards(moments);
+  if (!cards.length) return null;
+  return (
+    <>
+      <SectionHead
+        index={index}
+        title="Coming up"
+        line="Dates your customers mark, with a way to make them yours"
+        action={{ label: "Calendar", onClick: () => emitAppEvent("open:content-calendar") }}
+      />
+      <div className="grid grid-cols-1 gap-2.5 @md:grid-cols-3" data-testid="home-coming-up">
+        {cards.map((c, i) => (
+          <div
+            key={c.id}
+            style={rise(index + 1 + i)}
+            className="ds-card ds-rise flex min-w-0 flex-col gap-2 p-4"
+          >
+            <span className="flex items-center gap-2 text-[11.5px] font-semibold text-muted-foreground">
+              <CalendarDays className="size-3.5 shrink-0 text-primary-ink" />
+              {c.when}
+            </span>
+            <span className="truncate text-[14px] font-bold">{c.name}</span>
+            <span className="line-clamp-2 text-[12px] leading-snug text-muted-foreground">
+              {c.line}
+            </span>
+            <span className="mt-auto flex flex-wrap gap-1.5 pt-1">
+              <QuickPick
+                label="Create"
+                onClick={() =>
+                  emitAppEvent("open:canvas", {
+                    type: "image",
+                    mode: "draft",
+                    brief: c.brief,
+                    ideaSource: "season",
+                  })
+                }
+              />
+              <QuickPick
+                label="Plan campaign"
+                onClick={() =>
+                  emitAppEvent("open:campaigns", {
+                    type: c.kind,
+                    prefill: { name: c.name, keyDate: c.date },
+                  })
+                }
+              />
+            </span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
 /* ── Ask Mox ─────────────────────────────────────────────────────────── */
 
 function AskMox({
@@ -695,6 +759,7 @@ export function HomeExplore({
   brain,
   pulse,
   onCommunities,
+  comingUp,
 }: {
   create: HomeCreate;
   onSwipe?: (type?: StudioType) => void;
@@ -705,6 +770,8 @@ export function HomeExplore({
   pulse?: WorkspacePulse | null;
   /** Opens the Reddit agent (a route); the tile is hidden without it. */
   onCommunities?: () => void;
+  /** The next dates that fit the brand (moments.ts `comingUp`); hidden when empty. */
+  comingUp?: ComingUp[] | null;
 }) {
   return (
     <>
@@ -717,6 +784,11 @@ export function HomeExplore({
       <Reveal>
         <BrainTiles overview={brain} index={0} />
       </Reveal>
+      {comingUp?.length ? (
+        <Reveal>
+          <ComingUpSection moments={comingUp} index={0} />
+        </Reveal>
+      ) : null}
       <Reveal>
         <PlanAndGrow index={0} onCommunities={onCommunities} />
       </Reveal>

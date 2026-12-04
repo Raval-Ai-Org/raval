@@ -11,7 +11,32 @@ const FILES = [
   "sectors-products-b",
   "sectors-services-a",
   "sectors-services-b",
+  // Round 10 (F35): 40 more sectors.
+  "sectors-round10-a",
+  "sectors-round10-b",
 ];
+// Round 10 (T11): optional sector x market notes, merged by id.
+const MARKET_FILES = ["sectors-markets-a", "sectors-markets-b"];
+// The group ids of src/lib/studio/markets.ts (a test keeps them in step).
+const MARKET_GROUPS = new Set([
+  "north-america",
+  "uk-ireland",
+  "western-europe",
+  "nordics",
+  "central-eastern-europe",
+  "turkey",
+  "gulf",
+  "levant-north-africa",
+  "africa",
+  "south-asia",
+  "southeast-asia",
+  "east-asia",
+  "oceania",
+  "latin-america",
+]);
+const MARKET_FIELDS = ["show", "proof", "offer", "avoid"];
+// A one-word note says nothing a writer can use; it is left out.
+const VAGUE = /^(stock|clich[eé]s?|hype|claims|fear|exaggeration|stereotypes|sparkles)$/i;
 const KINDS = new Set(["product", "service", "hybrid", "venue", "digital"]);
 const LIMITS = { show: 200, wants: 140, doubts: 140, videoArc: 220, regulated: 120 };
 
@@ -30,6 +55,8 @@ const GENERIC = new Set([
   "products",
 ]);
 const DROP = {
+  // Hajj and Umrah operators have their own playbook (Round 10).
+  "travel-agency": ["umrah packages", "hajj"],
   "hardware-building-supplies": ["plumbing", "electrical"],
   // A skincare or beauty brand says "personal care" too; it named them a detergent maker.
   "household-fmcg": ["personal care"],
@@ -38,7 +65,7 @@ const DROP = {
 // 2026-11-25). Listed first so the 14-term cut never drops them.
 const EXTRA = {
   "real-estate-agent": ["real estate"],
-  cafe: ["tea stall", "chai"],
+  cafe: ["tea stall", "chai", "karak"],
   "game-studio": ["game development", "game dev", "games studio", "mobile games", "playable ads"],
   "education-tutoring": [
     "higher education",
@@ -70,7 +97,10 @@ for (const name of FILES) {
       kind: s.kind,
       parent: s.parent,
       match: [
-        ...new Set([...(EXTRA[s.id] ?? []), ...(s.match ?? []).map((x) => String(x).toLowerCase())]),
+        ...new Set([
+          ...(EXTRA[s.id] ?? []),
+          ...(s.match ?? []).map((x) => String(x).toLowerCase()),
+        ]),
       ]
         .filter((t) => !GENERIC.has(t) && !(DROP[s.id] ?? []).includes(t))
         .slice(0, 14),
@@ -88,6 +118,35 @@ for (const name of FILES) {
     });
   }
 }
+const markets = new Map();
+for (const name of MARKET_FILES) {
+  const md = readFileSync(`docs/studio/research-2026-11/${name}.md`, "utf8");
+  for (const m of md.matchAll(/```json\s*([\s\S]*?)```/g)) {
+    const b = JSON.parse(m[1]);
+    if (typeof b?.marketsFor !== "string") continue;
+    if (markets.has(b.marketsFor)) throw new Error(`duplicate market notes ${b.marketsFor}`);
+    const out = {};
+    for (const [group, note] of Object.entries(b.markets ?? {})) {
+      if (!MARKET_GROUPS.has(group))
+        throw new Error(`${b.marketsFor}: unknown market group ${group}`);
+      const clean = {};
+      for (const f of MARKET_FIELDS) {
+        const v = String(note?.[f] ?? "").trim();
+        if (v.length > 80) throw new Error(`${b.marketsFor} ${group} ${f}: over 80 characters`);
+        if (v && !VAGUE.test(v)) clean[f] = v;
+      }
+      if (Object.keys(clean).length) out[group] = clean;
+    }
+    markets.set(b.marketsFor, out);
+  }
+}
+for (const s of sectors) {
+  const note = markets.get(s.id);
+  if (note) s.markets = note;
+}
+for (const id of markets.keys())
+  if (!sectors.some((s) => s.id === id)) throw new Error(`market notes for unknown sector ${id}`);
+
 const ids = new Set();
 for (const s of sectors) {
   if (ids.has(s.id)) throw new Error(`duplicate sector ${s.id}`);

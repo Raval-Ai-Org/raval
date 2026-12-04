@@ -122,7 +122,7 @@ export function AnalyticsModal({
 
   return (
     <AppModalShell
-        navId="analytics"
+      navId="analytics"
       open={open}
       onOpenChange={onOpenChange}
       size="2xl"

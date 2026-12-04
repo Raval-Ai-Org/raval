@@ -11,7 +11,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { serializeBrandContext, type BrandCtxDna } from "@/lib/ai/brand-context";
 import { readBrandDna } from "@/server/workspaces/brand-dna.server";
 import { getLatestMarketBrain } from "@/lib/market-brain-latest.server";
-import { countryOf, upcomingMoments } from "@/lib/studio/moments";
+import { momentPlaybookLine, upcomingMoments } from "@/lib/studio/moments";
+import { marketFromDna } from "./market.server";
 import { creativeSkillsFor } from "@/lib/feature-flags";
 import type { StudioContext } from "@/lib/studio/prompts";
 import { recentPerformanceSignals } from "@/lib/studio/performance";
@@ -367,6 +368,20 @@ export async function loadStudioContext(
     capBlock(goal, CONTEXT_CAPS.goal),
     capBlock(campaigns, CONTEXT_CAPS.campaigns),
   ];
+  // Round 10 (`culture` pack): the brand's own market and sector moments.
+  // Off: the original global list, exactly as before.
+  const culture = !!creativeSkillsFor(workspaceId).culture;
+  const market = culture
+    ? marketFromDna({
+        dna: dna as Record<string, unknown> | null,
+        website: snapshot.website,
+        industry: snapshot.industry,
+      })
+    : null;
+  const moments = upcomingMoments(new Date(), {
+    limit: 4,
+    ...(market ? { country: market.country, prefer: market.prefer } : {}),
+  });
   // Memory goes first: several generators only read the start of this text.
   const join = (blocks: string[]) => blocks.filter(Boolean).join("\n\n").trim();
   return {
@@ -380,20 +395,8 @@ export async function loadStudioContext(
     today: new Date().toISOString().slice(0, 10),
     socialTrends,
     radar,
-    moments: upcomingMoments(new Date(), {
-      limit: 4,
-      ...(creativeSkillsFor(workspaceId).culture
-        ? {
-            country: countryOf({
-              website: snapshot.website,
-              language: str(
-                ((dna as { look?: { writing?: { language?: unknown } } } | null)?.look?.writing
-                  ?.language as string | undefined) ?? null,
-              ),
-            }),
-          }
-        : {}),
-    }),
+    moments,
+    ...(culture ? { momentNotes: moments.slice(0, 3).map(momentPlaybookLine) } : {}),
     campaignsNow: campaignsNow.map((c) => ({ name: c.name, phase: c.phase, purpose: c.purpose })),
   };
 }

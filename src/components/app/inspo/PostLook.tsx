@@ -9,7 +9,9 @@ import { Plus, RotateCcw } from "@/components/icons";
 import { Switch } from "@/components/ui/switch";
 import { dsFocus, dsGhostBtn } from "@/components/app/surface/buttons";
 import { ColorPicker } from "@/components/app/brain/brand/look/ColorPicker";
-import { ChipsInput, FontPicker, Segmented } from "@/components/app/brain/brand/look/controls";
+import { ChipsInput, Segmented } from "@/components/app/brain/brand/look/controls";
+import { BrandFontFields } from "@/components/app/brain/brand/look/BrandFonts";
+import { useOptionalWorkspaceId } from "@/components/workspace/WorkspaceProvider";
 import { MoodChips } from "@/components/app/brain/brand/look/look";
 import { LOOK_PRESETS } from "@/components/app/brain/brand/look/presets";
 import { PostPreview, SlidePreview } from "@/components/app/brain/brand/look/preview";
@@ -107,6 +109,7 @@ export function PostLook({
   handlers: InspoHandlers;
 }) {
   const v = spec.visual ?? {};
+  const workspaceId = useOptionalWorkspaceId();
   const set = (patch: Partial<VisualStyle>) =>
     handlers.saveLook({ ...spec, visual: { ...spec.visual, ...patch } });
   const dna = view.dna;
@@ -260,21 +263,19 @@ export function PostLook({
         </Block>
 
         <Block label="Fonts">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Row label="Headlines">
-              <FontPicker
-                value={v.typography?.heading ?? resolved.visual.typography?.heading}
-                onChange={(heading) => set({ typography: { ...v.typography, heading } })}
-                sampleText={dna.brandName || "Your headline"}
-              />
-            </Row>
-            <Row label="Text">
-              <FontPicker
-                value={v.typography?.body ?? resolved.visual.typography?.body}
-                onChange={(body) => set({ typography: { ...v.typography, body } })}
-              />
-            </Row>
-          </div>
+          {/* Round 10: the Latin pair, the script pair for the content
+              language and the brand's own uploaded files. */}
+          <BrandFontFields
+            workspaceId={workspaceId}
+            language={spec.writing?.language}
+            sampleText={dna.brandName || "Your headline"}
+            value={{
+              ...v.typography,
+              heading: v.typography?.heading ?? resolved.visual.typography?.heading,
+              body: v.typography?.body ?? resolved.visual.typography?.body,
+            }}
+            onChange={(typography) => set({ typography: { ...v.typography, ...typography } })}
+          />
         </Block>
 
         <Block

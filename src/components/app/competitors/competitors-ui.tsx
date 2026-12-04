@@ -123,13 +123,7 @@ export function FieldList({
 
 export function Card({ children, className, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      className={cn(
-        "rounded-[20px] border border-border/50 bg-surface-3 p-4 dark:border-white/[0.06] dark:bg-white/[0.035] sm:p-5",
-        className,
-      )}
-      {...rest}
-    >
+    <div className={cn("ds-card p-4 sm:p-5", className)} {...rest}>
       {children}
     </div>
   );

@@ -48,7 +48,8 @@ import { buildCampaignSkeleton, takenBy, type TakenSlot } from "@/lib/campaigns/
 import { suggestCampaigns } from "@/lib/campaigns/suggest";
 import { diffPieces, pieceSignature, type CampaignStep } from "@/lib/campaigns/sync";
 import { isCampaignsEnabled, isAutopilotEnabled } from "@/lib/feature-flags";
-import { countryOf, upcomingMoments } from "@/lib/studio/moments";
+import { upcomingMoments } from "@/lib/studio/moments";
+import { brandMarket } from "@/server/studio/market.server";
 import { trendLines } from "@/lib/studio/trends";
 import { RADAR_RULES, radarLines } from "@/lib/trends/radar";
 import { summarizeLearnings } from "@/lib/autopilot/learn";
@@ -292,7 +293,7 @@ export async function getCampaignsHome(caller: Caller): Promise<CampaignsHome> {
   const campaigns = await viewsFor(workspaceId, rows);
 
   const today = new Date().toISOString().slice(0, 10);
-  const [everyday, program, inputs, entitlements] = await Promise.all([
+  const [everyday, program, inputs, entitlements, market] = await Promise.all([
     everydayPosts(workspaceId, today),
     db
       .from("autopilot_programs")
@@ -302,6 +303,8 @@ export async function getCampaignsHome(caller: Caller): Promise<CampaignsHome> {
       .maybeSingle(),
     suggestionInputs(workspaceId),
     getEntitlements(caller).catch(() => null),
+    // Round 10 (`culture` pack): the brand's market and sector moments. Off: global list.
+    brandMarket(workspaceId),
   ]);
   const prog = program.data as { mode?: string; status?: string } | null;
   const suggestions = suggestCampaigns({
@@ -309,8 +312,10 @@ export async function getCampaignsHome(caller: Caller): Promise<CampaignsHome> {
     moments: upcomingMoments(new Date(), {
       limit: 4,
       extraDays: 30,
-      country: await brandCountry(workspaceId),
+      country: market.country,
+      prefer: market.prefer,
     }),
+    sectorParent: market.sectorParent,
     ...inputs,
     existing: rows
       .filter((r) => r.status !== "ended")
@@ -349,21 +354,6 @@ async function everydayPosts(workspaceId: string, today: string) {
   return ((data ?? []) as { title: string; platform: string | null; planned_for: string }[]).map(
     (r) => ({ date: r.planned_for.slice(0, 10), platform: r.platform ?? "", title: r.title }),
   );
-}
-
-/** Round 9 (skills pack `culture`): the brand's country for the moments calendar, else null. */
-async function brandCountry(workspaceId: string): Promise<string | null> {
-  if (!creativeSkillsFor(workspaceId).culture) return null;
-  try {
-    const { data } = await db
-      .from("workspaces")
-      .select("website_url")
-      .eq("id", workspaceId)
-      .maybeSingle();
-    return countryOf({ website: (data as { website_url?: string | null } | null)?.website_url });
-  } catch {
-    return null;
-  }
 }
 
 async function suggestionInputs(workspaceId: string) {

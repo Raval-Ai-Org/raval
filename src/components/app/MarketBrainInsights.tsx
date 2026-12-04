@@ -99,15 +99,15 @@ function Tile({
   icon?: ReactNode;
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-border/60 bg-card/80 px-3 py-2.5">
-      <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+    <div className="min-w-0 rounded-2xl bg-[var(--ds-well-bg)] px-3.5 py-3">
+      <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
         {icon}
         <span className="truncate">{label}</span>
       </div>
       <div className="mt-1 truncate text-[17px] font-semibold leading-6 tabular-nums tracking-tight text-foreground">
         {value}
       </div>
-      {hint && <div className="mt-0.5 truncate text-[10.5px] text-muted-foreground">{hint}</div>}
+      {hint && <div className="mt-0.5 truncate text-[11.5px] text-muted-foreground">{hint}</div>}
     </div>
   );
 }
@@ -147,7 +147,7 @@ function DirectionBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold",
         direction === "rising" && "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
         direction === "declining" && "bg-rose-500/12 text-rose-600 dark:text-rose-400",
         direction === "stable" && "bg-secondary text-muted-foreground",
@@ -163,7 +163,7 @@ function ConfidenceMeter({ confidence }: { confidence: Intelligence["confidence"
   const level = confidence === "high" ? 3 : confidence === "medium" ? 2 : 1;
   return (
     <div className="flex items-center gap-2" aria-label={`Confidence: ${confidence}`}>
-      <span className="text-[10.5px] text-muted-foreground">Confidence</span>
+      <span className="text-[11.5px] text-muted-foreground">Confidence</span>
       <span className="flex gap-0.5" aria-hidden="true">
         {[1, 2, 3].map((step) => (
           <span
@@ -175,7 +175,7 @@ function ConfidenceMeter({ confidence }: { confidence: Intelligence["confidence"
           />
         ))}
       </span>
-      <span className="text-[10.5px] font-semibold capitalize text-foreground/80">
+      <span className="text-[11.5px] font-semibold capitalize text-foreground/80">
         {confidence}
       </span>
     </div>
@@ -192,20 +192,20 @@ export function PulseSummary({
   completedAt: string | null;
 }) {
   return (
-    <section className="ds-tile ds-glow relative overflow-hidden border-primary/20 p-4">
+    <section className="ds-card relative overflow-hidden p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.13em] text-emerald-600 dark:text-emerald-400">
+        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.13em] text-emerald-600 dark:text-emerald-400">
           <Sparkles className="h-3 w-3" aria-hidden="true" /> Market pulse
         </span>
         {direction && <DirectionBadge direction={direction} />}
       </div>
-      <p className="mt-2 text-[13.5px] font-medium leading-relaxed text-foreground @2xl:text-[14.5px]">
+      <p className="mt-2 text-[14.5px] font-medium leading-relaxed text-foreground @2xl:text-[15.5px]">
         {intelligence.summary}
       </p>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2.5">
         <ConfidenceMeter confidence={intelligence.confidence} />
         {completedAt && (
-          <span className="text-[10.5px] text-muted-foreground">
+          <span className="text-[11.5px] text-muted-foreground">
             Data from {relativeTime(completedAt)}
           </span>
         )}
@@ -223,10 +223,10 @@ function SourceRow({ source }: { source: MarketSource }) {
         href={source.url}
         target="_blank"
         rel="noreferrer noopener"
-        className="group block rounded-lg border border-border/50 bg-card/60 p-2.5 transition hover:border-border hover:bg-card"
+        className="group block rounded-xl bg-[var(--ds-well-bg)] p-3 transition hover:bg-foreground/[0.07]"
       >
         <div className="flex items-start justify-between gap-2">
-          <p className="min-w-0 text-[12px] font-semibold leading-snug text-foreground group-hover:underline">
+          <p className="min-w-0 text-[13px] font-semibold leading-snug text-foreground group-hover:underline">
             {source.title}
           </p>
           <ExternalLink
@@ -234,7 +234,7 @@ function SourceRow({ source }: { source: MarketSource }) {
             aria-hidden="true"
           />
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] text-muted-foreground">
+        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted-foreground">
           <span className="truncate font-medium text-foreground/70">{source.domain}</span>
           {source.publishedDate && (
             <>
@@ -244,7 +244,7 @@ function SourceRow({ source }: { source: MarketSource }) {
           )}
         </div>
         {source.snippet && (
-          <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-muted-foreground">
+          <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-muted-foreground">
             {source.snippet}
           </p>
         )}
@@ -257,17 +257,15 @@ function SourceRow({ source }: { source: MarketSource }) {
 export function SignalsFeed({ trendData }: { trendData: TrendData }) {
   const top = trendData.sources.slice(0, 6);
   return (
-    <section className="rounded-2xl border border-border/60 bg-card p-3.5">
+    <section className="ds-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-            Measured signal
+          <div className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            Latest coverage
           </div>
-          <div className="mt-0.5 text-[12.5px] font-semibold text-foreground">
-            Recent web coverage
-          </div>
+          <div className="mt-0.5 text-[13.5px] font-semibold text-foreground">From the web</div>
         </div>
-        <span className="rounded-full bg-secondary px-2 py-1 text-[10px] text-muted-foreground">
+        <span className="rounded-full bg-secondary px-2 py-1 text-[11px] text-muted-foreground">
           Tavily · web search
         </span>
       </div>
@@ -278,7 +276,7 @@ export function SignalsFeed({ trendData }: { trendData: TrendData }) {
           ))}
         </ul>
       ) : (
-        <div className="mt-3 rounded-lg bg-secondary/35 px-3 py-2 text-[11px] text-muted-foreground">
+        <div className="mt-3 rounded-lg bg-secondary/35 px-3 py-2 text-[12px] text-muted-foreground">
           No sources for this collection.
         </div>
       )}
@@ -294,7 +292,7 @@ function PriorityPill({ priority }: { priority: Priority }) {
   return (
     <span
       className={cn(
-        "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize",
+        "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize",
         priority === "high" && "bg-rose-500/12 text-rose-600 dark:text-rose-400",
         priority === "medium" && "bg-amber-500/15 text-amber-700 dark:text-amber-400",
         priority === "low" && "bg-secondary text-muted-foreground",
@@ -308,14 +306,14 @@ function PriorityPill({ priority }: { priority: Priority }) {
 function Expandable({ label, children }: { label: string; children: ReactNode }) {
   return (
     <details className="group mt-2">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[11px] font-semibold text-foreground/80 hover:text-foreground [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[12px] font-semibold text-foreground/80 hover:text-foreground [&::-webkit-details-marker]:hidden">
         <ChevronDown
           className="h-3 w-3 transition-transform group-open:rotate-180"
           aria-hidden="true"
         />
         {label}
       </summary>
-      <div className="mt-1.5 space-y-1.5 text-[11.5px] leading-relaxed text-muted-foreground [&_li]:text-[11.5px] [&_p]:text-[11.5px] [&_p]:leading-relaxed">
+      <div className="mt-1.5 space-y-1.5 text-[12.5px] leading-relaxed text-muted-foreground [&_li]:text-[12.5px] [&_p]:text-[12.5px] [&_p]:leading-relaxed">
         {children}
       </div>
     </details>
@@ -330,14 +328,14 @@ function ActionsList({ intelligence }: { intelligence: Intelligence }) {
   return (
     <ol className="space-y-2">
       {actions.map((item, index) => (
-        <li key={item.action} className="rounded-xl border border-border/60 bg-card p-3">
+        <li key={item.action} className="ds-card rounded-2xl p-3.5">
           <div className="flex items-start gap-2.5">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-foreground text-[11px] font-semibold tabular-nums text-background">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-foreground text-[12px] font-semibold tabular-nums text-background">
               {index + 1}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-2">
-                <p className="text-[12.5px] font-semibold leading-snug text-foreground">
+                <p className="text-[13.5px] font-semibold leading-snug text-foreground">
                   {item.action}
                 </p>
                 <PriorityPill priority={item.priority} />
@@ -359,7 +357,7 @@ function ActionsList({ intelligence }: { intelligence: Intelligence }) {
                     `Help me execute this marketing move from Market Brain: "${item.action}". Why it matters: ${item.reason}`,
                   )
                 }
-                className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-full border border-border/70 px-2.5 text-[11px] font-semibold text-foreground/85 transition hover:bg-secondary hover:text-foreground"
+                className="mt-2 inline-flex min-h-8 items-center gap-1 rounded-full border border-border/70 px-2.5 text-[12px] font-semibold text-foreground/85 transition hover:bg-secondary hover:text-foreground"
               >
                 <MessageSquarePlus className="h-3 w-3" aria-hidden="true" /> Ask Mellox to plan it
               </button>
@@ -380,7 +378,7 @@ function SignalsList({ intelligence }: { intelligence: Intelligence }) {
         const declining = signal.direction === "declining";
         const Icon = rising ? TrendingUp : declining ? TrendingDown : Minus;
         return (
-          <article key={signal.title} className="rounded-xl border border-border/60 bg-card p-3">
+          <article key={signal.title} className="ds-card rounded-2xl p-3.5">
             <div className="flex items-start gap-2.5">
               <span
                 className={cn(
@@ -394,10 +392,10 @@ function SignalsList({ intelligence }: { intelligence: Intelligence }) {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <h4 className="text-[12.5px] font-semibold leading-snug text-foreground">
+                  <h4 className="text-[13.5px] font-semibold leading-snug text-foreground">
                     {signal.title}
                   </h4>
-                  <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-medium capitalize text-muted-foreground">
+                  <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[11px] font-medium capitalize text-muted-foreground">
                     {signal.direction}
                   </span>
                 </div>
@@ -405,7 +403,7 @@ function SignalsList({ intelligence }: { intelligence: Intelligence }) {
                   {signal.evidence.map((line) => (
                     <li
                       key={line}
-                      className="flex gap-2 text-[11.5px] leading-relaxed text-muted-foreground"
+                      className="flex gap-2 text-[12.5px] leading-relaxed text-muted-foreground"
                     >
                       <span
                         className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-emerald-500"
@@ -448,24 +446,21 @@ function OpportunitiesList({ intelligence }: { intelligence: Intelligence }) {
   return (
     <div className="grid gap-2 @xl:grid-cols-2">
       {items.map((item) => (
-        <article
-          key={item.title}
-          className="flex flex-col rounded-xl border border-border/60 bg-card p-3"
-        >
+        <article key={item.title} className="flex flex-col ds-card rounded-2xl p-3.5">
           <div className="flex items-start justify-between gap-2">
-            <h4 className="text-[12.5px] font-semibold leading-snug text-foreground">
+            <h4 className="text-[13.5px] font-semibold leading-snug text-foreground">
               {item.title}
             </h4>
             <PriorityPill priority={item.priority} />
           </div>
-          <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
             {item.explanation}
           </p>
-          <div className="mt-2 inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-secondary/70 px-2 py-0.5 text-[10.5px] text-foreground/80">
+          <div className="mt-2 inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-secondary/70 px-2 py-0.5 text-[11.5px] text-foreground/80">
             <Users className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span className="truncate">{item.targetAudience}</span>
           </div>
-          <div className="mt-2 flex items-start gap-1.5 border-t border-border/50 pt-2 text-[11.5px] leading-relaxed text-foreground/85">
+          <div className="mt-2 flex items-start gap-1.5 border-t border-border/50 pt-2 text-[12.5px] leading-relaxed text-foreground/85">
             <Lightbulb className="mt-0.5 h-3 w-3 shrink-0 text-emerald-500" aria-hidden="true" />
             {item.recommendedAction}
           </div>
@@ -478,14 +473,14 @@ function OpportunitiesList({ intelligence }: { intelligence: Intelligence }) {
 function ChipGroup({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+      <h4 className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
         {title}
       </h4>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {items.map((item) => (
           <span
             key={item}
-            className="inline-flex max-w-full items-center gap-1 rounded-full border border-border/60 bg-secondary/40 px-2 py-1 text-[11px] text-foreground/85"
+            className="inline-flex max-w-full items-center gap-1 rounded-full border border-border/60 bg-secondary/40 px-2 py-1 text-[12px] text-foreground/85"
           >
             <span className="truncate">{item}</span>
           </span>
@@ -511,13 +506,13 @@ function SourcesPanel({
   return (
     <div className="space-y-3">
       {topics.length > 0 && (
-        <section className="rounded-xl border border-border/60 bg-card p-3">
+        <section className="ds-card rounded-2xl p-3.5">
           <ChipGroup title="Notable topics" items={topics.slice(0, 16)} />
         </section>
       )}
       {sources.length > 0 && (
-        <section className="rounded-xl border border-border/60 bg-card p-3">
-          <h4 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+        <section className="ds-card rounded-2xl p-3.5">
+          <h4 className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
             All sources ({sources.length})
           </h4>
           <ul className="mt-2 space-y-1.5">
@@ -533,7 +528,7 @@ function SourcesPanel({
 
 function EmptyTab({ text }: { text: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-border/70 px-3 py-4 text-center text-[11.5px] text-muted-foreground">
+    <div className="rounded-xl border border-dashed border-border/70 px-3 py-4 text-center text-[12.5px] text-muted-foreground">
       {text}
     </div>
   );
@@ -573,11 +568,11 @@ export function InsightTabs({
   ];
 
   return (
-    <section className="rounded-2xl border border-border/60 bg-secondary/15 p-2.5">
+    <section className="ds-card p-3">
       <div
         role="tablist"
         aria-label="Market insights"
-        className="flex gap-1 overflow-x-auto scrollbar-none rounded-xl bg-secondary/50 p-1"
+        className="flex gap-1 overflow-x-auto scrollbar-none rounded-full bg-[var(--ds-well-bg)] p-1"
       >
         {tabs.map((item) => {
           const active = tab === item.id;
@@ -592,21 +587,21 @@ export function InsightTabs({
               aria-controls={`market-insight-panel-${item.id}`}
               onClick={() => setTab(item.id)}
               className={cn(
-                "relative inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[11.5px] font-semibold transition-colors @xl:flex-1 @xl:justify-center",
+                "relative inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold transition-colors @xl:flex-1 @xl:justify-center",
                 active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {active && (
                 <motion.span
                   layoutId="market-insight-tab-indicator"
-                  className="absolute inset-0 rounded-lg bg-card shadow-sm ring-1 ring-border/60"
+                  className="absolute inset-0 rounded-full bg-[var(--ds-tile-bg)] shadow-sm ring-1 ring-primary/30"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
               )}
               <Icon className="relative h-3.5 w-3.5" aria-hidden="true" />
               <span className="relative whitespace-nowrap">{item.label}</span>
               {item.count > 0 && (
-                <span className="relative rounded-full bg-foreground/10 px-1.5 text-[10px] tabular-nums">
+                <span className="relative rounded-full bg-foreground/10 px-1.5 text-[11px] tabular-nums">
                   {item.count}
                 </span>
               )}

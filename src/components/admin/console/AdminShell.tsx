@@ -63,6 +63,7 @@ type NavId =
   | "announcements"
   | "trends"
   | "usage"
+  | "quality"
   | "ai"
   | "jobs"
   | "abuse"
@@ -191,6 +192,13 @@ const GROUPS: NavGroup[] = [
         label: "AI cost",
         href: "/admin/usage",
         icon: BarChart,
+        permission: "usage.read",
+      },
+      {
+        id: "quality",
+        label: "Picture quality",
+        href: "/admin/quality",
+        icon: Gauge,
         permission: "usage.read",
       },
       {

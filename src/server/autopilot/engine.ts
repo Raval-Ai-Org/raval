@@ -61,7 +61,7 @@ import {
   type CycleSlot,
   type PlanProposal,
 } from "@/lib/autopilot/policy";
-import { shapeWeek, type SlotShape } from "@/lib/autopilot/shape";
+import { shapeWeek, type SlotShape, type WeekMoment } from "@/lib/autopilot/shape";
 import { EMPTY_BRAINS, groundPicks, type BrainLists } from "@/lib/autopilot/brief";
 import { pickRepurpose, repurposeBrief } from "@/lib/autopilot/repurpose";
 import { canTransition } from "@/lib/autopilot/state";
@@ -331,6 +331,11 @@ export interface AutopilotPorts {
     learnings(workspaceId: string): Promise<string[]>;
     /** Local hours this brand's own Stories reached the most people. */
     storyHours(workspaceId: string, timeZone: string): Promise<HourScore[]>;
+    /**
+     * Round 10 (`culture` pack): the brand's moments between two dates, each
+     * with its playbook line. Optional; empty with the pack off.
+     */
+    moments?(workspaceId: string, range: { from: string; to: string }): Promise<WeekMoment[]>;
     /**
      * Posts a person put on the content calendar between two dates (in the
      * program's time zone). Autopilot's own pieces are left out.
@@ -671,7 +676,14 @@ async function runPlan(ctx: Ctx, action: ActionRow, program: ProgramRow): Promis
     : null;
   const { slots } = reachableSlots(free.slots, connectedNow);
   const strategy = StrategySchema.safeParse(program.strategy);
+  const weekMoments =
+    slots.length && ports.plan.moments
+      ? await ports.plan
+          .moments(program.workspace_id, { from: start, to: addDaysYmd(start, 13) })
+          .catch(() => [] as WeekMoment[])
+      : [];
   const shape = shapeWeek(slots, {
+    moments: weekMoments,
     goal: program.goal,
     pillars: strategy.success ? strategy.data.pillars : [],
     messages: strategy.success ? strategy.data.messages : undefined,

@@ -51,7 +51,9 @@ export function startIdFor(type: StudioType, c: Controls): StartId | null {
   if (
     c.videoKind === "product-demo" ||
     c.videoKind === "product-motion" ||
-    c.videoKind === "product-showcase"
+    c.videoKind === "product-showcase" ||
+    c.videoKind === "unboxing" ||
+    c.videoKind === "demo-hands-closeup"
   )
     return "product";
   if (c.videoKind === "offer-teaser") return "video-ad";

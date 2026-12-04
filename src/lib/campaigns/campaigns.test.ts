@@ -15,7 +15,7 @@ import { campaignProgress, currentPhase, pieceState } from "./progress";
 import { PLAYBOOKS, playbookById } from "./playbooks";
 import { pieceBrief, planUserPrompt } from "./prompt";
 import { buildCampaignSkeleton, campaignWindow } from "./skeleton";
-import { suggestCampaigns } from "./suggest";
+import { seasonalKindFor, suggestCampaigns } from "./suggest";
 import { diffPieces, pieceSignature } from "./sync";
 
 const TODAY = "2026-11-01";
@@ -351,9 +351,81 @@ describe("suggestions", () => {
       existing: [],
       channels: ["instagram"],
     });
-    expect(out.find((s) => s.type === "sale")?.brief.keyDate).toBe("2026-11-27");
+    expect(out.find((s) => s.type === "black-friday")?.brief.keyDate).toBe("2026-11-27");
     expect(out.some((s) => s.type === "product-launch")).toBe(true);
     expect(out.some((s) => s.type === "lead-magnet")).toBe(true);
     expect(new Set(out.map((s) => s.id)).size).toBe(out.length);
+  });
+});
+
+describe("seasonal kinds (Round 10)", () => {
+  const SEASONAL = [
+    "black-friday",
+    "white-friday",
+    "ramadan",
+    "eid",
+    "christmas",
+    "new-year",
+    "back-to-school",
+    "valentines",
+    "national-day",
+    "singles-day",
+    "summer-sale",
+  ];
+
+  it("has every seasonal kind, with a teaser or greeting before the day", () => {
+    for (const id of SEASONAL) {
+      const p = playbookById(id);
+      expect(p, id).not.toBeNull();
+      expect(p!.group).toBe("season");
+      expect(p!.phases.some((ph) => ph.when === "before")).toBe(true);
+    }
+    // Ramadan and Eid greet first: no link on the day.
+    expect(playbookById("ramadan")!.phases.find((ph) => ph.when === "day")!.cta).toBe("none");
+    expect(playbookById("eid")!.phases.find((ph) => ph.when === "day")!.deliverable).toBe(
+      "greeting",
+    );
+    expect(playbookById("black-friday")!.phases.map((ph) => ph.id)).toEqual([
+      "teaser",
+      "launch",
+      "last-chance",
+      "thanks",
+    ]);
+  });
+
+  it("maps moments to their kind", () => {
+    const k = (id: string, name: string) => seasonalKindFor({ id, name });
+    expect(k("white-friday-2026", "White Friday / Yellow Friday")).toBe("white-friday");
+    expect(k("ramadan-2027", "Ramadan begins")).toBe("ramadan");
+    expect(k("eid-al-fitr-2027", "Hari Raya Aidilfitri")).toBe("eid");
+    expect(k("sa-national-day-2026", "Saudi National Day")).toBe("national-day");
+    expect(k("back-to-school-local-2026", "Back to school")).toBe("back-to-school");
+    expect(k("double-twelve-2026", "12.12 sale")).toBe("singles-day");
+    expect(k("diwali-2026", "Diwali")).toBe("seasonal");
+    expect(k("earth-day-2026", "Earth Day")).toBe("awareness-day");
+  });
+
+  it("skips a moment that doesn't fit the brand's sector", () => {
+    const out = suggestCampaigns({
+      today: TODAY,
+      moments: [
+        {
+          id: "singles-day-2026",
+          name: "Singles' Day (11.11)",
+          date: "2026-11-11",
+          leadDays: 21,
+          tags: ["retail"],
+          angle: "x",
+        },
+      ],
+      products: [],
+      goalFocus: null,
+      opportunities: [],
+      roadmap: [],
+      existing: [],
+      channels: [],
+      sectorParent: "saas",
+    });
+    expect(out.some((s) => s.source === "moment")).toBe(false);
   });
 });

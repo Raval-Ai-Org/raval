@@ -13,6 +13,7 @@ import {
   type KindSource,
 } from "./kinds";
 import { snapLength } from "./lengths";
+import { readBrief } from "../brief-read";
 
 /** A new AI video (not the brand's own clips, photos or website). */
 export function isAiVideo(
@@ -41,7 +42,11 @@ export type SettleArgs = {
 export function settleVideoControls(args: SettleArgs): StudioControls {
   const { type, controls } = args;
   if (!isAiVideo(type, controls)) return controls;
-  const source = args.source ?? {};
+  const source: KindSource = {
+    ...args.source,
+    // The brief read once (readBrief) before any keyword list.
+    read: args.source?.read ?? (args.brief?.trim() ? readBrief(args.brief) : undefined),
+  };
   const picked = controls.videoKind ?? pickVideoKind(args.brief ?? "", source, args.template);
   // A kind drawn by code (a motion post, a motion graphic) is never made by
   // a video model. A photo the person attached can be chosen to come alive

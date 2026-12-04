@@ -26,7 +26,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function readMode(params: URLSearchParams): CampaignsMode {
   const c = params.get("c");
   const id = c && UUID.test(c) ? c : null;
-  if (params.get("v") === "new") return { kind: "new", type: params.get("type"), editId: id };
+  if (params.get("v") === "new") {
+    // Round 10: "Plan this" on a calendar moment carries its name and date.
+    const name = params.get("name")?.slice(0, 80) || undefined;
+    const date = params.get("date");
+    const keyDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
+    const prefill = name || keyDate ? { name, keyDate } : null;
+    return { kind: "new", type: params.get("type"), editId: id, prefill };
+  }
   return id ? { kind: "campaign", id } : { kind: "home" };
 }
 
@@ -49,6 +56,19 @@ function Inner() {
         if (!next) leaveRoute(router, workspaceId ? workspacePath(workspaceId) : "/projects");
       }}
       title="Campaigns"
+      // Back is one step out: designer → its campaign (or the list), campaign → the list.
+      // The window's Back pill is the only back control; the panels draw none.
+      onBack={
+        workspaceId && mode.kind !== "home"
+          ? () =>
+              stepTo(
+                router,
+                mode.kind === "new" && mode.editId
+                  ? campaignsPath(workspaceId, { c: mode.editId })
+                  : campaignsPath(workspaceId, { tab }),
+              )
+          : undefined
+      }
       Icon={Megaphone}
       size="2xl"
       allowMaximize

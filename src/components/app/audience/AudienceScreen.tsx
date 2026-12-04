@@ -23,7 +23,6 @@ import {
   Shield,
   Target,
   Trash2,
-  Users,
   X,
   Zap,
 } from "@/components/icons";
@@ -31,7 +30,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { dsGhostBtn, dsIconBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
 import { GroupLabel, Tile } from "@/components/app/surface/SurfaceLayout";
-import { BrainEmpty, BrainHero, BrainLabel, BrainStage } from "@/components/app/brain/BrainStage";
+import {
+  BrainEmpty,
+  BrainHero,
+  BrainLabel,
+  BrainStage,
+  BrainWord,
+  OrbitChip,
+} from "@/components/app/brain/BrainStage";
 import {
   MAX_TRAITS,
   MAX_TWINS,
@@ -105,9 +111,7 @@ export function AudienceScreen({
   const failed = view.building?.status === "failed" ? view.building : null;
   const canAdd = view.canEdit && view.twins.length < MAX_TWINS;
   const count = view.twins.length;
-  const known = count
-    ? Math.round(view.twins.reduce((sum, t) => sum + t.known, 0) / count)
-    : null;
+  const known = count ? Math.round(view.twins.reduce((sum, t) => sum + t.known, 0) / count) : null;
   const gap =
     view.accuracy.averageGap !== null && view.accuracy.compared > 0
       ? view.accuracy.averageGap
@@ -119,34 +123,45 @@ export function AudienceScreen({
         <BrainHero
           brain="audience"
           busy={!!building}
-          title="Your audience"
-          line={
-            count
-              ? `Mellox writes and checks every post for these ${count === 1 ? "people" : `${count} groups`}.`
-              : "Tell Mellox who you're talking to."
+          title={
+            <>
+              Your <BrainWord brain="audience">audience</BrainWord>
+            </>
           }
+          line={count ? "Every post is written for these people." : "Who Mellox writes for."}
+          orbit={view.twins.slice(0, 4).map((twin, i) => (
+            <OrbitChip key={twin.id}>
+              <span
+                className="grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold text-white"
+                style={{ background: colorAt(i) }}
+              >
+                {initials(twin.name)}
+              </span>
+              {twin.weight}%
+            </OrbitChip>
+          ))}
           action={
-            view.canEdit && view.canBuild && !building ? (
+            view.canEdit && view.canBuild && !building && count > 0 ? (
               <button
                 type="button"
                 disabled={handlers.busy}
                 onClick={handlers.build}
-                className={cn(
-                  count ? dsGhostBtn : cn(dsPrimaryBtn, "studio-cta"),
-                  "h-10 px-5 text-[13.5px]",
-                )}
+                className={cn(dsGhostBtn, "h-10 px-5 text-[13.5px]")}
               >
                 <RefreshCw className="h-4 w-4" />
-                {count ? "Refresh" : "Build my audience"}
+                Refresh
               </button>
             ) : undefined
           }
-          figures={[
-            { label: "Groups", value: count, icon: Users },
-            { label: "Known, not guessed", value: known === null ? "–" : `${known}%`, icon: Shield },
-            { label: "Posts measured", value: view.accuracy.measured, icon: BarChart3 },
-            { label: "Score gap", value: gap === null ? "–" : `±${gap}`, icon: Target },
-          ]}
+          figures={
+            count === 0
+              ? undefined
+              : [
+                  { label: "Groups", value: count },
+                  { label: "Known", value: known === null ? "–" : `${known}%` },
+                  { label: "Score gap", value: gap === null ? "–" : `±${gap}` },
+                ]
+          }
         >
           {building ? (
             <RunProgress
@@ -272,12 +287,13 @@ export function AudienceScreen({
                 return (
                   <span
                     key={trait.id}
-                    className="ds-card inline-flex max-w-full items-center gap-2 rounded-full py-2 pl-2 pr-3.5 text-[13px]"
+                    className="ds-card inline-flex max-w-full items-center gap-2 rounded-full py-2 pl-2 pr-4 text-[13.5px] font-medium"
                   >
                     <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-success/12 text-success">
                       <Icon className="h-3.5 w-3.5" />
                     </span>
                     <span className="min-w-0 truncate">{trait.text}</span>
+                    <SourceTag source={trait.source} />
                   </span>
                 );
               })}
@@ -335,38 +351,9 @@ function AudienceMix({ twins }: { twins: TwinView[] }) {
   );
 }
 
-/** A group's share of the audience, as a ring. */
-function ShareRing({ value, color }: { value: number; color: string }) {
-  const r = 22;
-  const c = 2 * Math.PI * r;
-  const v = Math.max(0, Math.min(100, value));
-  return (
-    <div className="relative h-14 w-14 shrink-0" role="img" aria-label={`About ${v}% of your audience`}>
-      <svg viewBox="0 0 56 56" className="h-full w-full -rotate-90">
-        <circle cx="28" cy="28" r={r} fill="none" strokeWidth="5" className="stroke-[var(--ds-well-bg)]" />
-        <motion.circle
-          cx="28"
-          cy="28"
-          r={r}
-          fill="none"
-          strokeWidth="5"
-          strokeLinecap="round"
-          stroke={color}
-          strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          animate={{ strokeDashoffset: c * (1 - v / 100) }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-        />
-      </svg>
-      <span className="absolute inset-0 grid place-items-center text-[13px] font-bold tabular-nums">
-        {v}%
-      </span>
-    </div>
-  );
-}
-
 /* ───────────────────────── a group ───────────────────────── */
 
+/** One group as a persona card: a coloured cover, a face, a few big lines. */
 function GroupCard({
   twin,
   color,
@@ -385,131 +372,123 @@ function GroupCard({
   const [confirming, setConfirming] = useState(false);
   const [open, setOpen] = useState(false);
   const kinds = TRAIT_KINDS.filter((kind) => twin.traits.some((t) => t.kind === kind));
-  const shown = open ? kinds : kinds.slice(0, 4);
-  const guesses = twin.traits.filter((t) => t.source === "assumed").length;
+  const shown = open ? kinds : kinds.slice(0, 3);
   return (
-    <article className="ds-card group/card flex h-full min-w-0 flex-col p-4 sm:p-5">
-      <div className="flex items-start gap-3">
+    <article className="ds-card group/card flex h-full min-w-0 flex-col overflow-hidden">
+      {/* Cover */}
+      <div
+        className="relative h-24 shrink-0"
+        style={{
+          background: `radial-gradient(80% 120% at 85% 0%, color-mix(in srgb, ${color} 55%, transparent), transparent 70%), linear-gradient(135deg, color-mix(in srgb, ${color} 22%, transparent), color-mix(in srgb, ${color} 8%, transparent))`,
+        }}
+      >
+        <span className="absolute right-3 top-3 rounded-full bg-[var(--ds-card-bg)]/90 px-2.5 py-1 text-[13px] font-bold tabular-nums shadow-sm backdrop-blur">
+          {twin.weight}%
+        </span>
+        {canEdit && (
+          <div className="absolute left-3 top-3 flex gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover/card:opacity-100 sm:group-focus-within/card:opacity-100">
+            <button
+              type="button"
+              onClick={onEdit}
+              className="grid h-8 w-8 place-items-center rounded-full bg-[var(--ds-card-bg)]/90 shadow-sm backdrop-blur hover:bg-[var(--ds-card-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              aria-label={`Edit ${twin.name}`}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              className="grid h-8 w-8 place-items-center rounded-full bg-[var(--ds-card-bg)]/90 shadow-sm backdrop-blur hover:bg-[var(--ds-card-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              aria-label={`Remove ${twin.name}`}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
         <span
           aria-hidden
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-[15px] font-bold text-white"
-          style={{ background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 70%, #000))` }}
+          className="absolute -bottom-8 left-5 grid h-16 w-16 place-items-center rounded-[22px] text-[20px] font-bold text-white ring-4 ring-[var(--ds-card-bg)]"
+          style={{
+            background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 65%, #000))`,
+          }}
         >
           {initials(twin.name)}
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[16px] font-semibold leading-tight">{twin.name}</p>
-          {twin.segment && (
-            <p className="mt-0.5 line-clamp-1 text-[12.5px] text-muted-foreground">
-              {twin.segment}
-            </p>
-          )}
-        </div>
-        <ShareRing value={twin.weight} color={color} />
       </div>
 
-      {twin.summary && (
-        <p className="mt-3 line-clamp-2 text-[13.5px] leading-snug text-foreground/85">
-          {twin.summary}
+      <div className="flex flex-1 flex-col px-5 pb-4 pt-11">
+        <p className="truncate text-[18px] font-bold leading-tight tracking-[-0.02em]">
+          {twin.name}
         </p>
-      )}
+        {twin.segment && (
+          <p className="mt-0.5 line-clamp-1 text-[13px] text-muted-foreground">{twin.segment}</p>
+        )}
 
-      {shown.length > 0 && (
-        <ul className="mt-4 grid gap-2">
-          {shown.map((kind) => {
-            const Icon = KIND_ICON[kind];
-            const lines = twin.traits.filter((t) => t.kind === kind);
-            return (
-              <li key={kind} className="flex min-w-0 items-start gap-2.5">
-                <span
-                  className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl"
-                  style={{ background: `color-mix(in srgb, ${color} 11%, transparent)`, color }}
-                  title={KIND_LABEL[kind]}
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                    {KIND_LABEL[kind]}
-                  </p>
-                  {(open ? lines : lines.slice(0, 1)).map((trait) => (
-                    <p
-                      key={trait.id}
-                      className={cn(
-                        "text-[13px] leading-snug",
-                        !open && "line-clamp-1",
-                        trait.source === "assumed" && "text-foreground/70",
-                      )}
-                    >
-                      {trait.text}
-                      {open && (
-                        <span className="ml-1.5 inline-block align-middle">
-                          <SourceTag source={trait.source} />
-                        </span>
-                      )}
-                    </p>
-                  ))}
-                </div>
-                {!open && lines.length > 1 && (
-                  <span className="mt-1 shrink-0 rounded-full bg-[var(--ds-well-bg)] px-1.5 text-[11px] font-semibold tabular-nums leading-5 text-muted-foreground">
-                    +{lines.length - 1}
+        {shown.length > 0 && (
+          <ul className="mt-4 grid gap-2.5">
+            {shown.map((kind) => {
+              const Icon = KIND_ICON[kind];
+              const lines = twin.traits.filter((t) => t.kind === kind);
+              return (
+                <li key={kind} className="flex min-w-0 items-start gap-3">
+                  <span
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
+                    style={{ background: `color-mix(in srgb, ${color} 11%, transparent)`, color }}
+                  >
+                    <Icon className="h-[18px] w-[18px]" />
                   </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-semibold" style={{ color }}>
+                      {KIND_LABEL[kind]}
+                    </p>
+                    {/* Every line keeps its source; folded, a guess still says so. */}
+                    {(open ? lines : lines.slice(0, 1)).map((trait) => (
+                      <p key={trait.id} className="flex min-w-0 items-start gap-1.5">
+                        <span
+                          className={cn(
+                            "min-w-0 flex-1 text-[13.5px] font-medium leading-snug",
+                            !open && "line-clamp-1",
+                          )}
+                        >
+                          {trait.text}
+                        </span>
+                        {(open || trait.source === "assumed") && (
+                          <SourceTag source={trait.source} />
+                        )}
+                      </p>
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
-      <div className="mt-auto pt-4">
-        <div className="flex items-center gap-2 border-t border-border/50 pt-3">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <div
-              className="h-1.5 w-16 overflow-hidden rounded-full bg-[var(--ds-well-bg)]"
-              role="img"
-              aria-label={`${twin.known}% known`}
-            >
-              <span
-                className="block h-full rounded-full"
-                style={{ width: `${twin.known}%`, background: color }}
-              />
-            </div>
-            <span className="truncate text-[12px] text-muted-foreground">
-              {twin.known}% known
-              {guesses > 0 && ` · ${guesses} ${guesses === 1 ? "guess" : "guesses"}`}
-            </span>
+        <div className="mt-auto flex items-center gap-3 pt-4">
+          <div
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--ds-well-bg)]"
+            role="img"
+            aria-label={`${twin.known}% known, the rest is our guess`}
+            title={`${twin.known}% known`}
+          >
+            <motion.span
+              className="block h-full rounded-full"
+              style={{ background: color }}
+              initial={{ width: 0 }}
+              animate={{ width: `${twin.known}%` }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            />
           </div>
           {kinds.length > 0 && (
             <button
               type="button"
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
-              className={cn(dsIconBtn, "h-8 w-8")}
-              aria-label={open ? "Show less" : "Show everything"}
-              title={open ? "Show less" : "Show everything"}
+              className="inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-semibold text-muted-foreground hover:bg-[var(--ds-well-bg)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
+              {open ? "Less" : "More"}
               <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
             </button>
-          )}
-          {canEdit && (
-            <>
-              <button
-                type="button"
-                onClick={onEdit}
-                className={cn(dsIconBtn, "h-8 w-8")}
-                aria-label={`Edit ${twin.name}`}
-              >
-                <Pencil className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirming(true)}
-                className={cn(dsIconBtn, "h-8 w-8")}
-                aria-label={`Remove ${twin.name}`}
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </>
           )}
         </div>
         {confirming && (
@@ -695,7 +674,6 @@ function GroupEditor({
   );
 }
 
-
 /* ───────────────────────── predicted vs real ───────────────────────── */
 
 /** Predicted against real, with its own heading (Analytics uses this). */
@@ -709,8 +687,7 @@ export function Accuracy({ accuracy }: { accuracy: AccuracyView }) {
 }
 
 function AccuracyCard({ accuracy }: { accuracy: AccuracyView }) {
-  const gap =
-    accuracy.averageGap !== null && accuracy.compared > 0 ? accuracy.averageGap : null;
+  const gap = accuracy.averageGap !== null && accuracy.compared > 0 ? accuracy.averageGap : null;
   return (
     <Tile className="ds-card">
       {accuracy.measured === 0 ? (

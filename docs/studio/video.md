@@ -87,8 +87,28 @@ render is never spent on a plan they wouldn't have chosen.
 | `product-demo`     | AI, hands only                  | chain          | product at rest                       |
 | `broll-hook`       | AI + code words                 | cut (dissolve) | hero frame, hook line held throughout |
 | `motion-graphics`  | code (PREMIUM design, Chromium) | —              | the last frame, held                  |
+| `unboxing`         | AI, hands only                  | chain          | the product held up (hero frame)      |
+| `demo-hands-closeup` | AI, hands only, macro         | chain          | product at rest                       |
 
-Ids are stored on jobs: add, never rename. A person talking to the camera is
+Ids are stored on jobs: add, never rename. The Unboxing template makes an
+`unboxing`; neither new kind is offered to a service with no product.
+
+**Product videos open on the product's own photo** (`openingPhotoFor`):
+`product-demo`, `product-showcase`, `product-motion` and `demo-hands-closeup`
+with a `productId` start from its main photo, framed by the same
+`openingFrameForVideo` path as a post (zoom, else `reframePrompt` with
+`subject: "product"`, which only extends the background); the clip prompt
+says the first picture is the product itself. An unboxing opens on the box.
+
+**Every language** (`video/text.ts`): number and claim checks fold
+Arabic-Indic, Persian and other digits to 0-9 and keep letters of every
+script; CJK counts two characters a word and Thai four. The kind is read from
+the brief's `readBrief` deliverable first, then Arabic, Urdu, Spanish,
+French and Portuguese words, then the English rules. Words drawn on a video
+(hook text, storyboard words, captions, the end card) are drawn as written
+for Latin, Greek and Cyrillic, right to left in Vazirmatn for Arabic script
+(one box per word in a reversed row; a test measures the word order), and
+left out for any other script, never drawn as boxes. A person talking to the camera is
 a Creator (UGC) video.
 
 The composer groups the cards under five headings (`group` on each kind,
@@ -145,9 +165,21 @@ Decision record [ADR-0043](../adr/0043-video-categories-and-motion.md).
   `VideoRenderRequest`). Premium uses Omni for every clip: it is cheaper on
   KIE than any model that makes its 10 s follow-on clips.
 - `VIDEO_MAX_USD_PER_JOB` (default $5) refuses a quote over the cap before
-  anything is held.
+  anything is held, and again at render time (`withinVideoCap` in
+  `startStudioVideo`) for a job whose length or price changed after the quote.
+- A storyboard holds at most `MAX_VIDEO_CLIPS` (4) clips; `clipPlan` never
+  plans more and the runner refuses a storyboard longer than `maxVideoSeconds`.
+- Recap AI clips start three at a time and storyboarded frames are reviewed
+  three at a time (`mapBounded`, `VIDEO_PARALLEL`).
 
 ## Sound
+
+A brand writing in another language (`dna.look.writing.language`) gets its
+voiceover from ElevenLabs Multilingual v2 on KIE (`voiceRequestFor`,
+`KIE_VOICE_MODEL_MULTILINGUAL`, Turbo once as the fallback; `language_code`
+only to Turbo / Flash), from a wider voice set. English is unchanged.
+Languages no voice speaks well (Urdu script, Hebrew, Persian, Bengali, Thai)
+get no voiceover. Word budgets count CJK and Thai by characters.
 
 `src/lib/studio/audio/soundtrack.ts` (pure) and
 `src/server/studio/audio/soundtrack.server.ts`: a voiceover of the

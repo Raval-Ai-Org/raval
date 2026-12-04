@@ -377,28 +377,38 @@ export function BrainShell({ workspaceId, section, tab, onNavigate }: BrainShell
                       </div>
                     </div>
                   )}
-                  <SurfacePage width="wide">
+                  <div className="mx-auto w-full max-w-[1480px] px-4 pb-12 pt-4 sm:px-6 sm:pt-5">
                     {tab === "community" && overview.data?.community !== false ? (
                       // The Reddit agent has its own page (sidebar → Create).
-                      <div className="flex flex-col items-start gap-4 rounded-3xl border border-border/70 bg-[var(--ds-tile-bg)] p-6 sm:flex-row sm:items-center">
-                        <div className="flex -space-x-2">
+                      <div className="ds-card relative isolate flex flex-col items-center overflow-hidden px-6 py-12 text-center">
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute -right-[10%] -top-[40%] -z-10 h-[180%] w-[70%]"
+                          style={{
+                            background: `radial-gradient(45% 40% at 70% 35%, color-mix(in srgb, ${BRAIN_META.market.color} 14%, transparent), transparent 70%)`,
+                          }}
+                        />
+                        <div className="flex -space-x-3">
                           {(["reddit", "quora", "hackernews", "stackexchange"] as const).map(
                             (p) => (
                               <PlatformAppIcon
                                 key={p}
                                 platform={p}
-                                size={36}
-                                className="ring-2 ring-background"
+                                size={56}
+                                className="ring-4 ring-background"
                               />
                             ),
                           )}
                         </div>
-                        <p className="min-w-0 flex-1 text-[15px] font-medium text-foreground">
+                        <p className="mt-5 text-[20px] font-bold tracking-tight">
                           Threads where people ask about what you do
+                        </p>
+                        <p className="mt-1 text-[13.5px] text-muted-foreground">
+                          Mox finds them and drafts a helpful reply.
                         </p>
                         <Link
                           href={communitiesPath(workspaceId)}
-                          className={cn(dsPrimaryBtn, "h-9 px-4 text-[13px]")}
+                          className={cn(dsPrimaryBtn, "studio-cta mt-5 h-10 px-5 text-[13.5px]")}
                         >
                           Open Reddit agent
                         </Link>
@@ -406,7 +416,7 @@ export function BrainShell({ workspaceId, section, tab, onNavigate }: BrainShell
                     ) : (
                       <MarketBrainPanel workspaceId={workspaceId} brandKeywords={dna.keywords} />
                     )}
-                  </SurfacePage>
+                  </div>
                 </div>
               )}
 

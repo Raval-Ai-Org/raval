@@ -35,6 +35,7 @@ import {
   type DeckAction,
 } from "@/lib/studio/idea-deck";
 import { TypeGlyph } from "./studio-ui";
+import { ComingUpChip } from "./ComingUpChip";
 
 export function IdeaSwipeDeck({
   open,
@@ -178,6 +179,22 @@ export function IdeaSwipeDeck({
             </p>
           </div>
         </div>
+        {/* Round 10: the next fitting moment, offered as one more idea. */}
+        <ComingUpChip
+          workspaceId={workspaceId}
+          className="self-start text-[12px]"
+          onUse={(brief, m) =>
+            onPick({
+              id: `moment:${m.id}`,
+              type: type ?? "image",
+              title: m.name,
+              why: m.angle,
+              brief,
+              platforms: [],
+              source: "season",
+            })
+          }
+        />
 
         <div className="relative h-[300px]" data-testid="idea-deck">
           {status === "loading" ? (
@@ -485,7 +502,9 @@ function RoundButton({
       className={cn(
         "grid place-items-center rounded-full bg-surface-3 shadow-2 ring-1 ring-border transition-colors disabled:opacity-40",
         small ? "size-9 text-muted-foreground" : "size-12",
-        tone === "save" ? "text-primary-ink hover:bg-primary/10" : "text-foreground hover:bg-surface-2",
+        tone === "save"
+          ? "text-primary-ink hover:bg-primary/10"
+          : "text-foreground hover:bg-surface-2",
       )}
     >
       {children}

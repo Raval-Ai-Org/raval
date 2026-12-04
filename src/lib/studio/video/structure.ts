@@ -76,6 +76,22 @@ const BEATS: Record<Exclude<VideoKindId, "motion-post" | "motion-graphics">, Bea
     deepen: "One more reason to want it, shown.",
     close: "A calm frame with empty space for the offer card.",
   },
+  unboxing: {
+    single:
+      "The closed box in hands already opening, the one reveal, the product held up still beside its box.",
+    open: "The hook: the closed box already in hands, the first pull or lift happening.",
+    develop: "The reveal: the product seen for the first time, lit, in one motivated move.",
+    deepen: "The first touch: a hand turns it and shows one detail close.",
+    close: "The product held up or set beside its open box, label to camera, held.",
+  },
+  "demo-hands-closeup": {
+    single:
+      "Mid-action on the most satisfying touch, one more tactile detail, the product at rest held.",
+    open: "The hook: a macro of the most satisfying touch, already happening, its sound clear.",
+    develop: "One more tactile action, close and steady, finished before the next.",
+    deepen: "The texture or result of using it, shown up close.",
+    close: "The product at rest, label to camera, held.",
+  },
   "broll-hook": {
     single:
       "Three or four short B-roll shots of the brand's world, the most striking one first, ending on the hero shot.",

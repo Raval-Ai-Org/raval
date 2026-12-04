@@ -80,6 +80,7 @@ import { localDay, momentum } from "@/lib/home/momentum";
 import { animateStyles } from "@/lib/studio/repurpose";
 import { CreateLauncher } from "@/components/studio/CreateLauncher";
 import type { BrainCard, BrainOverview } from "@/lib/brain/brain";
+import { comingUp as labComingUp } from "@/lib/studio/moments";
 
 const labCard = (headline: string, facts: string[], health: number): BrainCard => ({
   ready: true,
@@ -394,6 +395,7 @@ export function HomeLab({ scene }: { scene?: string }) {
                   brain={labBrain(done)}
                   onAsk={(t) => setDraft(t)}
                   onCommunities={() => toast("Opens Communities")}
+                  comingUp={labComingUp(new Date(), { country: "AE", count: 3, withinDays: 90 })}
                   inbox={({ variant }) => {
                     const state: InboxHomeState =
                       scene === "inbox-connect"

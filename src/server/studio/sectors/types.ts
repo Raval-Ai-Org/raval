@@ -3,6 +3,18 @@
 import type { IndustryId } from "@/lib/studio/knowledge/industries";
 import type { BusinessKind } from "@/lib/studio/sectors/kinds";
 
+/** One market group's note for a sector (Round 10, T11): each field under 80 characters. */
+export type SectorMarketNote = {
+  /** What to show there. */
+  show?: string;
+  /** Proof people there trust. */
+  proof?: string;
+  /** Local price and offer habits. */
+  offer?: string;
+  /** The local cliché to avoid. */
+  avoid?: string;
+};
+
 export type SectorPlaybook = {
   id: string;
   label: string;
@@ -25,4 +37,6 @@ export type SectorPlaybook = {
   moments: string[];
   /** Advertising rules that bind this sector. */
   regulated?: string;
+  /** Optional notes per market group id (src/lib/studio/markets.ts). */
+  markets?: Record<string, SectorMarketNote>;
 };

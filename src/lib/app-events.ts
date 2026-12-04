@@ -174,7 +174,14 @@ export type AppEventMap = {
    * Navigates to Campaigns (ADR-0039) at /w/<id>/app/campaigns, optionally on
    * one campaign or the designer for a kind. Only ever fired by a button.
    */
-  "open:campaigns": { campaignId?: string; type?: string } | undefined;
+  "open:campaigns":
+    | {
+        campaignId?: string;
+        type?: string;
+        /** Round 10: "Plan this" on a calendar moment prefills the designer. */
+        prefill?: { name?: string; keyDate?: string };
+      }
+    | undefined;
   /** Navigates to the Inbox (comment replies) at /w/<id>/app/inbox. Only ever fired by a button. */
   "open:inbox": undefined;
   "open:details": undefined;
