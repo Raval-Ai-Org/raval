@@ -2,9 +2,13 @@
 
 What to paste into Meta's App Review for the **Mellox** app (ID 1646425650496239,
 business portfolio Mellox AI, 1568028975356683), and what's done already.
-Written 2026-11-27, checked again 2026-11-30: still **not submitted**, app
+Written 2026-11-27, checked again 2026-12-05: still **not submitted**, app
 **Unpublished** (Development mode). Only people with a role on the app get
-replies until it is approved and switched to Live.
+replies until it is approved and switched to Live (on 2026-12-05 the only role
+was the owner; testers 0 of 500). In the draft, Verification, App settings and
+Data handling are complete; Allowed usage lacks only the screencast on 11
+items. The reviewer instructions below and "Facebook Login: Yes" were saved
+into the draft the same day; its test credentials field is still empty.
 
 ## Status
 
@@ -109,6 +113,26 @@ Record at mellox.ai, signed in as the reviewer test account, English UI.
    then show a complaint ("my order was broken") waiting for a person instead.
 8. Show **Disconnect** in the Inbox, and the Data deletion page at
    mellox.ai/data-deletion.
+
+## Reviewer instructions (paste into the submission)
+
+Add the test login in Meta's own credential fields; never keep it in this file.
+
+> 1. Go to https://mellox.ai and sign in with the test account given below.
+> 2. Open the project, then **Inbox** in the left sidebar.
+> 3. Press **Connect**, sign in with Facebook, choose your Page (and the
+>    Instagram professional account linked to it) and allow every permission.
+> 4. Comment on a post of that Page from another account, and send the Page a
+>    message. Press **Refresh** in the Inbox: both appear, marked "Facebook
+>    comment" and "Messenger DM" (or the Instagram equivalents).
+> 5. Press **Draft with Mox** or type a reply, then **Reply publicly** (comment)
+>    or **Send DM** (message). The reply appears on Facebook or Instagram.
+> 6. **Auto-reply** (top right) lets Mox answer new messages by itself within
+>    about three minutes. Complaints and anything sensitive wait for a person.
+> 7. **Disconnect** in the Inbox removes the connection and its data.
+>    Deletion instructions: https://mellox.ai/data-deletion
+>
+> The app is a web app; no payment is needed with the test account.
 
 ## Data handling answers
 
