@@ -43,7 +43,7 @@
     "@mastra/core": "^1.67.0",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
-    "@mendable/firecrawl-js": "^4.40.0",
+    "@mendable/firecrawl-js": "^4.58.0",
     "@modelcontextprotocol/sdk": "^1.31.0",
     "@motionmox/core": "file:vendor/motionmox/packages/core",
     "@motionmox/player": "file:vendor/motionmox/packages/player",
@@ -85,7 +85,7 @@
     "lenis": "^1.3.26",
     "lucide-react": "^0.575.0",
     "mammoth": "^1.12.0",
-    "next": "^16.4.2",
+    "next": "^16.4.6",
     "pdfjs-dist": "^6.1.200",
     "playwright-core": "^1.56.0",
     "post-for-me": "^2.9.1",
@@ -108,7 +108,7 @@
     "tw-animate-css": "^1.3.4",
     "typescript": "^5.9.3",
     "undici": "^8.10.2",
-    "ws": "^8.21.0",
+    "ws": "^8.23.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^4.6.7"
   },
@@ -137,10 +137,10 @@
     "undici": "^8.10.2",
     "axios": "^1.20.0",
     "image-size": "^2.0.4",
-    "ws": "^8.21.0"
+    "ws": "^8.23.0"
   },
   "resolutions": {
     "undici": "^8.10.2",
-    "ws": "^8.21.0"
+    "ws": "^8.23.0"
   }
 }
