@@ -245,6 +245,19 @@ export function isIntegrationsTesting(workspaceId: string): boolean {
 }
 
 /**
+ * Canva signs in through Composio's app. This sends a workspace to Mellox's own
+ * Canva app instead (needs `CANVA_CLIENT_ID`), which is what Canva's reviewers
+ * must test. Off unless set to "true", globally once Canva approves the app, or
+ * with `FEATURE_FLAG_CANVA_OWN_APP_ENABLED_WS_<id>` for one workspace.
+ */
+export function isCanvaOwnApp(workspaceId: string): boolean {
+  const local = process.env[`FEATURE_FLAG_CANVA_OWN_APP_ENABLED_WS_${workspaceId}`];
+  return isTruthy(
+    (local ?? process.env.FEATURE_FLAG_CANVA_OWN_APP_ENABLED ?? "").trim().toLowerCase(),
+  );
+}
+
+/**
  * Audience (ADR-0031): audience groups, the Mellox Score, deeper checks and
  * version comparisons. On unless set to "false"; `FEATURE_FLAG_AUDIENCE_ENABLED_WS_<id>`
  * overrides it for one workspace. Off means the sidebar entry is hidden, RPCs

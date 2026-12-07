@@ -9,6 +9,7 @@ import { persistAsset } from "@/server/assets/persist.server";
 import { downloadAssetObject, removeAssetObjects } from "@/server/assets/storage.server";
 import { safeFetch } from "@/server/safe-fetch";
 import { mergeMeta } from "@/lib/content-lifecycle";
+import { isCanvaOwnApp } from "@/lib/feature-flags";
 import { recordAudit } from "@/server/audit.server";
 import { HttpError } from "@/server/http-error";
 import {
@@ -100,11 +101,14 @@ async function canvaGrant(
 }
 
 export async function canvaStatus(workspaceId: string) {
-  // Canva is the workspace's Composio account. Mellox's own Canva app is only
-  // used for a workspace that already has an active direct connection.
+  // Canva is the workspace's Composio account. Mellox's own Canva app is used
+  // for a workspace that already has an active direct connection, or one that
+  // is switched to it (isCanvaOwnApp).
   const { composioConfigured } = await import("@/server/integrations/composio/gateway.server");
   const legacy = canvaConfigured() ? await connection(workspaceId) : null;
-  if (!canvaConfigured() || (composioConfigured() && legacy?.status !== "active")) {
+  const composio =
+    composioConfigured() && legacy?.status !== "active" && !isCanvaOwnApp(workspaceId);
+  if (!canvaConfigured() || composio) {
     const account = await composioCanva(workspaceId);
     return {
       configured: composioConfigured(),

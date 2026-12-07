@@ -133,6 +133,7 @@ const Schema = z.object({
   COMPOSIO_TOOLKIT_VERSION: z.string().optional(),
   FEATURE_FLAG_INTEGRATIONS_ENABLED: z.string().optional(),
   FEATURE_FLAG_INTEGRATIONS_TESTING: z.string().optional(),
+  FEATURE_FLAG_CANVA_OWN_APP_ENABLED: z.string().optional(),
   // Tavily (web research) — server-only. Never expose as NEXT_PUBLIC_*.
   // Unset means every research surface degrades to its prior behaviour and
   // reports itself unavailable rather than failing when someone asks.

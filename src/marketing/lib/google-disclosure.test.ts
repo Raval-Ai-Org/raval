@@ -28,8 +28,16 @@ describe("Google consent disclosures and least privilege", () => {
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
   });
   it("discloses AI processing, downstream sharing and deletion limitations at consent", () => {
-    expect(GOOGLE_DISCLOSURE_VERSION).toBe("2026-10-11");
-    for (const term of ["read-only", "OpenRouter", "AI", "Disconnect", "experiment", "saved chat"])
+    expect(GOOGLE_DISCLOSURE_VERSION).toBe("2026-12-07");
+    for (const term of [
+      "read-only",
+      "OpenRouter",
+      "KIE",
+      "AI",
+      "Disconnect",
+      "experiment",
+      "saved chat",
+    ])
       expect(GOOGLE_DISCLOSURE).toContain(term);
   });
   it("includes Limited Use and explicit NCII prohibitions", () => {

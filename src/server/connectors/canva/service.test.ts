@@ -28,6 +28,23 @@ describe("Canva saved connection", () => {
     from.mockReset();
   });
 
+  it("uses Mellox's own Canva app for a workspace switched to it", async () => {
+    vi.stubEnv("CANVA_CLIENT_ID", "client-id");
+    vi.stubEnv("CANVA_CLIENT_SECRET", "client-secret");
+    vi.stubEnv("CANVA_TOKEN_ENCRYPTION_KEY", Buffer.alloc(32, 1).toString("base64"));
+    vi.stubEnv("APP_URL", "https://mellox.ai");
+    vi.stubEnv("COMPOSIO_API_KEY", "composio-key");
+    from.mockImplementation(() => query({ data: null, error: null }));
+
+    await expect(canvaStatus(workspaceId)).resolves.toMatchObject({ via: "composio" });
+    vi.stubEnv(`FEATURE_FLAG_CANVA_OWN_APP_ENABLED_WS_${workspaceId}`, "true");
+    await expect(canvaStatus(workspaceId)).resolves.toMatchObject({
+      via: "direct",
+      configured: true,
+      status: "disconnected",
+    });
+  });
+
   it("offers reconnect when a deployed encryption key cannot read the saved grant", async () => {
     const oldKey = Buffer.alloc(32, 1);
     vi.stubEnv("CANVA_CLIENT_ID", "client-id");

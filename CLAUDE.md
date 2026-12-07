@@ -1795,8 +1795,10 @@ and `FEATURE_FLAG_INTEGRATIONS_TESTING` (off unless `true`, with `_WS_<id>`).
 - GitHub, Slack, Notion, Google, WordPress, Webflow and Wix stay on their own
   connector code. Wix is shown only when `checkWixConfig()` passes (its app
   keys are set); a site already connected still shows.
-- **Canva runs through Composio** unless Mellox's own Canva app is configured
-  (`CANVA_CLIENT_ID`). The edit flow (`src/server/connectors/canva/`) is the
+- **Canva runs through Composio.** Mellox's own Canva app (`CANVA_CLIENT_ID`)
+  is used only for a workspace with an active direct connection or switched on
+  with `FEATURE_FLAG_CANVA_OWN_APP_ENABLED` (`_WS_<id>`, off unless `true`:
+  Canva's reviewers must test that app). The edit flow (`src/server/connectors/canva/`) is the
   same either way: `canvaRequest` sends each call through the guarded proxy
   (`runIntegrationProxy`, `execute.server.ts` → gateway `proxyRequest`),
   limited to the catalog's `proxy` endpoint allow-list (`allowedProxy`, exact
