@@ -62,6 +62,9 @@ export function RecentChats({
   const [items, setItems] = useState<Conversation[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  // Only the newest load may write: typing in search starts many.
+  const loadSeq = useRef(0);
   // Rename happens in place in the list rather than in a dialog — it is a
   // one-field edit, and a modal for it would be heavier than the task.
   const [renamingId, setRenamingId] = useState<string | null>(null);
@@ -101,7 +104,10 @@ export function RecentChats({
       setLoading(false);
       return;
     }
+    const seq = ++loadSeq.current;
     setLoading(true);
+    // Commas, brackets and wildcards would break the filter below.
+    const term = query.replace(/[,()%*"\\]/g, " ").trim();
     let request = supabase
       .from("conversations")
       .select("id,title,preview,updated_at,is_pinned")
@@ -110,14 +116,14 @@ export function RecentChats({
       .order("is_pinned", { ascending: false })
       .order("updated_at", { ascending: false })
       .limit(50);
-    if (query.trim()) {
-      request = request.or(`title.ilike.%${query.trim()}%,preview.ilike.%${query.trim()}%`);
+    if (term) {
+      request = request.or(`title.ilike.%${term}%,preview.ilike.%${term}%`);
     }
     const { data, error } = await request;
-    if (error) {
-      toast.error("Couldn't load conversations", { description: error.message });
-    }
-    setItems((data as Conversation[] | null) ?? []);
+    if (seq !== loadSeq.current) return;
+    setFailed(Boolean(error));
+    // A failed refresh keeps the list that is already there.
+    if (!error) setItems((data as Conversation[] | null) ?? []);
     setLoading(false);
   }, [workspaceId, query]);
 
@@ -155,7 +161,7 @@ export function RecentChats({
       .eq("id", id)
       .eq("workspace_id", workspaceId);
     if (error) {
-      toast.error("Couldn't update conversation", { description: error.message });
+      toast.error("Couldn't update conversation", { description: "Please try again." });
       return;
     }
     await load();
@@ -189,7 +195,7 @@ export function RecentChats({
     setDeleting(false);
     setPendingDelete(null);
     if (error) {
-      toast.error("Couldn't delete conversation", { description: error.message });
+      toast.error("Couldn't delete conversation", { description: "Please try again." });
       return;
     }
     if (activeConversationId === conversation.id) navigate({ to: chatPath(workspaceId) });
@@ -238,7 +244,7 @@ export function RecentChats({
               aria-current={isActive ? "page" : undefined}
               title={conversation.title}
               className={cn(
-                "relative flex h-8 w-full items-center rounded-lg px-2.5 text-left text-[13px] leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                "relative flex h-8 max-md:h-10 w-full items-center rounded-lg px-2.5 text-left text-[13px] leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                 isActive
                   ? "bg-[var(--ds-well-bg)] font-medium text-foreground before:absolute before:left-0 before:top-1/2 before:h-3.5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-primary"
                   : "text-foreground/70 hover:bg-[var(--ds-well-bg)] hover:text-foreground",
@@ -260,7 +266,7 @@ export function RecentChats({
                   type="button"
                   aria-label={`Options for ${conversation.title}`}
                   className={cn(
-                    "absolute right-1 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-opacity hover:bg-foreground/[0.06] hover:text-foreground data-[state=open]:bg-foreground/[0.06] data-[state=open]:text-foreground data-[state=open]:opacity-100",
+                    "absolute right-1 top-1/2 grid size-6 max-md:size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-opacity hover:bg-foreground/[0.06] hover:text-foreground data-[state=open]:bg-foreground/[0.06] data-[state=open]:text-foreground data-[state=open]:opacity-100",
                     !isActive &&
                       "md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100",
                   )}
@@ -350,6 +356,17 @@ export function RecentChats({
             />
           ))}
         </div>
+      ) : failed && items.length === 0 ? (
+        <p role="alert" className="px-2.5 pt-3 text-[12px] text-muted-foreground">
+          Chats didn&rsquo;t load.{" "}
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="font-semibold text-foreground underline underline-offset-2"
+          >
+            Try again
+          </button>
+        </p>
       ) : items.length === 0 ? (
         <p className="px-2.5 pt-3 text-[12px] text-muted-foreground">
           {searching ? "No chats found" : "Your chats will show up here"}

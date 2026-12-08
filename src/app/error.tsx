@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { ErrorState } from "@/components/ui/empty-state";
 import { reportClientError } from "@/lib/report-client-error";
 
 export default function ErrorBoundary({
@@ -15,23 +16,31 @@ export default function ErrorBoundary({
     reportClientError(error);
   }, [error]);
 
-  const raw = error?.message ?? "";
-  const display = /unauthorized|forbidden|invalid token|no authorization/i.test(raw)
-    ? "You don't have permission to view this page. Please sign in and try again."
-    : "An unexpected error occurred. Please try again.";
+  // The message only picks the sentence; it is never shown.
+  const signedOut = /unauthorized|forbidden|invalid token|no authorization/i.test(
+    error?.message ?? "",
+  );
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold">Something went wrong</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{display}</p>
-        <button
-          onClick={() => reset()}
-          className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-        >
-          Try again
-        </button>
-      </div>
+    <div className="grid min-h-dvh place-items-center bg-background px-4">
+      <ErrorState
+        title="Something went wrong"
+        description={
+          signedOut
+            ? "You can't view this page right now. Sign in and try again."
+            : "Please try again. Your saved work is safe."
+        }
+        onRetry={reset}
+        action={
+          // A full load, so a broken page starts clean.
+          <a
+            href={signedOut ? "/login" : "/projects"}
+            className="inline-flex h-10 items-center rounded-full px-4 text-sm font-medium underline-offset-4 hover:underline"
+          >
+            {signedOut ? "Sign in" : "Go to your projects"}
+          </a>
+        }
+      />
     </div>
   );
 }

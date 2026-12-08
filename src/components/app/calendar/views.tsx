@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Bot,
   ChevronLeft,
@@ -431,9 +431,39 @@ function PlannedRow({ slot, onPick }: { slot: PlannedSlot; onPick: (slot: Planne
 
 export function ListView({
   onRegenerate,
+  onPickDate,
+  scrollKey,
   ...p
-}: ViewProps & { onRegenerate: (id: string) => void }) {
-  const dates = [...new Set([...p.byDate.keys(), ...p.planned.keys()])].sort();
+}: ViewProps & {
+  onRegenerate: (id: string) => void;
+  /** Open one day: add a post there, or plan around its key date. */
+  onPickDate: (date: string) => void;
+  /** Changes when another month is shown. */
+  scrollKey: string;
+}) {
+  // Days with posts, and the key dates still ahead (phones have no month grid).
+  const dates = [
+    ...new Set([
+      ...p.byDate.keys(),
+      ...p.planned.keys(),
+      ...[...p.moments.keys()].filter((date) => date >= p.today),
+    ]),
+  ].sort();
+  // This month opens on today, not on posts that are already behind.
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const next = p.today.slice(0, 7) === scrollKey.slice(0, 7);
+    const day = next
+      ? Array.from(box.querySelectorAll<HTMLElement>("[data-date]")).find(
+          (el) => (el.dataset.date ?? "") >= p.today,
+        )
+      : undefined;
+    box.scrollTop = day ? Math.max(0, day.offsetTop - 12) : 0;
+    // Only on a new month: a refresh must not move the reader.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollKey]);
   // Audience scores that still match each saved post (none when Audience is off).
   const workspaceId = useOptionalWorkspaceId();
   const { data: scores } = useAudienceScores(
@@ -443,17 +473,20 @@ export function ListView({
       .filter((id) => UUID_RE.test(id)),
   );
   return (
-    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3 scrollbar-thin sm:p-4">
+    <div
+      ref={scroller}
+      className="relative min-h-0 flex-1 space-y-4 overflow-y-auto p-3 scrollbar-thin sm:p-4"
+    >
       {dates.map((date) => {
         const d = parseYMD(date);
         const items = p.byDate.get(date) ?? [];
         const slots = p.planned.get(date) ?? NO_SLOTS;
         return (
-          <div key={date}>
-            <div className="mb-1.5 flex items-center gap-2 px-1">
+          <div key={date} data-date={date}>
+            <div className="mb-1.5 flex min-w-0 items-center gap-2 px-1">
               <h3
                 className={cn(
-                  "text-[12.5px] font-semibold",
+                  "shrink-0 text-[12.5px] font-semibold",
                   date === p.today && "text-primary-ink",
                 )}
               >
@@ -464,6 +497,15 @@ export function ListView({
                 })}
               </h3>
               <MomentLine moments={p.moments.get(date) ?? []} />
+              <button
+                type="button"
+                onClick={() => onPickDate(date)}
+                className={cn(dsIconBtn, "ml-auto max-sm:h-10 max-sm:w-10")}
+                aria-label={`Open ${longDay(d)}`}
+                title="Open this day"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
             </div>
             <ul className="space-y-1.5">
               {items.map((e) => (
@@ -493,7 +535,10 @@ export function ListView({
                       type="button"
                       onClick={() => onRegenerate(e.id)}
                       disabled={p.busyIds.has(e.id)}
-                      className={cn(dsIconBtn, "absolute right-2 top-1/2 -translate-y-1/2")}
+                      className={cn(
+                        dsIconBtn,
+                        "absolute right-1 top-1/2 -translate-y-1/2 max-sm:h-10 max-sm:w-10",
+                      )}
                       aria-label="Rewrite"
                       title="Rewrite"
                     >
@@ -580,22 +625,24 @@ export function DayPanel({
             <Star className="h-3.5 w-3.5 text-primary-ink" /> {m.name}
           </div>
           <p className="mt-1 text-[11.5px] text-muted-foreground">{m.angle}</p>
-          <button
-            type="button"
-            onClick={() => onAdd(date, m.name)}
-            className="mt-2 text-[11.5px] font-medium text-primary-ink hover:underline"
-          >
-            Add a post for this
-          </button>
-          {onPlanMoment && (
+          <div className="mt-1 flex flex-wrap gap-x-4">
             <button
               type="button"
-              onClick={() => onPlanMoment(m)}
-              className="ml-3 mt-2 text-[11.5px] font-medium text-primary-ink hover:underline"
+              onClick={() => onAdd(date, m.name)}
+              className="min-h-8 text-[11.5px] font-medium text-primary-ink hover:underline max-sm:min-h-10"
             >
-              Plan this
+              Add a post for this
             </button>
-          )}
+            {onPlanMoment && (
+              <button
+                type="button"
+                onClick={() => onPlanMoment(m)}
+                className="min-h-8 text-[11.5px] font-medium text-primary-ink hover:underline max-sm:min-h-10"
+              >
+                Plan a campaign
+              </button>
+            )}
+          </div>
         </div>
       ))}
 

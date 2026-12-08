@@ -11,6 +11,8 @@ import {
   finishConnectWindow,
   isConnectWindow,
 } from "@/lib/connectors/connect-window";
+import { ServerFnError } from "@/lib/rpc-client";
+import { StalledHelp } from "./StalledHelp";
 import { inWorkspace, workspacePath } from "@/lib/workspace/paths";
 
 type Result = Awaited<ReturnType<typeof completeAppConnect>>;
@@ -70,7 +72,15 @@ export function AppConnectCallback() {
         setResult(value);
         if (value.status === "connected") leave(value);
       })
-      .catch((e) => setError(e instanceof Error ? e.message : "The connection didn't finish."));
+      .catch((e) => {
+        if (e instanceof ServerFnError && e.status === 401) {
+          // Signed out on the way back: sign in, then finish with the same link.
+          const next = `${window.location.pathname}${window.location.search}`;
+          window.location.replace(`/login?next=${encodeURIComponent(next)}`);
+          return;
+        }
+        setError(e instanceof Error ? e.message : "The connection didn't finish.");
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
@@ -85,10 +95,13 @@ export function AppConnectCallback() {
           {failed ? "Couldn't connect" : result ? `${name} connected` : "Connecting…"}
         </h1>
         {!result && !error && (
-          <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
-            Finishing up…
-          </p>
+          <>
+            <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" />
+              Finishing up…
+            </p>
+            <StalledHelp />
+          </>
         )}
         {failed && (
           <div className="mt-4 space-y-4">

@@ -15,8 +15,8 @@ export const getBrandDna = createServerFn({ method: "GET" })
   .inputValidator((data) => z.object({ workspaceId: uuid }).parse(data))
   .handler(async ({ data, context }) => {
     await requireWorkspaceRole(context, data.workspaceId, "viewer");
-    const { readBrandDna } = await import("@/server/workspaces/brand-dna.server");
-    const stored = await readBrandDna(context.supabase as never, data.workspaceId);
+    const { readBrandDnaStrict } = await import("@/server/workspaces/brand-dna.server");
+    const stored = await readBrandDnaStrict(context.supabase as never, data.workspaceId);
     return stored ? { workspaceId: data.workspaceId, ...stored } : null;
   });
 

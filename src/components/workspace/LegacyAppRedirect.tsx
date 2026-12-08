@@ -7,9 +7,10 @@
 //   - /app/chat/<conversation> → the conversation's own workspace, if visible
 //   - ?invite_token=<token>  → accept, then the invited workspace
 //   - anything else          → /projects, where the user picks one
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "@/lib/toast";
+import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/empty-state";
 import { supabase } from "@/integrations/supabase/client";
 import { acceptWorkspaceInvite } from "@/lib/workspaces.functions";
 import {
@@ -23,6 +24,8 @@ import { WorkspaceLoading } from "@/components/workspace/WorkspaceProvider";
 
 export function LegacyAppRedirect() {
   const router = useRouter();
+  // A refused invite is explained here: moving on would hide it behind the plan gate.
+  const [inviteError, setInviteError] = useState<{ message: string; link: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,6 +37,7 @@ export function LegacyAppRedirect() {
 
       const token = url.searchParams.get("invite_token");
       if (token) {
+        const link = `${url.pathname}${url.search}`;
         url.searchParams.delete("invite_token");
         try {
           const wsId = await acceptWorkspaceInvite({ data: { token } });
@@ -41,9 +45,13 @@ export function LegacyAppRedirect() {
             return go(workspacePath(wsId, "", url.searchParams.toString()));
           }
         } catch (e) {
-          toast.error("That invite couldn't be accepted", {
-            description: e instanceof Error ? e.message : undefined,
-          });
+          if (!cancelled) {
+            setInviteError({
+              message: e instanceof Error ? e.message : "Check your connection and try again.",
+              link,
+            });
+          }
+          return;
         }
         return go(WORKSPACES_HOME);
       }
@@ -65,6 +73,35 @@ export function LegacyAppRedirect() {
       cancelled = true;
     };
   }, [router]);
+
+  if (inviteError) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-background p-6">
+        <div className="flex flex-col items-center gap-3">
+          <ErrorState
+            title="That invite couldn't be accepted"
+            description={inviteError.message}
+            onRetry={() => window.location.reload()}
+          />
+          <Button
+            variant="outline"
+            onClick={() =>
+              void supabase.auth
+                .signOut()
+                .finally(() =>
+                  router.replace(`/login?next=${encodeURIComponent(inviteError.link)}`),
+                )
+            }
+          >
+            Use another account
+          </Button>
+          <Button variant="ghost" onClick={() => router.replace(WORKSPACES_HOME)}>
+            Go to my workspaces
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return <WorkspaceLoading />;
 }

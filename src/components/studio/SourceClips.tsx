@@ -111,20 +111,21 @@ export function SourceClips({
   const photoCount = c.referenceAssetIds?.length ?? 0;
   // Website captures are read (free) only once a person picks "My website".
   const [captures, setCaptures] = useState<SiteCapture[] | null>(null);
+  const [capturesFailed, setCapturesFailed] = useState(false);
   useEffect(() => {
-    if (mode !== "site" || captures) return;
+    if (mode !== "site" || captures || capturesFailed) return;
     let cancelled = false;
     getVisualTaste({ data: { workspaceId } })
       .then((view) => {
         if (!cancelled) setCaptures(siteCaptures(view?.sources ?? []));
       })
       .catch(() => {
-        if (!cancelled) setCaptures([]);
+        if (!cancelled) setCapturesFailed(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [mode, captures, workspaceId]);
+  }, [mode, captures, capturesFailed, workspaceId]);
   const picked = c.referenceAssetIds?.[0];
 
   return (
@@ -203,7 +204,18 @@ export function SourceClips({
           <p className="text-[11px] text-muted-foreground">
             Pick a page. It scrolls on a phone or laptop in your colours, about 10 seconds.
           </p>
-          {captures === null ? (
+          {capturesFailed ? (
+            <p className="text-xs text-muted-foreground">
+              Couldn&apos;t load your website pictures.{" "}
+              <button
+                type="button"
+                onClick={() => setCapturesFailed(false)}
+                className="inline-flex min-h-10 items-center font-semibold text-foreground underline underline-offset-4"
+              >
+                Try again
+              </button>
+            </p>
+          ) : captures === null ? (
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
               <Spinner className="size-3.5 animate-spin" />
               Looking for your website pictures…

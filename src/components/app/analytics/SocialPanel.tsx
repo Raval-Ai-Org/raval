@@ -203,7 +203,7 @@ export function PostRow({ post }: { post: SocialPostRow }) {
           href={post.url}
           target="_blank"
           rel="noreferrer noopener"
-          className="shrink-0 rounded-full p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          className="shrink-0 rounded-full p-1.5 [@media(hover:none)]:p-3 text-muted-foreground transition hover:bg-muted hover:text-foreground"
           aria-label={`Open on ${platformName(post.platform)}`}
         >
           <ArrowUpRight className="size-3.5" />
@@ -238,7 +238,7 @@ function GroupBars({
             </div>
             <div className="mt-1 h-1.5 rounded-full bg-muted/60">
               <div
-                className="h-full rounded-full bg-primary/80"
+                className="h-full rounded-full bg-primary-ink/70"
                 style={{ width: `${v === null ? 0 : Math.max(4, (v / max) * 100)}%` }}
               />
             </div>

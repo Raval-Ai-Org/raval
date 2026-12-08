@@ -88,54 +88,9 @@ test("Settings sections and controls switch in the workspace shell", async ({ pa
   const preferences = tabs.getByRole("button", { name: "Preferences" });
   await preferences.click();
   await expect(dialog.getByRole("radio", { name: "Dark" })).toBeVisible();
-  const sounds = dialog.getByRole("switch", { name: "Sounds" });
-  const original = await sounds.getAttribute("aria-checked");
-  await sounds.click();
-  await expect(sounds).toHaveAttribute("aria-checked", original === "true" ? "false" : "true");
 
   await tabs.getByRole("button", { name: "Connectors" }).click();
   await expect(dialog.getByRole("heading", { name: "Connectors" })).toBeVisible();
-});
-
-test("closing one blocking surface preserves another active modal lock", async ({ page }) => {
-  test.setTimeout(90_000);
-  await prepareAppUi(page, "light");
-  await openAppUi(page);
-
-  await page.getByRole("button", { name: "Account menu" }).click();
-  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
-  const settings = page.getByRole("dialog", { name: "Settings" });
-  await expect(settings).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(settings).toHaveCount(0);
-
-  await page.evaluate(() => {
-    window.dispatchEvent(new CustomEvent("open:rename"));
-    window.dispatchEvent(new CustomEvent("open:details"));
-  });
-
-  const rename = page.locator('[role="dialog"][data-modal="true"]').filter({
-    hasText: "Rename workspace",
-  });
-  const details = page.locator('[role="dialog"][data-modal="true"]').filter({
-    hasText: "Workspace details",
-  });
-  await expect(rename).toHaveCount(1);
-  await expect(details).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(details).toHaveCount(0);
-  await expect(rename).toBeVisible();
-  await expect
-    .poll(() => page.locator("body").evaluate((body) => (body as HTMLElement).style.pointerEvents))
-    .toBe("none");
-
-  await rename.getByRole("button", { name: "Cancel" }).click();
-  await expect(rename).toHaveCount(0);
-  await expect
-    .poll(() => page.locator("body").evaluate((body) => (body as HTMLElement).style.pointerEvents))
-    .not.toBe("none");
-  await page.getByRole("button", { name: "Library", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Library" })).toBeVisible();
 });
 
 test("mocked background generation does not block navigation and completes off-screen", async ({

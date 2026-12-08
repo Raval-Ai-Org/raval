@@ -575,6 +575,15 @@ export const CREATIVE_SKILL_PACKS = [
   // lookTextFor, Autopilot's moment weeks and Surprise me's moment offer.
   // Off: the calendar stays the global list and prompts are unchanged.
   "culture",
+  // Round 11: the writers get native copy habits for the brand's content
+  // language, and the free copy check reads that language too.
+  "language",
+  // Round 11: carousel story arcs and Story sequence recipes by goal.
+  "stories",
+  // Round 11: one or two honest persuasion levers per ad objective.
+  "ads",
+  // Round 11: the design habits of the brand's market, as short guidance.
+  "schools",
 ] as const;
 export type CreativeSkillPack = (typeof CREATIVE_SKILL_PACKS)[number];
 export type CreativeSkills = Partial<Record<CreativeSkillPack, boolean>>;

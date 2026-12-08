@@ -188,7 +188,7 @@ export function UploadCreationFlow({ open, onClose }: { open: boolean; onClose: 
       headers: { "Content-Type": file.type },
       body: file,
     });
-    const result = await response.json();
+    const result = await response.json().catch(() => ({}));
     if (
       !response.ok ||
       !result.asset?.storage_path ||
@@ -261,8 +261,8 @@ export function UploadCreationFlow({ open, onClose }: { open: boolean; onClose: 
           ...(asset ? { assetId: asset.id } : {}),
         }),
       });
-      const result = await response.json();
-      if (!response.ok)
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !Array.isArray(result.captions))
         throw new Error(
           typeof result.error === "string"
             ? result.error
@@ -659,8 +659,9 @@ export function UploadCreationFlow({ open, onClose }: { open: boolean; onClose: 
                   <section data-no-rhythm className="space-y-3">
                     <FieldLabel>Captions</FieldLabel>
                     <p className="text-xs text-muted-foreground">
-                      Writing, uploading and saving are free. Generating captions costs{" "}
-                      {creditsFor("ideas")} credits.
+                      {creditsFor("ideas")
+                        ? `Writing, uploading and saving are free. Generating captions costs ${creditsFor("ideas")} credits.`
+                        : "Writing, uploading, saving and generating captions use no credits."}
                     </p>
                     <Segmented
                       label="Caption mode"

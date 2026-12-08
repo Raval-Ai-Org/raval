@@ -65,7 +65,7 @@ export function MakeFlow({ className }: { className?: string }) {
               >
                 <s.icon className="size-4" strokeWidth={2.1} />
               </span>
-              <span className="mt-1.5 block w-full truncate text-center text-[10.5px] font-semibold text-muted-foreground">
+              <span className="mt-1.5 block w-full text-balance px-0.5 text-center text-[10.5px] font-semibold leading-tight text-muted-foreground">
                 {s.label}
               </span>
             </li>
@@ -247,7 +247,7 @@ export function NeedsAndNews({
                 <button
                   type="button"
                   onClick={() => onOpen(n.brain)}
-                  className="group flex w-full items-center gap-2.5 rounded-[12px] px-1.5 py-1.5 text-left text-[13px] font-semibold transition-colors hover:bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="group flex w-full items-center gap-2.5 rounded-[12px] px-1.5 py-1.5 max-md:min-h-10 text-left text-[13px] font-semibold transition-colors hover:bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <span
                     className="home-blink grid size-5 shrink-0 place-items-center rounded-full border-2 border-dashed border-foreground/30"
@@ -276,7 +276,7 @@ export function NeedsAndNews({
                 <button
                   type="button"
                   onClick={() => onOpen(u.brain)}
-                  className="group flex w-full items-center gap-2.5 rounded-[12px] px-1.5 py-1.5 text-left text-[13px] transition-colors hover:bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="group flex w-full items-center gap-2.5 rounded-[12px] px-1.5 py-1.5 max-md:min-h-10 text-left text-[13px] transition-colors hover:bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <span className="min-w-0 flex-1 truncate font-medium">{u.title}</span>
                   {u.when ? (

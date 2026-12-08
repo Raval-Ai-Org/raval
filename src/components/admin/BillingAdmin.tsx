@@ -40,6 +40,8 @@ async function api<T>(path: string, init?: { method?: string; body?: unknown }):
       ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(init.body) }
       : {}),
     workspaceId: null,
+  }).catch(() => {
+    throw new Error("Couldn't reach the server. Check your connection.");
   });
   const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
   if (!response.ok) {

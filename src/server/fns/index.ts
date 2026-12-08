@@ -16,12 +16,10 @@ import * as community from "./community";
 import * as engage from "./engage";
 import * as competitorIntel from "./competitor-intel";
 import * as competitors from "./competitors";
-import * as competitorWatch from "./competitor-watch";
 import * as connectors from "./connectors";
 import * as content from "./content";
 import * as experiments from "./experiments";
 import * as geo from "./geo";
-import * as geoAeoAudit from "./geo-aeo-audit";
 import * as geoAgent from "./geo-agent";
 import * as geoFixes from "./geo-fixes";
 import * as goals from "./goals";
@@ -50,6 +48,8 @@ import * as wordpress from "./wordpress";
 
 // Registry the /api/rpc/[...fn] route dispatches against. Keys mirror the paths
 // the client stubs in src/lib/*.functions.ts were generated with.
+// Not registered, so not callable: competitor-watch and geo-aeo-audit (no screen
+// uses them, and the audit spends with no plan or credit check).
 const MODULES: Record<string, Record<string, unknown>> = {
   analytics,
   audience,
@@ -66,12 +66,10 @@ const MODULES: Record<string, Record<string, unknown>> = {
   engage,
   "competitor-intel": competitorIntel,
   competitors,
-  "competitor-watch": competitorWatch,
   connectors,
   content,
   experiments,
   geo,
-  "geo-aeo-audit": geoAeoAudit,
   "geo-agent": geoAgent,
   "geo-fixes": geoFixes,
   goals,

@@ -8,8 +8,7 @@
 //
 // Presentational: HomeAutopilot wires it, /autopilot-lab?scene=card renders
 // every state with sample data.
-import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { ArrowRight, CalendarDays, Check, Pause, Play, Target, Users } from "@/components/icons";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
@@ -29,10 +28,9 @@ import {
   type LinkedPlace,
 } from "../flow";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
 export type HomeAutopilotState =
-  | { kind: "loading" }
+  /** `program`: one exists, so the bigger card is coming. */
+  | { kind: "loading"; program?: boolean }
   | { kind: "failed" }
   | { kind: "locked"; plan: PlanId }
   /** Not set up yet. */
@@ -88,7 +86,7 @@ function OpenPill({ onClick, children = "Open" }: { onClick: () => void; childre
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-3.5 pr-2.5 text-[12.5px] font-semibold text-foreground/85 shadow-[var(--ds-card-shadow)] transition-all hover:text-foreground hover:shadow-[var(--ds-card-shadow-hover)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="inline-flex h-9 max-md:h-10 shrink-0 items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-3.5 pr-2.5 text-[12.5px] font-semibold text-foreground/85 shadow-[var(--ds-card-shadow)] transition-all hover:text-foreground hover:shadow-[var(--ds-card-shadow-hover)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       {children}
       <ArrowRight className="size-3.5 transition-transform group-hover/ap:translate-x-0.5" />
@@ -114,7 +112,6 @@ function Invite({
   lockedPlan: PlanId | null;
   handlers: HomeAutopilotHandlers;
 }) {
-  const reduce = useReducedMotion();
   const start = () => (lockedPlan ? handlers.upgrade() : handlers.open());
   return (
     <Shell
@@ -153,12 +150,10 @@ function Invite({
           {SETUP_STEPS.map((step, i) => {
             const Icon = step.icon;
             return (
-              <motion.li
+              <li
                 key={step.label}
-                initial={reduce ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.1 + i * 0.08, ease: EASE }}
-                className="relative flex min-w-0 flex-1 flex-col items-center"
+                style={{ ["--i" as string]: i + 1 } as CSSProperties}
+                className="ds-rise relative flex min-w-0 flex-1 flex-col items-center"
               >
                 <span className="ap-step-bubble grid size-10 place-items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]">
                   <Icon className="size-[17px] text-foreground/75" strokeWidth={2.1} />
@@ -166,7 +161,7 @@ function Invite({
                 <span className="mt-1.5 text-[10.5px] font-semibold text-muted-foreground">
                   <span className="tabular-nums">{i + 1}.</span> {step.label}
                 </span>
-              </motion.li>
+              </li>
             );
           })}
         </ol>
@@ -242,7 +237,7 @@ function Live({
             aria-label={paused ? "Resume Autopilot" : "Pause Autopilot"}
             title={paused ? "Resume" : "Pause"}
             className={cn(
-              "grid size-9 shrink-0 place-items-center rounded-full transition-all active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              "grid size-9 max-md:size-10 shrink-0 place-items-center rounded-full transition-all active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
               paused
                 ? "studio-cta"
                 : "border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-foreground/75 shadow-[var(--ds-card-shadow)] hover:text-foreground",
@@ -277,7 +272,7 @@ function Live({
           <button
             type="button"
             onClick={() => handlers.open("approvals")}
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--mox-yellow)] px-3.5 text-[12.5px] font-bold text-[var(--mox-ink)] transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
+            className="inline-flex h-9 max-md:h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--mox-yellow)] px-3.5 text-[12.5px] font-bold text-[var(--mox-ink)] transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
           >
             <span className="size-1.5 animate-pulse rounded-full bg-[var(--mox-ink)]" />
             {waiting} to approve
@@ -300,6 +295,21 @@ export function AutopilotHomeCard({
   campaigns?: PulseCampaign[];
   handlers: HomeAutopilotHandlers;
 }) {
+  // Not known yet whether a program exists: hold the invite's height, so the
+  // page below doesn't jump when the answer arrives.
+  if (state.kind === "loading" && !state.program) {
+    return (
+      <div className="@container" aria-busy="true" aria-label="Autopilot">
+        <div className="ds-card flex min-h-[248px] items-center gap-3 p-5 @2xl:min-h-[106px]">
+          <AutopilotOrb state="arming" size={44} />
+          <div className="flex-1 space-y-2">
+            <span className="ap-shimmer-tile block h-3.5 w-40 rounded-full bg-[var(--ds-well-bg)]" />
+            <span className="ap-shimmer-tile block h-2.5 w-64 max-w-full rounded-full bg-[var(--ds-well-bg)]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (state.kind === "loading") {
     return (
       <div className="ds-card relative overflow-hidden p-5" aria-busy="true" aria-label="Autopilot">

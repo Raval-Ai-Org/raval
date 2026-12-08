@@ -951,12 +951,6 @@ export function PipelineSection({
           <EmptyStage
             icon={Sparkles}
             text="Approve a draft or create something new, and it shows here while Mellox makes it."
-            action={
-              <Button size="sm" onClick={() => emitAppEvent("open:create-launcher")}>
-                <Wand2 />
-                Create
-              </Button>
-            }
           />
         ) : (
           <ul key="generating" className="space-y-2.5">
@@ -995,12 +989,7 @@ export function PipelineSection({
                 : "Scheduled posts and successfully published posts appear here."
           }
           action={
-            active === "review" ? (
-              <Button size="sm" onClick={() => emitAppEvent("open:create-launcher")}>
-                <Wand2 />
-                Create something
-              </Button>
-            ) : active === "scheduled" && counts.ready ? (
+            active === "scheduled" && counts.ready ? (
               <Button size="sm" variant="outline" onClick={() => choose("ready")}>
                 See {counts.ready} ready
               </Button>

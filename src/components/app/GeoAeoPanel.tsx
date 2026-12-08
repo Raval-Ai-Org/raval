@@ -23,7 +23,7 @@ import {
   MessageSquare,
   Wand,
 } from "@/components/icons";
-import { EmptyState } from "@/components/ui/empty-state";
+import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBrandDna } from "@/hooks/use-brand-dna";
 import { emitAppEvent } from "@/lib/app-events";
@@ -271,6 +271,14 @@ function Panel({
           <Skeleton className="h-52 w-full rounded-[20px]" />
           <Skeleton className="h-28 w-full rounded-[20px]" />
         </div>
+      </div>
+    );
+  }
+
+  if (!current && scans.loadFailed) {
+    return (
+      <div className="h-full overflow-y-auto p-6">
+        <ErrorState detail={scans.error ?? undefined} onRetry={scans.reload} />
       </div>
     );
   }

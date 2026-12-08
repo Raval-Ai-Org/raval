@@ -6,7 +6,7 @@ import { AppModalShell } from "@/components/app/AppModalShell";
 import { PlatformAppIcon } from "@/components/brand/PlatformAppIcon";
 import { PlatformLogoGrid } from "./studio-ui";
 import { Button } from "@/components/ui/button";
-import { CalendarClock, Check, Send, Spinner } from "@/components/icons";
+import { AlertTriangle, CalendarClock, Check, Send, Spinner } from "@/components/icons";
 import { DISTRIBUTION_PLATFORMS, type DistributionPlatformId } from "@/lib/distribution-platforms";
 import type { PlatformId } from "@/lib/social-platforms";
 import {
@@ -61,6 +61,7 @@ export function StudioPublishFlow({
   const [loading, setLoading] = useState(false);
   const [connecting, setConnecting] = useState<DistributionPlatformId | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [phase, setPhase] = useState<"choose" | "sending" | "done">("choose");
   const [result, setResult] = useState<Result | null>(null);
   const [creator, setCreator] = useState<CreatorInfo | null>(null);
@@ -75,7 +76,9 @@ export function StudioPublishFlow({
     try {
       setAccounts(await getConnections(workspaceId));
       setError(null);
+      setLoadFailed(false);
     } catch (cause) {
+      setLoadFailed(true);
       setError(cause instanceof Error ? cause.message : "Could not load your connections.");
     } finally {
       setLoading(false);
@@ -256,9 +259,15 @@ export function StudioPublishFlow({
             role="status"
             aria-live="polite"
           >
-            <span className="mx-auto grid size-16 place-items-center rounded-full bg-success-surface text-success ring-1 ring-success-border">
-              <Check className="size-8" />
-            </span>
+            {accepted ? (
+              <span className="mx-auto grid size-16 place-items-center rounded-full bg-success-surface text-success ring-1 ring-success-border">
+                <Check className="size-8" />
+              </span>
+            ) : (
+              <span className="mx-auto grid size-16 place-items-center rounded-full bg-warning-surface text-warning ring-1 ring-warning-border">
+                <AlertTriangle className="size-8" />
+              </span>
+            )}
             <h3 className="mt-5 text-lg font-semibold">
               {accepted
                 ? mode === "publish"
@@ -319,7 +328,7 @@ export function StudioPublishFlow({
                             : [...current, destination.id],
                         )
                       }
-                      className="mt-1 size-4 accent-primary"
+                      className="mt-1 size-5 shrink-0 accent-primary"
                       aria-label={`Publish ${platform.label} version`}
                     />
                     <PlatformAppIcon platform={platform.logo} size={32} />
@@ -461,6 +470,15 @@ export function StudioPublishFlow({
                 className="rounded-xl bg-danger-surface px-3 py-2 text-xs text-danger"
               >
                 {error}
+                {loadFailed ? (
+                  <button
+                    type="button"
+                    onClick={() => void refresh()}
+                    className="ml-2 font-semibold underline underline-offset-2"
+                  >
+                    Try again
+                  </button>
+                ) : null}
               </p>
             ) : null}
             <div className="flex gap-2 border-t border-border pt-4">
@@ -480,8 +498,10 @@ export function StudioPublishFlow({
                 {loading
                   ? "Checking accounts…"
                   : mode === "publish"
-                    ? `Publish ${chosen.length === destinations.length ? "all" : chosen.length} now`
-                    : `Schedule ${chosen.length === destinations.length ? "all" : chosen.length}`}
+                    ? `Publish ${chosen.length > 1 && chosen.length === destinations.length ? "all " : chosen.length > 1 ? `${chosen.length} ` : ""}now`
+                    : chosen.length > 1
+                      ? `Schedule ${chosen.length === destinations.length ? "all" : chosen.length}`
+                      : "Schedule"}
               </Button>
             </div>
           </motion.div>

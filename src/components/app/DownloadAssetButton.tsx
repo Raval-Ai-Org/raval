@@ -117,7 +117,7 @@ export function DownloadAssetButton({
       title="Download"
       className={cn(
         compact
-          ? "grid size-8 place-items-center rounded-full text-foreground/85 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 [&_svg]:size-3.5"
+          ? "grid size-8 place-items-center rounded-full max-sm:size-10 text-foreground/85 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 [&_svg]:size-3.5"
           : "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 [&_svg]:size-3.5",
         "disabled:pointer-events-none disabled:opacity-45",
         className,

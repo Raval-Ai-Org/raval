@@ -12,7 +12,10 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppLogo } from "@/components/brand/AppLogo";
+import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ServerFnError } from "@/lib/rpc-client";
 import { addAppEventListener, removeAppEventListener } from "@/lib/app-events";
 import { onConnectResult } from "@/lib/connectors/connect-window";
 import { connectableApps } from "@/lib/integrations/catalog";
@@ -74,6 +77,8 @@ export type ConnectorsState = {
   /** Connectors that can be shown here, in any order. */
   available: string[];
   tones: Record<string, TileTone>;
+  /** Some status reads failed, so the page may be out of date. */
+  failed?: boolean;
 };
 
 /** Presentational: the hero, the groups, and one opened connector. */
@@ -82,7 +87,12 @@ export function ConnectorsView({
   open,
   onOpen,
   renderDetail,
+  onRetry,
+  retrying = false,
 }: {
+  /** Read the statuses again (shown when some couldn't be read). */
+  onRetry?: () => void;
+  retrying?: boolean;
   /** `null` while loading. */
   state: ConnectorsState | null;
   open: string | null;
@@ -90,7 +100,9 @@ export function ConnectorsView({
   renderDetail: (id: string) => ReactNode;
 }) {
   const tone = (id: string): TileTone => state?.tones[id] ?? "off";
-  const connected = (state?.available ?? []).filter((id) => tone(id) !== "off");
+  const connected = (state?.available ?? []).filter(
+    (id) => tone(id) === "on" || tone(id) === "attention",
+  );
   const current = open && state?.available.includes(open) ? open : null;
   let index = 0;
 
@@ -108,6 +120,7 @@ export function ConnectorsView({
             {state ? (
               <ConnectHero
                 title="Apps Mellox works with"
+                unknown={state.failed}
                 count={connected.length}
                 attention={connected.filter((id) => tone(id) === "attention").length}
                 marks={connected.map((id) => ({
@@ -117,6 +130,21 @@ export function ConnectorsView({
               />
             ) : (
               <Skeleton className="h-[140px] rounded-[var(--ds-tile-radius,28px)]" />
+            )}
+            {state?.failed && (
+              <div
+                role="alert"
+                className="ds-well ds-enter mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3"
+              >
+                <p className="min-w-0 text-[13px] text-foreground">
+                  We couldn&apos;t check some of your apps.
+                </p>
+                {onRetry && (
+                  <Button size="sm" variant="outline" loading={retrying} onClick={onRetry}>
+                    Try again
+                  </Button>
+                )}
+              </div>
             )}
             {state ? (
               CONNECTOR_GROUPS.map((group) => {
@@ -159,11 +187,15 @@ export function ConnectorsView({
 
 type Snapshot = ConnectorsState & { canvaDirect: boolean };
 
-const settle = async <T,>(p: Promise<T>): Promise<T | null> => {
+/** A read that failed is not the same as an empty answer. */
+const FAILED = Symbol("failed");
+
+const settle = async <T,>(p: Promise<T>): Promise<T | typeof FAILED | null> => {
   try {
     return await p;
-  } catch {
-    return null;
+  } catch (cause) {
+    // 404: that connector is switched off here, which is a real "nothing".
+    return cause instanceof ServerFnError && cause.status === 404 ? null : FAILED;
   }
 };
 
@@ -191,9 +223,9 @@ const COMPOSIO_TILES = [
   "hubspot",
 ];
 
-async function readSnapshot(workspaceId: string): Promise<Snapshot> {
+async function readSnapshot(workspaceId: string, previous?: Snapshot): Promise<Snapshot> {
   const data = { data: { workspaceId } };
-  const [apps, canva, notion, slack, sites, wp, wf, wixSetup, wix, google] = await Promise.all([
+  const results = await Promise.all([
     settle(getIntegrations(data)),
     settle(getCanvaConnection(data)),
     settle(getNotionConnection(data)),
@@ -205,6 +237,17 @@ async function readSnapshot(workspaceId: string): Promise<Snapshot> {
     settle(getWixConnection(data)),
     settle(getGoogleConnection(data)),
   ]);
+  const ok = <T,>(value: T | typeof FAILED): T | null => (value === FAILED ? null : (value as T));
+  const apps = ok(results[0]);
+  const canva = ok(results[1]);
+  const notion = ok(results[2]);
+  const slack = ok(results[3]);
+  const sites = ok(results[4]);
+  const wp = ok(results[5]);
+  const wf = ok(results[6]);
+  const wixSetup = ok(results[7]);
+  const wix = ok(results[8]);
+  const google = ok(results[9]);
   const tones: Record<string, TileTone> = {};
   for (const account of apps?.accounts ?? []) {
     if (tones[account.app] !== "on") tones[account.app] = toneOf(account.status);
@@ -228,6 +271,25 @@ async function readSnapshot(workspaceId: string): Promise<Snapshot> {
     (google as { connection?: { status?: unknown } } | null)?.connection?.status,
   );
 
+  // What couldn't be read keeps what we knew before, else "couldn't check".
+  const unread = (result: unknown, ids: readonly string[]) => {
+    if (result !== FAILED) return;
+    for (const id of ids) tones[id] = previous?.tones[id] ?? "unknown";
+  };
+  unread(
+    results[0],
+    COMPOSIO_TILES.filter((id) => previous?.available.includes(id)),
+  );
+  unread(results[1], ["canva"]);
+  unread(results[2], ["notion"]);
+  unread(results[3], ["slack"]);
+  unread(results[4], ["github"]);
+  unread(results[5], ["wordpress"]);
+  unread(results[6], ["webflow"]);
+  unread(results[8], ["wix"]);
+  unread(results[9], ["google"]);
+  const failed = results.some((r) => r === FAILED);
+
   const composio = apps?.enabled
     ? connectableApps({ testing: apps.testing }).map((app) => app.id)
     : [];
@@ -238,7 +300,12 @@ async function readSnapshot(workspaceId: string): Promise<Snapshot> {
   for (const id of COMPOSIO_TILES) if (shows(id)) available.push(id);
   if ((wixSetup as { available?: boolean } | null)?.available || tones.wix !== "off")
     available.push("wix");
-  return { available, tones, canvaDirect };
+  return {
+    available,
+    tones,
+    canvaDirect: results[1] === FAILED ? !!previous?.canvaDirect : canvaDirect,
+    failed,
+  };
 }
 
 export const connectorsKey = (workspaceId: string) => ["connectors-gallery", workspaceId] as const;
@@ -278,7 +345,7 @@ export function ConnectorsGallery({
   const qc = useQueryClient();
   const query = useQuery({
     queryKey: connectorsKey(workspaceId),
-    queryFn: () => readSnapshot(workspaceId),
+    queryFn: () => readSnapshot(workspaceId, qc.getQueryData<Snapshot>(connectorsKey(workspaceId))),
     staleTime: 30_000,
   });
   const [open, setOpen] = useState<string | null>(initial ?? null);
@@ -297,11 +364,20 @@ export function ConnectorsGallery({
 
   const snapshot = query.data ?? null;
   const state = useMemo<ConnectorsState | null>(
-    () => (snapshot ? { available: snapshot.available, tones: snapshot.tones } : null),
+    () =>
+      snapshot
+        ? { available: snapshot.available, tones: snapshot.tones, failed: snapshot.failed }
+        : null,
     [snapshot],
   );
+  if (query.isError && !snapshot)
+    return (
+      <ErrorState size="sm" title="Your apps didn't load" onRetry={() => void query.refetch()} />
+    );
   return (
     <ConnectorsView
+      onRetry={() => void query.refetch()}
+      retrying={query.isFetching}
       state={state}
       open={open}
       onOpen={(id) => {

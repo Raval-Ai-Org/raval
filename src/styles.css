@@ -844,11 +844,6 @@ h6 {
   text-wrap: balance;
 }
 
-::selection {
-  background: hsl(var(--primary) / 0.25);
-  color: hsl(var(--foreground));
-}
-
 @layer base {
   * {
     border-color: hsl(var(--border));
@@ -946,47 +941,7 @@ h6 {
       "tnum" 1;
   }
 
-  /* Hide scrollbars globally — show them only on hover/focus inside scroll containers */
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-    background: transparent;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: transparent;
-    border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: padding-box;
-    transition: background-color 0.2s ease;
-  }
-  ::-webkit-scrollbar-corner {
-    background: transparent;
-  }
 
-  /* Firefox — keep scrollbars present but invisible until hover */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
-  }
-
-  /* Reveal on hover/focus of the scroll container itself */
-  *:hover > ::-webkit-scrollbar-thumb,
-  *:focus-within > ::-webkit-scrollbar-thumb {
-    background: hsl(var(--foreground) / 0.18);
-  }
-  :hover::-webkit-scrollbar-thumb,
-  :focus-within::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--foreground) / 0.18);
-  }
-  :hover::-webkit-scrollbar-thumb:hover {
-    background-color: hsl(var(--foreground) / 0.35);
-  }
-  *:hover {
-    scrollbar-color: hsl(var(--foreground) / 0.18) transparent;
-  }
 }
 
 @layer components {
@@ -2861,301 +2816,11 @@ h6 {
  * without touching component source. Honors reduced-motion.
  * ============================================================ */
 
-@keyframes rv-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes rv-fade-in-soft {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes rv-scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes rv-slide-in-right {
-  from {
-    opacity: 0;
-    transform: translateX(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-@keyframes rv-slide-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-@keyframes rv-shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-@keyframes rv-pulse-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in oklab, hsl(var(--brand-green)) 45%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 8px color-mix(in oklab, hsl(var(--brand-green)) 0%, transparent);
-  }
-}
-@keyframes rv-aurora {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-@keyframes rv-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-@keyframes rv-spin-slow {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes rv-caret-blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-
-/* Reusable utilities */
-.rv-fade-in {
-  animation: rv-fade-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-.rv-fade-in-soft {
-  animation: rv-fade-in-soft 0.5s ease-out both;
-}
-.rv-scale-in {
-  animation: rv-scale-in 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-.rv-slide-in-right {
-  animation: rv-slide-in-right 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-.rv-slide-in-left {
-  animation: rv-slide-in-left 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-.rv-float {
-  animation: rv-float 4s ease-in-out infinite;
-}
-.rv-spin-slow {
-  animation: rv-spin-slow 8s linear infinite;
-}
-
-/* Aurora / gradient text */
-.rv-aurora-text {
-  background: linear-gradient(
-    90deg,
-    hsl(var(--brand-green)) 0%,
-    hsl(var(--electric)) 35%,
-    hsl(var(--cyan)) 65%,
-    hsl(var(--brand-green)) 100%
-  );
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: rv-aurora 8s ease-in-out infinite;
-}
-
-/* Shimmer skeleton */
-.rv-shimmer {
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, hsl(var(--muted)) 60%, transparent) 0%,
-    color-mix(in oklab, hsl(var(--muted-foreground)) 12%, transparent) 50%,
-    color-mix(in oklab, hsl(var(--muted)) 60%, transparent) 100%
-  );
-  background-size: 200% 100%;
-  animation: rv-shimmer 1.6s linear infinite;
-}
-
-/* Hover lift for cards / interactive surfaces */
-.rv-hover-lift,
-[data-hover-lift] {
-  transition:
-    transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1),
-    box-shadow 0.25s cubic-bezier(0.22, 0.61, 0.36, 1),
-    border-color 0.25s ease;
-  will-change: transform;
-}
-.rv-hover-lift:hover,
-[data-hover-lift]:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px -12px color-mix(in oklab, hsl(var(--foreground)) 18%, transparent);
-}
-
-/* Underline-grow link */
-.rv-link {
-  position: relative;
-  display: inline-block;
-}
-.rv-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 100%;
-  height: 1.5px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-.rv-link:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-/* Button shine sweep */
-.rv-shine {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.rv-shine::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 30%,
-    color-mix(in oklab, white 35%, transparent) 50%,
-    transparent 70%
-  );
-  transform: translateX(-120%);
-  transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
-  pointer-events: none;
-  z-index: 1;
-}
-.rv-shine:hover::before {
-  transform: translateX(120%);
-}
-
-/* Focus ring (subtle brand) */
-.rv-focus-ring:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in oklab, hsl(var(--brand-green)) 35%, transparent);
-  border-radius: inherit;
-}
-
-/* Typing caret (chat) */
-.rv-caret::after {
-  content: "▍";
-  margin-left: 2px;
-  animation: rv-caret-blink 1s steps(1) infinite;
-  color: hsl(var(--primary-ink));
-}
-
-/* ---------- Global, automatic polish ---------- */
-
-/* NOTE: the canonical transition for interactive elements is declared once,
-   near the top of this file, in token units. Three further copies used to
-   live here and in the utilities layer with hardcoded 0.18s/180ms values;
-   the last one won, so the token rule was dead. They are gone. Anything
-   needing different timing sets it on its own component class. */
-
-/* Radix / shadcn portals — richer enter animation */
-[data-radix-popper-content-wrapper] > *,
-[role="dialog"][data-state="open"],
-[role="menu"][data-state="open"],
-[data-state="open"][data-side] {
-  animation: rv-scale-in 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-/* Route mount reveal (opt-in via data attribute on route root) */
-[data-route-root] {
-  animation: rv-fade-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
-/* Stagger children when parent has data-stagger */
-[data-stagger] > * {
-  animation: rv-fade-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-[data-stagger] > *:nth-child(1) {
-  animation-delay: 0.02s;
-}
-[data-stagger] > *:nth-child(2) {
-  animation-delay: 0.08s;
-}
-[data-stagger] > *:nth-child(3) {
-  animation-delay: 0.14s;
-}
-[data-stagger] > *:nth-child(4) {
-  animation-delay: 0.2s;
-}
-[data-stagger] > *:nth-child(5) {
-  animation-delay: 0.26s;
-}
-[data-stagger] > *:nth-child(6) {
-  animation-delay: 0.32s;
-}
-[data-stagger] > *:nth-child(7) {
-  animation-delay: 0.38s;
-}
-[data-stagger] > *:nth-child(8) {
-  animation-delay: 0.44s;
-}
-[data-stagger] > *:nth-child(n + 9) {
-  animation-delay: 0.5s;
-}
-
-/* Icons inside buttons used to translate -0.5px on hover, globally. A
-   sub-pixel transform forces the glyph to re-rasterise, so the icon
-   visibly softens on every hover across the whole app. Removed. */
-
-/* Live "recording"/"active" dot */
-.rv-live-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: hsl(var(--brand-green));
-  animation: rv-pulse-glow 1.8s ease-out infinite;
-}
+/* Pop-ups, menus and tooltips animate in their own primitive
+   (src/components/ui/*) or with framer-motion. Never add a global
+   `animation` on [role="dialog"] / [data-state="open"]: unlayered, it beat
+   every component's own motion, turned sheets into zooms and removed all
+   menu and tooltip exit transitions. */
 
 /* Smoother scrolling */
 html {
@@ -3192,18 +2857,6 @@ html {
   color: hsl(var(--foreground));
 }
 
-/* Prefer-reduced-motion — kill everything decorative (not the public site) */
-@media (prefers-reduced-motion: reduce) {
-  :where(:not(#marketing-root, #marketing-root *)),
-  :where(:not(#marketing-root, #marketing-root *))::before,
-  :where(:not(#marketing-root, #marketing-root *))::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
 /* ============================================================
    Animated focus / validation / error states
    Applies globally to inputs, textareas, selects and buttons.
@@ -3226,24 +2879,6 @@ html {
   }
   80% {
     transform: translateX(3px);
-  }
-}
-
-@keyframes field-glow-ok {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in oklab, hsl(var(--brand-green)) 55%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 6px color-mix(in oklab, hsl(var(--brand-green)) 0%, transparent);
-  }
-}
-
-@keyframes btn-press-ring {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in oklab, hsl(var(--primary)) 40%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 10px color-mix(in oklab, hsl(var(--primary)) 0%, transparent);
   }
 }
 
@@ -3373,13 +3008,6 @@ button[aria-busy="true"] {
     transform: scale(1);
   }
 }
-@keyframes skeleton-out {
-  to {
-    opacity: 0;
-    transform: scale(0.985);
-    filter: blur(2px);
-  }
-}
 @keyframes data-in {
   from {
     opacity: 0;
@@ -3474,32 +3102,6 @@ svg [data-series="bar"]:hover rect:not(:hover) {
   filter: brightness(1.12) drop-shadow(0 2px 8px color-mix(in oklab, currentColor 40%, transparent));
 }
 
-/* Skeleton → data crossfade */
-[data-skeleton="true"],
-.animate-pulse[data-loading="true"] {
-  animation: skeleton-out 0.32s ease-out forwards;
-  pointer-events: none;
-}
-[data-loaded="true"] > *,
-[data-state="loaded"] > * {
-  animation: data-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-[data-loaded="true"] > *:nth-child(2) {
-  animation-delay: 40ms;
-}
-[data-loaded="true"] > *:nth-child(3) {
-  animation-delay: 80ms;
-}
-[data-loaded="true"] > *:nth-child(4) {
-  animation-delay: 120ms;
-}
-[data-loaded="true"] > *:nth-child(5) {
-  animation-delay: 160ms;
-}
-[data-loaded="true"] > *:nth-child(6) {
-  animation-delay: 200ms;
-}
-
 @media (prefers-reduced-motion: reduce) {
   table tbody tr,
   .recharts-line-curve,
@@ -3508,10 +3110,7 @@ svg [data-series="bar"]:hover rect:not(:hover) {
   .recharts-bar-rectangle,
   .recharts-pie-sector,
   .recharts-dot,
-  svg [data-series] *,
-  [data-skeleton="true"],
-  [data-loaded="true"] > *,
-  [data-state="loaded"] > * {
+  svg [data-series] * {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -3532,32 +3131,8 @@ svg [data-series="bar"]:hover rect:not(:hover) {
      Elevation on hover is now a decision each component makes; the Button
      primitive opts in, list rows do not. */
 
-  .icon-tap {
-    transition:
-      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 160ms ease;
-  }
-  .icon-tap:hover {
-    transform: scale(1.06);
-  }
-  .icon-tap:active {
-    transform: scale(0.96);
-  }
-
   a:not(.no-underline):hover {
     text-decoration-color: color-mix(in oklab, currentColor 60%, transparent);
-  }
-
-  .surface-hover {
-    transition:
-      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 220ms ease,
-      background-color 220ms ease;
-  }
-  .surface-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px -12px color-mix(in oklab, var(--foreground) 22%, transparent);
   }
 
   :where(
@@ -3599,9 +3174,7 @@ svg [data-series="bar"]:hover rect:not(:hover) {
     [role="tab"],
     [role="option"],
     summary,
-    .interactive,
-    .icon-tap,
-    .surface-hover
+    .interactive
   ):where(:not(#marketing-root *)) {
     transition: none !important;
     transform: none !important;
@@ -3837,15 +3410,6 @@ pre {
     height: auto;
     min-height: 2.25rem;
     line-height: 1.25;
-  }
-}
-
-@keyframes studio-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
   }
 }
 
@@ -5354,10 +4918,12 @@ pre {
   animation: mx-loader-fade-in 0.4s ease-out both;
 }
 
-.mx-skel {
-  position: relative;
-  overflow: hidden;
-  background-color: hsl(var(--foreground) / 0.06);
+@layer components {
+  .mx-skel {
+    position: relative;
+    overflow: hidden;
+    background-color: hsl(var(--foreground) / 0.06);
+  }
 }
 .mx-skel::after {
   content: "";
@@ -5471,7 +5037,11 @@ pre {
     0 1px 0 hsl(0 0% 100% / 0.6) inset, 0 24px 80px -24px hsl(220 30% 10% / 0.35),
     0 0 0 1px hsl(220 16% 83% / 0.7);
   --ds-glow: hsl(var(--primary) / 0.1);
-  --ds-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* One timing for the app: arrive, leave, react to a pointer. */
+  --ds-dur-enter: 240ms;
+  --ds-dur-exit: 150ms;
+  --ds-dur-hover: 200ms;
   --ds-tile-shadow-hover: 0 22px 40px -24px hsl(0 0% 0% / 0.35);
 }
 /* Inside the app the light theme is a clean white canvas with neutral greys,
@@ -5528,15 +5098,17 @@ pre {
 /* A tile that opens something lifts a little on hover, the way a pin does. */
 @utility ds-tile-hover {
   transition:
-    border-color 300ms var(--ds-ease),
-    transform 300ms var(--ds-ease),
-    box-shadow 300ms var(--ds-ease);
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--ds-card-shadow-hover, var(--ds-tile-shadow-hover));
+    border-color var(--ds-dur-hover) var(--ds-ease),
+    transform var(--ds-dur-hover) var(--ds-ease),
+    box-shadow var(--ds-dur-hover) var(--ds-ease);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--ds-card-shadow-hover, var(--ds-tile-shadow-hover));
+    }
   }
   &:active {
-    transform: translateY(-1px) scale(0.99);
+    transform: translateY(0) scale(0.99);
   }
 }
 @utility ds-well {
@@ -5559,7 +5131,7 @@ pre {
   color: hsl(var(--foreground) / 0.8);
 }
 @utility ds-enter {
-  animation: ds-enter 320ms var(--ds-ease) both;
+  animation: ds-enter var(--ds-dur-enter) var(--ds-ease) backwards;
 }
 @keyframes ds-enter {
   from {
@@ -5597,9 +5169,6 @@ pre {
     transform: translateX(100%);
   }
 }
-@utility ds-pop {
-  animation: ds-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
 @keyframes ds-pop {
   from {
     opacity: 0;
@@ -5613,9 +5182,6 @@ pre {
 @media (prefers-reduced-motion: reduce) {
   .ds-sheen::after {
     animation-duration: 3s;
-  }
-  .ds-pop {
-    animation: none;
   }
 }
 
@@ -5744,14 +5310,6 @@ pre {
   }
   :root .pulse-dot::after {
     animation-duration: 2s !important;
-    animation-iteration-count: infinite !important;
-  }
-  :root .rv-live-dot {
-    animation-duration: 1.8s !important;
-    animation-iteration-count: infinite !important;
-  }
-  :root .rv-shimmer {
-    animation-duration: 1.6s !important;
     animation-iteration-count: infinite !important;
   }
 
@@ -6617,16 +6175,6 @@ pre {
     transform: none;
   }
 }
-@keyframes mox-blink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.1);
-  }
-}
 /* A slow ring of Mox-coloured light (onboarding finish, Brain ring). */
 .mox-orbit {
   background: conic-gradient(
@@ -6825,13 +6373,13 @@ pre {
 }
 /* Cards arrive in a short stagger: set --i on each one. */
 @utility ds-rise {
-  animation: ds-rise 560ms var(--ds-ease) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
+  animation: ds-rise 280ms var(--ds-ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
 }
 @keyframes ds-rise {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
+    transform: translateY(10px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -6990,22 +6538,29 @@ pre {
   background-color: rgb(22 25 27 / 0.3);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  animation: ds-scrim-in 220ms ease-out both;
+  animation: ds-scrim-in 200ms ease-out backwards;
   .dark & {
     background-color: rgb(0 0 0 / 0.6);
   }
 }
+/* On an icon or a <span> it is the small "this step landed" pop; on anything
+   else it is the floating window. */
 @utility ds-pop {
-  border-radius: var(--ds-pop-radius);
-  background-color: var(--ds-frame-bg);
-  box-shadow: var(--ds-pop-shadow);
-  animation: ds-pop-in 420ms cubic-bezier(0.34, 1.36, 0.64, 1) both;
+  &:is(svg, span) {
+    animation: ds-pop 360ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  }
+  &:not(svg, span) {
+    border-radius: var(--ds-pop-radius);
+    background-color: var(--ds-frame-bg);
+    box-shadow: var(--ds-pop-shadow);
+    animation: ds-pop-in var(--ds-dur-enter) var(--ds-ease) backwards;
+  }
 }
 @utility ds-sheet-r {
   background-color: var(--ds-frame-bg);
   box-shadow: var(--ds-pop-shadow);
   border-radius: var(--ds-pop-radius) 0 0 var(--ds-pop-radius);
-  animation: ds-sheet-r-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ds-sheet-r-in 280ms var(--ds-ease) backwards;
 }
 @keyframes ds-scrim-in {
   from {
@@ -7015,7 +6570,7 @@ pre {
 @keyframes ds-pop-in {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.92);
+    transform: translateY(10px) scale(0.96);
   }
 }
 @keyframes ds-sheet-r-in {

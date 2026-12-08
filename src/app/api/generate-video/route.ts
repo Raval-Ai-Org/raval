@@ -42,6 +42,11 @@ export const POST = defineRoute({
   // The most expensive call in the product, billed per video.
   rateLimit: "video",
   handler: async ({ body, attributedWorkspaceId, userId, request, supabase }) => {
+    // Refused before anything is spent: a finished video that needs storing and
+    // has no workspace would be paid for by Mellox and lost.
+    if (!attributedWorkspaceId) {
+      throw new HttpError(400, "Send x-workspace-id so the finished video can be stored.");
+    }
     const target = await paidTargetForUserRoute({
       attributedWorkspaceId,
       userId,
@@ -112,9 +117,6 @@ export const POST = defineRoute({
             submitted.provider,
           );
           if (downloaded) {
-            if (!attributedWorkspaceId) {
-              throw new HttpError(400, "Send x-workspace-id so the finished video can be stored.");
-            }
             const { persistAsset } = await import("@/server/assets/persist.server");
             const stored = await persistAsset({
               workspaceId: attributedWorkspaceId,

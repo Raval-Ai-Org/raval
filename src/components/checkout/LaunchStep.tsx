@@ -65,7 +65,8 @@ export function LaunchStep({
     if (!sessionId || changedTo) return;
     let stopped = false;
     void (async () => {
-      for (let attempt = 0; attempt < 40 && !stopped; attempt++) {
+      // Quick at first, then slower: a slow bank still switches on by itself.
+      for (let attempt = 0; !stopped; attempt++) {
         try {
           const response = await authedFetch(
             `/api/billing/checkout/status?sessionId=${encodeURIComponent(sessionId)}`,
@@ -92,7 +93,7 @@ export function LaunchStep({
           // A blip in the network or Stripe is not an answer; ask again.
         }
         if (attempt === 14 && !stopped) setState("slow");
-        await new Promise((resolve) => window.setTimeout(resolve, 1_500));
+        await new Promise((resolve) => window.setTimeout(resolve, attempt < 40 ? 1_500 : 10_000));
       }
     })();
     return () => {

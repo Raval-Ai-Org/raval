@@ -497,7 +497,7 @@ function PaymentForm({
       {error && (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-xl bg-[#e5484d]/10 px-3 py-2.5 text-[13px] text-[#c62a2f]"
+          className="flex items-start gap-2 rounded-xl bg-[#e5484d]/10 px-3 py-2.5 text-[13px] text-[#c62a2f] dark:text-[#ff9592]"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           {error}
@@ -771,7 +771,7 @@ function ChangePlan({ item, onChanged }: { item: CheckoutItem; onChanged: () => 
       {error && (
         <p
           role="alert"
-          className="rounded-xl bg-[#e5484d]/10 px-3 py-2.5 text-[13px] text-[#c62a2f]"
+          className="rounded-xl bg-[#e5484d]/10 px-3 py-2.5 text-[13px] text-[#c62a2f] dark:text-[#ff9592]"
         >
           {error}
         </p>

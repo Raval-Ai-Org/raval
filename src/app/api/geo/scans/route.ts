@@ -20,7 +20,9 @@ const BodySchema = z.object({
   workspaceId: z.string().uuid(),
   url: z.string().trim().min(1).max(2000),
   mode: z.enum(["quick", "full"]).default("full"),
-  trigger: z.enum(["manual", "chat", "rescan"]).default("manual"),
+  // Never "rescan" from a request: that trigger is not counted against the
+  // plan's monthly scans (re-checks after a fix are started on the server).
+  trigger: z.enum(["manual", "chat"]).default("manual"),
   probes: z.boolean().optional(),
   idempotencyKey: z.string().min(8).max(100).optional(),
 });
@@ -34,9 +36,9 @@ export const POST = defineRoute({
   // A quick check fetches a handful of URLs; a site scan fetches hundreds.
   rateLimit: ({ body }) => ({ tier: body.mode === "quick" ? "audit" : "geo-scan" }),
   handler: async ({ body, workspaceId, userId, role, supabase }) => {
-    // Full site scans count toward the plan's monthly scans; quick checks and
-    // re-checks after a fix are always free.
-    if (body.mode === "full" && body.trigger !== "rescan") {
+    // Full site scans count toward the plan's monthly scans; quick checks are
+    // always free.
+    if (body.mode === "full") {
       const { requireWithinLimit } = await import("@/server/billing/guards.server");
       await requireWithinLimit({ workspaceId, userId, role, limit: "scans" });
     }

@@ -506,13 +506,16 @@ export async function createAccountCheckout(args: {
           : {}),
         line_items: [{ price: priceId, quantity: args.quantity }],
         expires_at: Math.floor(expiresAt.getTime() / 1000),
+        // A trial is one per card. Only a "card" payment method carries the
+        // card's fingerprint (a "link" one has none), so a trial takes cards.
+        ...(promo ? { payment_method_types: ["card" as const] } : {}),
         ...(ui === "elements"
           ? {
               ui_mode: "elements" as const,
               return_url: pageReturn,
               // Card only on Mellox's page (Apple Pay, Google Pay and Link pay
               // with a card too); no Cash App / Amazon Pay tabs.
-              payment_method_types: ["card" as const, "link" as const],
+              ...(promo ? {} : { payment_method_types: ["card" as const, "link" as const] }),
             }
           : {
               billing_address_collection: "auto" as const,
@@ -1526,10 +1529,10 @@ async function claimPromoTrial(
       ? subscription.default_payment_method
       : (subscription.default_payment_method?.id ?? null);
   if (method) {
-    const pm = await stripe()
-      .paymentMethods.retrieve(method)
-      .catch(() => null);
-    fingerprint = pm?.card?.fingerprint ?? null;
+    // A failed read throws, so the webhook is retried: claiming without the
+    // fingerprint would skip the one-trial-per-card check.
+    const pm = await stripe().paymentMethods.retrieve(method);
+    fingerprint = pm.card?.fingerprint ?? null;
   }
   const redeemed = promo
     ? await redeemPromo({
@@ -1543,14 +1546,9 @@ async function claimPromoTrial(
     : null;
   if (promo && redeemed) return { code: promo.code, credits: promo.credits };
   console.warn("[billing] trial code refused at start", { account: account.id, promo: promoId });
-  await stripe()
-    .subscriptions.cancel(subscription.id, { prorate: false, invoice_now: false })
-    .catch((cause) =>
-      console.error("[billing] could not cancel a refused trial", {
-        subscription: subscription.id,
-        message: cause instanceof Error ? cause.message : String(cause),
-      }),
-    );
+  // Not caught: if the cancel fails the event must stay unprocessed and be
+  // replayed, or a refused trial would be charged when it ends.
+  await stripe().subscriptions.cancel(subscription.id, { prorate: false, invoice_now: false });
   return null;
 }
 
@@ -1724,7 +1722,12 @@ async function syncSubscription(
     }
     if (!fullyRefunded) {
       changes.last_paid_invoice_id = invoice.id;
-      if (invoice.billing_reason === "subscription_update") {
+      // Switching monthly/yearly starts a new billing period, so it gets that
+      // period's first month. Prorating it as an upgrade left a paid year with
+      // no credits once the old window ran out.
+      const newCycle =
+        Boolean(account.billing_interval) && account.billing_interval !== details.interval;
+      if (invoice.billing_reason === "subscription_update" && !newCycle) {
         const previous =
           account.plan_id in PLANS ? (account.plan_id as keyof typeof PLANS) : "free";
         await grantPlanUpgrade({

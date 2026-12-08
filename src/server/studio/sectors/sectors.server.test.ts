@@ -138,6 +138,24 @@ describe("sector playbooks (round 9)", () => {
     expect(sectorOf("Travel agency", "Holiday packages and tours")?.id).toBe("travel-agency");
   });
 
+  it("round 11: 178 sectors, the new ones found by their own words", () => {
+    expect(SECTOR_PLAYBOOKS.length).toBeGreaterThanOrEqual(178);
+    for (const [line, id] of [
+      ["Locksmith", "locksmith"],
+      ["Speech therapy", "child-therapy"],
+      ["Study abroad consultancy", "study-abroad-consultancy"],
+      ["Metal fabrication", "metal-fabrication"],
+      ["Dairy farm", "dairy-livestock"],
+      ["Animal shelter", "animal-rescue"],
+      ["Plant nursery", "garden-centre"],
+      ["Nursery and preschool", "nursery-childcare"],
+      // A manufacturer of a thing stays that thing's sector.
+      ["Skincare manufacturer", "skincare"],
+      ["Furniture manufacturer", "furniture-home-decor"],
+    ])
+      expect(sectorOf(line)?.id, line).toBe(id);
+  });
+
   it("market notes use known groups, cover tier 1 for the common sectors, stay short", () => {
     const groups = new Set(SECTOR_MARKET_GROUPS);
     let noted = 0;
@@ -151,7 +169,7 @@ describe("sector playbooks (round 9)", () => {
       }
       for (const g of TIER1_MARKET_GROUPS) expect(s.markets[g], `${s.id} ${g}`).toBeDefined();
     }
-    expect(noted).toBeGreaterThanOrEqual(40);
+    expect(noted).toBeGreaterThanOrEqual(60);
   });
 
   it("passes one market line by country, inside the skill-line budget", () => {

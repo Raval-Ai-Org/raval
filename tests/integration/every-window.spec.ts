@@ -21,8 +21,6 @@ const WINDOWS: { event: string; detail?: unknown }[] = [
   { event: "open:schedule" },
   { event: "open:settings" },
   { event: "open:usage" },
-  { event: "open:rename" },
-  { event: "open:details" },
   { event: "open:command-bar" },
   { event: "open:upgrade" },
 ];

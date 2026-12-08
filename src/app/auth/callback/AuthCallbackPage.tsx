@@ -1,6 +1,6 @@
 "use client";
 
-import { Link, useNavigate } from "@/lib/navigation";
+import { useNavigate } from "@/lib/navigation";
 import { useServerFn } from "@/lib/use-server-fn";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, AlertTriangle, CheckCircle2 } from "@/components/ui/gemini-icons";
@@ -16,7 +16,7 @@ type CallbackState =
   | { status: "success"; message: string }
   | { status: "error"; message: string };
 
-type CallbackResult = { nextPath: string } | { message: string };
+type CallbackResult = { nextPath: string } | { message: string; nextPath?: string };
 
 function decodeOAuthError(raw: string | null) {
   if (!raw) return null;
@@ -41,6 +41,8 @@ function AuthCallbackPage() {
     message: "Finishing secure sign-in…",
   });
 
+  // Where the person was going (an invite, say), kept if sign-in has to be redone.
+  const [retryNext, setRetryNext] = useState("");
   const attempt = useRef<Promise<CallbackResult> | null>(null);
 
   useEffect(() => {
@@ -83,7 +85,12 @@ function AuthCallbackPage() {
         // signInWithOAuth started the flow to exchange this code for a session.
         const { error: exchangeError } = await exchangeAuthCode(callbackUrl);
         if (exchangeError) {
-          return { message: friendlyAuthError(exchangeError) };
+          // An email link opened in another browser cannot finish by itself.
+          return {
+            message: /code verifier/i.test(exchangeError.message)
+              ? "This link was opened in a different browser. If you just confirmed your email, sign in to continue."
+              : friendlyAuthError(exchangeError),
+          };
         }
       }
 
@@ -103,13 +110,15 @@ function AuthCallbackPage() {
       // Capture once, then scrub before loading Supabase. React may replay the
       // effect, but the one-time code and stored destination are consumed once.
       window.history.replaceState(window.history.state, document.title, "/auth/callback");
-      attempt.current = finishSignIn(callbackUrl, nextPath).catch((error) => ({
-        message: friendlyAuthError(error),
-      }));
+      attempt.current = finishSignIn(callbackUrl, nextPath)
+        .catch((error): CallbackResult => ({ message: friendlyAuthError(error) }))
+        .then((result) => ("message" in result ? { ...result, nextPath } : result));
     }
     void attempt.current.then((result) => {
       if (cancelled) return;
       if ("message" in result) {
+        const next = result.nextPath;
+        if (next && next !== "/projects") setRetryNext(`?next=${encodeURIComponent(next)}`);
         setState({ status: "error", message: result.message });
         return;
       }
@@ -131,21 +140,21 @@ function AuthCallbackPage() {
         {state.status === "loading" ? (
           <Loader2 className="mx-auto h-9 w-9 animate-spin text-primary-ink" />
         ) : state.status === "success" ? (
-          <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-500" />
+          <CheckCircle2 className="mx-auto h-9 w-9 text-primary-ink" />
         ) : (
           <AlertTriangle className="mx-auto h-9 w-9 text-amber-500" />
         )}
         <h1 className="mt-5 text-xl font-semibold">
-          {state.status === "error" ? "Sign-in needs setup" : "Signing you in"}
+          {state.status === "error" ? "Sign-in didn't finish" : "Signing you in"}
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">{state.message}</p>
         {state.status === "error" && (
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Button asChild>
-              <Link to="/login">Back to login</Link>
+              <a href={`/login${retryNext}`}>Back to login</a>
             </Button>
             <Button variant="outline" asChild>
-              <Link to="/signup">Create account</Link>
+              <a href={`/signup${retryNext}`}>Create account</a>
             </Button>
           </div>
         )}

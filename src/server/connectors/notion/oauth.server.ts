@@ -35,7 +35,7 @@ export async function startNotionOAuth(userId: string, workspaceId: string, retu
     state_hash: stateHash(state),
     user_id: userId,
     workspace_id: workspaceId,
-    return_path: safeReturnPath(returnPath) ?? `/w/${workspaceId}/app?settings=accounts`,
+    return_path: safeReturnPath(returnPath) ?? `/w/${workspaceId}/app?settings=connectors`,
     expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
   });
   if (error) throw new HttpError(500, "Could not start Notion connection.");
@@ -75,6 +75,6 @@ export async function consumeNotionState(state: string) {
   return {
     userId: row.user_id,
     workspaceId: row.workspace_id,
-    returnPath: safeReturnPath(row.return_path) ?? `/w/${row.workspace_id}/app?settings=accounts`,
+    returnPath: safeReturnPath(row.return_path) ?? `/w/${row.workspace_id}/app?settings=connectors`,
   };
 }

@@ -42,6 +42,27 @@ export function SessionGate({ children }: { children: React.ReactNode }) {
     };
   }, [router, attempt]);
 
+  // A session can also end while the app is open (expired, or signed out in
+  // another tab): without this every screen just starts failing.
+  useEffect(() => {
+    let timer: number | undefined;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_OUT") return;
+      const here = window.location.pathname;
+      const next = `${here}${window.location.search}`;
+      // A "Sign out" button moves the person itself; only step in if nothing did.
+      timer = window.setTimeout(() => {
+        if (window.location.pathname === here) {
+          router.replace(`/login?next=${encodeURIComponent(next)}`);
+        }
+      }, 600);
+    });
+    return () => {
+      window.clearTimeout(timer);
+      data.subscription.unsubscribe();
+    };
+  }, [router]);
+
   if (error) {
     return (
       <div className="grid min-h-dvh place-items-center bg-background p-6">

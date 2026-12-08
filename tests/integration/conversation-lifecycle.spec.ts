@@ -172,7 +172,7 @@ test("keeps follow-ups in one conversation and separates New Chat", async ({ pag
 
   expect(new Set(messages.map((message) => message.conversation_id)).size).toBe(1);
   const firstConversation = [...new Set(messages.map((message) => message.conversation_id))][0];
-  await page.getByRole("button", { name: "Open sidebar" }).click();
+  await page.getByRole("button", { name: /Open (sidebar|menu)/ }).click();
   await page.getByRole("button", { name: "New Chat", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/chat\//);
   expect(conversations.size).toBe(2);

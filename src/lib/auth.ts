@@ -169,7 +169,7 @@ export function friendlyAuthError(error: unknown) {
     lower.includes("google") &&
     (lower.includes("not supported") || lower.includes("missing oauth secret"))
   ) {
-    return "Google sign-in is not enabled correctly. Enable Google in Supabase → Authentication → Sign In / Providers and save it, then try again.";
+    return "Google sign-in is unavailable right now. Please use email instead.";
   }
   if (
     lower.includes("redirect_uri") ||
@@ -178,7 +178,7 @@ export function friendlyAuthError(error: unknown) {
     lower.includes("redirect_to_not_allowed") ||
     lower.includes("redirect to is not allowed")
   ) {
-    return "Google sign-in could not start because its callback URL is not configured. Check the Google Cloud and Supabase redirect settings, then try again.";
+    return "Sign-in is unavailable right now. Please try again later.";
   }
   if (
     lower.includes("invalid client") ||
@@ -186,7 +186,7 @@ export function friendlyAuthError(error: unknown) {
     lower.includes("client_id") ||
     lower.includes("client secret")
   ) {
-    return "Google sign-in is not configured correctly. Check the Google credentials in Supabase, then try again.";
+    return "Google sign-in is unavailable right now. Please use email instead.";
   }
   if (lower.includes("popup") && lower.includes("blocked")) {
     return "Your browser blocked the Google sign-in window. Allow popups for this app and try again.";
@@ -203,17 +203,17 @@ export function friendlyAuthError(error: unknown) {
     lower.includes("access_denied") ||
     lower.includes("user denied")
   ) {
-    return "Google sign-in was cancelled before it finished.";
+    return "Sign-in was cancelled before it finished.";
   }
   if (
     lower.includes("code verifier") ||
     lower.includes("expired") ||
     lower.includes("invalid code")
   ) {
-    return "That Google sign-in attempt expired. Please try again.";
+    return "That sign-in attempt expired. Please try again.";
   }
   if (lower.includes("network") || lower.includes("fetch")) {
-    return "Google sign-in could not reach the authentication service. Check your connection and try again.";
+    return "We couldn't reach Mellox. Check your connection and try again.";
   }
   return "Authentication could not be completed. Please try again.";
 }

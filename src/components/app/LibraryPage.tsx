@@ -31,7 +31,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { addAppEventListener, emitAppEvent, removeAppEventListener } from "@/lib/app-events";
 import { authedFetch } from "@/lib/authed-fetch";
 import { normalizeLibraryAsset, type LibraryAsset } from "@/lib/library";
-import { isNewSince, parseRatio } from "@/lib/library-grid";
+import { fadeIn, isNewSince, parseRatio } from "@/lib/library-grid";
 import { getSignedAssetUrls } from "@/lib/persistent-assets";
 import { isWorkspaceStoragePath } from "@/lib/workspace/storage-path";
 import { cn } from "@/lib/utils";
@@ -229,6 +229,7 @@ export function LibraryPage({
     fixtureThumbs ?? snapshot?.thumbs ?? {},
   );
   const [loading, setLoading] = useState(!fixtures && !snapshot);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [format, setFormat] = useState<StudioType | "all">("all");
@@ -239,6 +240,12 @@ export function LibraryPage({
   const [selected, setSelected] = useState<Item | null>(null);
   const [measured, setMeasured] = useState<Record<string, number>>({});
   const searchRef = useRef<HTMLInputElement>(null);
+  // Where the wall was, so Back from an item returns to the same place.
+  const scrollTop = useRef(0);
+  const restoreScroll = useCallback((el: HTMLElement | null) => {
+    if (el && scrollTop.current)
+      window.requestAnimationFrame(() => (el.scrollTop = scrollTop.current));
+  }, []);
   const loadVersion = useRef(0);
   const taste = useLibraryTaste(fixtures ? null : workspaceId, fixtureTaste);
   const storedSeen = useLastSeen(workspaceId, fixtures);
@@ -302,6 +309,7 @@ export function LibraryPage({
     // With a recent copy on screen, refresh quietly behind it.
     if (!freshSnapshot(workspaceId)) setLoading(true);
     setError(null);
+    setRefreshing(true);
     try {
       const [assetRes, posts] = await Promise.all([
         authedFetch(`/api/assets/library?workspaceId=${encodeURIComponent(workspaceId)}`, {
@@ -356,6 +364,7 @@ export function LibraryPage({
       const signed = paths.length ? await getSignedAssetUrls(workspaceId, paths) : {};
       if (version !== loadVersion.current) return;
       setThumbs(signed);
+      setRefreshing(false);
       librarySnapshots.set(workspaceId, {
         at: Date.now(),
         assets: nextAssets,
@@ -368,6 +377,7 @@ export function LibraryPage({
       setError(cause instanceof Error ? cause.message : "The request failed.");
     }
     setLoading(false);
+    setRefreshing(false);
   }, [workspaceId, fixtures]);
 
   useEffect(() => {
@@ -421,7 +431,10 @@ export function LibraryPage({
   }, [groups]);
   const images = assets.filter((a) => mediaKind(a) === "image").length;
   const videos = assets.length - images;
-  const filtering = !!query.trim() || format !== "all" || status !== "all" || campaign !== "all";
+  // Status and campaign belong to posts: the Media tab has neither control.
+  const postFilter = tab !== "media" && (status !== "all" || campaign !== "all");
+  const filtering = !!query.trim() || format !== "all" || postFilter;
+  const empty = !groups.length && !assets.length;
   const lovedCount = Object.values(taste.reactions).filter((r) => r === "love").length;
 
   const items = useMemo<Item[]>(() => {
@@ -447,7 +460,7 @@ export function LibraryPage({
               group: g,
             }));
     const media: Item[] =
-      tab === "posts" || status !== "all"
+      tab === "posts" || (tab !== "media" && (status !== "all" || campaign !== "all"))
         ? []
         : assets
             // A post's own picture is shown once, as the post (except under Media).
@@ -707,16 +720,19 @@ export function LibraryPage({
             size="icon-sm"
             className="rounded-full"
             onClick={() => void load()}
-            disabled={loading || fixtures}
+            disabled={loading || refreshing || fixtures}
             aria-label="Refresh library"
             title="Refresh"
           >
-            <RefreshCw className={loading ? "animate-spin" : undefined} />
+            <RefreshCw className={loading || refreshing ? "animate-spin" : undefined} />
           </Button>
         ) : null}
-        {!selected ? (
-          <LibraryUpload workspaceId={fixtures ? null : workspaceId} onDone={() => void load()} />
-        ) : null}
+        {/* Stays mounted in an item, so a running upload keeps its progress. */}
+        <LibraryUpload
+          workspaceId={fixtures ? null : workspaceId}
+          onDone={() => void load()}
+          className={selected ? "hidden" : undefined}
+        />
         <Button
           size="sm"
           className="studio-cta hidden rounded-full @2xl/library:inline-flex"
@@ -759,7 +775,7 @@ export function LibraryPage({
           <div className="mx-auto w-full max-w-[1280px] shrink-0 px-3 pb-3 pt-1 @3xl/library:px-8">
             <h2 className="text-[24px] font-bold tracking-[-0.03em]">Library</h2>
             <p className="mt-0.5 text-[13px] text-muted-foreground">
-              {loading ? "Loading…" : summary}
+              {loading ? "Loading…" : error && empty ? "Not loaded" : summary}
             </p>
             {/* Holo's boards: one card chip per shelf. */}
             <div
@@ -892,7 +908,7 @@ export function LibraryPage({
                       title={`${v.label} view`}
                       onClick={() => changeView(v.id)}
                       className={cn(
-                        "grid size-7 place-items-center rounded-full transition-colors",
+                        "grid size-7 place-items-center rounded-full transition-colors pointer-coarse:size-9",
                         view === v.id
                           ? "bg-surface-3 text-foreground shadow-1 ring-1 ring-border/70"
                           : "text-muted-foreground hover:text-foreground",
@@ -907,7 +923,11 @@ export function LibraryPage({
           </div>
 
           {/* ── Results ── */}
-          <main className="mx-auto min-h-0 w-full max-w-[1280px] flex-1 overflow-y-auto px-3 pb-6 pt-1 @3xl/library:px-8">
+          <main
+            ref={restoreScroll}
+            onScroll={(e) => (scrollTop.current = e.currentTarget.scrollTop)}
+            className="mx-auto min-h-0 w-full max-w-[1280px] flex-1 overflow-y-auto px-3 pb-6 pt-1 @3xl/library:px-8"
+          >
             {taste.available && taste.summary && !loading && !error ? (
               <div className="mb-3">
                 <TasteStrip
@@ -917,9 +937,20 @@ export function LibraryPage({
                 />
               </div>
             ) : null}
+            {error && !empty && !loading ? (
+              <div
+                role="alert"
+                className="ds-enter mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warning-surface px-3 py-2 text-[13px] text-warning ring-1 ring-warning-border"
+              >
+                <span>Couldn&apos;t refresh. You may be seeing an older copy.</span>
+                <Button variant="outline" size="sm" onClick={() => void load()}>
+                  Try again
+                </Button>
+              </div>
+            ) : null}
             {loading ? (
               <PinGridSkeleton columns="columns-2 @2xl/library:columns-3 @4xl/library:columns-4 @6xl/library:columns-5" />
-            ) : error ? (
+            ) : error && empty ? (
               <ErrorState
                 title="Couldn't load your library"
                 description="Your work is still there. This was a problem fetching it."
@@ -1050,7 +1081,13 @@ function ListRow({
       />
       <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-2 ring-1 ring-border/60">
         {thumb && kind === "image" ? (
-          <img src={thumb} alt="" loading="lazy" className="size-full object-contain" />
+          <img
+            src={thumb}
+            alt=""
+            loading="lazy"
+            onLoad={fadeIn}
+            className="size-full object-contain"
+          />
         ) : thumb && kind === "video" ? (
           <video src={thumb} muted preload="metadata" className="size-full object-contain" />
         ) : type ? (
@@ -1162,6 +1199,8 @@ function PostDetail({
   const type = (legacy ? "article" : group.type) as StudioType;
   const [rows, setRows] = useState<Version[] | null>(fixtures ? [] : null);
   const [active, setActive] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (fixtures) return;
@@ -1170,8 +1209,9 @@ function PostDetail({
       .from("content_items")
       .select("id, body, meta")
       .in("id", group.ids)
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         if (!alive) return;
+        setFailed(!!error);
         const list = (
           (data ?? []) as {
             id: string;
@@ -1191,7 +1231,7 @@ function PostDetail({
     return () => {
       alive = false;
     };
-  }, [group.ids, fixtures]);
+  }, [group.ids, fixtures, attempt]);
 
   const versions: Version[] =
     rows && rows.some((v) => v.body.trim())
@@ -1221,14 +1261,15 @@ function PostDetail({
           <img
             src={thumb}
             alt=""
-            className="relative max-h-[62vh] max-w-full rounded-xl object-contain shadow-4"
+            onLoad={fadeIn}
+            className="relative max-h-[62dvh] max-w-full rounded-xl object-contain shadow-4"
           />
         ) : thumb && group.mediaType === "video" ? (
           <video
             src={thumb}
             controls
             playsInline
-            className="relative max-h-[62vh] max-w-full rounded-xl bg-black shadow-4"
+            className="relative max-h-[62dvh] max-w-full rounded-xl bg-black shadow-4"
           />
         ) : (
           <div className="relative w-full max-w-md rounded-2xl bg-surface-3 p-6 shadow-3 ring-1 ring-border/70">
@@ -1299,6 +1340,23 @@ function PostDetail({
           </div>
         ) : null}
 
+        {failed ? (
+          <p role="alert" className="mt-4 text-xs text-muted-foreground">
+            Only a preview of the text loaded.{" "}
+            <button
+              type="button"
+              className="font-semibold text-foreground underline"
+              onClick={() => {
+                setFailed(false);
+                setRows(null);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              Try again
+            </button>
+          </p>
+        ) : null}
+
         <div className="relative mt-4 rounded-2xl bg-surface-3 ring-1 ring-border/70">
           <div className="flex items-center justify-between gap-2 border-b border-border/60 px-4 py-2">
             <span className="ui-eyebrow">
@@ -1308,7 +1366,7 @@ function PostDetail({
               {rows === null ? "Loading…" : `${current.body.length.toLocaleString()} characters`}
             </span>
           </div>
-          <div className="max-h-[38vh] overflow-y-auto whitespace-pre-wrap break-words px-4 py-3 text-sm leading-relaxed text-foreground">
+          <div className="max-h-[38dvh] overflow-y-auto whitespace-pre-wrap break-words px-4 py-3 text-sm leading-relaxed text-foreground">
             {rows === null ? (
               <span className="block space-y-2" aria-busy>
                 <span className="block h-2.5 w-11/12 animate-pulse rounded-full bg-surface-2" />
@@ -1327,7 +1385,7 @@ function PostDetail({
             {OPEN_LABEL[group.status] ?? "Open in Studio"}
           </Button>
           <ReactButtons reaction={reaction} onReact={onReact} />
-          <Button variant="outline" onClick={copy} disabled={rows === null}>
+          <Button variant="outline" onClick={copy} disabled={rows === null || failed}>
             <Copy />
             Copy caption
           </Button>
@@ -1384,13 +1442,14 @@ function MediaDetail({
             src={asset.url}
             controls
             playsInline
-            className="relative max-h-[66vh] max-w-full rounded-xl bg-black shadow-4"
+            className="relative max-h-[66dvh] max-w-full rounded-xl bg-black shadow-4"
           />
         ) : asset.url ? (
           <img
             src={asset.url}
             alt={asset.name}
-            className="relative max-h-[66vh] max-w-full rounded-xl object-contain shadow-4"
+            onLoad={fadeIn}
+            className="relative max-h-[66dvh] max-w-full rounded-xl object-contain shadow-4"
           />
         ) : (
           <ImageIcon className="size-10 text-muted-foreground" />

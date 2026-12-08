@@ -56,6 +56,7 @@ export function EditChat({
   const reduce = useReducedMotion();
   const [text, setText] = useState("");
   const [override, setOverride] = useState<EditAim | "auto">("auto");
+  const [undoing, setUndoing] = useState(false);
   const listRef = useRef<HTMLOListElement | null>(null);
   const base = session.lastGood;
   const busy = !!session.pendingKey || !!(session.job && isActiveJob(session.job));
@@ -189,11 +190,19 @@ export function EditChat({
                     !busy ? (
                       <button
                         type="button"
-                        onClick={() => void undoEdit(session.id, turn.id)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium text-foreground ring-1 ring-border hover:bg-surface-3"
+                        disabled={undoing}
+                        onClick={async () => {
+                          setUndoing(true);
+                          try {
+                            await undoEdit(session.id, turn.id);
+                          } finally {
+                            setUndoing(false);
+                          }
+                        }}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium text-foreground ring-1 ring-border hover:bg-surface-3 disabled:opacity-50 max-sm:min-h-10 max-sm:px-3"
                       >
                         <RotateCcw className="size-3" />
-                        Undo
+                        {undoing ? "Undoing…" : "Undo"}
                       </button>
                     ) : null}
                   </div>
@@ -318,6 +327,9 @@ export function EditChat({
           <Layers className="size-4 shrink-0 text-primary-ink" />
           <span className="min-w-0 flex-1 text-[12.5px] text-foreground">
             More versions to choose from
+            <span className="block text-[11px] tabular-nums text-muted-foreground">
+              2 for {priceFor("versions", 2)}
+            </span>
           </span>
           {[2, 3, 4].map((n) => (
             <button
@@ -327,7 +339,7 @@ export function EditChat({
               onClick={() => moreVersions(n)}
               title={`${n} versions · ${priceFor("versions", n)}`}
               aria-label={`Make ${n} more versions, ${priceFor("versions", n)}`}
-              className="grid size-7 place-items-center rounded-full bg-surface-3 text-[12px] font-semibold text-foreground ring-1 ring-border transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-45"
+              className="grid size-7 shrink-0 place-items-center rounded-full max-sm:size-10 bg-surface-3 text-[12px] font-semibold text-foreground ring-1 ring-border transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-45"
             >
               {n}
             </button>

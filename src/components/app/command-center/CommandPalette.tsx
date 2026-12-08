@@ -73,7 +73,7 @@ export function CommandPalette({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-start justify-center ds-scrim p-4 pt-[12vh]"
+          className="fixed inset-0 z-[100] flex items-start justify-center ds-scrim p-4 pt-[12dvh]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -115,7 +115,7 @@ export function CommandPalette({
                 Esc
               </kbd>
             </div>
-            <div ref={listRef} className="max-h-[55vh] overflow-y-auto p-2">
+            <div ref={listRef} className="max-h-[55dvh] overflow-y-auto p-2">
               {groups.length === 0 ? (
                 <div className="px-3 py-8 text-center text-[13px] text-muted-foreground">
                   No matches

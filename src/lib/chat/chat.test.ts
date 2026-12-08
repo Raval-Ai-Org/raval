@@ -30,10 +30,13 @@ describe('the "/" menu', () => {
 
   it("lists something for a bare / and finds places by name or by what they are for", () => {
     expect(matchCommands("/")).toHaveLength(8);
-    expect(matchCommands("/back")[0].id).toBe("open-backlinks");
+    // Backlinks is paused, and a switched-off place is left out.
+    expect(matchCommands("/back")).toEqual([]);
+    expect(matchCommands("/exper", 8, ["experiments"])).toEqual([]);
+    expect(matchCommands("/remem", 8, ["memory"]).map((c) => c.id)).not.toContain("ask-remember");
     expect(matchCommands("/mem").map((c) => c.id)).toContain("open-memory");
     expect(matchCommands("/seo").map((c) => c.id)).toEqual(
-      expect.arrayContaining(["open-visibility", "open-backlinks"]),
+      expect.arrayContaining(["open-visibility"]),
     );
     expect(matchCommands("/zzzz")).toEqual([]);
   });

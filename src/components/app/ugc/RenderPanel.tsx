@@ -21,7 +21,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { emitAppEvent } from "@/lib/app-events";
+import { formatCreditPrice, videoCreditsFor, type VideoResolution } from "@/lib/billing/catalog";
 import { ugcApi, UgcApiError } from "@/lib/ugc/client";
+import { isUgcModelKey } from "@/lib/ugc/models";
 import { ACTIVE_RENDER_STATUSES, type RenderView, type Script } from "@/lib/ugc/schemas";
 import { cn } from "@/lib/utils";
 import {
@@ -147,6 +149,12 @@ export function RenderPanel({
   const active = ACTIVE_RENDER_STATUSES.includes(render.status);
   const succeeded = render.status === "succeeded" && Boolean(render.videoUrl);
   const stageIndex = STAGES.findIndex((s) => s.statuses.includes(render.status));
+  // Making it again is a new charge: say what it costs first.
+  const againPrice = isUgcModelKey(render.model)
+    ? `About ${formatCreditPrice(
+        videoCreditsFor(render.model, render.durationSec, render.resolution as VideoResolution),
+      )}`
+    : null;
 
   const act = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
@@ -205,12 +213,13 @@ export function RenderPanel({
                   </p>
                   {render.allowanceReturned ? (
                     <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] text-white/80">
-                      Credit returned
+                      Credits returned
                     </span>
                   ) : null}
                   <Button size="sm" onClick={onRegenerate} loading={regenerating}>
                     {regenerating ? null : <RefreshCw aria-hidden />} Try again
                   </Button>
+                  {againPrice ? <p className="text-[10.5px] text-white/60">{againPrice}</p> : null}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -322,7 +331,9 @@ export function RenderPanel({
               loading={busy === "cancel"}
               onClick={() =>
                 act("cancel", async () => {
-                  setRender(await ugcApi.cancelRender(workspaceId, render.id));
+                  const next = await ugcApi.cancelRender(workspaceId, render.id);
+                  setRender(next);
+                  onSettled(next);
                 })
               }
             >
@@ -338,6 +349,11 @@ export function RenderPanel({
               <Button variant="outline" size="sm" onClick={onEditSettings}>
                 <Pencil aria-hidden /> Change
               </Button>
+              {againPrice ? (
+                <p className="col-span-2 text-center text-[11px] text-muted-foreground">
+                  Again makes a new video: {againPrice.toLowerCase()}.
+                </p>
+              ) : null}
             </div>
           ) : null}
         </Panel>
@@ -495,9 +511,9 @@ function RenderingScreen({ render }: { render: RenderView }) {
       </div>
       <motion.div
         aria-hidden
-        className="absolute inset-x-0 h-1/3 bg-gradient-to-b from-transparent via-primary/25 to-transparent"
-        initial={{ top: "-33%" }}
-        animate={{ top: "100%" }}
+        className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-transparent via-primary/25 to-transparent"
+        initial={{ y: "-100%" }}
+        animate={{ y: "300%" }}
         transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }}
       />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">

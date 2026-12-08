@@ -388,7 +388,6 @@ export function HomeLab({ scene }: { scene?: string }) {
               ) : (
                 <HomeBento
                   start={start}
-                  name="Sam Rivera"
                   pulse={pulse}
                   onOpenWaiting={() => undefined}
                   create={create}
@@ -412,17 +411,6 @@ export function HomeLab({ scene }: { scene?: string }) {
                       <InboxHomeCard state={state} onOpen={open} />
                     );
                   }}
-                  starters={
-                    <div className="flex flex-wrap gap-2">
-                      {["Plan my week", "Write a launch post", "What are rivals posting?"].map(
-                        (t) => (
-                          <span key={t} className="mx-starter">
-                            {t}
-                          </span>
-                        ),
-                      )}
-                    </div>
-                  }
                 />
               )}
             </div>

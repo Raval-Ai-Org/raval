@@ -622,6 +622,15 @@ export function AutopilotWizard({
             ? "Try again in a moment."
             : "Mox suggests every answer, so setting up takes a minute."}
         </p>
+        {suggestion.failed && suggestion.retry && (
+          <button
+            type="button"
+            onClick={suggestion.retry}
+            className="studio-cta mt-4 inline-flex h-10 items-center rounded-full px-5 text-[13.5px] font-bold"
+          >
+            Try again
+          </button>
+        )}
         {!suggestion.failed && (
           <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {[0, 1, 2, 3, 4, 5].map((i) => (

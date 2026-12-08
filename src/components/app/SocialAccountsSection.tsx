@@ -12,8 +12,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { isPlatformAppIconId } from "@/components/brand/PlatformAppIcon";
-import { dsGhostBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
 import { Plus, X } from "@/components/ui/gemini-icons";
 import {
   disconnectAccount,
@@ -230,7 +228,7 @@ export function SocialAccountsSection({ variant, onConnectedChange }: Props) {
             </button>
           </div>
         )}
-        {!loading && !status?.enabled ? (
+        {error && !status ? null : !loading && !status?.enabled ? (
           <p className="ds-tile px-5 py-8 text-center text-[13px] text-muted-foreground">
             Posting to social accounts isn&apos;t on for this workspace
           </p>
@@ -331,7 +329,7 @@ export function SocialAccountsSection({ variant, onConnectedChange }: Props) {
           <div className="h-16 animate-pulse rounded-xl bg-secondary/70" />
           <div className="h-16 animate-pulse rounded-xl bg-secondary/50" />
         </div>
-      ) : !status?.enabled ? (
+      ) : error && !status ? null : !status?.enabled ? (
         <div className="rounded-xl border border-dashed border-border/80 bg-secondary/20 px-4 py-5 text-center">
           <p className="text-[13px] font-medium">Direct publishing isn&apos;t enabled</p>
           <p className="mt-1 text-[11px] text-muted-foreground">

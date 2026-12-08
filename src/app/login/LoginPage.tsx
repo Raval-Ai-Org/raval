@@ -15,7 +15,9 @@ import { Input } from "@/components/ui/input";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { AuthCaptcha, useAuthCaptcha } from "@/components/auth/AuthCaptcha";
 import { AuthShell, authRow } from "@/components/auth/AuthShell";
+import { ResendConfirmation } from "@/components/auth/ResendConfirmation";
 import { toast } from "@/lib/toast";
+import { authErrorText } from "@/components/auth/auth-error";
 
 function LoginPage() {
   const captcha = useAuthCaptcha();
@@ -35,6 +37,7 @@ function LoginPage() {
   const [emailLoading, setEmailLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
+  const [unconfirmed, setUnconfirmed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -57,13 +60,14 @@ function LoginPage() {
         ...(captchaToken ? { options: { captchaToken } } : {}),
       });
       if (error) {
-        toast.error("Sign in failed", { description: friendlyAuthError(error) });
+        setUnconfirmed(/not confirmed/i.test(error.message));
+        toast.error("Sign in failed", { description: authErrorText(error) });
         return;
       }
-      await ensureWorkspace();
+      await ensureWorkspace().catch(() => {});
       navigate({ to: nextPath, replace: true });
     } catch (error) {
-      toast.error("Sign in failed", { description: friendlyAuthError(error) });
+      toast.error("Sign in failed", { description: authErrorText(error) });
     } finally {
       setEmailLoading(false);
       captcha.reset();
@@ -71,7 +75,7 @@ function LoginPage() {
   };
 
   const onGoogleSuccess = async () => {
-    await ensureWorkspace();
+    await ensureWorkspace().catch(() => {});
     navigate({ to: nextPath, replace: true });
   };
 
@@ -88,9 +92,11 @@ function LoginPage() {
         ...(captchaToken ? { captchaToken } : {}),
       });
       if (error) throw error;
-      toast.success("Reset link sent");
+      toast.success("Check your email", {
+        description: "If that address has an account, a reset link is on its way.",
+      });
     } catch (error) {
-      toast.error("Could not send reset link", { description: friendlyAuthError(error) });
+      toast.error("Could not send reset link", { description: authErrorText(error) });
     } finally {
       setResetLoading(false);
       captcha.reset();
@@ -215,6 +221,8 @@ function LoginPage() {
           </Button>
         </motion.div>
       </form>
+
+      {unconfirmed && <ResendConfirmation defaultEmail={email} />}
     </AuthShell>
   );
 }

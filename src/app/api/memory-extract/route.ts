@@ -1,5 +1,8 @@
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { defineRoute } from "@/server/route";
+import { paidTargetForUserRoute } from "@/server/billing/accounts.server";
+import { beginDeferredMetered } from "@/server/billing/metered.server";
 import { extractionCompletion } from "@/lib/ai";
 import { safeParseJson } from "@/lib/ai/json";
 import { logGuardrailEvent } from "@/server/guardrails/events";
@@ -129,7 +132,22 @@ export const POST = defineRoute({
   body: BodySchema,
   // Gemini tool call over up to 12k chars of transcript.
   rateLimit: "generate",
-  handler: async ({ body }) => {
+  handler: async ({ body, userId, supabase, attributedWorkspaceId }) => {
+    // Included in every plan, never debited; but with no plan nothing runs.
+    const target = await paidTargetForUserRoute({
+      attributedWorkspaceId,
+      userId,
+      supabase: supabase as unknown as SupabaseClient,
+    });
+    await beginDeferredMetered({
+      ...target,
+      userId,
+      actionName: "memory-extract",
+      meter: "credits",
+      amount: 0,
+      idempotencyKey: "memory-extract",
+    });
+
     // Keep the NEWEST 12k chars: the newest turns are the ones not yet extracted
     // (slicing from the front re-read old turns and dropped the new facts).
     const fullTranscript = body.messages

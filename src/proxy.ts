@@ -68,7 +68,10 @@ export async function proxy(request: NextRequest) {
     // workspace page), not always /projects.
     // A website typed on the landing page (?url=) goes straight to its scan.
     const next = isAuthPage ? authNextPath(request.nextUrl.searchParams) : "/projects";
-    return NextResponse.redirect(new URL(next, request.url));
+    const target = new URL(next, request.url);
+    // A normalized "?next=" can start with "//" and leave this site.
+    const safe = target.origin === new URL(request.url).origin;
+    return NextResponse.redirect(safe ? target : new URL("/projects", request.url));
   }
 
   if (!user && isProtectedPage) {

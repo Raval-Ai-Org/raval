@@ -19,6 +19,7 @@ import {
 import { dsFocus, dsIconBtn } from "@/components/app/surface/buttons";
 import { PinButton } from "@/components/app/pins";
 import { CHIPS, type InspoCard, type InspoChip } from "@/lib/inspo/board";
+import { fadeIn } from "@/lib/library-grid";
 import { ACCEPT_ATTRIBUTE } from "@/lib/inspo/uploads";
 import { cn } from "@/lib/utils";
 import type { InspoUpload } from "./types";
@@ -243,7 +244,10 @@ export function InspoDrop({
         e.preventDefault();
         if (!disabled) setOver(true);
       }}
-      onDragLeave={() => setOver(false)}
+      onDragLeave={(e) => {
+        // Moving over the zone's own children isn't leaving it.
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+      }}
       onDrop={(e) => {
         e.preventDefault();
         setOver(false);
@@ -339,6 +343,7 @@ export function InspoDrop({
 
 function CardMedia({ card }: { card: InspoCard }) {
   const ref = React.useRef<HTMLVideoElement>(null);
+  const [loaded, setLoaded] = React.useState(false);
   if (card.kind === "video")
     return (
       <div className="relative">
@@ -349,7 +354,7 @@ function CardMedia({ card }: { card: InspoCard }) {
           loop
           playsInline
           preload="metadata"
-          className="block aspect-[4/5] w-full bg-black object-cover"
+          className="block aspect-[4/5] w-full bg-black object-contain"
           onMouseEnter={() => void ref.current?.play().catch(() => {})}
           onMouseLeave={() => ref.current?.pause()}
         />
@@ -364,7 +369,15 @@ function CardMedia({ card }: { card: InspoCard }) {
       alt={card.label}
       loading="lazy"
       decoding="async"
-      className="block w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+      onLoad={(e) => {
+        setLoaded(true);
+        fadeIn(e);
+      }}
+      className={cn(
+        "block w-full object-contain transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]",
+        // Holds a place until the picture says its own shape.
+        !loaded && "aspect-[4/5]",
+      )}
     />
   ) : (
     <div className="aspect-square w-full bg-[var(--ds-well-bg)]" />

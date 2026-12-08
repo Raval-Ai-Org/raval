@@ -119,7 +119,7 @@ export function BrainPulseView({
             style={{ transformOrigin: "top right" }}
             className="ds-glow absolute right-0 top-[calc(100%+0.5rem)] z-50 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-[24px] bg-background/95 shadow-[var(--ds-window-shadow)] backdrop-blur-xl"
           >
-            <div className="max-h-[60vh] overflow-y-auto p-2 scrollbar-thin">
+            <div className="max-h-[60dvh] overflow-y-auto p-2 scrollbar-thin">
               {loading && !overview ? (
                 <div className="space-y-2 p-2">
                   {[0, 1, 2].map((i) => (

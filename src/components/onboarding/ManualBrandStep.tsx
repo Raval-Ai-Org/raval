@@ -244,7 +244,8 @@ export function ManualBrandStep(p: ManualBrandStepProps) {
             </motion.div>
           </AnimatePresence>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+          {/* Stays in view while a long part scrolls, so Continue is never below the fold. */}
+          <div className="sticky bottom-0 z-10 -mx-1 mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-t-2xl bg-background/90 px-1 py-3 backdrop-blur">
             <button
               type="button"
               onClick={back}
@@ -260,7 +261,7 @@ export function ManualBrandStep(p: ManualBrandStepProps) {
                   onClick={next}
                   className="h-11 rounded-full px-4 text-[13.5px] font-medium text-muted-foreground transition hover:bg-secondary hover:text-foreground"
                 >
-                  Skip for now
+                  Skip this
                 </button>
               )}
               <button

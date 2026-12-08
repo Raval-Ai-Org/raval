@@ -52,20 +52,18 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
 
   const toggle = (q: ClarifyQuestion, value: string) => {
     if (done) return;
+    // One choice moves on by itself (scheduled here, not inside the updater,
+    // which React may run twice).
+    if (q.type === "single" && answers[q.id]?.[0] !== value && step < total - 1) {
+      setTimeout(() => {
+        setDirection(1);
+        setStep(Math.min(step + 1, total - 1));
+      }, 220);
+    }
     setAnswers((prev) => {
       const cur = prev[q.id] ?? [];
       if (q.type === "single") {
-        const next = { ...prev, [q.id]: cur[0] === value ? [] : [value] };
-        // auto-advance for single-select
-        if (cur[0] !== value) {
-          setTimeout(() => {
-            if (step < total - 1) {
-              setDirection(1);
-              setStep((s) => Math.min(s + 1, total - 1));
-            }
-          }, 220);
-        }
-        return next;
+        return { ...prev, [q.id]: cur[0] === value ? [] : [value] };
       }
       return {
         ...prev,
@@ -116,12 +114,7 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
             "linear-gradient(90deg, hsl(var(--aura-pink) / 0.10), hsl(var(--aura-indigo) / 0.10))",
         }}
       >
-        <motion.div
-          animate={{ rotate: [0, 12, -8, 0] }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <Sparkles className="h-3.5 w-3.5 text-aura" />
-        </motion.div>
+        <Sparkles className="h-3.5 w-3.5 text-aura" />
         <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
           Quick checks
         </span>
@@ -130,15 +123,6 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
             {Math.min(step + 1, total)} / {total}
           </span>
         )}
-        {!done && (
-          <button
-            onClick={onSkip}
-            className="ml-auto text-[11px] text-muted-foreground transition hover:text-foreground"
-          >
-            Skip all
-          </button>
-        )}
-
         {/* Progress bar */}
         <div className="absolute inset-x-0 bottom-0 h-0.5 bg-border/40">
           <motion.div
@@ -147,7 +131,7 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
               background: "linear-gradient(90deg, hsl(var(--aura-pink)), hsl(var(--aura-indigo)))",
             }}
             initial={false}
-            animate={{ width: `${progress}%` }}
+            animate={{ scaleX: progress / 100 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           />
         </div>
@@ -173,7 +157,7 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
                     setDirection(i > step ? 1 : -1);
                     setStep(i);
                   }}
-                  className="group relative h-1.5"
+                  className="group relative h-1.5 before:absolute before:-inset-y-3 before:inset-x-0"
                   style={{ width: isCurrent ? 22 : 8 }}
                   aria-label={`Question ${i + 1}`}
                 >
@@ -201,16 +185,22 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
               <motion.div
                 key={current.id}
                 custom={direction}
-                initial={{ opacity: 0, x: direction * 24, filter: "blur(4px)" }}
-                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, x: direction * -24, filter: "blur(4px)" }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, x: direction * 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: direction * -12 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="mb-2.5 text-[13.5px] font-medium leading-snug text-foreground">
                   {current.label}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {current.options.map((o, oi) => {
+                  {[
+                    ...current.options,
+                    // A typed answer shows as its own chosen chip.
+                    ...(answers[current.id] ?? [])
+                      .filter((v) => !current.options.some((o) => o.value === v))
+                      .map((v): ClarifyOption => ({ value: v, label: v })),
+                  ].map((o, oi) => {
                     const active = (answers[current.id] ?? []).includes(o.value);
                     return (
                       <motion.button
@@ -264,17 +254,22 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
                             }
                             onKeyDown={(e) => e.key === "Enter" && addOther(current)}
                             placeholder="Type…"
-                            className="w-32 bg-transparent px-1.5 text-[12px] outline-none"
+                            aria-label="Your own answer"
+                            className="w-32 bg-transparent px-1.5 text-[16px] outline-none sm:text-[12px]"
                           />
                           <button
                             onClick={() => addOther(current)}
-                            className="grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground"
+                            type="button"
+                            aria-label="Add"
+                            className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground"
                           >
                             <Check className="h-2.5 w-2.5" />
                           </button>
                           <button
                             onClick={() => setOtherOpen((p) => ({ ...p, [current.id]: false }))}
-                            className="grid h-5 w-5 place-items-center rounded-full text-muted-foreground hover:text-foreground"
+                            type="button"
+                            aria-label="Cancel"
+                            className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:text-foreground"
                           >
                             <X className="h-2.5 w-2.5" />
                           </button>
@@ -300,22 +295,22 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
               <button
                 onClick={goBack}
                 disabled={step === 0}
-                className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] text-muted-foreground transition hover:text-foreground disabled:opacity-30 disabled:hover:text-muted-foreground"
+                className="inline-flex min-h-10 items-center gap-1 rounded-full px-2 text-[12px] text-muted-foreground transition hover:text-foreground disabled:opacity-30 disabled:hover:text-muted-foreground"
               >
                 <ArrowLeft className="h-3 w-3" /> Back
               </button>
               <div className="flex items-center gap-2">
                 <button
                   onClick={onSkip}
-                  className="text-[11.5px] text-muted-foreground transition hover:text-foreground"
+                  className="min-h-10 px-2 text-[12px] text-muted-foreground transition hover:text-foreground"
                 >
-                  Just go
+                  Skip
                 </button>
                 <motion.button
                   whileTap={{ scale: 0.96 }}
                   onClick={goNext}
                   disabled={!currentAnswered}
-                  className="btn-aura inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-medium disabled:opacity-40 disabled:saturate-0"
+                  className="btn-aura inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[12px] font-medium disabled:opacity-40 disabled:saturate-0"
                 >
                   {isLast ? "Continue" : "Next"} <ArrowRight className="h-3 w-3" />
                 </motion.button>
@@ -326,9 +321,9 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
             <motion.div
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-3 flex items-center gap-1.5 text-[11px] text-emerald-500"
+              className="mt-3 flex items-center gap-1.5 text-[12px] text-primary-ink"
             >
-              <Check className="h-3 w-3" /> Locked in — working on it
+              <Check className="h-3 w-3" /> Got it, working on it
             </motion.div>
           )}
         </AnimatePresence>

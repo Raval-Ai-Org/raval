@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageLoader } from "@/components/ui/page-loader";
 import { CanvaCallback } from "@/components/app/connectors/CanvaCallback";
 export const metadata: Metadata = {
   title: "Connecting Canva · Mellox AI",
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 };
 export default function Page() {
   return (
-    <Suspense fallback={<main className="p-8">Connecting Canva…</main>}>
+    <Suspense fallback={<PageLoader label="Connecting Canva…" />}>
       <CanvaCallback />
     </Suspense>
   );

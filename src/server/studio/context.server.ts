@@ -396,6 +396,9 @@ export async function loadStudioContext(
     socialTrends,
     radar,
     moments,
+    chosenCountry: str(
+      (dna as { look?: { market?: { country?: string } } } | null)?.look?.market?.country ?? null,
+    ),
     ...(culture ? { momentNotes: moments.slice(0, 3).map(momentPlaybookLine) } : {}),
     campaignsNow: campaignsNow.map((c) => ({ name: c.name, phase: c.phase, purpose: c.purpose })),
   };

@@ -4,9 +4,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const saveBrandDna = vi.fn(async (_: { data: { workspaceId: string; dna: unknown } }) => ({}));
+const getBrandDna = vi.fn(async (): Promise<unknown> => null);
 vi.mock("@/lib/brand-dna.functions", () => ({
   saveBrandDna: (arg: { data: { workspaceId: string; dna: unknown } }) => saveBrandDna(arg),
-  getBrandDna: vi.fn(async () => null),
+  getBrandDna: () => getBrandDna(),
 }));
 
 const { emptyDna, readBrandDnaFor, resetBrandDnaStore, saveBrandDnaFor } =
@@ -18,6 +19,7 @@ const BRAND_B = "22222222-2222-4222-8222-222222222222";
 beforeEach(() => {
   vi.useFakeTimers();
   saveBrandDna.mockClear();
+  getBrandDna.mockReset().mockResolvedValue(null);
   resetBrandDnaStore();
 });
 afterEach(() => {
@@ -52,6 +54,25 @@ describe("Brand DNA store", () => {
     const b = calls.find((c) => c.workspaceId === BRAND_B);
     expect(a?.dna).toMatchObject({ brandName: "Mellox AI" });
     expect(b?.dna).toMatchObject({ brandName: "Northwind Coffee" });
+  });
+
+  it("an edit before the stored copy was read is laid on top of it, not over it", async () => {
+    getBrandDna.mockResolvedValue({ dna: { brandName: "Mellox AI", voice: "precise" } });
+    saveBrandDnaFor(BRAND_A, { oneLiner: "Marketing that proves itself" });
+    await vi.runAllTimersAsync();
+    expect(saveBrandDna.mock.calls[0][0].data.dna).toMatchObject({
+      brandName: "Mellox AI",
+      voice: "precise",
+      oneLiner: "Marketing that proves itself",
+    });
+  });
+
+  it("writes nothing when the stored copy cannot be read", async () => {
+    getBrandDna.mockRejectedValue(new Error("offline"));
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    saveBrandDnaFor(BRAND_A, { oneLiner: "Marketing that proves itself" });
+    await vi.runAllTimersAsync();
+    expect(saveBrandDna).not.toHaveBeenCalled();
   });
 
   it("no workspace id reads as empty and never writes", async () => {

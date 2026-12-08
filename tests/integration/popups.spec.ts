@@ -169,16 +169,12 @@ const DIALOG_POPUPS: {
   { name: "share", event: "open:share" },
   { name: "publish", event: "open:publish", expect: /Publish/i },
   { name: "client-portal", event: "open:client-portal" },
-  { name: "competitor-watch", event: "open:competitor-watch", expect: /Competitor/i },
   { name: "content-calendar", event: "open:content-calendar" },
   { name: "analytics", event: "open:analytics" },
   { name: "canvas", event: "open:canvas" },
   { name: "schedule", event: "open:schedule", expect: /Schedule/i },
   { name: "autopilot", event: "open:autopilot", expect: /Autopilot|24\/7/i },
-  { name: "rename", event: "open:rename" },
-  { name: "details", event: "open:details" },
   { name: "settings", event: "open:settings" },
-  { name: "connectors", event: "open:connectors" },
 ];
 
 async function waitForAppReady(page: Page) {

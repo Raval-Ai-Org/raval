@@ -249,6 +249,8 @@ export function buildPostPlanPrompt(
         args.ctx.audience && `Audience: ${args.ctx.audience}`,
         args.skills?.context && args.intent.goal ? `What the post is for: ${args.intent.goal}` : "",
         ...skillLinesBody(args.skillLines),
+        args.schoolLine ?? "",
+        args.languageLine ?? "",
         `Today: ${args.ctx.today}`,
       ]
         .filter(Boolean)

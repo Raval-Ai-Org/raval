@@ -64,7 +64,13 @@ export function ConsentPage() {
         host: hostOf(data.redirect_uri),
         account: data.user.email,
       });
-    })();
+    })().catch(() => {
+      if (!cancelled)
+        setView({
+          kind: "error",
+          message: "We couldn't load this. Refresh the page to try again.",
+        });
+    });
     return () => {
       cancelled = true;
     };
@@ -76,9 +82,9 @@ export function ConsentPage() {
     const call = allow
       ? supabase.auth.oauth.approveAuthorization
       : supabase.auth.oauth.denyAuthorization;
-    const { data, error } = await call.call(supabase.auth.oauth, authorizationId, {
-      skipBrowserRedirect: true,
-    });
+    const { data, error } = await call
+      .call(supabase.auth.oauth, authorizationId, { skipBrowserRedirect: true })
+      .catch((e: unknown) => ({ data: null, error: e }));
     if (error || !data?.redirect_url) {
       setBusy(null);
       setView({ kind: "error", message: "That didn't work. Start again from your assistant." });

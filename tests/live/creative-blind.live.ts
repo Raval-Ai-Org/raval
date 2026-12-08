@@ -13,6 +13,12 @@
 // per case and reused, so the two pictures differ only by the model.
 // Paid: quote the run in USD and get the owner's yes before running it.
 //
+// CREATIVE_BLIND_SET: default | regional | formats | all. `formats` judges
+// carousels (the cover), Stories (the first frame) and ads, with all their
+// words beside the picture. Prompts are built by evals/creative/blind-build.ts;
+// check them for free first:
+//   npx vitest run --config vitest.bench.config.ts tests/bench/blind-build.bench.ts
+//
 // Output in .live-out/blind/<run>/: pictures named by hash, key.json (which
 // arm is left, kept apart from the pictures), judge.json, and gallery.html
 // is opened from scripts/creative-benchmark/ for the owner's blind vote.
@@ -71,6 +77,21 @@ Score each picture 1-10 on: relevance (clearly this business and this brief), wo
 Then say which is better overall: "A", "B" or "tie". A clever picture that is unclear or off-brief loses.
 Return JSON only: {"a": {"relevance": n, "words": n, "clarity": n, "type": n, "typeCategory": string, "craft": n, "brand": n, "accuracy": n}, "b": {same}, "better": "A" | "B" | "tie", "why": string}`;
 
+/**
+ * A carousel, Story or ad is more than the picture shown: the judge also reads
+ * all of its words, and scores "words", "clarity" and "relevance" on the whole.
+ */
+export function wordsBeside(c: { kind: string }, a: string, b: string): string {
+  if (!a && !b) return "";
+  const what =
+    c.kind === "carousel"
+      ? "carousel (the picture is its cover)"
+      : c.kind === "story"
+        ? "Story (the picture is its first frame)"
+        : "paid ad set (the picture is the ad)";
+  return `\nEach is a ${what}. Judge the whole piece: score words, clarity and relevance on all of its words below, including whether it holds a reader to the end.\n\nAll words of A:\n${a}\n\nAll words of B:\n${b}`;
+}
+
 const describeLive = RUN ? describe : describe.skip;
 
 describeLive("creative blind benchmark (paid)", () => {
@@ -81,32 +102,31 @@ describeLive("creative blind benchmark (paid)", () => {
       const { runStructuredPrompt } = await import("@/lib/ai");
       const { llmJson } = await import("@/lib/ai-gateway.server");
       const { generateImage } = await import("@/lib/openrouter-image.server");
-      const prompts = await import("@/lib/studio/prompts");
-      const { buildPostPlanPrompt } = await import("@/lib/studio/post-plan");
-      const { readBrief } = await import("@/lib/studio/brief-read");
-      const { postImagePrompt } = await import("@/server/studio/visual-prompts.server");
-      const { skillLinesFor } = await import("@/server/studio/skill-lines.server");
-      const { resolveLook } = await import("@/lib/brand-look/resolve");
-      const { upcomingMoments, momentPlaybookLine } = await import("@/lib/studio/moments");
+      const build = await import("../../evals/creative/blind-build");
       const base = await import("../../evals/creative/blind-cases");
       const regional = await import("../../evals/creative/regional-cases");
-      // Round 10: CREATIVE_BLIND_SET=regional judges brands from every Tier 1
-      // market in their own language; "all" runs both sets.
+      // CREATIVE_BLIND_SET=regional judges brands from every Tier 1 market in
+      // their own language, "formats" carousels, Stories and ads; "all" runs every set.
+      const formats = await import("../../evals/creative/format-cases");
       const SET = process.env.CREATIVE_BLIND_SET || "default";
-      const BLIND_CASES = [
-        ...(SET === "regional" ? [] : base.BLIND_CASES),
-        ...(SET === "default" ? [] : regional.REGIONAL_CASES),
-      ];
-      const CONTROL_IDS = [
-        ...(SET === "regional" ? [] : base.CONTROL_IDS),
-        ...(SET === "default" ? [] : regional.REGIONAL_CONTROL_IDS),
-      ];
+      const sets = [
+        { name: "default", cases: base.BLIND_CASES, controls: base.CONTROL_IDS },
+        {
+          name: "regional",
+          cases: regional.REGIONAL_CASES,
+          controls: regional.REGIONAL_CONTROL_IDS,
+        },
+        { name: "formats", cases: formats.FORMAT_CASES, controls: formats.FORMAT_CONTROL_IDS },
+      ].filter((s) => SET === "all" || s.name === SET);
+      expect(sets.length).toBeGreaterThan(0);
+      const BLIND_CASES = sets.flatMap((s) => s.cases);
+      const CONTROL_IDS = sets.flatMap((s) => s.controls);
       const blindBrand = (id: string) =>
         regional.REGIONAL_BRANDS.find((b) => b.id === id) ?? base.blindBrand(id);
       const BLIND_VERSION =
         SET === "default"
           ? base.BLIND_VERSION
-          : `${base.BLIND_VERSION}+regional${regional.REGIONAL_VERSION}:${SET}`;
+          : `${base.BLIND_VERSION}+regional${regional.REGIONAL_VERSION}+formats${formats.FORMAT_VERSION}:${SET}`;
       mkdirSync(path.join(OUT, "img"), { recursive: true });
 
       const cases = LIMIT ? BLIND_CASES.slice(0, LIMIT) : BLIND_CASES;
@@ -117,86 +137,47 @@ describeLive("creative blind benchmark (paid)", () => {
       > = {};
       const log: string[] = [];
       // One plan per case + skills + brand, shared by arms that differ only by model.
-      const plans = new Map<
-        string,
-        Promise<{ built: { system: string; user: string }; plan: Record<string, unknown> }>
-      >();
+      type Plan = {
+        writer: ReturnType<typeof build.blindWriter>;
+        plan: Record<string, unknown>;
+      };
+      const plans = new Map<string, Promise<Plan>>();
 
       async function make(caseId: string, arm: string, workspaceId: string) {
         const c = cases.find((x) => x.id === caseId)!;
         const brand = blindBrand(c.brand);
-        const ctx = {
-          ...prompts.emptyContext(brand.name),
-          brandText: brand.dna,
-          visualBrandText: brand.dna,
-          industry: brand.industry,
-          audience: brand.audience,
-          website: brand.website,
-          today: "2026-11-24",
-        };
         const skills = armSkills(arm);
-        // Round 10: a regional brand reaches the director as in Studio: its
-        // content language and main market are its look (ctx.style), and the
-        // moments ahead are its country's with `culture` on, else the global list.
-        if (brand.country) {
-          const look = resolveLook({
-            brandName: brand.name,
-            industry: brand.industry,
-            look: { writing: { language: brand.language }, market: { country: brand.country } },
-          } as never);
-          Object.assign(ctx, { style: look.customized ? look : null });
-        }
-        const moments = upcomingMoments(new Date(`${ctx.today}T00:00:00Z`), {
-          limit: 4,
-          ...(skills.culture && brand.country ? { country: brand.country } : {}),
-        });
-        Object.assign(ctx, {
-          moments,
-          ...(skills.culture ? { momentNotes: moments.slice(0, 3).map(momentPlaybookLine) } : {}),
-        });
         const planKey = `${caseId}:${armSkillsPart(arm)}:${workspaceId}`;
         if (!plans.has(planKey)) plans.set(planKey, writePlan());
-        const { built, plan } = await plans.get(planKey)!;
-        async function writePlan() {
-          const pick = skillLinesFor({
-            workspaceId,
-            ctx: ctx as never,
-            skills,
-            country: brand.country ?? null,
-          });
-          const read = readBrief(c.brief);
-          const built = buildPostPlanPrompt({
-            ctx: ctx as never,
-            intent: { brief: c.brief, goal: c.goal } as never,
-            controls: { platforms: c.platforms } as never,
-            angle: prompts.BRIEF_ANGLE,
-            briefRead: read,
-            skills,
-            skillLines: pick.lines,
-          });
-          const plan = (await runStructuredPrompt({
-            route: built.route,
-            system: built.system,
-            user: built.user,
-            schema: built.schema,
-            maxTokens: built.maxTokens,
-          } as never)) as Record<string, unknown>;
-          return { built, plan };
+        const { writer, plan } = await plans.get(planKey)!;
+        async function writePlan(): Promise<Plan> {
+          const writer = build.blindWriter({ c, brand, skills, workspaceId });
+          const { built } = writer;
+          const write = async (user: string) =>
+            (await runStructuredPrompt({
+              route: built.route,
+              system: built.system,
+              user,
+              schema: built.schema,
+              maxTokens: built.maxTokens,
+            } as never)) as Record<string, unknown>;
+          let plan = await write(built.user);
+          // Studio's one extra take for the packs' free checks, when they fire.
+          const reason = build.blindRetryReason(c, writer, skills, plan);
+          if (reason)
+            plan = await write(
+              `${built.user}\n\n## Required correction\nThe previous candidate was rejected: ${reason} Keep the subject, purpose and facts of the person's brief exactly.`,
+            );
+          return { writer, plan };
         }
-        const headline = String(plan.onImageText ?? "");
-        const prompt = postImagePrompt({
-          brandName: brand.name,
-          concept: String(plan.concept ?? ""),
-          headline,
-          lines: ((plan.onImageLines as string[]) ?? []).slice(0, 2),
-          ratio: "4:5",
-          logoCorner: null,
-        });
+        const picture = build.blindPicture(c, brand, writer, plan);
+        const { prompt, headline } = picture;
+        const built = writer.built;
         if (spent > MAX_USD) throw new Error(`spend cap reached ($${spent.toFixed(2)})`);
         const img = await generateImage({
           prompt,
-          size: "1024x1280",
-          quality: "medium",
+          size: picture.size,
+          quality: picture.quality,
           budgeted: true,
           maxAttempts: 1,
           meterRoute: "studio.image.render",
@@ -209,7 +190,7 @@ describeLive("creative blind benchmark (paid)", () => {
         writeFileSync(path.join(OUT, "img", file), Buffer.from(img.b64, "base64"));
         writeFileSync(
           path.join(OUT, "img", `${file}.txt`),
-          `${built.system}\n----\n${built.user}\n====\n${prompt}`,
+          `${built.system}\n----\n${built.user}\n====\n${prompt}\n====\n${picture.text}`,
         );
         log.push(`${caseId}\t${arm}\t${img.model}\t$${(img.costUsd ?? 0).toFixed(4)}\t${headline}`);
         return {
@@ -218,9 +199,12 @@ describeLive("creative blind benchmark (paid)", () => {
           model: String(img.model ?? ""),
           b64: img.b64 as string,
           technique: plan.technique,
+          text: picture.text,
         };
       }
 
+      const armSides = (a: string, b: string) =>
+        [a, b].map((arm) => ({ skills: armSkills(arm), model: armModel(arm) }));
       const judged: unknown[] = [];
       for (const c of cases) {
         const control = CONTROL_IDS.includes(c.id);
@@ -228,6 +212,12 @@ describeLive("creative blind benchmark (paid)", () => {
         const ws = `blind-${c.brand}`;
         const armA = ARMS[0];
         const armB = control ? ARMS[0] : ARMS[1];
+        // A pack that does not apply to a case sends the same thing in both arms:
+        // nothing to judge, so nothing is spent on it.
+        if (!control && !build.armsDiffer(c, blindBrand(c.brand), ws, armSides(armA, armB))) {
+          log.push(`${c.id}	skipped: same prompt in both arms`);
+          continue;
+        }
         const a = await make(c.id, armA, ws);
         const b = await make(c.id, armB, control ? `${ws}-ctl` : ws);
         made[c.id] = { [armA]: a, [`${armB}${control ? "#2" : ""}`]: b };
@@ -245,7 +235,7 @@ describeLive("creative blind benchmark (paid)", () => {
             route: "bench.creative.judge",
             fallback: {},
             system: JUDGE_SYSTEM,
-            user: `Brand: ${brand.name}, ${brand.industry}.\nBrief: ${c.brief}\nPicture A is the first image, picture B the second.`,
+            user: `Brand: ${brand.name}, ${brand.industry}.\nBrief: ${c.brief}\nPicture A is the first image, picture B the second.${wordsBeside(c, x.text, y.text)}`,
             images: [
               { mediaType: "image/png", data: x.b64 },
               { mediaType: "image/png", data: y.b64 },

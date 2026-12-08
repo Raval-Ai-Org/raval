@@ -23,7 +23,7 @@ const SIZE_MAP: Record<Size, string> = {
 };
 
 const iconBtn =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-well-bg)] text-muted-foreground transition-[background-color,color,transform] duration-300 hover:bg-[var(--ds-well-bg-hover)] active:scale-90 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-40 lg:h-8 lg:w-8";
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ds-well-bg)] text-muted-foreground transition-[background-color,color,transform,rotate,scale] duration-200 hover:bg-[var(--ds-well-bg-hover)] active:scale-90 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-40 lg:h-8 lg:w-8";
 
 function MaximizeIcon({ className }: { className?: string }) {
   return (
@@ -371,7 +371,7 @@ export function AppModalShell({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.22, ease: "easeOut" }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
                   className="fixed inset-0 z-50 bg-[rgb(22_25_27/0.28)] backdrop-blur-[10px] dark:bg-black/55"
                 />
               </DialogPrimitive.Overlay>
@@ -389,12 +389,12 @@ export function AppModalShell({
                   initial={
                     phoneSheet
                       ? { opacity: 1, scale: 1, y: "100%" }
-                      : { opacity: 0, scale: 0.94, y: 18 }
+                      : { opacity: 0, scale: 0.97, y: 10 }
                   }
                   animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
                   exit={
                     phoneSheet
-                      ? { y: "100%", transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }
+                      ? { y: "100%", transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }
                       : {
                           opacity: 0,
                           scale: 0.985,
@@ -402,11 +402,11 @@ export function AppModalShell({
                           transition: { duration: 0.14, ease: [0.4, 0, 1, 1] },
                         }
                   }
-                  // Mellox 2.0: a soft spring, Holo style.
-                  transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.8 }}
+                  // Calm ease-out; only transform and opacity move.
+                  transition={{ duration: phoneSheet ? 0.28 : 0.24, ease: [0.22, 1, 0.36, 1] }}
                   style={{ transformOrigin: "center" }}
                   className={cn(
-                    "ds-glow @container/modal fixed inset-0 z-50 flex min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--ds-frame-bg)] outline-none transition-[width,height,max-width,max-height,border-radius] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform",
+                    "ds-glow @container/modal fixed inset-0 z-50 flex min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--ds-frame-bg)] outline-none will-change-transform",
                     maximized
                       ? "m-0 h-dvh w-screen max-w-none rounded-none"
                       : cn(

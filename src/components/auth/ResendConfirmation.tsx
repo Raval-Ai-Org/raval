@@ -2,15 +2,22 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { friendlyAuthError, passwordResetUrl } from "@/lib/auth";
+import { passwordResetUrl } from "@/lib/auth";
+import { authErrorText } from "./auth-error";
 import { AuthCaptcha, useAuthCaptcha } from "./AuthCaptcha";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function ResendConfirmation({ recovery = false }: { recovery?: boolean }) {
+export function ResendConfirmation({
+  recovery = false,
+  defaultEmail = "",
+}: {
+  recovery?: boolean;
+  defaultEmail?: string;
+}) {
   const captcha = useAuthCaptcha();
   const busy = useRef(false);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(defaultEmail);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [retryAt, setRetryAt] = useState(0);
@@ -48,7 +55,7 @@ export function ResendConfirmation({ recovery = false }: { recovery?: boolean })
           : "If this address needs confirmation, a new email has been sent. Check spam too, and use the newest email. Already confirmed? Return to login.",
       );
     } catch (error) {
-      setMessage(friendlyAuthError(error));
+      setMessage(authErrorText(error));
     } finally {
       busy.current = false;
       setLoading(false);

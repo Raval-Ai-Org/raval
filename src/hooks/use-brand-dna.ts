@@ -3,6 +3,7 @@
 import type { BrandLookSpec } from "@/lib/brand-look/spec";
 import type { OnboardingProfile } from "@/lib/onboarding/answers";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { emitAppEvent } from "@/lib/app-events";
 import { buildDesignMd, saveDesignMd } from "@/lib/design-md";
 
@@ -236,6 +237,10 @@ type Entry = {
   status: "idle" | "loading" | "ready" | "error";
   listeners: Set<() => void>;
   saveTimer?: ReturnType<typeof setTimeout>;
+  /** Edits made before the stored copy was read; laid on top of it. */
+  pending: Partial<BrandDna>;
+  /** The whole brand was set on purpose (onboarding): nothing to merge. */
+  replaced: boolean;
 };
 
 const entries = new Map<string, Entry>();
@@ -273,7 +278,13 @@ function writeCache(workspaceId: string, dna: BrandDna) {
 function entryFor(workspaceId: string): Entry {
   let entry = entries.get(workspaceId);
   if (!entry) {
-    entry = { dna: readCache(workspaceId) ?? emptyDna, status: "idle", listeners: new Set() };
+    entry = {
+      dna: readCache(workspaceId) ?? emptyDna,
+      status: "idle",
+      listeners: new Set(),
+      pending: {},
+      replaced: false,
+    };
     entries.set(workspaceId, entry);
   }
   return entry;
@@ -287,6 +298,21 @@ function hasContent(dna: Partial<BrandDna> | null | undefined): boolean {
   return Boolean(dna && (dna.updatedAt || countBrandDnaFilled(dna as BrandDna).filled > 0));
 }
 
+/**
+ * Take in the stored copy. The server replaces the whole record on save, so a
+ * browser that has not read it yet would wipe what it never saw.
+ */
+function adopt(workspaceId: string, entry: Entry, stored: Partial<BrandDna>) {
+  if (entry.replaced) return;
+  entry.dna = { ...emptyDna, ...stored, ...entry.pending };
+  writeCache(workspaceId, entry.dna);
+}
+
+function markReady(entry: Entry) {
+  entry.status = "ready";
+  entry.pending = {};
+}
+
 async function loadFromServer(workspaceId: string) {
   const entry = entryFor(workspaceId);
   if (entry.status === "loading" || entry.status === "ready") return;
@@ -295,20 +321,32 @@ async function loadFromServer(workspaceId: string) {
     const { getBrandDna, saveBrandDna } = await import("@/lib/brand-dna.functions");
     const stored = await getBrandDna({ data: { workspaceId } });
     if (stored && hasContent(stored.dna as Partial<BrandDna>)) {
-      // A local edit made while loading wins; otherwise the database does.
-      if (!entry.saveTimer) {
-        entry.dna = { ...emptyDna, ...(stored.dna as Partial<BrandDna>) };
-        writeCache(workspaceId, entry.dna);
-      }
+      // The database wins, with anything typed meanwhile on top.
+      adopt(workspaceId, entry, stored.dna as Partial<BrandDna>);
     } else if (hasContent(entry.dna)) {
       // One-time migration of Brand DNA that only ever lived in this browser.
       await saveBrandDna({ data: { workspaceId, dna: entry.dna as never } });
     }
-    entry.status = "ready";
+    markReady(entry);
   } catch {
     entry.status = "error";
   }
   notify(entry);
+}
+
+/** Write the entry, reading the stored copy first if it was never read. */
+async function pushToServer(workspaceId: string) {
+  const entry = entryFor(workspaceId);
+  const { getBrandDna, saveBrandDna } = await import("@/lib/brand-dna.functions");
+  if (entry.status !== "ready" && !entry.replaced) {
+    const stored = await getBrandDna({ data: { workspaceId } });
+    if (stored && hasContent(stored.dna as Partial<BrandDna>)) {
+      adopt(workspaceId, entry, stored.dna as Partial<BrandDna>);
+    }
+    markReady(entry);
+    notify(entry);
+  }
+  await saveBrandDna({ data: { workspaceId, dna: entry.dna as never } });
 }
 
 function scheduleServerSave(workspaceId: string) {
@@ -317,10 +355,12 @@ function scheduleServerSave(workspaceId: string) {
   entry.saveTimer = setTimeout(async () => {
     entry.saveTimer = undefined;
     try {
-      const { saveBrandDna } = await import("@/lib/brand-dna.functions");
-      await saveBrandDna({ data: { workspaceId, dna: entry.dna as never } });
+      await pushToServer(workspaceId);
     } catch (e) {
       console.warn("[brand-dna] save failed", e);
+      toast.error("Your change wasn't saved. Check your connection and edit it again.", {
+        id: "brand-dna-save",
+      });
     }
   }, SERVER_SAVE_MS);
 }
@@ -329,6 +369,8 @@ function scheduleServerSave(workspaceId: string) {
 export function saveBrandDnaFor(workspaceId: string, next: Partial<BrandDna>, replace = false) {
   const entry = entryFor(workspaceId);
   entry.dna = { ...(replace ? emptyDna : entry.dna), ...next, updatedAt: Date.now() };
+  if (replace) entry.replaced = true;
+  else if (entry.status !== "ready") Object.assign(entry.pending, next);
   writeCache(workspaceId, entry.dna);
   notify(entry);
   scheduleServerSave(workspaceId);
@@ -341,8 +383,7 @@ export async function flushBrandDnaFor(workspaceId: string): Promise<void> {
   const entry = entryFor(workspaceId);
   clearTimeout(entry.saveTimer);
   entry.saveTimer = undefined;
-  const { saveBrandDna } = await import("@/lib/brand-dna.functions");
-  await saveBrandDna({ data: { workspaceId, dna: entry.dna as never } });
+  await pushToServer(workspaceId);
 }
 
 /** Current Brand DNA for a workspace (cached copy; never another workspace's). */

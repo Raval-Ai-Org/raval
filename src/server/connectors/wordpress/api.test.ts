@@ -6,6 +6,13 @@ import {
   readEncryptionKey,
 } from "@/server/crypto/secret-box.server";
 import { buildWordPressOAuthUrl } from "./service.server";
+import { safeReturnPath } from "@/server/connectors/return-url";
+
+const siteFetch = vi.hoisted(() => vi.fn());
+vi.mock("@/server/safe-fetch", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/safe-fetch")>()),
+  safeFetch: siteFetch,
+}));
 
 describe("WordPress API boundary", () => {
   const originalKey = process.env.WORDPRESS_TOKEN_ENCRYPTION_KEY;
@@ -30,14 +37,13 @@ describe("WordPress API boundary", () => {
   });
 
   it("maps provider errors without exposing credentials", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ code: "rest_cannot_create", message: "secret detail" }), {
-          status: 403,
-        }),
+    siteFetch.mockResolvedValue({
+      status: 403,
+      headers: new Headers(),
+      bytes: new TextEncoder().encode(
+        JSON.stringify({ code: "rest_cannot_create", message: "secret detail" }),
       ),
-    );
+    });
     await expect(
       createPost("https://example.com", "alice", "app-password", { title: "x" }),
     ).rejects.toMatchObject({
@@ -50,6 +56,12 @@ describe("WordPress API boundary", () => {
       expect(error).toBeInstanceOf(WordPressApiError);
       expect(String(error)).not.toContain("app-password");
     }
+  });
+
+  it("refuses a return path that would leave the site", () => {
+    expect(safeReturnPath("/w/abc/app?s=1")).toBe("/w/abc/app?s=1");
+    expect(safeReturnPath("/..//evil.com")).toBeNull();
+    expect(safeReturnPath("/%2e%2e//evil.com")).toBeNull();
   });
 
   it("round-trips a secret with the configured WordPress encryption key", () => {

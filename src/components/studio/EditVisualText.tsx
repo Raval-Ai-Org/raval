@@ -61,10 +61,12 @@ export function EditVisualText({
           </p>
         )}
         <button
+          type="button"
           className={cn(dsGhostBtn, "h-8 px-3 text-[12px]")}
           disabled={busy || !text.trim()}
           onClick={async () => {
             setBusy(true);
+            setError("");
             try {
               await editVisualArtwork({ data: { workspaceId, jobId, headline: text } });
               setOpen(false);
@@ -76,7 +78,7 @@ export function EditVisualText({
             }
           }}
         >
-          {busy ? "Saving" : "Save image"}
+          {busy ? "Saving…" : "Save image"}
         </button>
       </PopoverContent>
     </Popover>

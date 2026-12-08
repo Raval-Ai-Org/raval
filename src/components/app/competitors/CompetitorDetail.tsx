@@ -82,6 +82,7 @@ export function CompetitorDetail({
   const researching =
     competitor.profileStatus === "running" || competitor.profileStatus === "pending";
   const [showEvidence, setShowEvidence] = React.useState(false);
+  const [confirmingRemove, setConfirmingRemove] = React.useState(false);
 
   return (
     <section aria-label={`${competitor.name} details`} className="space-y-5">
@@ -113,7 +114,7 @@ export function CompetitorDetail({
             <ExternalLink className="h-3 w-3" />
           </a>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => onRefresh(true)}
@@ -123,15 +124,34 @@ export function CompetitorDetail({
             <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
             Research again
           </button>
-          <button
-            type="button"
-            onClick={onRemove}
-            className={cn(ghostBtn, "h-9 w-9 px-0")}
-            aria-label={`Remove ${competitor.name}`}
-            title="Remove"
-          >
-            <Trash className="h-4 w-4" />
-          </button>
+          {confirmingRemove ? (
+            <span className="animate-in fade-in flex items-center gap-1.5 duration-200">
+              <button
+                type="button"
+                onClick={onRemove}
+                className={cn(ghostBtn, "h-10 px-4 text-[13px] text-destructive")}
+              >
+                Remove
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingRemove(false)}
+                className={cn(ghostBtn, "h-10 px-4 text-[13px]")}
+              >
+                Keep
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmingRemove(true)}
+              className={cn(ghostBtn, "h-10 w-10 px-0")}
+              aria-label={`Remove ${competitor.name}`}
+              title="Remove"
+            >
+              <Trash className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
 

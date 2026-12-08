@@ -25,7 +25,7 @@ export const POST = defineRoute({
   name: "brand-visuals/upload",
   auth: "workspace",
   minRole: "editor",
-  rateLimit: "generate",
+  rateLimit: "upload",
   query: z.object({ workspaceId: z.string().uuid() }),
   workspaceId: ({ query }) => query.workspaceId,
   handler: async ({ request, workspaceId, userId, role }) => {

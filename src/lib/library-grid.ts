@@ -53,3 +53,14 @@ export function isNewSince(
   const since = lastSeen ? Date.parse(lastSeen) : now - 24 * 3600_000;
   return t > (Number.isFinite(since) ? since : now - 24 * 3600_000);
 }
+
+/**
+ * `onLoad` for a picture: a short fade once it arrives. The picture is visible
+ * by default, so nothing stays hidden if this never runs.
+ */
+export function fadeIn(e: { currentTarget: Element }): void {
+  e.currentTarget.animate?.([{ opacity: 0 }, { opacity: 1 }], {
+    duration: 240,
+    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+  });
+}

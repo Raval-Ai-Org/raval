@@ -43,7 +43,8 @@ export function AutopilotPanel({
       </div>
     );
   }
-  if (query.error || !view) {
+  // A failed background refresh keeps the screen (and anything being typed).
+  if (!view) {
     const missing = query.error instanceof ServerFnError && query.error.status === 404;
     return missing ? (
       <EmptyState
@@ -84,6 +85,7 @@ export function AutopilotPanel({
         data: suggestion.data,
         loading: suggestion.isLoading,
         failed: Boolean(suggestion.error),
+        retry: () => void suggestion.refetch(),
       }}
     />
   );

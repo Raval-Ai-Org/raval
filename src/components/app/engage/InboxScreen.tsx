@@ -282,7 +282,7 @@ export function InboxScreen(props: InboxScreenProps) {
                       aria-selected={filter === id}
                       onClick={() => setFilter(id)}
                       className={cn(
-                        "h-8 rounded-full px-3 text-[12.5px] font-medium transition-colors",
+                        "h-10 rounded-full px-3 text-[12.5px] font-medium transition-colors sm:h-8",
                         dsFocus,
                         filter === id
                           ? "bg-[var(--ds-card-bg)] text-foreground shadow-[var(--ds-card-shadow)]"
@@ -312,7 +312,7 @@ export function InboxScreen(props: InboxScreenProps) {
                       aria-checked={kind === id}
                       onClick={() => setKind(id)}
                       className={cn(
-                        "inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold transition-colors",
+                        "inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold transition-colors sm:h-7",
                         dsFocus,
                         kind === id
                           ? "bg-[var(--ds-card-bg)] text-foreground shadow-[var(--ds-card-shadow)]"
@@ -1083,7 +1083,7 @@ function AnswerRow(props: {
       {props.canEdit && (
         <button
           type="button"
-          className={cn(dsIconBtn, "size-7 opacity-60 group-hover:opacity-100")}
+          className={cn(dsIconBtn, "size-10 opacity-60 group-hover:opacity-100 sm:size-7")}
           aria-label="Remove"
           title="Remove"
           disabled={remove.isPending}

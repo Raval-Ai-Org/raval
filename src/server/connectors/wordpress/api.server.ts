@@ -1,6 +1,6 @@
 import "server-only";
-import { fetchWithRetry, fetchWithTimeout, UpstreamError } from "@/server/upstream";
-import { assertPublicUrl } from "@/server/safe-fetch";
+import { fetchWithRetry, UpstreamError } from "@/server/upstream";
+import { assertPublicUrl, safeFetch } from "@/server/safe-fetch";
 import { WORDPRESS_API_ENDPOINT, WORDPRESS_TOKEN_ENDPOINT } from "./config.server";
 
 export type WordPressSite = {
@@ -163,6 +163,50 @@ export const listWordPressComPages = (token: string, siteId: number) =>
 export const listWordPressComMedia = (token: string, siteId: number) =>
   wordpressComRequest<unknown[]>(`/rest/v1.1/sites/${siteId}/media/?number=100`, token);
 
+/**
+ * A request to a self-hosted site. The address was typed by a person, so it
+ * goes through the SSRF guard (DNS and every redirect hop), never plain fetch.
+ * Only reads are retried.
+ */
+export async function wordpressSiteFetch(
+  url: string,
+  init: {
+    method?: string;
+    headers: Record<string, string>;
+    body?: string | Uint8Array;
+  },
+  opts: { timeoutMs: number; retries?: number },
+): Promise<Response> {
+  const method = (init.method ?? "GET") as "GET" | "POST" | "DELETE";
+  const retries = method === "GET" ? (opts.retries ?? 0) : 0;
+  for (let attempt = 0; ; attempt++) {
+    const last = attempt >= retries;
+    try {
+      const res = await safeFetch(url, {
+        method,
+        headers: init.headers,
+        body: init.body,
+        timeoutMs: opts.timeoutMs,
+        maxBytes: 20 * 1024 * 1024,
+        onOverflow: "error",
+      });
+      if (last || ![429, 502, 503, 504].includes(res.status)) {
+        const empty = res.status === 204 || res.status === 205 || res.status === 304;
+        return new Response(empty ? null : (res.bytes as BodyInit), {
+          status: res.status,
+          headers: res.headers,
+        });
+      }
+    } catch (error) {
+      if (last) {
+        const timedOut = error instanceof Error && error.name === "TimeoutError";
+        throw new WordPressApiError(502, `WordPress ${timedOut ? "timeout" : "network"}.`);
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
+  }
+}
+
 export function normalizeWordPressUrl(raw: string): string {
   const url = assertPublicUrl(raw.trim());
   if (url.protocol !== "https:")
@@ -193,27 +237,13 @@ async function request<T>(
   const headers = {
     accept: "application/json",
     authorization: authorization(username, applicationPassword),
-    ...init.headers,
+    ...(init.headers as Record<string, string> | undefined),
   };
-  const response =
-    init.method && init.method !== "GET"
-      ? await fetchWithTimeout(
-          endpoint(siteUrl, path),
-          { ...init, headers, cache: "no-store" },
-          {
-            timeoutMs: 15_000,
-            onTransportError: (failure) => new WordPressApiError(502, `WordPress ${failure.kind}.`),
-          },
-        )
-      : await fetchWithRetry(
-          endpoint(siteUrl, path),
-          { ...init, headers, cache: "no-store" },
-          {
-            timeoutMs: 15_000,
-            retries: 2,
-            onTransportError: (failure) => new WordPressApiError(502, `WordPress ${failure.kind}.`),
-          },
-        );
+  const response = await wordpressSiteFetch(
+    endpoint(siteUrl, path),
+    { method: init.method, headers, body: init.body as string | Uint8Array | undefined },
+    { timeoutMs: 15_000, retries: 2 },
+  );
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     const code = typeof body?.code === "string" ? body.code : undefined;

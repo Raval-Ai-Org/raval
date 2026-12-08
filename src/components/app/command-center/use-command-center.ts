@@ -115,6 +115,7 @@ export function useCommandCenter() {
   }, []);
 
   const loadSeq = useRef(0);
+  const loadedOnce = useRef(false);
   const reload = useCallback(async () => {
     const list = idsKey ? idsKey.split(",") : [];
     const seq = ++loadSeq.current;
@@ -146,14 +147,18 @@ export function useCommandCenter() {
         .limit(100),
     ]);
     if (seq !== loadSeq.current) return;
-    if (ci.error) setContentError(ci.error.message);
-    else {
+    const failure = ci.error ?? apr.error;
+    if (failure) {
+      // A failed refresh keeps what is on screen; only a first load shows the error.
+      if (!loadedOnce.current) setContentError(failure.message);
+    } else {
+      loadedOnce.current = true;
       setContentError(null);
       setRows((ci.data ?? []) as CcContentRow[]);
+      setApprovals((apr.data ?? []) as CcApprovalRow[]);
+      setHidden(new Set());
     }
-    setApprovals((apr.data ?? []) as CcApprovalRow[]);
     setContentLoaded(true);
-    setHidden(new Set());
   }, [idsKey]);
 
   useEffect(() => {
@@ -474,7 +479,8 @@ export function useCommandCenter() {
   return {
     userName,
     loading: !sessionReady || workspacesQuery.isLoading || !contentLoaded,
-    workspacesError: workspacesQuery.error ? errMsg(workspacesQuery.error) : null,
+    workspacesError:
+      workspacesQuery.error && !workspacesQuery.data ? errMsg(workspacesQuery.error) : null,
     contentError,
     retryLoad: () => {
       void workspacesQuery.refetch();

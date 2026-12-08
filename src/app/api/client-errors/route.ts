@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createHash } from "node:crypto";
 import { consumeRateLimit } from "@/server/rate-limit";
 import { reportError } from "@/server/observability/errors";
+import { readWebhookBody } from "@/server/request-body";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,9 @@ export async function POST(request: Request) {
   const limit = await consumeRateLimit("share-password", `client-error:${subject}`);
   if (!limit.ok) return new Response(null, { status: 204 });
 
-  const raw = await request.text();
+  // Capped while streaming: never buffer an unsigned caller's large body.
+  const raw = await readWebhookBody(request, 32_000);
+  if (raw instanceof Response) return raw;
   if (raw.length > 8000) return new Response(null, { status: 413 });
   let parsed;
   try {

@@ -1,8 +1,10 @@
 import "server-only";
-import { createServerFn } from "@/server/server-fn";
+import { createServerFn, type ServerFnContext } from "@/server/server-fn";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { rateLimitFor } from "@/server/rate-limit";
+import { HttpError } from "@/server/http-error";
+import { requireWorkspaceRole } from "@/server/workspace-access.server";
 
 type JsonValue =
   string | number | boolean | null | { [k: string]: JsonValue | undefined } | JsonValue[];
@@ -45,6 +47,17 @@ export type ScheduledJob = {
   updated_at: string;
 };
 
+/** A bare job id: find its workspace as the caller, then require editor there. */
+async function requireJobEditor(context: ServerFnContext, id: string) {
+  const { data: row } = await context.supabase
+    .from("scheduled_jobs")
+    .select("workspace_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (!row) throw new HttpError(404, "That schedule no longer exists.");
+  await requireWorkspaceRole(context, row.workspace_id, "editor");
+}
+
 /* List */
 export const listScheduledJobs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -78,6 +91,7 @@ export const createScheduledJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => CreateSchema.parse(data))
   .handler(async ({ data, context }) => {
+    await requireWorkspaceRole(context, data.workspaceId, "editor");
     const { data: row, error } = await context.supabase
       .from("scheduled_jobs")
       .insert({
@@ -120,6 +134,7 @@ export const updateScheduledJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => UpdateSchema.parse(data))
   .handler(async ({ data, context }) => {
+    await requireJobEditor(context, data.id);
     const patch: Record<string, unknown> = {};
     const p = data.patch;
     if (p.title !== undefined) patch.title = p.title;
@@ -145,6 +160,7 @@ export const deleteScheduledJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({ id: uuid }).parse(data))
   .handler(async ({ data, context }) => {
+    await requireJobEditor(context, data.id);
     const { error } = await context.supabase.from("scheduled_jobs").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -155,6 +171,7 @@ export const runScheduledJobNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, rateLimitFor("generate")])
   .inputValidator((data) => z.object({ id: uuid }).parse(data))
   .handler(async ({ data, context }) => {
+    await requireJobEditor(context, data.id);
     const { data: row, error } = await context.supabase
       .from("scheduled_jobs")
       .update({ next_run_at: new Date().toISOString() } as never)

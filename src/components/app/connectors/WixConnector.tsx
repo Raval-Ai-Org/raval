@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
+import { emitAppEvent } from "@/lib/app-events";
 import { Globe, Mail, RefreshCw } from "@/components/icons";
 import { SiteLogo } from "@/components/brand/SiteLogos";
 import { Button } from "@/components/ui/button";
@@ -187,8 +188,11 @@ export function WixConnector({ workspaceId }: { workspaceId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // After the first read, re-reads happen quietly: the card (and anything open
+  // or typed in it) stays on screen.
+  const loadedOnce = useRef(false);
   const load = useCallback(async () => {
-    setLoading(true);
+    if (!loadedOnce.current) setLoading(true);
     setError(null);
     try {
       const [setup, view] = await Promise.all([
@@ -197,8 +201,10 @@ export function WixConnector({ workspaceId }: { workspaceId: string }) {
       ]);
       setAvailable(setup.available);
       setConnection(view);
+      loadedOnce.current = true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Wix status could not be loaded.");
+      if (loadedOnce.current) toast.error("Couldn't refresh Wix. Try again.");
+      else setError(e instanceof Error ? e.message : "Wix status could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -251,6 +257,7 @@ export function WixConnector({ workspaceId }: { workspaceId: string }) {
       await disconnectWix({ data: { workspaceId, connectionId: connection.connectionId } });
       setConnection(null);
       toast.success("Wix disconnected");
+      emitAppEvent("connections:changed");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Wix could not be disconnected.");
     } finally {

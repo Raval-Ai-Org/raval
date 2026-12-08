@@ -18,7 +18,8 @@ export function MemoryPanel({ workspaceId }: { workspaceId: string }) {
       </div>
     );
   }
-  if (memory.isError || !memory.data) {
+  // A failed background refresh keeps the list on screen.
+  if (!memory.data) {
     return (
       <ErrorState
         size="sm"
@@ -35,7 +36,7 @@ export function MemoryPanel({ workspaceId }: { workspaceId: string }) {
       busy={actions.busy}
       handlers={{
         setEnabled: (enabled) => actions.setEnabled.mutate(enabled),
-        add: (body, hours) => actions.add.mutate({ body, hours }),
+        add: (body, hours) => actions.add.mutateAsync({ body, hours }),
         edit: (id, body) => actions.edit.mutate({ id, body }),
         keep: (id) => actions.edit.mutate({ id, hours: null }),
         remove: (id) => actions.remove.mutate(id),

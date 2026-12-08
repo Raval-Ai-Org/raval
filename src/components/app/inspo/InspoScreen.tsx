@@ -19,6 +19,7 @@ import {
   SurfacePage,
   type SurfaceNavItem,
 } from "@/components/app/surface/SurfaceLayout";
+import { ErrorState } from "@/components/ui/empty-state";
 import { useLookFonts } from "@/components/app/brain/brand/look/preview";
 import { resolveLook } from "@/lib/brand-look/resolve";
 import { shelfCards } from "@/lib/inspo/board";
@@ -86,7 +87,9 @@ export function InspoScreen({
     { id: "voice", label: "Voice", icon: MessageCircle },
     { id: "media", label: "Media", icon: Camera, count: shelfCards(view.cards, "media").length },
   ];
-  const loading = !view.taste && (section === "board" || section === "media");
+  const needsData = !view.taste && (section === "board" || section === "media");
+  const loading = needsData && !view.loadFailed;
+  const failed = needsData && !!view.loadFailed;
   const unavailable =
     view.taste?.available === false && (section === "board" || section === "media");
 
@@ -112,7 +115,13 @@ export function InspoScreen({
           }
         >
           <SurfacePage title={TITLES[section]} key={section} className="ds-enter">
-            {loading ? (
+            {failed ? (
+              <ErrorState
+                title="Couldn't load your inspo"
+                description="Your pictures are safe. This was a problem fetching them."
+                onRetry={handlers.retry}
+              />
+            ) : loading ? (
               <WallSkeleton />
             ) : unavailable ? (
               <p className="text-[13px] text-muted-foreground">Not available for this brand yet.</p>
@@ -147,9 +156,9 @@ export function InspoScreen({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 8 }}
                 transition={{ duration: 0.3, ease: EASE }}
-                className="pointer-events-auto flex max-w-[520px] items-center gap-2 rounded-full bg-destructive px-4 py-2 text-[13px] font-medium text-destructive-foreground shadow-lg"
+                className="pointer-events-auto flex max-w-[520px] items-center gap-2 rounded-3xl bg-destructive px-4 py-2 text-[13px] font-medium text-destructive-foreground shadow-lg"
               >
-                <span className="min-w-0 flex-1">{view.error}</span>
+                <span className="min-w-0 flex-1 break-words">{view.error}</span>
                 <button
                   type="button"
                   aria-label="Dismiss"

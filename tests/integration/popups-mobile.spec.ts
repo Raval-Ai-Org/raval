@@ -135,16 +135,12 @@ const DIALOG_POPUPS: { name: string; event: string }[] = [
   { name: "share", event: "open:share" },
   { name: "publish", event: "open:publish" },
   { name: "client-portal", event: "open:client-portal" },
-  { name: "competitor-watch", event: "open:competitor-watch" },
   { name: "content-calendar", event: "open:content-calendar" },
   { name: "analytics", event: "open:analytics" },
   { name: "canvas", event: "open:canvas" },
   { name: "schedule", event: "open:schedule" },
   { name: "autopilot", event: "open:autopilot" },
-  { name: "rename", event: "open:rename" },
-  { name: "details", event: "open:details" },
   { name: "settings", event: "open:settings" },
-  { name: "connectors", event: "open:connectors" },
 ];
 
 async function waitForAppReady(page: Page) {

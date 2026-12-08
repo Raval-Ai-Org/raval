@@ -75,6 +75,7 @@ export function ChatOffers({
       if (r.ok && r.sessionId) onStudioStarted?.(r, call);
       setStates((s) => ({ ...s, [key]: r.ok && call.kind === "open-studio" ? "done" : "idle" }));
     } catch {
+      toast.error("That didn't work. Try again.");
       setStates((s) => ({ ...s, [key]: "idle" }));
     }
   };

@@ -53,6 +53,27 @@ export function SurfaceLayout<T extends string>({
   useEffect(() => {
     activeItemRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [value]);
+  // A new section fades in without remounting it, so nothing it holds is lost
+  // and nothing can stay hidden if the animation never runs.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const shown = useRef(value);
+  useEffect(() => {
+    if (shown.current === value) return;
+    shown.current = value;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    scrollRef.current?.animate?.(
+      [
+        { opacity: 0, transform: "translateY(6px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  }, [value]);
+  const pick = (id: T) => {
+    // A section a person picks starts at its top.
+    if (id !== value) scrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    onChange(id);
+  };
   if (variant === "tabs") {
     return (
       <div className="flex h-full min-h-0 min-w-0 flex-col">
@@ -71,7 +92,7 @@ export function SurfaceLayout<T extends string>({
                       ref={active ? activeItemRef : undefined}
                       type="button"
                       aria-current={active ? "page" : undefined}
-                      onClick={() => onChange(item.id)}
+                      onClick={() => pick(item.id)}
                       className={cn(
                         "group relative flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold transition-[color,transform] active:scale-[0.97]",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
@@ -115,7 +136,10 @@ export function SurfaceLayout<T extends string>({
             </ul>
           </LayoutGroup>
         </nav>
-        <div className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-thin">
+        <div
+          ref={scrollRef}
+          className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-thin"
+        >
           {railTop && (
             <div className="mx-auto hidden w-full max-w-[1100px] px-7 pt-4 lg:block [&>*]:max-w-[360px]">
               {railTop}
@@ -152,7 +176,7 @@ export function SurfaceLayout<T extends string>({
                     ref={active ? activeItemRef : undefined}
                     type="button"
                     aria-current={active ? "page" : undefined}
-                    onClick={() => onChange(item.id)}
+                    onClick={() => pick(item.id)}
                     className={cn(
                       "group relative flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold transition-[color,transform] active:scale-[0.97] lg:h-9",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
@@ -201,7 +225,10 @@ export function SurfaceLayout<T extends string>({
           <div className="mt-auto hidden min-w-0 shrink-0 px-1 pt-4 lg:block">{railBottom}</div>
         )}
       </nav>
-      <div className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-thin">
+      <div
+        ref={scrollRef}
+        className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-thin"
+      >
         {children}
       </div>
     </div>

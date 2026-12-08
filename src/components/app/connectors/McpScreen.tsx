@@ -274,6 +274,7 @@ export function McpScreen({
   serverUrl,
   tools,
   activity,
+  onRetryActivity,
   onChange,
   onCopy,
 }: {
@@ -285,6 +286,8 @@ export function McpScreen({
   tools: McpTool[];
   /** `null` while loading; leave undefined to hide the list. */
   activity?: McpActivityItem[] | null;
+  /** Set when the recent list couldn't be read. */
+  onRetryActivity?: () => void;
   onChange: (next: { enabled: boolean; allowWrites: boolean }) => void;
   /** Resolves true when the link reached the clipboard. */
   onCopy: () => Promise<boolean>;
@@ -524,7 +527,21 @@ export function McpScreen({
                   <>
                     <GroupLabel>Recent</GroupLabel>
                     <div className="ds-tile overflow-hidden">
-                      {activity === null ? (
+                      {onRetryActivity ? (
+                        <p
+                          role="alert"
+                          className="px-4 py-5 text-center text-[13px] text-muted-foreground sm:px-5"
+                        >
+                          Recent activity didn&apos;t load.{" "}
+                          <button
+                            type="button"
+                            onClick={onRetryActivity}
+                            className="min-h-10 font-medium text-foreground underline underline-offset-2"
+                          >
+                            Try again
+                          </button>
+                        </p>
+                      ) : activity === null ? (
                         <Skeleton className="m-4 h-16 rounded-[16px]" />
                       ) : activity.length ? (
                         <ul className="divide-y divide-[var(--ds-tile-border)]">

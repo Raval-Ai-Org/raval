@@ -57,7 +57,7 @@ export function LibraryUpload({
       else ok.push(f);
     }
     let done = 0;
-    let failed = 0;
+    const failed: File[] = [];
     setProgress({ done: 0, total: ok.length });
     const queue = [...ok];
     const worker = async () => {
@@ -65,7 +65,7 @@ export function LibraryUpload({
         try {
           await uploadStudioMedia(workspaceId, f, f.type.startsWith("video/") ? "clip" : "photo");
         } catch {
-          failed++;
+          failed.push(f);
         }
         done++;
         setProgress({ done, total: ok.length });
@@ -73,15 +73,17 @@ export function LibraryUpload({
     };
     await Promise.all(Array.from({ length: Math.min(PARALLEL, ok.length) }, worker));
     setProgress(null);
-    const added = ok.length - failed;
+    const added = ok.length - failed.length;
     if (added) onDone();
-    const notAdded = failed + refused.length;
+    const notAdded = failed.length + refused.length;
     if (added && !notAdded) toast.success(`${added} ${added === 1 ? "file" : "files"} added`);
     else if (notAdded)
       toast.error(added ? `${added} added, ${notAdded} not added` : "Nothing was added", {
-        description:
-          refused.slice(0, 3).join(" · ") ||
-          (failed ? "Some files didn't upload. Try them again." : undefined),
+        description: [...failed.map((f) => `${f.name}: didn't upload`), ...refused]
+          .slice(0, 3)
+          .join(" · "),
+        // Only the files that failed on the way; a refused file would fail again.
+        action: failed.length ? { label: "Try again", onClick: () => void run(failed) } : undefined,
       });
   };
 
@@ -108,7 +110,7 @@ export function LibraryUpload({
         onClick={() => input.current?.click()}
         title="Add photos and videos, up to 100 at once"
         className={cn(
-          "relative inline-flex h-8 shrink-0 items-center gap-1.5 overflow-hidden rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3 text-[12.5px] font-semibold shadow-[var(--ds-card-shadow)] transition hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-70",
+          "relative inline-flex h-8 shrink-0 items-center gap-1.5 overflow-hidden rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3 text-[12.5px] font-semibold shadow-[var(--ds-card-shadow)] transition hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-70 pointer-coarse:h-10",
           className,
         )}
       >

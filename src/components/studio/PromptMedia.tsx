@@ -167,8 +167,12 @@ export function usePromptMedia(session: StudioSession, disabled?: boolean) {
         toast.error(`${file.name}: choose a photo under 100 MB.`);
         continue;
       }
-      const photo = await uploadStudioMedia(session.workspaceId, file, "photo");
-      added.push({ id: photo.id, filename: photo.filename, url: photo.url ?? "" });
+      try {
+        const photo = await uploadStudioMedia(session.workspaceId, file, "photo");
+        added.push({ id: photo.id, filename: photo.filename, url: photo.url ?? "" });
+      } catch {
+        toast.error(`${file.name}: could not upload the photo.`);
+      }
     }
     if (!added.length) return;
     setLibrary((current) => [
@@ -195,10 +199,14 @@ export function usePromptMedia(session: StudioSession, disabled?: boolean) {
         toast.error(`${file.name}: choose a clip under 200 MB.`);
         continue;
       }
-      const clip = await uploadStudioMedia(session.workspaceId, file, "clip");
-      const preview = URL.createObjectURL(file);
-      previews.current.push(preview);
-      added.push({ id: clip.id, name: file.name, preview });
+      try {
+        const clip = await uploadStudioMedia(session.workspaceId, file, "clip");
+        const preview = URL.createObjectURL(file);
+        previews.current.push(preview);
+        added.push({ id: clip.id, name: file.name, preview });
+      } catch {
+        toast.error(`${file.name}: could not upload the clip.`);
+      }
     }
     if (!added.length) return;
     setClipNames((current) => ({

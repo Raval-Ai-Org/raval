@@ -207,7 +207,7 @@ function FrameTile({
             type="button"
             onClick={onClear}
             aria-label={`Remove the ${label.toLowerCase()}`}
-            className="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-muted-foreground shadow-[var(--ds-card-shadow)] transition hover:scale-110 hover:text-foreground"
+            className="absolute -right-2 -top-2 grid size-7 after:absolute after:-inset-1.5 place-items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-muted-foreground shadow-[var(--ds-card-shadow)] transition hover:scale-110 hover:text-foreground"
           >
             <X className="size-3.5" />
           </button>
@@ -343,8 +343,10 @@ export function AnimateFlowView({
     file.current?.click();
   };
   const take = (files: FileList | null | undefined) => {
-    const f = Array.from(files ?? []).find((x) => PHOTO_TYPES.includes(x.type));
+    const list = Array.from(files ?? []);
+    const f = list.find((x) => PHOTO_TYPES.includes(x.type));
     if (f) onUpload?.(f, filling);
+    else if (list.length) toast.error("That file isn't a photo we can use. Try a JPG or PNG.");
   };
   const pick = (p: AnimatePicture) => {
     if (filling === "end") {
@@ -487,7 +489,7 @@ export function AnimateFlowView({
                       type="button"
                       onClick={() => scroll(-1)}
                       aria-label="Earlier pictures"
-                      className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-[var(--ds-well-bg)] hover:text-foreground"
+                      className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-[var(--ds-well-bg)] hover:text-foreground max-sm:size-10"
                     >
                       <ChevronLeft className="size-4" />
                     </button>
@@ -495,14 +497,14 @@ export function AnimateFlowView({
                       type="button"
                       onClick={() => scroll(1)}
                       aria-label="More pictures"
-                      className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-[var(--ds-well-bg)] hover:text-foreground"
+                      className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-[var(--ds-well-bg)] hover:text-foreground max-sm:size-10"
                     >
                       <ChevronRight className="size-4" />
                     </button>
                     <button
                       type="button"
                       onClick={onSeeLibrary}
-                      className="ml-1 rounded-full px-2.5 py-1 text-[12px] font-semibold text-muted-foreground transition hover:bg-[var(--ds-well-bg)] hover:text-foreground"
+                      className="ml-1 min-h-8 rounded-full px-2.5 py-1 text-[12px] max-sm:min-h-10 font-semibold text-muted-foreground transition hover:bg-[var(--ds-well-bg)] hover:text-foreground"
                     >
                       See all
                     </button>
@@ -809,10 +811,15 @@ export function AnimateFlow() {
   const [uploading, setUploading] = useState<AnimateSlot | false>(false);
   /** Each open starts again at the first step. */
   const [run, setRun] = useState(0);
-  const patch = useCallback((p: Partial<AnimateDraft>) => {
-    if ("chosen" in p) setMeasured(undefined);
-    setDraft((d) => ({ ...d, ...p }));
-  }, []);
+  const chosenId = draft.chosen?.assetId;
+  const patch = useCallback(
+    (p: Partial<AnimateDraft>) => {
+      // Only a different picture is re-measured: the same one never loads again.
+      if ("chosen" in p && p.chosen?.assetId !== chosenId) setMeasured(undefined);
+      setDraft((d) => ({ ...d, ...p }));
+    },
+    [chosenId],
+  );
   const autoRatio = useMemo(() => videoRatioForImage(measured), [measured]);
 
   /** A picture from this device goes into the Library first (free), then fills its slot. */

@@ -523,8 +523,12 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
 
   /* ───────────────────────── actions ───────────────────────── */
 
+  // One tap, one post: a second tap while the first is saving does nothing.
+  const adding = useRef(false);
+
   const createPost = async (date?: string, title?: string) => {
-    if (!workspaceId) return;
+    if (!workspaceId || adding.current) return;
+    adding.current = true;
     const day = date ?? (today >= range.from && today <= range.to ? today : range.from);
     const channel: CalendarChannel = filter.channel === "all" ? "instagram" : filter.channel;
     try {
@@ -540,10 +544,14 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
           meta: { source: "calendar", calendar_date: day, calendar_time: "09:00" },
         },
       });
+      // On phones the side panel would cover the new post.
+      setShowSheet(false);
       setSelectedId(replaceEntry(created).id);
       announce();
     } catch (e) {
       toast.error("Couldn't add the post", { description: errorText(e) });
+    } finally {
+      adding.current = false;
     }
   };
 
@@ -656,7 +664,8 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
 
   const duplicate = async (id: string) => {
     const current = entries.find((e) => e.id === id);
-    if (!current || !workspaceId) return;
+    if (!current || !workspaceId || adding.current) return;
+    adding.current = true;
     try {
       await flush(id);
       const created = await createItem({
@@ -684,6 +693,8 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
       toast.success("Copy added");
     } catch (e) {
       toast.error("Couldn't duplicate", { description: errorText(e) });
+    } finally {
+      adding.current = false;
     }
   };
 
@@ -797,12 +808,15 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
         planned={plannedByDate.get(day) ?? []}
         autopilotIds={autopilotIds}
         moments={shownMoments(momentsBetween(day, day, market.country))}
-        onPlanMoment={(m) =>
+        onPlanMoment={(m) => {
+          // The calendar steps aside, or the designer would open behind it.
+          setShowSheet(false);
+          setOpen(false);
           emitAppEvent("open:campaigns", {
             type: seasonalKindFor(m),
             prefill: { name: m.name, keyDate: m.date },
-          })
-        }
+          });
+        }}
         onPickEntry={openEntry}
         onPickPlanned={() => setRail("plan")}
         onStep={stepDay}
@@ -953,7 +967,7 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
               onFilter={setFilter}
               onNewPost={() => void createPost(selectedDate ?? undefined)}
             />
-            <div className="flex items-center gap-2 px-4 pb-2 text-[11.5px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-[11.5px] text-muted-foreground sm:px-4">
               <span>Key dates</span>
               <SegmentedControl
                 label="Key dates"
@@ -1028,7 +1042,11 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
                       <Button variant="outline" onClick={() => setFilter(NO_FILTER)}>
                         Clear filters
                       </Button>
-                    ) : undefined
+                    ) : (
+                      <Button variant="outline" onClick={() => void createPost()}>
+                        <Plus /> New post
+                      </Button>
+                    )
                   }
                 />
               </div>
@@ -1037,6 +1055,8 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
                 {...viewProps}
                 byDate={inRangeByDate}
                 planned={slotsInRangeByDate}
+                scrollKey={range.from}
+                onPickDate={pickDate}
                 onRegenerate={(id) => void regenerate(id)}
               />
             )}
@@ -1061,7 +1081,7 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 24 }}
                   transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute inset-y-0 right-0 z-30 flex w-full flex-col overflow-y-auto bg-card sm:w-[340px] sm:border-l sm:border-border"
+                  className="absolute inset-y-0 right-0 z-30 flex w-full flex-col overflow-y-auto overscroll-contain bg-card sm:w-[340px] sm:border-l sm:border-border"
                 >
                   <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-card px-4 py-2">
                     <div className="min-w-0 flex-1">{railTabs}</div>

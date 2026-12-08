@@ -184,7 +184,7 @@ export function BrandDnaSurface({
 
   // A link from elsewhere in Mellox names the editor to open.
   useEffect(() => {
-    // legacy map: essentials â†’ voice tile
+    // legacy map: essentials → voice tile
     if (tile === "essentials") setActiveTile("voice");
     else if (tile && tile !== "inspo" && TILE_KEYS.includes(tile as TileKey))
       setActiveTile(tile as TileKey);
@@ -223,9 +223,9 @@ export function BrandDnaSurface({
     setLastError(null);
     setProgress({
       stage: "start",
-      message: "Startingâ€¦",
+      message: "Starting…",
       pct: 2,
-      log: [{ stage: "start", message: "Startingâ€¦", pct: 2, at: Date.now() }],
+      log: [{ stage: "start", message: "Starting…", pct: 2, at: Date.now() }],
     });
     try {
       const res = await authedFetch("/api/brand-extract", {
@@ -504,7 +504,7 @@ export function BrandDnaSurface({
             variant="ghost"
             onClick={async () => {
               if (!workspaceId) return;
-              const t = toast.loading("Reading chat for insightsâ€¦");
+              const t = toast.loading("Reading chat for insights…");
               try {
                 const { syncMemoryFromChat } = await import("@/lib/memory-sync");
                 const res = await syncMemoryFromChat(workspaceId, dna, save);
@@ -541,7 +541,7 @@ export function BrandDnaSurface({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ STATUS PILL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── STATUS PILL ─────────── */
 
 function StatusPill({
   status,
@@ -558,7 +558,7 @@ function StatusPill({
       return {
         icon: Loader2,
         spin: true,
-        label: `${progress.message || "Reading siteâ€¦"} Â· ${pct}%`,
+        label: `${progress.message || "Reading site…"} · ${pct}%`,
         tone: "text-muted-foreground",
       };
     }
@@ -597,7 +597,7 @@ function timeAgo(ts: number) {
   return new Date(ts).toLocaleDateString();
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ OVERVIEW HERO (brand card + URL input) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── OVERVIEW HERO (brand card + URL input) ─────────── */
 
 function OverviewHero({
   dna,
@@ -691,7 +691,7 @@ function OverviewHero({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ TILE GRID (Pomelli-inspired) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── TILE GRID (Pomelli-inspired) ─────────── */
 
 type TileKey =
   | "logo"
@@ -825,7 +825,7 @@ function TileToolbar({
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search brand rulesâ€¦ (logo, colors, voice)"
+          placeholder="Search brand rules… (logo, colors, voice)"
           aria-label="Search Brand DNA sections"
           className="h-9 rounded-full border-border/60 bg-card/50 pl-9 pr-9 text-[13px] placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-[hsl(var(--brand-green))]"
         />
@@ -1117,7 +1117,7 @@ function Tile({
   );
 }
 
-/* Tile previews â€” visual, on-brand */
+/* Tile previews — visual, on-brand */
 
 function LogoTilePreviewLarge({ dna }: { dna: BrandDna }) {
   const primary = dna.colors[0]?.hex;
@@ -1343,7 +1343,7 @@ function CountPreview({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ LIVE SUMMARY PANE (real-time preview while editing) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── LIVE SUMMARY PANE (real-time preview while editing) ─────────── */
 
 function LiveSummaryPane({
   dna,
@@ -1431,7 +1431,7 @@ function LiveSummaryPane({
               {name}
             </div>
             <div className="truncate text-[11.5px] text-muted-foreground">
-              {dna.industry || "Industry â€”"}
+              {dna.industry || "Industry —"}
             </div>
           </div>
         </div>
@@ -1530,11 +1530,11 @@ function LiveSummaryPane({
               {dos.length ? (
                 dos.map((d, i) => (
                   <li key={i} className="line-clamp-1">
-                    Â· {d}
+                    · {d}
                   </li>
                 ))
               ) : (
-                <li className="opacity-60">â€”</li>
+                <li className="opacity-60">—</li>
               )}
             </ul>
           </div>
@@ -1546,11 +1546,11 @@ function LiveSummaryPane({
               {donts.length ? (
                 donts.map((d, i) => (
                   <li key={i} className="line-clamp-1">
-                    Â· {d}
+                    · {d}
                   </li>
                 ))
               ) : (
-                <li className="opacity-60">â€”</li>
+                <li className="opacity-60">—</li>
               )}
             </ul>
           </div>
@@ -1579,7 +1579,7 @@ function LiveSummaryPane({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ TILE EDITOR (right-panel content per tile) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── TILE EDITOR (right-panel content per tile) ─────────── */
 
 function TileEditor({
   tile,
@@ -1605,7 +1605,7 @@ function TileEditor({
     colors: { title: "Colors", subtitle: "The palette that anchors every design." },
     voice: { title: "Voice & essentials", subtitle: "The 5 inputs Mellox uses to write like you." },
     headline: { title: "Tagline & positioning", subtitle: "The story behind what you sell." },
-    audience: { title: "Audience", subtitle: "Who you're for â€” segments and tags." },
+    audience: { title: "Audience", subtitle: "Who you're for — segments and tags." },
     inspo: { title: "Inspo", subtitle: "How your posts look and sound." },
     notes: { title: "Notes", subtitle: "Durable memory captured from chat." },
     products: { title: "Products", subtitle: "What you sell, with real photos." },
@@ -1664,7 +1664,7 @@ function TileEditor({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ HERO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── HERO ─────────── */
 
 function BrandHero({
   dna,
@@ -1754,7 +1754,7 @@ function BrandHero({
             </span>
           </div>
           <h2 className="mt-1 truncate text-[17px] font-semibold tracking-tight text-foreground sm:text-[20px]">
-            {dna.brandName || (loading ? "Reading your siteâ€¦" : "Your brand")}
+            {dna.brandName || (loading ? "Reading your site…" : "Your brand")}
           </h2>
           {websiteUrl ? (
             <a
@@ -1790,7 +1790,7 @@ function BrandHero({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ NAV (sidebar on desktop, chips on mobile) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── NAV (sidebar on desktop, chips on mobile) ─────────── */
 
 const NAV_META: {
   key: MemoryTabKey;
@@ -1814,8 +1814,7 @@ const NAV_META: {
     icon: ShieldCheck,
     desc: "5-item checklist + preview",
     headline: "Brand DNA essentials",
-    subhead:
-      "The 5 inputs Mellox uses to write and design every post â€” with a live style preview.",
+    subhead: "The 5 inputs Mellox uses to write and design every post — with a live style preview.",
   },
   {
     key: "competitors",
@@ -1823,7 +1822,7 @@ const NAV_META: {
     icon: Building2,
     desc: "Who you're up against",
     headline: "Competitors",
-    subhead: "Players in your space â€” strengths, gaps, positioning.",
+    subhead: "Players in your space — strengths, gaps, positioning.",
   },
   {
     key: "customers",
@@ -2046,7 +2045,7 @@ function PillTag({ icon: Icon, children }: { icon: any; children: React.ReactNod
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ URL CONNECT STEP â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── URL CONNECT STEP ─────────── */
 
 type ProgressState = {
   stage: string;
@@ -2084,13 +2083,13 @@ function UrlConnectStep({
 
   const statusBadge = useMemo(() => {
     if (status === "loading") {
-      const label = progress.message || "Reading your siteâ€¦";
+      const label = progress.message || "Reading your site…";
       const pct = Math.max(2, Math.min(99, progress.pct || 0));
       return {
         icon: Loader2,
         color: "text-muted-foreground",
         spin: true,
-        label: `${label} Â· ${pct}%`,
+        label: `${label} · ${pct}%`,
       };
     }
     if (status === "error")
@@ -2308,11 +2307,11 @@ function UrlConnectStep({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ SOURCE BADGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── SOURCE BADGE ─────────── */
 
 function SourceBadge({ source }: { source?: BrandSource }) {
   if (!source) return null;
-  const tip = source.snippet ? `${source.label} â€” "${source.snippet}"` : source.label;
+  const tip = source.snippet ? `${source.label} — "${source.snippet}"` : source.label;
   const content = (
     <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-card/70 px-2 py-0.5 text-[10px] text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors">
       <Info className="h-2.5 w-2.5" />
@@ -2328,7 +2327,7 @@ function SourceBadge({ source }: { source?: BrandSource }) {
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ LOGO TILES (big visual) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── LOGO TILES (big visual) ─────────── */
 
 function LogoTilesCard({
   dna,
@@ -2376,7 +2375,7 @@ function LogoTilesCard({
         <Input
           defaultValue={dna.logoUrl ?? ""}
           onBlur={(e) => save({ logoUrl: e.target.value.trim() || null })}
-          placeholder="Paste a logo URL to overrideâ€¦"
+          placeholder="Paste a logo URL to override…"
           className="h-8 text-[12px]"
         />
       </div>
@@ -2442,7 +2441,7 @@ function LogoTilePreview({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ PALETTE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── PALETTE ─────────── */
 
 function PaletteCard({
   dna,
@@ -2519,7 +2518,7 @@ function ColorChip({
             e.preventDefault();
             onRemove();
           }}
-          className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-black/30 text-white opacity-0 transition-opacity group-hover:opacity-100"
+          className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-black/45 text-white transition-opacity focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
           aria-label="Remove color"
         >
           <X className="h-3 w-3" />
@@ -2555,7 +2554,7 @@ function ColorChip({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ FONTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── FONTS ─────────── */
 
 function FontCard({
   dna,
@@ -2605,7 +2604,7 @@ function FontCard({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CHANNELS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── CHANNELS ─────────── */
 
 function ChannelChips({ dna, source }: { dna: BrandDna; source?: BrandSource }) {
   return (
@@ -2642,7 +2641,7 @@ function ChannelChips({ dna, source }: { dna: BrandDna; source?: BrandSource }) 
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ INFO + RULES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── INFO + RULES ─────────── */
 
 function InfoGrid({ dna, save }: { dna: BrandDna; save: (n: Partial<BrandDna>) => void }) {
   return (
@@ -2782,14 +2781,14 @@ function EditableField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           rows={2}
-          placeholder={`Add ${label.toLowerCase()}â€¦`}
+          placeholder={`Add ${label.toLowerCase()}…`}
           className="w-full resize-none rounded-md border-0 bg-transparent p-0 text-[13.5px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground focus:ring-0"
         />
       ) : (
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={`Add ${label.toLowerCase()}â€¦`}
+          placeholder={`Add ${label.toLowerCase()}…`}
           className="h-7 border-0 bg-transparent p-0 text-[14px] font-medium text-foreground focus-visible:ring-0"
         />
       )}
@@ -2797,7 +2796,7 @@ function EditableField({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ TAGS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── TAGS ─────────── */
 
 function TagsCard({
   title,
@@ -2843,7 +2842,7 @@ function TagsCard({
           value={val}
           onChange={(e) => setVal(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())}
-          placeholder={tags.length === 0 ? (placeholder ?? "Add tagâ€¦") : "Addâ€¦"}
+          placeholder={tags.length === 0 ? (placeholder ?? "Add tag…") : "Add…"}
           className="h-7 min-w-[120px] flex-1 rounded-full border border-dashed border-border/70 bg-transparent px-2.5 text-[11.5px] outline-none placeholder:text-muted-foreground focus:border-foreground/40"
         />
       </div>
@@ -2851,7 +2850,7 @@ function TagsCard({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ PRIMITIVES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── PRIMITIVES ─────────── */
 
 function SectionCard({
   icon: Icon,
@@ -2898,12 +2897,12 @@ function EmptyAction({ onClick, label }: { onClick: () => void; label: string })
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ MEMORY TABS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── MEMORY TABS ─────────── */
 
 export type MemoryTabKey =
   "brand" | "essentials" | "competitors" | "customers" | "assets" | "notes";
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ POSITIONING â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── POSITIONING ─────────── */
 
 function PositioningGrid({ dna, save }: { dna: BrandDna; save: (n: Partial<BrandDna>) => void }) {
   return (
@@ -2946,13 +2945,13 @@ function PositioningGrid({ dna, save }: { dna: BrandDna; save: (n: Partial<Brand
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ COMPETITORS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── COMPETITORS ─────────── */
 
 function uid() {
   return Math.random().toString(36).slice(2, 10);
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CUSTOMERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── CUSTOMERS ─────────── */
 
 export function CustomersTab({
   dna,
@@ -3005,7 +3004,7 @@ export function CustomersTab({
             label="Buying triggers"
             description="Moments or events that push prospects to act."
             placeholder="e.g. Hit 50 customers and lost track of replies"
-            sourcePlaceholder="Sales call, G2 reviewâ€¦"
+            sourcePlaceholder="Sales call, G2 review…"
             tone="hsl(var(--brand-green))"
             items={c.triggerSignals}
             onAdd={() => addSignal("triggerSignals")}
@@ -3016,7 +3015,7 @@ export function CustomersTab({
             label="Objections"
             description="Concerns prospects raise before committing."
             placeholder="e.g. Worried our team can't migrate in a week"
-            sourcePlaceholder="Demo, churn interviewâ€¦"
+            sourcePlaceholder="Demo, churn interview…"
             tone="hsl(var(--warning, 30 95% 56%))"
             items={c.objectionSignals}
             onAdd={() => addSignal("objectionSignals")}
@@ -3025,9 +3024,9 @@ export function CustomersTab({
           />
           <EvidenceList
             label="Feedback sources"
-            description="Where the signals above came from â€” links matter."
+            description="Where the signals above came from — links matter."
             placeholder="e.g. 12 NPS verbatims mentioning slow onboarding"
-            sourcePlaceholder="https://â€¦ or 'Support inbox'"
+            sourcePlaceholder="https://… or 'Support inbox'"
             tone="hsl(var(--brand-blue))"
             items={c.feedbackSources}
             onAdd={() => addSignal("feedbackSources")}
@@ -3143,7 +3142,7 @@ export function CustomersTab({
               <textarea
                 value={t.quote}
                 onChange={(e) => updTestimonial(t.id, { quote: e.target.value })}
-                placeholder="â€œThis product saved us 10 hours a week.â€"
+                placeholder="“This product saved us 10 hours a week.”"
                 rows={2}
                 className="w-full resize-none rounded-md border-0 bg-transparent p-0 text-[13px] outline-none placeholder:text-muted-foreground focus:ring-0"
               />
@@ -3187,9 +3186,9 @@ export function CustomersTab({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ ASSETS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── ASSETS ─────────── */
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ NOTES / HISTORY â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── NOTES / HISTORY ─────────── */
 
 function NotesTab({ dna, save }: { dna: BrandDna; save: (n: Partial<BrandDna>) => void }) {
   const add = () =>
@@ -3266,7 +3265,7 @@ function NotesTab({ dna, save }: { dna: BrandDna; save: (n: Partial<BrandDna>) =
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ MINI FIELD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── MINI FIELD ─────────── */
 
 function MiniField({
   label,
@@ -3291,14 +3290,14 @@ function MiniField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           rows={2}
-          placeholder={`Add ${label.toLowerCase()}â€¦`}
+          placeholder={`Add ${label.toLowerCase()}…`}
           className="w-full resize-none border-0 bg-transparent p-0 text-[12.5px] outline-none placeholder:text-muted-foreground focus:ring-0"
         />
       ) : (
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={`Add ${label.toLowerCase()}â€¦`}
+          placeholder={`Add ${label.toLowerCase()}…`}
           className="h-7 border-0 bg-transparent p-0 text-[12.5px] focus-visible:ring-0"
         />
       )}
@@ -3306,7 +3305,7 @@ function MiniField({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ EVIDENCE LIST (signals with sources) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─────────── EVIDENCE LIST (signals with sources) ─────────── */
 
 type SignalEvidence = import("@/hooks/use-brand-dna").SignalEvidence;
 
@@ -3383,7 +3382,7 @@ function EvidenceList({
                   <Input
                     value={it.sourceUrl ?? ""}
                     onChange={(e) => onChange(it.id, { sourceUrl: e.target.value })}
-                    placeholder="https://evidence-linkâ€¦"
+                    placeholder="https://evidence-link…"
                     className="h-7 flex-1 border-0 bg-transparent px-0 text-[11.5px] focus-visible:ring-0"
                   />
                   {it.sourceUrl && (

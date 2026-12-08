@@ -27,7 +27,6 @@ export function AiVisibilityDialog({ workspaceId }: { workspaceId: string | null
 
   useEffect(() => {
     const openFn = () => setOpen(true);
-    const toggleFn = () => setOpen((v) => !v);
     const runFn = () => {
       takePendingGeoRun(); // handled here; don't replay it on a later mount
       requestRun();
@@ -36,7 +35,6 @@ export function AiVisibilityDialog({ workspaceId }: { workspaceId: string | null
     // close so that surface is visible instead of hidden behind this modal.
     const closeFn = () => setOpen(false);
     addAppEventListener("open:ai-visibility", openFn);
-    addAppEventListener("toggle:ai-visibility", toggleFn);
     addAppEventListener("geo:run-audit", runFn);
     addAppEventListener("chat:prefill", closeFn);
     addAppEventListener("open:brand-dna", closeFn);
@@ -55,7 +53,6 @@ export function AiVisibilityDialog({ workspaceId }: { workspaceId: string | null
     if (takePendingGeoRun()) requestRun();
     return () => {
       removeAppEventListener("open:ai-visibility", openFn);
-      removeAppEventListener("toggle:ai-visibility", toggleFn);
       removeAppEventListener("geo:run-audit", runFn);
       removeAppEventListener("chat:prefill", closeFn);
       removeAppEventListener("open:brand-dna", closeFn);

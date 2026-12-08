@@ -149,7 +149,7 @@ export function KpiTile({ kpi, onAsk }: { kpi: Kpi; onAsk?: (kpi: Kpi) => void }
   const spec = METRICS[kpi.key];
   return (
     <div className="group relative rounded-2xl border border-border bg-card/70 p-3.5 transition hover:border-foreground/20">
-      <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+      <div className="flex items-center gap-1 pr-7 text-[11px] text-muted-foreground">
         <span className="truncate">{spec.label}</span>
         <UiTooltip>
           <TooltipTrigger asChild>
@@ -175,7 +175,7 @@ export function KpiTile({ kpi, onAsk }: { kpi: Kpi; onAsk?: (kpi: Kpi) => void }
           type="button"
           onClick={() => onAsk(kpi)}
           aria-label={`Ask Mellox about ${spec.label}`}
-          className="absolute right-2 top-2 rounded-full p-1 text-muted-foreground opacity-0 transition hover:bg-muted hover:text-foreground focus:opacity-100 group-hover:opacity-100"
+          className="absolute right-1 top-1 rounded-full p-2 text-muted-foreground opacity-0 transition hover:bg-muted hover:text-foreground focus:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
         >
           <MessageSquare className="h-3.5 w-3.5" />
         </button>
@@ -240,7 +240,8 @@ export function HeroStat({
   action?: React.ReactNode;
 }) {
   const spec = METRICS[kpi.key];
-  const values = (points ?? []).map((p) => p.value ?? 0);
+  // A day with no reading is left out, never drawn as zero.
+  const values = (points ?? []).flatMap((p) => (p.value === null ? [] : [p.value]));
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border bg-card/70 p-5">
       <div className="flex items-start justify-between gap-3">
@@ -303,8 +304,8 @@ export function TrendChart({
           <AreaChart data={points} margin={{ top: 6, right: 6, left: -4, bottom: 0 }}>
             <defs>
               <linearGradient id={`fill-${metric}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.22} />
-                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                <stop offset="0%" stopColor="hsl(var(--primary-ink))" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="hsl(var(--primary-ink))" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid
@@ -369,7 +370,7 @@ export function TrendChart({
               type="monotone"
               dataKey="value"
               name="This period"
-              stroke="hsl(var(--primary))"
+              stroke="hsl(var(--primary-ink))"
               strokeWidth={2}
               fill={`url(#fill-${metric})`}
               dot={false}
@@ -382,7 +383,7 @@ export function TrendChart({
       {hasPrevious && (
         <div className="mt-1 flex items-center gap-3 text-[10.5px] text-muted-foreground">
           <span className="inline-flex items-center gap-1">
-            <span className="h-0.5 w-3 rounded bg-primary" /> This period
+            <span className="h-0.5 w-3 rounded bg-primary-ink" /> This period
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="h-0 w-3 border-t border-dashed border-muted-foreground" /> Previous
@@ -422,7 +423,7 @@ export function RankedTable({
   const max = Math.max(1, ...shown.map((r) => r.current));
   return (
     <div className="-mx-1 min-w-0 overflow-x-auto">
-      <table className="w-full min-w-[420px] text-[12px]">
+      <table className="w-full text-[12px] sm:min-w-[420px]">
         <thead>
           <tr className="text-left text-[10.5px] uppercase tracking-wider text-muted-foreground">
             <th className="px-1 pb-2 font-medium">Name</th>
@@ -439,13 +440,13 @@ export function RankedTable({
         <tbody>
           {shown.map((r) => (
             <tr key={r.value} className="group border-t border-border/50">
-              <td className="max-w-0 px-1 py-2">
+              <td className="w-full max-w-0 px-1 py-2">
                 <div className="truncate font-medium" title={r.value}>
                   {renderValue ? renderValue(r.value) : r.value}
                 </div>
                 <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-primary/70"
+                    className="h-full rounded-full bg-primary-ink/70"
                     style={{ width: `${(r.current / max) * 100}%` }}
                   />
                 </div>
@@ -480,7 +481,7 @@ export function RankedTable({
                     type="button"
                     onClick={() => onAsk(r)}
                     aria-label={`Ask Mellox about ${r.value}`}
-                    className="rounded-full p-1 text-muted-foreground opacity-0 transition hover:bg-muted hover:text-foreground focus:opacity-100 group-hover:opacity-100"
+                    className="rounded-full p-1 text-muted-foreground opacity-0 transition hover:bg-muted hover:text-foreground focus:opacity-100 group-hover:opacity-100 [@media(hover:none)]:p-2.5 [@media(hover:none)]:opacity-100"
                   >
                     <MessageSquare className="h-3.5 w-3.5" />
                   </button>
@@ -498,19 +499,6 @@ export function RankedTable({
 export function askMellox(text: string) {
   emitAppEvent("chat:prefill", text);
   emitAppEvent("chat:focus");
-}
-
-export function AskButton({ prompt, label = "Ask Mellox" }: { prompt: string; label?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={() => askMellox(prompt)}
-      className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/70 px-3 py-1.5 text-[12px] font-medium text-foreground/85 transition hover:border-foreground/30 hover:text-foreground"
-    >
-      <MessageSquare className="h-3.5 w-3.5" aria-hidden />
-      {label}
-    </button>
-  );
 }
 
 /** Fact-only prompt for a KPI — the numbers come from Mellox, labelled with their source. */

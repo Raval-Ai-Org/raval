@@ -258,7 +258,7 @@ export function EntryEditor({
   };
 
   const input =
-    "w-full rounded-xl border border-input bg-background px-3 text-[12.5px] outline-none focus:border-primary disabled:opacity-60";
+    "w-full rounded-xl border border-input bg-background px-3 text-[12.5px] outline-none focus:border-primary disabled:opacity-60 max-sm:text-base";
 
   return (
     <motion.div
@@ -332,7 +332,7 @@ export function EntryEditor({
               maxLength={280}
               onFocus={() => snapshot()}
               onChange={(e) => onChange({ title: e.target.value })}
-              className="h-9 text-[12.5px]"
+              className="h-9 text-[12.5px] max-sm:h-10 max-sm:text-base"
             />
           </Field>
 
@@ -514,7 +514,7 @@ export function EntryEditor({
             )}
           </div>
           {/* One row of labelled pills: every tool reads the same way. */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {!locked && (
               <button
                 type="button"

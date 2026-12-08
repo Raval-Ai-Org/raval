@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { metaConfig, metaWebhookToken } from "@/server/engage/meta/config.server";
 import { wakeForMetaEvent } from "@/server/engage/meta/webhook.server";
 import { validWebhookSignature, webhookAccounts } from "@/lib/engage/webhook";
+import { readWebhookBody } from "@/server/request-body";
 
 export const dynamic = "force-dynamic";
 
@@ -37,8 +38,9 @@ export async function POST(request: Request) {
   } catch {
     return new Response("not configured", { status: 503 });
   }
-  const raw = await request.text();
-  if (raw.length > MAX_BODY) return new Response("too large", { status: 413 });
+  // Capped while streaming, before the signature can be checked.
+  const raw = await readWebhookBody(request, MAX_BODY);
+  if (raw instanceof Response) return raw;
   if (!validWebhookSignature(raw, request.headers.get("x-hub-signature-256"), appSecret))
     return new Response("bad signature", { status: 401 });
   let body: unknown;

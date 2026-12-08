@@ -6,7 +6,7 @@ import { giveVisualFeedback } from "@/lib/brand-visuals.functions";
 import { FEEDBACK_REASONS } from "@/lib/brand-visuals/contracts";
 import { dsFocus, dsGhostBtn } from "@/components/app/surface/buttons";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 const labels = {
   matches: "Matches my brand",
   "wrong-theme": "Wrong theme",

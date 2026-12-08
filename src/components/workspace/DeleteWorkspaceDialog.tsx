@@ -114,7 +114,7 @@ export function DeleteWorkspaceDialog({
             e.preventDefault();
             inputRef.current?.focus();
           }}
-          className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-24px)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-[28px] bg-[var(--ds-frame-bg)] p-7 shadow-[var(--ds-pop-shadow)] outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 sm:p-7"
+          className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] max-w-[440px] overflow-y-auto -translate-x-1/2 -translate-y-1/2 rounded-[28px] bg-[var(--ds-frame-bg)] p-5 shadow-[var(--ds-pop-shadow)] outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 sm:p-7"
         >
           <DialogPrimitive.Description className="sr-only">
             This permanently deletes the workspace and everything in it.

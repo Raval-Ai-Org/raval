@@ -19,20 +19,20 @@ describe("auth helpers", () => {
       new Error("invalid_client: client_secret=do-not-show redirect_uri mismatch"),
     );
 
-    expect(message).toContain("callback URL is not configured");
+    expect(message).toContain("Sign-in is unavailable");
     expect(message).not.toContain("do-not-show");
     expect(message).not.toContain("invalid_client");
   });
 
   it("maps Supabase production redirect allowlist failures", () => {
     expect(friendlyAuthError(new Error("redirect_to_not_allowed"))).toContain(
-      "callback URL is not configured",
+      "Sign-in is unavailable",
     );
   });
 
   it("handles cancellation as a retryable user action", () => {
     expect(friendlyAuthError(new Error("access_denied"))).toBe(
-      "Google sign-in was cancelled before it finished.",
+      "Sign-in was cancelled before it finished.",
     );
   });
 });

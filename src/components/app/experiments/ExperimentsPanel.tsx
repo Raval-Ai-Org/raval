@@ -128,7 +128,7 @@ export function ExperimentsPanel({ workspaceId }: { workspaceId: string }) {
 
   return (
     <SurfaceLayout
-      label="Experiments"
+      label="Tests"
       items={items}
       value={view.kind === "list" ? tab : null}
       onChange={go}
@@ -317,11 +317,18 @@ function ExperimentList({
           key={e.id}
           interactive
           as="article"
-          className="cursor-pointer"
+          className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          role="button"
+          tabIndex={0}
           onClick={() => onOpen(e.id)}
+          onKeyDown={(ev) => {
+            if (ev.key !== "Enter" && ev.key !== " ") return;
+            ev.preventDefault();
+            onOpen(e.id);
+          }}
         >
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1 basis-48">
               <p className="truncate text-[14.5px] font-medium">{e.name}</p>
               <p className="text-[12.5px] text-muted-foreground">
                 {CHANGE_TYPE_LABELS[e.changeType]} · {METRIC_LABELS[e.primaryMetric]}
@@ -439,8 +446,8 @@ function GroupCard({
   const i = group.integration;
   return (
     <Tile className="space-y-2">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-56 break-words">
           <p className="text-[14.5px] font-medium">{group.label}</p>
           <p className="text-[12.5px] text-muted-foreground">
             {group.pattern} · {group.pageCount} pages · about {group.monthlyClicks.toLocaleString()}{" "}
@@ -516,7 +523,7 @@ function SetupReview({
   });
 
   return (
-    <Tile className="space-y-3 border-[var(--ds-accent,#9ACD32)]/40">
+    <Tile className="space-y-3 border-primary/40">
       <div className="flex items-center justify-between">
         <p className="text-[14px] font-medium">Set up “{group.label}”</p>
         <button type="button" className={btnQuiet} onClick={onClose}>
@@ -602,23 +609,24 @@ function DeliveryReview({
     <div className="space-y-3">
       {delivery.explanation && <p className="text-[13px]">{delivery.explanation}</p>}
       {delivery.problems.length > 0 && (
-        <ul className="rounded-xl border border-red-500/30 bg-red-500/5 p-3 text-[13px] text-red-700 dark:text-red-300 space-y-1">
+        <ul className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-[13px] text-destructive space-y-1">
           {delivery.problems.map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
       )}
-      {delivery.error && <p className="text-[13px] text-red-600">{delivery.error}</p>}
+      {delivery.error && <p className="text-[13px] text-destructive">{delivery.error}</p>}
       <div className="space-y-2">
         {delivery.files.map((f) => (
           <div key={f.path} className="rounded-xl border border-border/60">
             <button
               type="button"
-              className="flex w-full items-center justify-between px-3 py-2 text-left text-[13px]"
+              className="flex min-h-10 w-full items-center justify-between gap-3 px-3 py-2 text-left text-[13px]"
+              aria-expanded={open === f.path}
               onClick={() => setOpen(open === f.path ? null : f.path)}
             >
-              <span className="font-mono">{f.path}</span>
-              <span className="text-muted-foreground">
+              <span className="min-w-0 break-all font-mono">{f.path}</span>
+              <span className="shrink-0 text-muted-foreground">
                 {f.action === "create" ? "New file" : "Changed"}
               </span>
             </button>
@@ -651,7 +659,7 @@ function DeliveryReview({
             <button
               type="button"
               className={btnPrimary}
-              disabled={blocked || busy === "approve"}
+              disabled={blocked || busy !== null}
               onClick={onApprove}
             >
               <ShieldCheck className="h-4 w-4" />
@@ -659,12 +667,7 @@ function DeliveryReview({
             </button>
           )}
           {onDiscard && (
-            <button
-              type="button"
-              className={btnGhost}
-              disabled={busy === "discard"}
-              onClick={onDiscard}
-            >
+            <button type="button" className={btnGhost} disabled={busy !== null} onClick={onDiscard}>
               Discard
             </button>
           )}
@@ -765,7 +768,7 @@ function NewExperiment({
           {eligibility.isLoading ? (
             <Skeleton className="h-10 w-full" />
           ) : eligibility.error ? (
-            <p className="text-[13px] text-red-600">{errorText(eligibility.error)}</p>
+            <p className="text-[13px] text-destructive">{errorText(eligibility.error)}</p>
           ) : e ? (
             e.eligible ? (
               <p className="text-[13px] text-muted-foreground">
@@ -773,7 +776,7 @@ function NewExperiment({
                 {mde ? ` A test can spot a change of about ${Math.round(mde * 100)}% or more.` : ""}
               </p>
             ) : (
-              <ul className="text-[13px] text-amber-700 dark:text-amber-300 space-y-1">
+              <ul className="text-[13px] text-warning space-y-1">
                 {e.reasons.map((r) => (
                   <li key={r.code}>{r.message}</li>
                 ))}
@@ -838,6 +841,7 @@ function NewExperiment({
           ))}
           <input
             className={inputBase}
+            aria-label="Test name"
             placeholder="Name, e.g. Price in product titles"
             value={name}
             onChange={(ev) => setName(ev.target.value)}
@@ -845,6 +849,7 @@ function NewExperiment({
           />
           <textarea
             className={cn(inputBase, "min-h-[90px]")}
+            aria-label="Your idea"
             placeholder="Changing … will increase … because …"
             value={hypothesis}
             onChange={(ev) => setHypothesis(ev.target.value)}
@@ -967,6 +972,7 @@ function DetailStage({
   onGone: () => void;
 }) {
   const { busy, run } = useAction();
+  const [stopReason, setStopReason] = useState<string | null>(null);
   const approve = useServerFn(fns.approveExperiment);
   const discard = useServerFn(fns.discardExperiment);
   const cancel = useServerFn(fns.cancelExperiment);
@@ -992,7 +998,7 @@ function DetailStage({
         <Tile className="space-y-2">
           {failed ? (
             <>
-              <p className="text-[13.5px] text-red-600">
+              <p className="text-[13.5px] text-destructive">
                 {d.prepare?.error ?? "Preparing this test failed."}
               </p>
               {d.canEdit && (
@@ -1000,7 +1006,7 @@ function DetailStage({
                   <button
                     type="button"
                     className={btnGhost}
-                    disabled={busy === "retry"}
+                    disabled={busy !== null}
                     onClick={() => run("retry", () => retry({ data: ids })).then(onChanged)}
                   >
                     Try again
@@ -1008,6 +1014,7 @@ function DetailStage({
                   <button
                     type="button"
                     className={btnQuiet}
+                    disabled={busy !== null}
                     onClick={() =>
                       run("discard", () => discard({ data: ids })).then((ok) => ok && onGone())
                     }
@@ -1059,6 +1066,7 @@ function DetailStage({
           <button
             type="button"
             className={btnGhost}
+            disabled={busy !== null}
             onClick={() => run("refresh", () => refreshShip({ data: ids })).then(onChanged)}
           >
             Prepare again
@@ -1075,6 +1083,7 @@ function DetailStage({
         <button
           type="button"
           className={btnGhost}
+          disabled={busy !== null}
           onClick={() => run("refresh", () => refreshShip({ data: ids })).then(onChanged)}
         >
           Prepare again
@@ -1101,6 +1110,7 @@ function DetailStage({
           <button
             type="button"
             className={btnQuiet}
+            disabled={busy !== null}
             onClick={() => run("cancel", () => cancel({ data: ids }), "Cancelled.").then(onChanged)}
           >
             Cancel test
@@ -1120,21 +1130,42 @@ function DetailStage({
             ? ` First result on day ${r.nextCheckpoint}; Mellox checks again every week after that.`
             : ""}
         </p>
-        {d.canEdit && (
-          <button
-            type="button"
-            className={btnQuiet}
-            onClick={() => {
-              const reason = window.prompt("Why stop this test? (optional)") ?? null;
-              if (reason === null) return;
-              void run("stop", () => stop({ data: { ...ids, reason } }), "Stopped.").then(
-                onChanged,
-              );
-            }}
-          >
-            Stop test
-          </button>
-        )}
+        {d.canEdit &&
+          (stopReason === null ? (
+            <button type="button" className={btnQuiet} onClick={() => setStopReason("")}>
+              Stop test
+            </button>
+          ) : (
+            <form
+              className="ds-enter space-y-2"
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                void run(
+                  "stop",
+                  () => stop({ data: { ...ids, reason: stopReason } }),
+                  "Stopped.",
+                ).then(onChanged);
+              }}
+            >
+              <input
+                className={inputBase}
+                aria-label="Why stop this test? (optional)"
+                placeholder="Why stop this test? (optional)"
+                value={stopReason}
+                maxLength={400}
+                autoFocus
+                onChange={(ev) => setStopReason(ev.target.value)}
+              />
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" className={btnGhost} disabled={busy !== null}>
+                  {busy === "stop" ? "Stopping…" : "Stop test"}
+                </button>
+                <button type="button" className={btnQuiet} onClick={() => setStopReason(null)}>
+                  Keep running
+                </button>
+              </div>
+            </form>
+          ))}
       </Tile>
     );
   }
@@ -1173,7 +1204,7 @@ function DetailStage({
               <button
                 type="button"
                 className={btnPrimary}
-                disabled={busy === "rollout"}
+                disabled={busy !== null}
                 onClick={() =>
                   run("rollout", () => prepareDecision({ data: { ...ids, kind: "rollout" } })).then(
                     onChanged,
@@ -1187,7 +1218,7 @@ function DetailStage({
               <button
                 type="button"
                 className={btnGhost}
-                disabled={busy === "rollback"}
+                disabled={busy !== null}
                 onClick={() =>
                   run("rollback", () =>
                     prepareDecision({ data: { ...ids, kind: "rollback" } }),
@@ -1201,6 +1232,7 @@ function DetailStage({
               <button
                 type="button"
                 className={btnQuiet}
+                disabled={busy !== null}
                 onClick={() => run("keep", () => keep({ data: ids }), "Closed.").then(onChanged)}
               >
                 Keep as it is
@@ -1210,6 +1242,7 @@ function DetailStage({
               <button
                 type="button"
                 className={btnQuiet}
+                disabled={busy !== null}
                 onClick={() => run("close", () => close({ data: ids }), "Closed.").then(onChanged)}
               >
                 Close without rolling back
@@ -1253,7 +1286,12 @@ function ShareButton({ workspaceId, d }: { workspaceId: string; d: ExperimentDet
       <button
         type="button"
         className={btnGhost}
-        onClick={() => navigator.clipboard.writeText(url).then(() => toast.success("Link copied."))}
+        onClick={() =>
+          navigator.clipboard.writeText(url).then(
+            () => toast.success("Link copied."),
+            () => toast.error("Couldn't copy. Select the link and copy it."),
+          )
+        }
       >
         Copy
       </button>
@@ -1362,7 +1400,7 @@ function PairsSection({
           className="rounded-xl border border-border/60 p-3 text-[13px] space-y-1.5"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[12px]">{p.treatment.path}</span>
+            <span className="min-w-0 break-all font-mono text-[12px]">{p.treatment.path}</span>
             {canEdit && !p.treatment.excluded && editing !== p.treatment.path && (
               <button
                 type="button"
@@ -1467,6 +1505,7 @@ function BrandingPage({ workspaceId, data }: { workspaceId: string; data: Experi
       <div className="space-y-4">
         <input
           className={inputBase}
+          aria-label="Name on the report"
           placeholder={data.branding.fallbackName}
           value={name}
           disabled={!data.canManage}
@@ -1485,14 +1524,21 @@ function BrandingPage({ workspaceId, data }: { workspaceId: string; data: Experi
           )}
           {data.canManage && (
             <>
-              <label className={cn(btnGhost, "cursor-pointer")}>
+              <label
+                className={cn(
+                  btnGhost,
+                  "cursor-pointer focus-within:ring-2 focus-within:ring-ring",
+                )}
+              >
                 Upload logo
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
-                  className="hidden"
+                  className="sr-only"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
+                    // So the same file can be picked again after Remove.
+                    e.target.value = "";
                     if (!file) return;
                     if (file.size > 1_000_000) {
                       toast.error("The logo must be under 1 MB.");

@@ -1,8 +1,10 @@
 import "server-only";
-import { createServerFn } from "@/server/server-fn";
+import { createServerFn, type ServerFnContext } from "@/server/server-fn";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { rateLimitFor } from "@/server/rate-limit";
+import { HttpError } from "@/server/http-error";
+import { requireWorkspaceRole } from "@/server/workspace-access.server";
 
 const uuid = z.string().uuid();
 
@@ -32,6 +34,17 @@ export type CompetitorAlert = {
   detected_at: string;
 };
 
+/** A bare watch id: find its workspace as the caller, then require editor there. */
+async function requireWatchEditor(context: ServerFnContext, id: string) {
+  const { data: row } = await context.supabase
+    .from("competitor_watches")
+    .select("workspace_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (!row) throw new HttpError(404, "That competitor watch no longer exists.");
+  await requireWorkspaceRole(context, row.workspace_id, "editor");
+}
+
 export const listCompetitorWatches = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ workspaceId: uuid }).parse(d))
@@ -57,6 +70,7 @@ export const addCompetitorWatch = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    await requireWorkspaceRole(context, data.workspaceId, "editor");
     const clean = data.url.trim().replace(/\/+$/, "");
     const url = /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
     const { assertPublicUrl } = await import("@/server/safe-fetch");
@@ -90,6 +104,7 @@ export const removeCompetitorWatch = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
+    await requireWatchEditor(context, data.id);
     const { error } = await context.supabase.from("competitor_watches").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -99,6 +114,7 @@ export const toggleCompetitorWatch = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: uuid, enabled: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
+    await requireWatchEditor(context, data.id);
     const { error } = await context.supabase
       .from("competitor_watches")
       .update({ enabled: data.enabled })
@@ -111,13 +127,8 @@ export const runCompetitorWatchNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, rateLimitFor("audit")])
   .inputValidator((d) => z.object({ id: uuid }).parse(d))
   .handler(async ({ data, context }) => {
-    // Verify caller is a member of the watch's workspace via RLS SELECT.
-    const { data: row, error: readErr } = await context.supabase
-      .from("competitor_watches")
-      .select("id")
-      .eq("id", data.id)
-      .single();
-    if (readErr || !row) throw new Error("Not authorized");
+    // A check fetches pages and writes alerts: editors only.
+    await requireWatchEditor(context, data.id);
     const { scanWatch } = await import("@/lib/competitor-watch.server");
     return scanWatch(data.id);
   });

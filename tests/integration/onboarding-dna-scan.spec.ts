@@ -24,7 +24,10 @@ function session() {
 }
 
 test.describe("Onboarding URL to Brand DNA", () => {
-  test("asks the goal during the scan, then review, products and channels", async ({
+  // Stale: written for the flow before one question per screen (ADR-0049). The
+  // channels and finish screens it walks no longer exist. Kept for its scan retry
+  // and unterminated-NDJSON checks until someone rewrites it against the new flow.
+  test.fixme("asks the goal during the scan, then review, products and channels", async ({
     page,
     context,
   }) => {

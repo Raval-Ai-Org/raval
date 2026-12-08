@@ -55,6 +55,7 @@ import { dialogueWordBudget } from "@/lib/ugc/prompt";
 import type { Product, ReferenceImageView } from "@/lib/ugc/schemas";
 import { typedWordCount } from "@/lib/ugc/script-text";
 import { cn } from "@/lib/utils";
+import { formatCreditPrice } from "@/lib/billing/catalog";
 import { CreatorFace } from "./CreatorPortrait";
 import { FormatPicker } from "./FormatPicker";
 import { HookTextSample } from "./HookTextSample";
@@ -133,9 +134,11 @@ export function CreatorComposer({
   people,
   brandCreator,
   products,
+  onRetryProducts,
   durations,
   conceptPrice,
   videosLeft,
+  price,
   busy,
   onWrite,
   onGenerate,
@@ -155,9 +158,14 @@ export function CreatorComposer({
   brandCreator: BrandCreatorRef | null;
   /** null while loading. */
   products: readonly ComposerProduct[] | null;
+  /** Set when the product list failed to load. */
+  onRetryProducts?: () => void;
   durations: readonly number[];
+  /** Ledger units (`creditsFor`); 0 is included in the plan. */
   conceptPrice: number;
   videosLeft: number | null;
+  /** "About 24 credits" for the video, shown before Generate. */
+  price?: string | null;
   busy: null | "write" | "generate";
   onWrite: () => void;
   onGenerate: () => void;
@@ -166,7 +174,7 @@ export function CreatorComposer({
   onToggleBrandCreator: () => void;
   onAddProducts: () => void;
   onAddPeople: () => void;
-  /** Credits for one "Create your own creator" photo. */
+  /** Ledger units for one "Create your own creator" photo. */
   creatorPrice: number;
   /** Makes the photo; resolves true once the new person is picked. */
   onCreateCreator: (input: NewCreator) => Promise<boolean>;
@@ -248,7 +256,7 @@ export function CreatorComposer({
         <button
           type="button"
           onClick={() => onDraft({ format: null })}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--ds-well-bg)] pl-2.5 pr-3.5 text-xs font-medium transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full pointer-coarse:h-10 bg-[var(--ds-well-bg)] pl-2.5 pr-3.5 text-xs font-medium transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           aria-label="Change the format"
         >
           <ChevronLeft className="size-3.5" aria-hidden />
@@ -326,7 +334,7 @@ export function CreatorComposer({
                 aria-selected={filter === f.id}
                 onClick={() => setFilter(f.id)}
                 className={cn(
-                  "h-8 rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                  "h-8 rounded-full px-3.5 text-xs font-medium transition-colors pointer-coarse:h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                   filter === f.id
                     ? "bg-foreground text-background"
                     : "bg-[var(--ds-well-bg)] text-muted-foreground hover:text-foreground",
@@ -356,7 +364,7 @@ export function CreatorComposer({
               />
             ) : (
               <ul
-                className="grid max-h-[min(62vh,640px)] grid-cols-2 gap-2.5 overflow-y-auto overscroll-contain p-0.5 sm:grid-cols-3"
+                className="grid max-h-[min(62dvh,640px)] grid-cols-2 gap-2.5 overflow-y-auto overscroll-contain p-0.5 sm:grid-cols-3"
                 aria-label="Creators"
               >
                 <li>
@@ -454,6 +462,20 @@ export function CreatorComposer({
                 {[0, 1, 2].map((i) => (
                   <Skeleton key={i} className="h-[92px] w-[84px] rounded-2xl" />
                 ))}
+              </div>
+            ) : onRetryProducts && !products.length ? (
+              <div className="flex items-center gap-3 rounded-2xl bg-[var(--ds-well-bg)] p-3.5">
+                <p role="alert" className="min-w-0 flex-1 text-xs text-muted-foreground">
+                  Couldn't load your products.
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-full"
+                  onClick={onRetryProducts}
+                >
+                  Try again
+                </Button>
               </div>
             ) : products.length ? (
               <ul className="-m-1 flex gap-2 overflow-x-auto p-1" aria-label="Your products">
@@ -555,7 +577,11 @@ export function CreatorComposer({
                 >
                   {busy === "write" ? null : <Sparkles aria-hidden />}
                   {draft.scriptText.trim() ? "Write a new script" : "Write it for me"}
-                  <span className="text-muted-foreground tabular-nums">· {conceptPrice} cr</span>
+                  {conceptPrice > 0 ? (
+                    <span className="text-muted-foreground tabular-nums">
+                      · {formatCreditPrice(conceptPrice)}
+                    </span>
+                  ) : null}
                 </Button>
               </div>
             </div>
@@ -697,7 +723,7 @@ export function CreatorComposer({
                     aria-checked={draft.durationSec === d}
                     onClick={() => onDraft({ durationSec: d })}
                     className={cn(
-                      "h-8 min-w-11 rounded-full px-2.5 text-xs font-medium tabular-nums transition",
+                      "h-8 min-w-11 rounded-full px-2.5 text-xs font-medium tabular-nums transition pointer-coarse:h-10",
                       draft.durationSec === d
                         ? "bg-foreground text-background"
                         : "bg-[var(--ds-well-bg)] text-muted-foreground hover:text-foreground",
@@ -767,12 +793,12 @@ export function CreatorComposer({
 
       {/* Generate floats bottom right. */}
       <div className="pointer-events-none sticky bottom-3 z-10 mt-6 flex justify-end">
-        <div className="pointer-events-auto flex items-center gap-3 rounded-full bg-background/85 py-1.5 pl-4 pr-1.5 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.5)] ring-1 ring-[var(--ds-tile-border)] backdrop-blur">
+        <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-1.5 rounded-[28px] bg-background/85 py-1.5 pl-4 pr-1.5 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.5)] ring-1 ring-[var(--ds-tile-border)] backdrop-blur">
           <span className="text-xs text-muted-foreground tabular-nums">
             {missing ??
-              (videosLeft === null
-                ? `${draft.durationSec}s video`
-                : `${videosLeft} video${videosLeft === 1 ? "" : "s"} left`)}
+              (videosLeft === 0
+                ? "No videos left this month"
+                : (price ?? `${draft.durationSec}s video`))}
           </span>
           <Button
             size="lg"
@@ -903,7 +929,7 @@ function CreatorMaker({
 
   const chip = (on: boolean) =>
     cn(
-      "h-8 rounded-full px-3 text-xs font-medium transition-colors",
+      "h-8 rounded-full px-3 text-xs font-medium transition-colors pointer-coarse:h-10",
       on
         ? "bg-foreground text-background"
         : "bg-[var(--ds-well-bg)] text-muted-foreground hover:text-foreground",
@@ -991,7 +1017,7 @@ function CreatorMaker({
         <Button type="submit" className="studio-cta relative" disabled={!!problem} loading={busy}>
           {busy ? null : <Sparkles aria-hidden />}
           Create creator
-          <span className="tabular-nums opacity-70">· {price} cr</span>
+          <span className="tabular-nums opacity-70">· {formatCreditPrice(price)}</span>
         </Button>
       </div>
     </form>

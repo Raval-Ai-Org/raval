@@ -37,7 +37,7 @@ export function MfaPanel({
     setMessage(null);
     const { data, error } = await supabase.auth.mfa.listFactors();
     if (error) {
-      setMessage(error.message);
+      setMessage("Couldn't check two-step sign-in. Try again.");
       setPhase("error");
       return;
     }
@@ -58,7 +58,7 @@ export function MfaPanel({
       friendlyName: "Mellox admin",
     });
     if (enrolled.error || !enrolled.data) {
-      setMessage(enrolled.error?.message ?? "Could not start setup.");
+      setMessage("Couldn't start setup. Try again.");
       setPhase("error");
       return;
     }
@@ -84,7 +84,7 @@ export function MfaPanel({
     setBusy(false);
     if (result.error) {
       setCode("");
-      setMessage(result.error.message || "That code didn't work. Try the newest one.");
+      setMessage("That code didn't work. Try the newest one.");
       return;
     }
     onVerified();

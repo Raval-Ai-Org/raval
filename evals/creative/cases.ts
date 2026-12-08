@@ -21,7 +21,16 @@ export type BenchBrand = {
 };
 
 export type BenchKind =
-  "image" | "sales" | "meme" | "carousel" | "educational" | "ugc" | "video" | "campaign";
+  | "image"
+  | "sales"
+  | "meme"
+  | "carousel"
+  | "educational"
+  | "ugc"
+  | "video"
+  | "campaign"
+  | "story"
+  | "ad";
 
 export type BenchCase = {
   id: string;

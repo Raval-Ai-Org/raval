@@ -57,7 +57,8 @@ export async function beginAsyncCharge(args: {
   route?: string;
 }): Promise<AsyncCharge> {
   const amount = creditsFor(args.action, args.quantity ?? 1);
-  if (amount < 1) return NOOP;
+  // Included work (0 credits) holds nothing, but the plan still has to allow
+  // it: beginDeferredMetered refuses it with no plan, a frozen brand or a viewer.
   const deferred = await beginDeferredMetered({
     workspaceId: args.workspaceId,
     userId: args.userId,
@@ -70,7 +71,7 @@ export async function beginAsyncCharge(args: {
     route: args.route,
     expiresAt: new Date(Date.now() + (EXPIRY_MS[args.kind] ?? 3 * 3_600_000)).toISOString(),
   });
-  if (deferred.mode === "off") return NOOP;
+  if (amount < 1 || deferred.mode === "off") return NOOP;
   let linked = false;
   return {
     async link(kind, refId) {

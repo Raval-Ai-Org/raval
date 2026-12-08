@@ -42,7 +42,7 @@ export default function ExperimentsRoute() {
       onOpenChange={(next: boolean) => {
         if (!next) leaveRoute(router, workspaceId ? workspacePath(workspaceId) : "/projects");
       }}
-      title="Experiments"
+      title="Tests"
       Icon={Trophy}
       size="xl"
       bodyClassName="overflow-hidden"
@@ -55,8 +55,8 @@ export default function ExperimentsRoute() {
         ) : (
           <EmptyState
             icon={Trophy}
-            title="Experiments isn't on for this brand yet"
-            description="It isn't switched on for this account yet. Everything else works as usual."
+            title="Tests aren't on for this brand yet"
+            description="Everything else works as usual."
             action={<Button onClick={() => router.push(home)}>Back to chat</Button>}
           />
         )}

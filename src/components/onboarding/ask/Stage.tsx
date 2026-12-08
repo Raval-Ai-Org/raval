@@ -12,19 +12,20 @@ const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 /** Screens glide in the direction of travel; transform and opacity only. */
 const SLIDE = {
-  enter: (dir: number) => ({ opacity: 0, x: dir * 36, y: 6, scale: 0.985 }),
-  center: { opacity: 1, x: 0, y: 0, scale: 1, transition: { duration: 0.55, ease: EASE_OUT } },
+  enter: (dir: number) => ({ opacity: 0, x: dir * 12, scale: 0.99 }),
+  center: { opacity: 1, x: 0, scale: 1, transition: { duration: 0.28, ease: EASE_OUT } },
+  // A leaving screen takes no more taps, so nothing is answered twice.
   exit: (dir: number) => ({
     opacity: 0,
-    x: dir * -28,
-    scale: 0.99,
-    transition: { duration: 0.24, ease: [0.4, 0, 1, 1] as const },
+    x: dir * -8,
+    pointerEvents: "none" as const,
+    transition: { duration: 0.14, ease: [0.4, 0, 1, 1] as const },
   }),
 };
 const FADE = {
   enter: { opacity: 0 },
   center: { opacity: 1, transition: { duration: 0.2 } },
-  exit: { opacity: 0, transition: { duration: 0.12 } },
+  exit: { opacity: 0, pointerEvents: "none" as const, transition: { duration: 0.12 } },
 };
 
 /** Which picture sits behind the screen (Native: scenes only at the ends). */
@@ -175,7 +176,7 @@ export function Stage({
               type="button"
               onClick={onSkip}
               disabled={skipping}
-              className="inline-flex h-8 items-center whitespace-nowrap rounded-full px-3 text-[12px] font-medium text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground disabled:opacity-50"
+              className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-[12px] font-medium text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground disabled:opacity-50"
             >
               {skipping ? <Spinner className="mr-1.5 size-3.5 animate-spin" aria-hidden /> : null}
               <span className="sm:hidden">Skip</span>

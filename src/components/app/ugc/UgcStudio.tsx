@@ -11,12 +11,27 @@ import { motion, useReducedMotion } from "framer-motion";
 import { toast } from "@/lib/toast";
 import { Plus, Trash2 } from "@/components/icons";
 import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBrandDna } from "@/hooks/use-brand-dna";
 import { addressInDna, countryOf, phonesInDna } from "@/lib/studio/markets";
 import { emitAppEvent } from "@/lib/app-events";
-import { creditsFor } from "@/lib/billing/catalog";
+import {
+  creditsFor,
+  formatCreditPrice,
+  videoCreditsFor,
+  type VideoResolution,
+} from "@/lib/billing/catalog";
 import { parseLook } from "@/lib/brand-look/spec";
 import { getVisualTaste } from "@/lib/brand-visuals.functions";
 import { tidyLook } from "@/lib/inspo/look";
@@ -40,6 +55,8 @@ import {
 import { ugcFormat } from "@/lib/ugc/formats/formats";
 import { favouritesFirst, suggestFormats } from "@/lib/ugc/formats/suggest";
 import { ugcProductFromCatalogue } from "@/lib/ugc/from-catalogue";
+import type { UgcModelKey } from "@/lib/ugc/models";
+import { routeVideo } from "@/lib/ugc/router";
 import {
   HOOK_TEXT_MAX_WORDS,
   HOOK_TEXT_PRESET_IDS,
@@ -94,6 +111,7 @@ export function UgcStudio({
   const [session, setSession] = useState(0);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [catalogError, setCatalogError] = useState<string | null>(null);
+  const projectRef = useRef<HTMLDivElement>(null);
 
   const loadCatalog = useCallback(() => {
     ugcApi
@@ -159,9 +177,14 @@ export function UgcStudio({
               type="button"
               role="tab"
               aria-selected={tab === id}
-              onClick={() => setTab(id)}
+              onClick={() => {
+                // The composer stays mounted (nothing typed is lost); a playing video stops.
+                if (id === "videos")
+                  projectRef.current?.querySelectorAll("video").forEach((v) => v.pause());
+                setTab(id);
+              }}
               className={cn(
-                "h-8 rounded-full px-4 text-xs font-medium transition-colors",
+                "h-8 rounded-full px-4 text-xs font-medium transition-colors pointer-coarse:h-10",
                 tab === id
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
@@ -174,8 +197,18 @@ export function UgcStudio({
       </div>
 
       {tab === "videos" ? (
-        <VideoList workspaceId={workspaceId} onNew={() => open(null)} onOpen={(id) => open(id)} />
-      ) : (
+        <VideoList
+          workspaceId={workspaceId}
+          onNew={() => open(null)}
+          onOpen={(id) => open(id)}
+          onRemoved={(id) => {
+            if (id !== projectId) return;
+            setProjectId(null);
+            setSession((n) => n + 1);
+          }}
+        />
+      ) : null}
+      <div ref={projectRef} hidden={tab !== "create"}>
         <VideoProject
           key={session}
           workspaceId={workspaceId}
@@ -186,7 +219,7 @@ export function UgcStudio({
           onCreated={setProjectId}
           onNew={() => open(null)}
         />
-      )}
+      </div>
     </div>
   );
 }
@@ -311,7 +344,7 @@ function VideoProject({
           <button
             type="button"
             onClick={onNew}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--ds-well-bg)] px-3 text-xs font-medium"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ds-well-bg)] px-3 text-xs font-medium transition-colors hover:bg-[var(--ds-well-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 pointer-coarse:h-10"
           >
             <Plus className="size-3.5" aria-hidden /> New video
           </button>
@@ -623,7 +656,7 @@ function ComposerContainer({
   };
 
   const write = () =>
-    run("write", "Couldn't write ideas.", async () => {
+    run("write", "Couldn't write the script.", async () => {
       const p = await saveProject(null);
       const { project: next, warnings } = await ugcApi.generateConcepts(
         workspaceId,
@@ -633,7 +666,7 @@ function ComposerContainer({
       setCurrent(next);
       onProject(next);
       const first = next.concepts[0];
-      if (!first) return;
+      if (!first) throw new UgcApiError(502, "No script came back. Please try again.");
       baseScript.current = first.script;
       patch({
         scriptText: scriptToText(first.script, ugcFormat(first.script.format)),
@@ -754,9 +787,37 @@ function ComposerContainer({
       )
     : null;
 
+  // What Generate will cost: the same router the server runs picks the model.
+  // The server's own figure is final, so it is shown as "about".
+  const price = (() => {
+    const resolution = model?.defaultResolution as VideoResolution | undefined;
+    if (!catalog || !resolution || !product) return null;
+    try {
+      const script = currentScript();
+      if (!script) return null;
+      const route = routeVideo(
+        {
+          product: product.product,
+          brief: brief(),
+          script,
+          platform: draft.platform,
+          durationSec: draft.durationSec,
+          referenceCount: refIds.length + (draft.creator?.kind === "person" ? 1 : 0),
+          brand: {},
+          requestedModel: "auto",
+        },
+        catalog.models.map((m) => m.key as UgcModelKey),
+      );
+      const units = videoCreditsFor(route.model, draft.durationSec, resolution);
+      return `About ${formatCreditPrice(units)}`;
+    } catch {
+      return null;
+    }
+  })();
+
   if (plan) {
     return (
-      <div className="mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-6">
+      <div className="mx-auto w-full max-w-[1120px] py-2 sm:px-2">
         <StoryboardView
           board={plan.board}
           frames={plan.frames}
@@ -767,11 +828,7 @@ function ComposerContainer({
           onChange={() => setPlan(null)}
           changeLabel="Change the script"
           busy={busy === "generate"}
-          note={
-            videosLeft === null
-              ? undefined
-              : `Uses 1 of your ${videosLeft} video${videosLeft === 1 ? "" : "s"} left, only when you press Create.`
-          }
+          note={price ? `${price}, only when you press Create.` : undefined}
         />
       </div>
     );
@@ -789,13 +846,19 @@ function ComposerContainer({
       people={people}
       brandCreator={brandCreator}
       products={products}
+      onRetryProducts={catalogue.isError ? () => void catalogue.refetch() : undefined}
       durations={durations}
       conceptPrice={creditsFor("ugc_concepts")}
       videosLeft={videosLeft}
+      price={price}
       busy={busy}
       onWrite={() => void write()}
       onGenerate={() => void (wantsBoard ? planBoard() : generate())}
-      generateLabel={wantsBoard ? "Plan the storyboard" : "Generate video"}
+      generateLabel={
+        wantsBoard
+          ? `Plan the storyboard · ${formatCreditPrice(creditsFor("video_storyboard"))}`
+          : "Generate video"
+      }
       onToggleBrandCreator={toggleBrandCreator}
       onAddProducts={() => emitAppEvent("open:brain", { section: "brand", tab: "products" })}
       onAddPeople={() => emitAppEvent("open:inspo", { section: "media" })}
@@ -834,14 +897,27 @@ function VideoList({
   workspaceId,
   onNew,
   onOpen,
+  onRemoved,
 }: {
   workspaceId: string;
   onNew: () => void;
   onOpen: (id: string) => void;
+  onRemoved: (id: string) => void;
 }) {
   const reduce = useReducedMotion();
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<ProjectSummary | null>(null);
+
+  const remove = async (p: ProjectSummary) => {
+    try {
+      await ugcApi.archiveProject(workspaceId, p.id);
+      setProjects((list) => list?.filter((x) => x.id !== p.id) ?? null);
+      onRemoved(p.id);
+    } catch (e) {
+      toast.error(errorMessage(e, "Couldn't remove that video."));
+    }
+  };
 
   const load = useCallback(() => {
     setError(null);
@@ -886,20 +962,23 @@ function VideoList({
       </motion.li>
       {projects.map((p) => (
         <motion.li key={p.id} variants={reduce ? undefined : itemVariants}>
-          <AdCard
-            project={p}
-            onOpen={() => onOpen(p.id)}
-            onArchive={async () => {
-              try {
-                await ugcApi.archiveProject(workspaceId, p.id);
-                setProjects((list) => list?.filter((x) => x.id !== p.id) ?? null);
-              } catch (e) {
-                toast.error(errorMessage(e, "Couldn't archive that video."));
-              }
-            }}
-          />
+          <AdCard project={p} onOpen={() => onOpen(p.id)} onArchive={() => setRemoving(p)} />
         </motion.li>
       ))}
+      <AlertDialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove this video from the list?</AlertDialogTitle>
+            <AlertDialogDescription>A finished video stays in your Library.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction onClick={() => removing && void remove(removing)}>
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </motion.ul>
   );
 }
@@ -975,9 +1054,9 @@ function AdCard({
       />
       <button
         type="button"
-        aria-label={`Archive ${p.title}`}
+        aria-label={`Remove ${p.title}`}
         onClick={onArchive}
-        className="absolute right-2 top-2 z-10 grid size-8 place-items-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur transition hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100 max-sm:opacity-100"
+        className="absolute right-2 top-2 z-10 grid size-8 place-items-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur transition hover:bg-black/80 focus-visible:opacity-100 group-hover:opacity-100 max-sm:opacity-100 pointer-coarse:size-10 pointer-coarse:opacity-100"
       >
         <Trash2 className="size-4" aria-hidden />
       </button>

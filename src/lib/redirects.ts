@@ -6,6 +6,8 @@ export function safeNextPath(value: string | null | undefined, fallback = "/proj
   try {
     const parsed = new URL(value, "http://mellox.local");
     if (parsed.origin !== "http://mellox.local") return fallback;
+    // "/..//host" keeps our origin but normalises to a protocol-relative path.
+    if (parsed.pathname.startsWith("//")) return fallback;
     return `${parsed.pathname}${parsed.search}${parsed.hash}`;
   } catch {
     return fallback;

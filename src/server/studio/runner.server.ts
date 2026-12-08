@@ -155,6 +155,13 @@ import { isClipEditEnabled, isMotionMoxEnabled } from "@/lib/feature-flags";
 import { creativeSkillsFor, isMemeTemplatesEnabled } from "@/lib/feature-flags";
 import type { CreativeSkills } from "@/lib/feature-flags";
 import { brandTypeChoice, skillLinesFor } from "./skill-lines.server";
+import {
+  languageLineFor,
+  nativeCopyIssue,
+  schoolLineFor,
+  storytellingGuides,
+} from "./storytelling.server";
+import { carouselNarrativeIssues } from "@/lib/studio/storytelling";
 import { typeVoiceFonts, typeVoiceId, typeVoiceLine } from "@/lib/studio/type-voices";
 import { elementsFromBrief } from "@/lib/studio/motionmox/elements";
 import {
@@ -3450,6 +3457,17 @@ async function runJob(client: Db, job: JobRow, input: CreateJobInput, parent: Jo
       memeTemplates: isMemeTemplatesEnabled(job.workspace_id),
       skills,
       skillLines: skillPick.lines,
+      schoolLine: schoolLineFor(skills, ctx, type),
+      languageLine: languageLineFor(skills, ctx),
+      ...storytellingGuides({
+        type,
+        skills,
+        input,
+        ctx,
+        theme: storyTheme?.id,
+        adObjective,
+        seed: input.idempotencyKey,
+      }),
       // Context pack: the brand's own WhatsApp, never for an article.
       contactLine:
         skills.context && type !== "article"
@@ -3596,6 +3614,29 @@ ${source?.body ?? ""}`,
         input.refine || attempt === 1 || type === "article"
           ? null
           : copyIssue(candidate, input.intent.brief);
+      // `stories` pack: a carousel that repeats itself or never pays off its
+      // cover gets one more take, then is kept.
+      const flatStory =
+        input.refine || attempt === 1 || !skills.stories || !candidate.slides?.length
+          ? null
+          : carouselNarrativeIssues(
+              candidate.slides.map((slide) => ({ title: slide.heading, body: slide.body })),
+            ).join(" ") || null;
+      // `language` pack: translated-sounding wording gets one more take.
+      const foreignCopy =
+        input.refine || attempt === 1
+          ? null
+          : nativeCopyIssue({
+              skills,
+              ctx,
+              brief: input.intent.brief,
+              texts: [
+                candidate.onImageText,
+                ...(candidate.onImageLines ?? []),
+                ...(candidate.variants ?? []).map((variant) => variant.body),
+                ...(candidate.slides ?? []).flatMap((slide) => [slide.heading, slide.body]),
+              ],
+            });
       // A video's storyboard is checked on every take, edits included: it is
       // what the paid render is made from.
       const storyboardIssue =
@@ -3637,6 +3678,8 @@ ${source?.body ?? ""}`,
         !repeatedJoke &&
         !memeIssue &&
         !genericCopy &&
+        !flatStory &&
+        !foreignCopy &&
         !offBrief
       ) {
         output = candidate;
@@ -3676,11 +3719,15 @@ ${source?.body ?? ""}`,
               ? `It was too close to “${similar.title}”.`
               : memeIssue
                 ? memeIssue
-                : genericCopy
-                  ? genericCopy
-                  : repeatedJoke
-                    ? `It told the same joke as an earlier post (“${repeatedJoke.joke}”). Write a brand-new joke: a different situation, setup and punchline, and a different meme layout.`
-                    : `It opened the same way as “${repeatedOpening!.opening}”.`;
+                : flatStory
+                  ? flatStory
+                  : foreignCopy
+                    ? foreignCopy
+                    : genericCopy
+                      ? genericCopy
+                      : repeatedJoke
+                        ? `It told the same joke as an earlier post (“${repeatedJoke.joke}”). Write a brand-new joke: a different situation, setup and punchline, and a different meme layout.`
+                        : `It opened the same way as “${repeatedOpening!.opening}”.`;
       if (attempt === 1 && qualityIssue)
         throw new StudioJobError(502, `${qualityIssue} Try again with a clearer brief.`);
       if (attempt === 1 && uncitedResearch)
@@ -4319,6 +4366,8 @@ async function directPicture(args: {
   partial: { target: string; error: string }[];
   skills?: CreativeSkills;
   skillLines?: string[];
+  schoolLine?: string | null;
+  languageLine?: string | null;
   pictureCaption?: string;
 }): Promise<Record<string, unknown> | null> {
   const built = buildPostPlanPrompt({
@@ -4331,6 +4380,8 @@ async function directPicture(args: {
     refine: args.input.refine,
     skills: args.skills,
     skillLines: args.skillLines,
+    schoolLine: args.schoolLine,
+    languageLine: args.languageLine,
     pictureCaption: args.pictureCaption,
   });
   try {
@@ -4399,6 +4450,8 @@ async function shapeOutput(args: {
       const picture = await directPicture({
         pictureCaption: (variants as { body?: string }[] | undefined)?.[0]?.body,
         skills: creativeSkillsFor(job.workspace_id),
+        schoolLine: schoolLineFor(creativeSkillsFor(job.workspace_id), ctx, "image"),
+        languageLine: languageLineFor(creativeSkillsFor(job.workspace_id), ctx),
         skillLines: skillLinesFor({
           workspaceId: job.workspace_id,
           ctx,

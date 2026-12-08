@@ -67,6 +67,8 @@ type Props = {
   autopilot?: "on" | "paused" | "setup" | "off" | null;
   /** A person picked something from the "/" menu. Without it the menu is off. */
   onCommand?: (command: ChatCommand) => void;
+  /** Places the "/" menu leaves out (a flag that is off). */
+  hiddenPlaces?: string[];
 };
 
 export const ChatComposer = forwardRef<ChatComposerHandle, Props>(function ChatComposer(
@@ -89,12 +91,17 @@ export const ChatComposer = forwardRef<ChatComposerHandle, Props>(function ChatC
     cover,
     autopilot,
     onCommand,
+    hiddenPlaces,
   },
   ref,
 ) {
   const covered = Boolean(cover);
   // The "/" menu: every place in Mellox and a few common asks.
-  const commands = useMemo(() => (onCommand ? matchCommands(value) : []), [onCommand, value]);
+  const hiddenKey = (hiddenPlaces ?? []).join(",");
+  const commands = useMemo(
+    () => (onCommand ? matchCommands(value, 8, hiddenKey.split(",")) : []),
+    [onCommand, value, hiddenKey],
+  );
   const [picked, setPicked] = useState(0);
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
@@ -102,6 +109,12 @@ export const ChatComposer = forwardRef<ChatComposerHandle, Props>(function ChatC
     setDismissed(false);
   }, [value]);
   const menuOpen = commands.length > 0 && !dismissed;
+  // Arrow keys keep the chosen row in view.
+  const pickedId = menuOpen ? commands[picked]?.id : undefined;
+  useEffect(() => {
+    if (pickedId)
+      document.getElementById(`mx-command-${pickedId}`)?.scrollIntoView({ block: "nearest" });
+  }, [pickedId]);
   const pick = (command: ChatCommand) => {
     onCommand?.(command);
     requestAnimationFrame(() => textareaRef.current?.focus());
@@ -281,7 +294,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, Props>(function ChatC
               id="mx-command-menu"
               role="listbox"
               aria-label="Shortcuts"
-              className="mx-2.5 mb-1.5 max-h-[264px] overflow-y-auto overscroll-contain rounded-2xl border border-border/60 bg-[var(--ds-well-bg)] p-1"
+              className="ds-enter mx-2.5 mb-1.5 max-h-[min(264px,32dvh)] overflow-y-auto overscroll-contain rounded-2xl border border-border/60 bg-[var(--ds-well-bg)] p-1"
             >
               {commands.map((command, i) => (
                 <li
@@ -530,7 +543,7 @@ function AttachmentChip({ a, onRemove }: { a: Attachment; onRemove: () => void }
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${a.name}`}
-        className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full border border-border bg-background text-muted-foreground opacity-0 shadow-sm transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/chip:opacity-100 [@media(hover:none)]:opacity-100"
+        className="absolute -right-1.5 -top-1.5 grid size-5 [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:-inset-2.5 place-items-center rounded-full border border-border bg-background text-muted-foreground opacity-0 shadow-sm transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/chip:opacity-100 [@media(hover:none)]:opacity-100"
       >
         <X className="size-3" />
       </button>

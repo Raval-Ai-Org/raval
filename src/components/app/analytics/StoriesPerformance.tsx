@@ -14,6 +14,7 @@ import { getStoryAnalytics } from "@/lib/stories.functions";
 import { formatHour, summarizeStories, type StoryRecord } from "@/lib/stories/metrics";
 import { openComposer } from "@/lib/studio/session-store";
 import { useServerFn } from "@/lib/use-server-fn";
+import { ReportError } from "./SourceGate";
 import { Card } from "./ui";
 
 const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
@@ -30,7 +31,7 @@ function when(iso: string | null): string {
 
 export function StoriesPerformance({ workspaceId, days }: { workspaceId: string; days: number }) {
   const fetcher = useServerFn(getStoryAnalytics);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["story-analytics", workspaceId, days],
     queryFn: () => fetcher({ data: { workspaceId, days: Math.min(90, Math.max(1, days)) } }),
     staleTime: 60_000,
@@ -64,6 +65,15 @@ export function StoriesPerformance({ workspaceId, days }: { workspaceId: string;
     );
   }
 
+  // A failed read is not "no Stories".
+  if (isError && !data) {
+    return (
+      <Card title="Stories" source="mellox">
+        <ReportError error={error} onRetry={() => void refetch()} />
+      </Card>
+    );
+  }
+
   if (!stories.length) {
     return (
       <Card title="Stories" source="mellox">
@@ -84,8 +94,13 @@ export function StoriesPerformance({ workspaceId, days }: { workspaceId: string;
     { label: "Stories posted", value: String(summary.count) },
     {
       label: "People reached",
-      value: summary.measured ? compact.format(summary.reach) : "–",
-      hint: summary.measured ? `${compact.format(summary.avgReach)} per Story` : "No numbers yet",
+      // Some networks report views only: no reach is "–", never 0.
+      value: summary.reach ? compact.format(summary.reach) : "–",
+      hint: summary.reach
+        ? `${compact.format(summary.avgReach)} per Story`
+        : summary.measured
+          ? "Not reported"
+          : "No numbers yet",
     },
     {
       label: "Replies",
@@ -167,7 +182,7 @@ export function StoriesPerformance({ workspaceId, days }: { workspaceId: string;
                   target="_blank"
                   rel="noreferrer noopener"
                   aria-label="Open the Story"
-                  className="shrink-0 text-muted-foreground hover:text-foreground"
+                  className="shrink-0 rounded-full p-1.5 text-muted-foreground hover:text-foreground [@media(hover:none)]:p-3"
                 >
                   <ExternalLink className="size-3.5" />
                 </a>

@@ -92,7 +92,7 @@ export function GeneratingPanelView({
         </button>
       </div>
       {/* A long list scrolls inside the card instead of running off screen. */}
-      <ul className="flex max-h-[min(55vh,420px)] flex-col gap-1 overflow-y-auto overscroll-contain">
+      <ul className="flex max-h-[min(55dvh,420px)] flex-col gap-1 overflow-y-auto overscroll-contain">
         <AnimatePresence initial={false}>
           {rows.map((r) => {
             const label = (r.type && STUDIO_FORMATS[r.type]?.label) || "Piece";
@@ -148,7 +148,7 @@ export function GeneratingPanelView({
                         : r.state === "done"
                           ? (r.doneLabel ?? `${label} ready`)
                           : r.type
-                            ? `${label} failed`
+                            ? `${label} failed · open to retry`
                             : "Didn't finish"}
                     </span>
                   </span>

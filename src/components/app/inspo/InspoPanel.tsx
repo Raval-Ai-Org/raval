@@ -152,14 +152,22 @@ export function InspoPanel({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [removed, setRemoved] = useState<InspoCard | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const live = useRef(true);
 
+  const viewRef = useRef(view);
+  viewRef.current = view;
   const reload = useCallback(async () => {
     try {
       const next = await getVisualTaste({ data: { workspaceId } });
-      if (live.current) setView(next);
+      if (!live.current) return;
+      setView(next);
+      setLoadFailed(false);
     } catch (cause) {
-      if (live.current) setError(message(cause, "Your inspo could not be loaded."));
+      if (!live.current) return;
+      setLoadFailed(true);
+      // With something on screen it is a note; with nothing, the screen says so.
+      if (viewRef.current) setError(message(cause, "Your inspo could not be loaded."));
     }
   }, [workspaceId]);
 
@@ -261,8 +269,6 @@ export function InspoPanel({
   // pictures (2026-11): a short wait gathers several uploads into one learn,
   // and a learn already running is joined, never repeated.
   const learnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const viewRef = useRef(view);
-  viewRef.current = view;
   const queueLearn = useCallback(() => {
     if (learnTimer.current) clearTimeout(learnTimer.current);
     learnTimer.current = setTimeout(() => {
@@ -502,7 +508,23 @@ export function InspoPanel({
   const handlers: InspoHandlers = {
     onSection,
     saveLook: (next) => save({ look: tidyLook(next) }),
-    resetLook: () => save({ look: undefined }),
+    resetLook: () => {
+      if (!window.confirm("Start over? Your post look, video look and voice will be cleared."))
+        return;
+      // The language and main market are set in Settings: they stay.
+      const language = look.writing?.language;
+      save({
+        look: tidyLook({
+          v: 1,
+          writing: language ? { language } : undefined,
+          market: look.market,
+        }),
+      });
+    },
+    retry: () => {
+      setLoadFailed(false);
+      void reload();
+    },
     upload: (files, chip, folder) => void upload(files, chip, folder),
     addLink: (url, chip) => void addLink(url, chip),
     setChip: (card, chip) => {
@@ -634,6 +656,7 @@ export function InspoPanel({
     busy,
     error,
     removed,
+    loadFailed,
   };
   return <InspoScreen view={inspo} section={section} handlers={handlers} />;
 }

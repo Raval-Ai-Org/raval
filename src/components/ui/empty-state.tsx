@@ -100,7 +100,7 @@ export function EmptyState({
         {description ? (
           <p
             className={cn(
-              "line-clamp-2 text-balance text-muted-foreground",
+              "line-clamp-2 text-balance text-muted-foreground has-[[data-detail]]:line-clamp-none",
               compact ? "text-xs leading-relaxed" : "text-sm leading-relaxed",
             )}
           >
@@ -166,7 +166,10 @@ export function ErrorState({
             ? "Reconnect and this will load again."
             : (description ?? "The request didn't come back. This is usually temporary.")}
           {safeDetail && !offline ? (
-            <span className="mt-1.5 block break-words font-mono text-xs text-muted-foreground/80">
+            <span
+              data-detail
+              className="mt-1.5 block break-words font-mono text-xs text-muted-foreground"
+            >
               {safeDetail}
             </span>
           ) : null}

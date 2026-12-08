@@ -267,7 +267,7 @@ export function ReviewView({
                 {selected.size > 0 ? `${selected.size} selected` : `${items.length} items`}
               </span>
             </div>
-            <ul className="max-h-[62vh] overflow-y-auto p-1.5">
+            <ul className="max-h-[62dvh] overflow-y-auto p-1.5">
               <AnimatePresence initial={false}>
                 {items.map((it) => (
                   <motion.li
@@ -494,7 +494,7 @@ function PostPreview({
         <ChannelMark channel={item.channel} size={32} />
       </div>
 
-      <div className="max-h-[48vh] space-y-3 overflow-y-auto p-4">
+      <div className="max-h-[48dvh] space-y-3 overflow-y-auto p-4">
         {tab === "failed" && (
           <div className="flex items-start gap-2 rounded-2xl bg-destructive/10 p-3 text-[12.5px] text-destructive">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />

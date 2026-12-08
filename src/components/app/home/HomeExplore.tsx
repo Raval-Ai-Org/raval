@@ -95,7 +95,7 @@ function SectionHead({
         <button
           type="button"
           onClick={action.onClick}
-          className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold text-muted-foreground transition-colors hover:bg-[var(--ds-well-bg)] hover:text-foreground"
+          className="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold text-muted-foreground transition-colors hover:bg-[var(--ds-well-bg)] hover:text-foreground max-md:h-10 max-md:px-3.5"
         >
           {action.label}
         </button>
@@ -118,7 +118,7 @@ function QuickPick({
     <button
       type="button"
       onClick={onClick}
-      className="relative z-[1] inline-flex h-7 items-center gap-1 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-2.5 text-[11.5px] font-semibold text-foreground/80 shadow-[var(--ds-card-shadow)] transition-[transform,background-color,color] duration-200 hover:-translate-y-px hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-95"
+      className="relative z-[1] inline-flex h-7 max-md:h-9 items-center gap-1 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-2.5 text-[11.5px] font-semibold text-foreground/80 shadow-[var(--ds-card-shadow)] transition-[transform,background-color,color] duration-200 hover:-translate-y-px hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-95"
     >
       {label}
       {lock ? <PlanLock plan={lock} /> : null}
@@ -250,7 +250,7 @@ function MakeAnything({
         action={{ label: "See all", onClick: () => emitAppEvent("open:create-launcher") }}
       />
       <MakeFlow className="ds-rise mb-[14px]" />
-      <div className="grid grid-cols-1 gap-[14px] @xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-[14px] @2xl:grid-cols-3">
         {MAKE.map((m, i) => {
           const lock = create.lockFor(m.choice);
           return (
@@ -343,11 +343,15 @@ function CreatorVideos({ create, index }: { create: HomeCreate; index: number })
               photo={`/creators/${SHOWN_CREATORS[0]?.id ?? "amara"}.jpg`}
               hook="Wait till you see this"
             />
-            <div className="flex -space-x-3 transition-[gap] duration-500 group-hover:-space-x-1">
+            <div className="flex -space-x-3">
               {SHOWN_CREATORS.map((c, i) => (
                 <figure
                   key={c.id}
-                  className="relative transition-transform duration-500 group-hover:-translate-y-1"
+                  className={cn(
+                    "relative transition-transform duration-500 group-hover:-translate-y-1",
+                    // A phone fits three faces beside the Reel.
+                    i > 2 && "hidden @lg:block",
+                  )}
                   style={{ transitionDelay: `${i * 40}ms` }}
                 >
                   <img
@@ -363,7 +367,7 @@ function CreatorVideos({ create, index }: { create: HomeCreate; index: number })
                 </figure>
               ))}
             </div>
-            <CardArrow className="ml-3" />
+            <CardArrow className="ml-3 hidden @md:grid" />
           </div>
         </div>
       </LayeredCard>
@@ -394,7 +398,7 @@ function BrainTiles({ overview, index }: { overview?: BrainOverview | null; inde
         action={{ label: "Open Brain", onClick: () => emitAppEvent("open:brain") }}
       />
       <BrainFlow enabled={enabled} className="ds-rise mb-2.5" />
-      <div className="mb-2.5">
+      <div className="ds-rise mb-2.5 empty:hidden">
         <NeedsAndNews
           needs={homeNeeds(overview)}
           updates={latestUpdates(overview)}
@@ -671,7 +675,7 @@ function ComingUpSection({ moments, index }: { moments?: ComingUp[] | null; inde
         line="Dates your customers mark, with a way to make them yours"
         action={{ label: "Calendar", onClick: () => emitAppEvent("open:content-calendar") }}
       />
-      <div className="grid grid-cols-1 gap-2.5 @md:grid-cols-3" data-testid="home-coming-up">
+      <div className="grid grid-cols-1 gap-2.5 @2xl:grid-cols-3" data-testid="home-coming-up">
         {cards.map((c, i) => (
           <div
             key={c.id}

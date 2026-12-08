@@ -37,6 +37,9 @@ export function useGeoScans(workspaceId: string) {
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   const fetchScan = useCallback(
     async (id: string): Promise<GeoScanView> => {
@@ -68,6 +71,7 @@ export function useGeoScans(workspaceId: string) {
     setCurrent(null);
     setActive(null);
     setError(null);
+    setLoadFailed(false);
     (async () => {
       try {
         const rows = await refreshHistory();
@@ -92,8 +96,10 @@ export function useGeoScans(workspaceId: string) {
         setActive(runningView && isActive(runningView) ? runningView : null);
         setCurrent(latestView);
       } catch (e) {
-        if (!cancelled)
+        if (!cancelled) {
           setError(e instanceof Error ? e.message : "Couldn't load AI Visibility scans");
+          setLoadFailed(true);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -101,7 +107,7 @@ export function useGeoScans(workspaceId: string) {
     return () => {
       cancelled = true;
     };
-  }, [workspaceId, refreshHistory, fetchScan]);
+  }, [workspaceId, refreshHistory, fetchScan, attempt]);
 
   const settle = useCallback(
     async (scan: GeoScanView) => {
@@ -168,19 +174,23 @@ export function useGeoScans(workspaceId: string) {
 
   const cancel = useCallback(async () => {
     if (!active) return;
-    const res = await authedFetch(`/api/geo/scans/${active.id}/cancel`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ workspaceId }),
-    });
-    const json = await readJson(res);
-    if (!res.ok) {
-      setError((json?.error as string) ?? "Couldn't cancel the scan");
-      return;
+    try {
+      const res = await authedFetch(`/api/geo/scans/${active.id}/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workspaceId }),
+      });
+      const json = await readJson(res);
+      if (!res.ok) {
+        setError((json?.error as string) ?? "Couldn't cancel the scan");
+        return;
+      }
+      const scan = json?.scan as GeoScanView | undefined;
+      if (scan && !isActive(scan)) await settle(scan);
+      else if (scan) setActive(scan);
+    } catch {
+      setError("Couldn't cancel the scan");
     }
-    const scan = json?.scan as GeoScanView | undefined;
-    if (scan && !isActive(scan)) await settle(scan);
-    else if (scan) setActive(scan);
   }, [active, workspaceId, settle]);
 
   const view = useCallback(
@@ -203,6 +213,8 @@ export function useGeoScans(workspaceId: string) {
     current,
     active,
     loading,
+    loadFailed,
+    reload,
     starting,
     error,
     setError,

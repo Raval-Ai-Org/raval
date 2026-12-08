@@ -21,6 +21,7 @@ import {
 import { rememberGithubConnected } from "@/lib/connectors/github-return";
 import type { ConnectionView } from "@/lib/connectors/types";
 import { ServerFnError } from "@/lib/rpc-client";
+import { StalledHelp } from "./StalledHelp";
 
 type View =
   | { kind: "working" }
@@ -276,6 +277,7 @@ export function GitHubInstallCallback() {
             Completing GitHub connection…
           </p>
         )}
+        {view.kind === "working" && <StalledHelp />}
 
         {view.kind === "closing" && (
           <p
@@ -354,9 +356,11 @@ export function GitHubInstallCallback() {
               Nothing was connected. You can try again whenever you&apos;re ready.
             </p>
             <div className="flex gap-2">
-              <Button className="flex-1" loading={retrying} onClick={() => void retry()}>
-                Try again
-              </Button>
+              {workspaceId.current && (
+                <Button className="flex-1" loading={retrying} onClick={() => void retry()}>
+                  Try again
+                </Button>
+              )}
               {leave("flex-1")}
             </div>
           </div>
@@ -406,9 +410,11 @@ export function GitHubInstallCallback() {
               <span>{view.message}</span>
             </p>
             <div className="flex gap-2">
-              <Button className="flex-1" loading={retrying} onClick={() => void retry()}>
-                Try again
-              </Button>
+              {workspaceId.current && (
+                <Button className="flex-1" loading={retrying} onClick={() => void retry()}>
+                  Try again
+                </Button>
+              )}
               {leave("flex-1")}
             </div>
           </div>

@@ -133,7 +133,7 @@ describe("what chat may do", () => {
     expect(
       (open!.function.parameters as { properties: { place: { enum: string[] } } }).properties.place
         .enum,
-    ).toEqual(PLACE_IDS);
+    ).toEqual(PLACE_IDS.filter((id) => id !== "backlinks"));
   });
 
   it("labels reads for the activity line and keeps the rest quiet", () => {
@@ -234,9 +234,11 @@ describe("a reply's tools", () => {
 
   it("offers a place as a button and opens nothing", async () => {
     const tools = createChatTools(caller("viewer"), { memory: false });
+    await tools.run("open_in_mellox", { place: "library" });
+    await tools.run("open_in_mellox", { place: "library" });
+    // Backlinks is paused ("coming soon"), so chat never offers it.
     await tools.run("open_in_mellox", { place: "backlinks" });
-    await tools.run("open_in_mellox", { place: "backlinks" });
-    expect(tools.state.offers).toEqual([{ place: "backlinks", label: "Backlinks" }]);
+    expect(tools.state.offers).toEqual([{ place: "library", label: "Library" }]);
   });
 
   it("turns bad input and unknown tools into a plain answer, not a crash", async () => {

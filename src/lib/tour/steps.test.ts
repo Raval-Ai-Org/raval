@@ -28,6 +28,12 @@ describe("tour stops", () => {
     expect(switches).toBe(2);
   });
 
+  it("keeps each chapter together", () => {
+    const chapters = tourStops({ autopilot: true }).map((s) => s.chapter);
+    const runs = chapters.filter((c, i) => i === 0 || c !== chapters[i - 1]);
+    expect(new Set(runs).size).toBe(runs.length);
+  });
+
   it("offers three first steps at the end", () => {
     expect(TOUR_FINISH.map((a) => a.id)).toEqual(["post", "brain", "accounts"]);
   });
@@ -71,6 +77,17 @@ describe("placeCard", () => {
     // Never on top of the control it points at.
     const overlaps = placed.top < inDrawer.top + inDrawer.height && placed.top + 230 > inDrawer.top;
     expect(overlaps).toBe(false);
+  });
+
+  it("gets shorter instead of covering the control on a short phone", () => {
+    const phone = { width: 360, height: 560 };
+    const row = { left: 8, top: 260, width: 304, height: 40 };
+    const placed = placeCard(row, { width: 336, height: 300 }, phone, "right");
+    expect(placed.maxHeight).toBeDefined();
+    const bottom = placed.top + placed.maxHeight!;
+    expect(bottom <= row.top || placed.top >= row.top + row.height).toBe(true);
+    expect(placed.top).toBeGreaterThanOrEqual(12);
+    expect(bottom).toBeLessThanOrEqual(560 - 12);
   });
 
   it("never leaves the screen, even when the control fills it", () => {

@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
+import { emitAppEvent } from "@/lib/app-events";
 import { Check, Globe, Mail, RefreshCw } from "@/components/icons";
 import { SiteLogo } from "@/components/brand/SiteLogos";
 import { SiteIcon } from "@/components/app/surface/SiteIcon";
@@ -92,13 +93,20 @@ export function WebflowView({
           </>
         }
         actions={
-          <Button
-            size="sm"
-            variant={site ? "outline" : "default"}
-            onClick={() => setDetailsOpen(true)}
-          >
-            {site ? "Manage" : "Choose site"}
-          </Button>
+          <>
+            {!active && (
+              <Button size="sm" onClick={onConnect} loading={busy}>
+                Connect again
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant={site || !active ? "outline" : "default"}
+              onClick={() => setDetailsOpen(true)}
+            >
+              {site || !active ? "Manage" : "Choose site"}
+            </Button>
+          </>
         }
       />
       <IntegrationDetails
@@ -261,13 +269,18 @@ export function WebflowConnector({ workspaceId }: { workspaceId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // After the first read, re-reads happen quietly: the card (and anything open
+  // or typed in it) stays on screen.
+  const loadedOnce = useRef(false);
   const load = useCallback(async () => {
-    setLoading(true);
+    if (!loadedOnce.current) setLoading(true);
     setError(null);
     try {
       setConnection(await getWebflowConnection({ data: { workspaceId } }));
+      loadedOnce.current = true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Webflow status could not be loaded.");
+      if (loadedOnce.current) toast.error("Couldn't refresh Webflow. Try again.");
+      else setError(e instanceof Error ? e.message : "Webflow status could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -323,6 +336,7 @@ export function WebflowConnector({ workspaceId }: { workspaceId: string }) {
         }),
       );
       toast.success("Webflow site linked");
+      emitAppEvent("connections:changed");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "That Webflow site could not be linked.");
     } finally {
@@ -336,6 +350,7 @@ export function WebflowConnector({ workspaceId }: { workspaceId: string }) {
       await disconnectWebflow({ data: { workspaceId, connectionId: connection.connectionId } });
       setConnection(null);
       toast.success("Webflow disconnected");
+      emitAppEvent("connections:changed");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Webflow could not be disconnected.");
     } finally {

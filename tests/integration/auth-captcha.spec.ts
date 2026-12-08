@@ -73,7 +73,7 @@ test("email login and reset use distinct challenge responses and remain retryabl
   await expect(login).toBeDisabled();
   await verify(page);
   await page.getByRole("button", { name: "Forgot password?" }).click();
-  await expect(page.getByText("Reset link sent", { exact: true })).toBeVisible();
+  await expect(page.getByText("Check your email", { exact: true })).toBeVisible();
   expect(calls[1].path).toMatch(/\/recover$/);
   expect(responseToken(calls[1].body)).toBe("synthetic-captcha-2");
 });

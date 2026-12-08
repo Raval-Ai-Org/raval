@@ -69,7 +69,7 @@ export function DraftWeekDialog({
             credits.
           </DialogDescription>
         </DialogHeader>
-        <div className="max-h-[46vh] overflow-y-auto px-3">
+        <div className="max-h-[46dvh] overflow-y-auto px-3">
           {eligible.length === 0 ? (
             <p className="px-2 py-4 text-[13px] text-muted-foreground">
               No clients you can draft for yet. Finish a client&apos;s setup first.

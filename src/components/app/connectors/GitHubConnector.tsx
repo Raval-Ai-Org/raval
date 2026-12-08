@@ -11,6 +11,7 @@ import { RepoOwnershipCard } from "./RepoOwnershipCard";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "@/lib/toast";
+import { emitAppEvent } from "@/lib/app-events";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -586,6 +587,7 @@ export function GitHubConnector({ workspaceId }: { workspaceId: string }) {
     try {
       await disconnectConnection({ data: { workspaceId, connectionId: connection.id } });
       toast.success(`Disconnected ${connection.accountLogin}`);
+      emitAppEvent("connections:changed");
       await load();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't disconnect");

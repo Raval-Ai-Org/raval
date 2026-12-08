@@ -594,7 +594,7 @@ export function TemplateGallery({
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="mt-2.5 w-full rounded-full py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+          className="mt-2.5 min-h-10 w-full rounded-full py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
         >
           Show {hidden} more template{hidden === 1 ? "" : "s"}
         </button>

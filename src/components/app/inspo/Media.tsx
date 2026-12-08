@@ -25,6 +25,7 @@ import {
 import { dsFocus, dsGhostBtn } from "@/components/app/surface/buttons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MEDIA_CHIPS, shelfCards, type InspoCard, type InspoChip } from "@/lib/inspo/board";
+import { fadeIn } from "@/lib/library-grid";
 import { mediaFolders } from "@/lib/inspo/media-library";
 import {
   frequencyOf,
@@ -263,7 +264,7 @@ function MediaTile({
               loop
               playsInline
               preload="metadata"
-              className="size-full object-cover"
+              className="size-full object-contain"
               onMouseEnter={() => void video.current?.play().catch(() => {})}
               onMouseLeave={() => video.current?.pause()}
             />
@@ -277,13 +278,14 @@ function MediaTile({
             alt={label || card.label}
             loading="lazy"
             decoding="async"
+            onLoad={fadeIn}
             className={cn(
               "size-full transition-transform duration-[1600ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
               card.capture
                 ? "object-cover object-top group-hover:object-bottom"
                 : art
                   ? "object-contain p-3 group-hover:scale-[1.04]"
-                  : "object-cover group-hover:scale-[1.05]",
+                  : "object-contain group-hover:scale-[1.04]",
             )}
           />
         ) : null}

@@ -14,8 +14,12 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getEntitlements } from "@/server/billing/entitlements.server";
 import { billingSchemaReady } from "@/server/billing/schema.server";
-import { creditsFor } from "@/lib/billing/catalog";
-import { BrandFrozenError, SpendNotAllowedError } from "@/server/billing/errors";
+import { creditsFor, hasActivePlan } from "@/lib/billing/catalog";
+import {
+  BrandFrozenError,
+  SpendNotAllowedError,
+  UpgradeRequiredError,
+} from "@/server/billing/errors";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +54,17 @@ export const POST = defineRoute({
     if (entitlements.enforcement === "on") {
       if (entitlements.frozen) throw new BrandFrozenError();
       if (entitlements.role === "viewer") throw new SpendNotAllowedError();
+      // The first scan of a site is included in a plan, not free to anyone
+      // signed in: with no plan, every new domain would be a free model run.
+      // Billing staff pass the plan gate without a plan, so their scan runs too.
+      const { hasBillingAdminAccess } = await import("@/server/billing/admin.server");
+      if (!hasActivePlan(entitlements.entitledPlan) && !(await hasBillingAdminAccess(userId))) {
+        throw new UpgradeRequiredError({
+          feature: "studio",
+          requiredPlan: "starter",
+          currentPlan: entitlements.entitledPlan,
+        });
+      }
     }
     const domain = normalizeDomain(safeUrl.hostname);
     if (!domain) return jsonError(400, "Invalid website domain");

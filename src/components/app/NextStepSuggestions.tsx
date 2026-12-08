@@ -1,9 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { BrandLogo, type BrandKey } from "@/components/brand/BrandLogo";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useServerFn } from "@/lib/use-server-fn";
 import { suggestNextSteps } from "@/lib/content.functions";
 import { emitAppEvent } from "@/lib/app-events";
@@ -75,26 +74,18 @@ export function NextStepSuggestions({
   if (steps.length === 0) return null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.2 }}
-      className="-mt-2 flex flex-col"
-      aria-label="Follow-up ideas"
-    >
+    <div className="-mt-2 flex flex-col" aria-label="Follow-up ideas">
       {steps.slice(0, 3).map((s, i) => (
-        <motion.button
+        <button
           key={s.label}
           type="button"
-          initial={{ opacity: 0, x: -4 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.25 + 0.06 * i, duration: 0.22 }}
+          style={{ ["--i" as string]: i } as CSSProperties}
           onClick={() =>
             opensCommunity(s)
               ? emitAppEvent("open:brain", { section: "market", tab: "community" })
               : onPick(s.prompt)
           }
-          className="group flex w-full items-center gap-3 border-t border-border/60 py-2.5 text-left text-[14px] text-muted-foreground transition-colors first:border-t-0 hover:text-foreground"
+          className="ds-rise group flex w-full items-center gap-3 border-t border-border/60 py-2.5 text-left text-[14px] text-muted-foreground transition-colors first:border-t-0 hover:text-foreground"
         >
           {s.brand ? (
             <BrandLogo name={s.brand} brand size={14} />
@@ -103,9 +94,9 @@ export function NextStepSuggestions({
           )}
           <span className="min-w-0 flex-1 truncate">{s.label}</span>
           <ArrowUpRight className="size-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
-        </motion.button>
+        </button>
       ))}
-    </motion.div>
+    </div>
   );
 }
 
@@ -130,8 +121,8 @@ function pickSteps(t: string): NextStep[] {
         opens: "community",
       },
       {
-        label: "Draft Quora answers",
-        prompt: "Draft 3 Quora answers linking to my site",
+        label: "See Quora questions",
+        prompt: "Show Quora questions about my field",
         brand: "quora",
         opens: "community",
       },
@@ -142,7 +133,7 @@ function pickSteps(t: string): NextStep[] {
       },
     ];
   }
-  if (/(post|social|linkedin|instagram|twitter|x\b)/.test(t)) {
+  if (/(post|social|linkedin|instagram|twitter|\bx\b)/.test(t)) {
     return [
       {
         label: "Plan this week's posts",
@@ -154,7 +145,7 @@ function pickSteps(t: string): NextStep[] {
         prompt: "Repurpose my top post for Instagram carousel",
         brand: "instagram",
       },
-      { label: "Schedule across channels", prompt: "Schedule these posts across all my channels" },
+      { label: "Pick the best times", prompt: "When should I post these on each channel?" },
     ];
   }
   if (/(content|blog|article|write)/.test(t)) {
@@ -167,7 +158,7 @@ function pickSteps(t: string): NextStep[] {
         label: "Generate FAQ for AEO",
         prompt: "Generate an FAQ section optimized for answer engines",
       },
-      { label: "Refresh an old article", prompt: "Refresh my lowest-performing article" },
+      { label: "Refresh an old article", prompt: "How should I refresh an older article?" },
     ];
   }
   // Default broad suggestions

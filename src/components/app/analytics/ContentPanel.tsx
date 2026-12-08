@@ -89,7 +89,10 @@ export function ContentPanel() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {STAGES.map((s) => (
-          <div key={s.key} className="rounded-2xl border border-border bg-card/70 p-4">
+          <div
+            key={s.key}
+            className="rounded-2xl border border-border bg-card/70 p-4 last:col-span-2 sm:last:col-span-1"
+          >
             <div className="text-[11px] text-muted-foreground">{s.label}</div>
             <div className="mt-1.5 text-2xl font-semibold tabular-nums">{totals[s.key]}</div>
           </div>
@@ -103,8 +106,8 @@ export function ContentPanel() {
               <AreaChart data={series} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                 <defs>
                   <linearGradient id="content-made" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.24} />
-                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                    <stop offset="0%" stopColor="hsl(var(--primary-ink))" stopOpacity={0.24} />
+                    <stop offset="100%" stopColor="hsl(var(--primary-ink))" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
@@ -143,7 +146,7 @@ export function ContentPanel() {
                   type="monotone"
                   dataKey="created"
                   name="Made"
-                  stroke="hsl(var(--primary))"
+                  stroke="hsl(var(--primary-ink))"
                   strokeWidth={2}
                   fill="url(#content-made)"
                   dot={false}

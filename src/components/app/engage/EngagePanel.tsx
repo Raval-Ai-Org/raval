@@ -101,7 +101,8 @@ export function EngagePanel({ workspaceId }: { workspaceId: string }) {
         </div>
       </SurfacePage>
     );
-  if (home.error || !home.data)
+  // A failed background refresh keeps the inbox (and any half-typed reply).
+  if (!home.data)
     return (
       <SurfacePage width="wide">
         <ErrorState

@@ -3,7 +3,6 @@
 import { PageLoader } from "@/components/ui/page-loader";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Check,
   MessageSquare,
@@ -76,18 +75,35 @@ function decisionsByItem(events: PortalEvent[]): Record<string, string> {
   return out;
 }
 
+function shortDateTime(value: string): string {
+  return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
 /** A share's accent is member-supplied: only a plain hex colour is used. */
 function safeAccent(value: unknown): string {
   return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : "hsl(var(--primary))";
 }
 
-export function FullPage({ title, body }: { title: string; body: string }) {
+export function FullPage({
+  title,
+  body,
+  onRetry,
+}: {
+  title: string;
+  body: string;
+  onRetry?: () => void;
+}) {
   return (
     <div className="min-h-dvh bg-background grid place-items-center px-4">
-      <div className="max-w-md text-center space-y-3">
+      <div className="ds-enter flex max-w-md flex-col items-center space-y-3 text-center">
         <Logo height={48} />
         <h1 className="text-2xl font-semibold">{title}</h1>
         <p className="text-muted-foreground">{body}</p>
+        {onRetry && (
+          <Button className="min-h-11" onClick={onRetry}>
+            Try again
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -110,9 +126,15 @@ function SharePage() {
     email: "",
   });
   const [identityLocked, setIdentityLocked] = useState(false);
+  const [canRetry, setCanRetry] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
 
-  const load = async (t: string, pw?: string) => {
-    setLoading(true);
+  const load = async (t: string, pw?: string, quiet = false) => {
+    // Unlocking keeps the password form on screen, so no full-page loader.
+    if (!quiet) setLoading(true);
+    setError(null);
+    setCanRetry(false);
     try {
       const qs = new URLSearchParams({ t });
       const res = await fetch(`/api/public/share/${slug}?${qs.toString()}`, {
@@ -149,7 +171,8 @@ function SharePage() {
         return;
       }
       if (!res.ok) {
-        setError("Unable to load share.");
+        setError("We couldn't load this page.");
+        setCanRetry(true);
         return;
       }
       setShare(data.share);
@@ -174,8 +197,9 @@ function SharePage() {
           body: JSON.stringify({ token: t, kind: "viewed", password: pw }),
         }).catch(() => {});
       }
-    } catch (e: any) {
-      setError(e?.message ?? "Failed to load");
+    } catch {
+      setError("We couldn't load this page. Check your connection and try again.");
+      setCanRetry(true);
     } finally {
       setLoading(false);
     }
@@ -254,6 +278,7 @@ function SharePage() {
   );
 
   const submitPassword = async () => {
+    if (unlocking) return;
     const pw = pwInput.trim();
     if (!pw) {
       setPwError("Enter the password");
@@ -263,7 +288,9 @@ function SharePage() {
     try {
       sessionStorage.setItem(`share:pw:${slug}`, pw);
     } catch {}
-    await load(token, pw);
+    setUnlocking(true);
+    await load(token, pw, true);
+    setUnlocking(false);
   };
 
   const saveIdentity = () => {
@@ -271,8 +298,16 @@ function SharePage() {
       toast.error("Please enter your name");
       return;
     }
+    // The server refuses every message that carries a broken email.
+    const email = identity.email.trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) {
+      toast.error("Check your email, or leave it empty");
+      return;
+    }
+    const next = { name: identity.name.trim(), email };
+    setIdentity(next);
     try {
-      localStorage.setItem(`share:identity:${slug}`, JSON.stringify(identity));
+      localStorage.setItem(`share:identity:${slug}`, JSON.stringify(next));
     } catch {}
     setIdentityLocked(true);
     toast.success("Welcome " + identity.name.split(" ")[0]);
@@ -285,6 +320,8 @@ function SharePage() {
     if (!share) return false;
     if (!identityLocked) {
       toast.error("Add your name first");
+      nameRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      nameRef.current?.focus({ preventScroll: true });
       return false;
     }
     try {
@@ -344,13 +381,26 @@ function SharePage() {
   };
 
   if (loading) return <PageLoader label="Loading…" />;
-  if (error) return <FullPage title="Can't open this share" body={error} />;
+  if (error)
+    return (
+      <FullPage
+        title="Can't open this share"
+        body={error}
+        onRetry={canRetry ? () => void load(token, password || undefined) : undefined}
+      />
+    );
   if (!share) return <FullPage title="Not found" body="" />;
 
   if (locked) {
     return (
       <div className="min-h-dvh bg-background grid place-items-center px-4">
-        <div className="w-full max-w-sm space-y-4 rounded-2xl border border-border/60 bg-card p-6 shadow-sm">
+        <form
+          className="ds-enter w-full max-w-sm space-y-4 rounded-2xl border border-border/60 bg-card p-6 shadow-sm"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submitPassword();
+          }}
+        >
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-muted-foreground" />
             <div className="text-[13px] font-semibold">Password required</div>
@@ -364,13 +414,13 @@ function SharePage() {
             type="password"
             autoFocus
             placeholder="Enter password"
+            aria-label="Password"
+            maxLength={200}
+            className="h-11"
             value={pwInput}
             onChange={(e) => {
               setPwInput(e.target.value);
               setPwError(null);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") submitPassword();
             }}
           />
           {pwError && (
@@ -378,10 +428,10 @@ function SharePage() {
               {pwError}
             </div>
           )}
-          <Button className="w-full" onClick={submitPassword}>
-            Unlock
+          <Button type="submit" className="min-h-11 w-full" disabled={unlocking}>
+            {unlocking ? "Checking…" : "Unlock"}
           </Button>
-        </div>
+        </form>
       </div>
     );
   }
@@ -392,15 +442,15 @@ function SharePage() {
     <div className="min-h-dvh bg-background">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
+          <div className="flex shrink-0 items-center gap-3">
             <Logo height={32} />
-            <span className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground">
+            <span className="hidden text-[11px] uppercase tracking-[0.15em] text-muted-foreground sm:inline">
               Client Review
             </span>
           </div>
-          <div className="text-right">
-            <div className="text-[12.5px] font-semibold">{share.workspaceName}</div>
+          <div className="min-w-0 text-right">
+            <div className="truncate text-[12.5px] font-semibold">{share.workspaceName}</div>
             {share.expiresAt && (
               <div className="text-[10.5px] text-muted-foreground">
                 Expires {new Date(share.expiresAt).toLocaleDateString()}
@@ -410,12 +460,10 @@ function SharePage() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-4xl px-4 py-8 space-y-6">
+      <main className="mx-auto max-w-4xl space-y-4 px-3 pt-4 pb-[env(safe-area-inset-bottom)] sm:space-y-6 sm:px-4 sm:pt-8">
         {/* Hero */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl border border-border/60 bg-card p-6 sm:p-8 shadow-sm"
+        <div
+          className="ds-enter break-words rounded-2xl border border-border/60 bg-card p-5 shadow-sm sm:p-8"
           style={{
             background: `linear-gradient(135deg, color-mix(in srgb, ${accent} 10%, transparent), transparent 60%)`,
           }}
@@ -429,14 +477,17 @@ function SharePage() {
               Prepared for <span className="text-foreground">{share.clientName}</span>
             </p>
           )}
-        </motion.div>
+        </div>
 
         {/* Identity gate */}
         {!identityLocked && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="rounded-xl border border-dashed border-border/70 bg-card/60 p-5"
+          <form
+            noValidate
+            className="ds-enter rounded-2xl border border-dashed border-border/70 bg-card/60 p-4 sm:p-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveIdentity();
+            }}
           >
             <div className="text-[13px] font-semibold mb-1">Your name</div>
             <div className="text-[12px] text-muted-foreground mb-3">
@@ -444,25 +495,56 @@ function SharePage() {
             </div>
             <div className="grid sm:grid-cols-2 gap-2">
               <Input
+                ref={nameRef}
                 placeholder="Your name"
+                aria-label="Your name"
+                autoComplete="name"
+                maxLength={120}
+                className="h-11"
                 value={identity.name}
                 onChange={(e) => setIdentity((p) => ({ ...p, name: e.target.value }))}
               />
               <Input
+                type="email"
                 placeholder="Email (optional)"
+                aria-label="Email (optional)"
+                autoComplete="email"
+                maxLength={254}
+                className="h-11"
                 value={identity.email}
                 onChange={(e) => setIdentity((p) => ({ ...p, email: e.target.value }))}
               />
             </div>
-            <Button className="mt-3" onClick={saveIdentity}>
+            <Button type="submit" className="mt-3 min-h-11 w-full sm:w-auto">
               Continue
             </Button>
-          </motion.div>
+          </form>
         )}
 
         {/* Items */}
+        <div className="space-y-4">
+          {items.map((it, idx) => (
+            <ItemCard
+              key={it.id}
+              item={it}
+              index={idx}
+              allowApprovals={!!share.allowApprovals}
+              allowComments={!!share.allowComments}
+              allowDownload={!!share.allowDownload}
+              decision={itemDecisions[it.id] ?? null}
+              onAction={sendEvent}
+            />
+          ))}
+          {items.length === 0 && (
+            <div className="rounded-xl border border-dashed border-border/60 py-12 text-center text-muted-foreground">
+              Nothing shared yet.
+            </div>
+          )}
+        </div>
+
+        {/* The thread sits under the work, so a phone shows the work first. */}
         {events.length > 0 && (
-          <section className="rounded-2xl border border-border/60 bg-card p-5 sm:p-6">
+          <section className="rounded-2xl border border-border/60 bg-card p-4 sm:p-6">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-[15px] font-semibold">Conversation</h2>
               <span className="text-[11px] text-muted-foreground">
@@ -474,16 +556,16 @@ function SharePage() {
                 <div
                   key={event.id}
                   className={cn(
-                    "rounded-xl px-3.5 py-3 text-[13px]",
+                    "break-words rounded-xl px-3.5 py-3 text-[13px]",
                     event.actor_type === "team" ? "bg-secondary" : "bg-primary/10",
                   )}
                 >
                   <div className="mb-1 flex items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
-                    <span className="font-medium text-foreground">
+                    <span className="min-w-0 truncate font-medium text-foreground">
                       {event.actor_name ?? (event.actor_type === "team" ? "Team" : "Client")}
                     </span>
-                    <time dateTime={event.created_at}>
-                      {new Date(event.created_at).toLocaleString()}
+                    <time className="shrink-0" dateTime={event.created_at}>
+                      {shortDateTime(event.created_at)}
                     </time>
                   </div>
                   <EventHeading
@@ -497,33 +579,10 @@ function SharePage() {
           </section>
         )}
 
-        <div className="space-y-4">
-          <AnimatePresence>
-            {items.map((it, idx) => (
-              <ItemCard
-                key={it.id}
-                item={it}
-                index={idx}
-                allowApprovals={!!share.allowApprovals}
-                allowComments={!!share.allowComments}
-                allowDownload={!!share.allowDownload}
-                decision={itemDecisions[it.id] ?? null}
-                onAction={sendEvent}
-                disabled={!identityLocked}
-              />
-            ))}
-          </AnimatePresence>
-          {items.length === 0 && (
-            <div className="rounded-xl border border-dashed border-border/60 py-12 text-center text-muted-foreground">
-              Nothing shared yet.
-            </div>
-          )}
-        </div>
-
         <footer className="pt-8 pb-6 text-center text-[11px] text-muted-foreground">
           Made with Mellox AI · Nothing is published until the team confirms.
         </footer>
-      </section>
+      </main>
     </div>
   );
 }
@@ -536,7 +595,6 @@ function ItemCard({
   allowDownload,
   decision,
   onAction,
-  disabled,
 }: {
   item: Item;
   index: number;
@@ -545,13 +603,13 @@ function ItemCard({
   allowDownload: boolean;
   decision: string | null;
   onAction: (kind: string, p?: { itemId?: string; body?: string }) => Promise<boolean>;
-  disabled: boolean;
 }) {
   const [drawer, setDrawer] = useState<null | "comment" | "changes" | "reject" | "suggest">(null);
   const [text, setText] = useState("");
-  const [sent, setSent] = useState<string | null>(null);
-  // What the client already decided (from the thread) or just sent.
-  const done = sent ?? decision;
+  const [busy, setBusy] = useState(false);
+  const sending = useRef(false);
+  // What the client decided; a sent answer is added to the thread at once.
+  const done = decision;
 
   const snapshot = item.snapshot || {};
   const body = snapshot.body || snapshot.content || item.description || "";
@@ -589,9 +647,15 @@ function ItemCard({
   }, [item.kind, channel]);
 
   const submit = async (kind: string) => {
-    const ok = await onAction(kind, { itemId: item.id, body: text || undefined });
+    if (sending.current) return;
+    sending.current = true;
+    setBusy(true);
+    // The Approve button never carries a note meant for another answer.
+    const note = kind === "approved" ? undefined : text.trim() || undefined;
+    const ok = await onAction(kind, { itemId: item.id, body: note });
+    sending.current = false;
+    setBusy(false);
     if (!ok) return;
-    setSent(kind);
     setText("");
     setDrawer(null);
   };
@@ -614,20 +678,18 @@ function ItemCard({
   };
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.04 }}
-      className="rounded-2xl border border-border/60 bg-card overflow-hidden"
+    <article
+      className="ds-enter overflow-hidden break-words rounded-2xl border border-border/60 bg-card"
+      style={{ animationDelay: `${Math.min(index, 5) * 40}ms`, animationFillMode: "backwards" }}
     >
-      <div className="px-5 sm:px-6 pt-5 pb-3 border-b border-border/40">
-        <div className="flex items-center justify-between gap-2 mb-1">
+      <div className="px-4 sm:px-6 pt-5 pb-3 border-b border-border/40">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
           <span className="text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">
             {kindLabel}
           </span>
           {scheduledAt && (
             <span className="text-[10.5px] text-muted-foreground">
-              {new Date(scheduledAt).toLocaleString()}
+              {shortDateTime(scheduledAt)}
             </span>
           )}
         </div>
@@ -635,7 +697,7 @@ function ItemCard({
       </div>
 
       {item.kind === "experiment_report" ? (
-        <div className="px-5 sm:px-6 py-4">
+        <div className="px-4 sm:px-6 py-4">
           {snapshot.unavailable || !snapshot.name ? (
             <p className="text-[14px] text-muted-foreground">
               This result isn't available any more.
@@ -645,13 +707,13 @@ function ItemCard({
           )}
         </div>
       ) : (
-        <div className="px-5 sm:px-6 py-4 text-[14px] leading-relaxed whitespace-pre-wrap">
+        <div className="px-4 sm:px-6 py-4 text-[14px] leading-relaxed whitespace-pre-wrap">
           {body || <span className="text-muted-foreground italic">No content body</span>}
         </div>
       )}
 
       {hashtags.length > 0 && (
-        <div className="px-5 sm:px-6 pb-3 flex flex-wrap gap-1.5">
+        <div className="px-4 sm:px-6 pb-3 flex flex-wrap gap-1.5">
           {hashtags.map((h) => (
             <span key={h} className="text-[11px] text-muted-foreground">
               #{h.replace(/^#/, "")}
@@ -663,7 +725,7 @@ function ItemCard({
       {media.length > 0 && (
         <div
           className={cn(
-            "px-5 pb-4 sm:px-6",
+            "px-4 pb-4 sm:px-6",
             media.length > 1 && "flex snap-x gap-2 overflow-x-auto",
           )}
         >
@@ -675,7 +737,10 @@ function ItemCard({
                 controls
                 playsInline
                 preload="metadata"
-                className="max-h-[480px] w-full rounded-xl bg-black"
+                className={cn(
+                  "max-h-[70dvh] rounded-xl bg-black",
+                  media.length > 1 ? "w-[85%] shrink-0 snap-center" : "w-full",
+                )}
               />
             ) : (
               <img
@@ -686,8 +751,8 @@ function ItemCard({
                 className={cn(
                   "rounded-xl border border-border/50 object-contain",
                   media.length > 1
-                    ? "h-[340px] w-auto max-w-[85%] shrink-0 snap-center"
-                    : "max-h-[520px] w-full bg-secondary/40",
+                    ? "h-[min(340px,60dvh)] w-auto max-w-[85%] shrink-0 snap-center"
+                    : "max-h-[min(520px,70dvh)] w-full bg-secondary/40",
                 )}
               />
             ),
@@ -704,36 +769,24 @@ function ItemCard({
               label={done === "approved" ? "Approved" : "Approve"}
               variant="success"
               onClick={() => submit("approved")}
-              disabled={disabled || done === "approved"}
+              disabled={busy || done === "approved"}
             />
             <ActionButton
               icon={MessageSquare}
               label="Request changes"
               onClick={() => setDrawer("changes")}
-              disabled={disabled}
             />
             <ActionButton
               icon={ThumbsDown}
               label="Reject"
               variant="danger"
               onClick={() => setDrawer("reject")}
-              disabled={disabled}
             />
           </>
         )}
-        <ActionButton
-          icon={Lightbulb}
-          label="Suggest"
-          onClick={() => setDrawer("suggest")}
-          disabled={disabled}
-        />
+        <ActionButton icon={Lightbulb} label="Suggest" onClick={() => setDrawer("suggest")} />
         {allowComments && (
-          <ActionButton
-            icon={MessageSquare}
-            label="Comment"
-            onClick={() => setDrawer("comment")}
-            disabled={disabled}
-          />
+          <ActionButton icon={MessageSquare} label="Comment" onClick={() => setDrawer("comment")} />
         )}
         {allowDownload && <ActionButton icon={Download} label="Download text" onClick={download} />}
         {allowDownload &&
@@ -744,7 +797,7 @@ function ItemCard({
               target="_blank"
               rel="noopener noreferrer"
               download
-              className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background px-3 py-1.5 text-[12px] font-medium transition hover:border-foreground/30 hover:bg-card"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border/70 bg-background px-3.5 py-1.5 text-[12.5px] font-medium transition hover:border-foreground/30 hover:bg-card sm:min-h-8"
             >
               <Download className="h-3.5 w-3.5" />
               {m.kind === "video" ? "Video" : "Picture"}
@@ -753,63 +806,61 @@ function ItemCard({
           ))}
       </div>
 
-      <AnimatePresence>
-        {drawer && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-border/40 bg-background"
-          >
-            <div className="px-4 sm:px-5 py-3 space-y-2">
-              <div className="text-[11.5px] uppercase tracking-[0.08em] text-muted-foreground">
-                {drawer === "changes"
-                  ? "What changes would you like?"
-                  : drawer === "reject"
-                    ? "Why are you rejecting this?"
-                    : drawer === "suggest"
-                      ? "Your suggestion"
-                      : "Add a comment"}
-              </div>
-              <Textarea
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                rows={3}
-                placeholder="Write it here"
-              />
-              <div className="flex items-center justify-end gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setDrawer(null);
-                    setText("");
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() =>
-                    submit(
-                      drawer === "changes"
-                        ? "requested_changes"
-                        : drawer === "reject"
-                          ? "rejected"
-                          : drawer === "suggest"
-                            ? "suggested"
-                            : "commented",
-                    )
-                  }
-                  disabled={!text.trim()}
-                >
-                  Send
-                </Button>
-              </div>
+      {drawer && (
+        <div className="ds-enter border-t border-border/40 bg-background">
+          <div className="px-4 sm:px-5 py-3 space-y-2">
+            <div className="text-[11.5px] uppercase tracking-[0.08em] text-muted-foreground">
+              {drawer === "changes"
+                ? "What changes would you like?"
+                : drawer === "reject"
+                  ? "Why are you rejecting this?"
+                  : drawer === "suggest"
+                    ? "Your suggestion"
+                    : "Add a comment"}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <Textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={3}
+              placeholder="Write it here"
+              aria-label="Your message"
+              maxLength={4000}
+              autoFocus
+            />
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="min-h-10 sm:min-h-8"
+                onClick={() => {
+                  setDrawer(null);
+                  setText("");
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                className="min-h-10 sm:min-h-8"
+                onClick={() =>
+                  submit(
+                    drawer === "changes"
+                      ? "requested_changes"
+                      : drawer === "reject"
+                        ? "rejected"
+                        : drawer === "suggest"
+                          ? "suggested"
+                          : "commented",
+                  )
+                }
+                disabled={busy || !text.trim()}
+              >
+                {busy ? "Sending…" : "Send"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {done && (
         <div
@@ -823,16 +874,14 @@ function ItemCard({
           )}
         >
           <Check className="h-3.5 w-3.5" />
-          {sent
-            ? "Sent. The team will see this in their inbox."
-            : done === "approved"
-              ? "You approved this."
-              : done === "rejected"
-                ? "You rejected this."
-                : "You asked for changes."}
+          {done === "approved"
+            ? "You approved this."
+            : done === "rejected"
+              ? "You rejected this."
+              : "You asked for changes."}
         </div>
       )}
-    </motion.article>
+    </article>
   );
 }
 
@@ -859,10 +908,11 @@ function ActionButton({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border bg-background px-3 py-1.5 text-[12px] font-medium transition disabled:opacity-50",
+        "inline-flex min-h-10 items-center gap-1.5 rounded-full border bg-background px-3.5 py-1.5 text-[12.5px] font-medium transition disabled:opacity-50 sm:min-h-8",
         "border-border/70 hover:border-foreground/30 hover:bg-card",
         variant === "success" && "hover:border-success-border hover:text-success",
         variant === "danger" && "hover:border-danger-border hover:text-danger",

@@ -18,7 +18,7 @@ const AlertDialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Overlay
     className={cn(
-      "fixed inset-0 z-50 bg-[rgb(22_25_27/0.3)] backdrop-blur-[10px] dark:bg-black/60 duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-[rgb(22_25_27/0.3)] backdrop-blur-[10px] dark:bg-black/60 duration-[240ms] data-[state=closed]:duration-150 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className,
     )}
     {...props}
@@ -36,7 +36,7 @@ const AlertDialogContent = React.forwardRef<
     <AlertDialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 grid grid-cols-[minmax(0,1fr)] min-w-0 w-[calc(100vw-1rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain translate-x-[-50%] translate-y-[-50%] gap-4 p-6 sm:p-7 bg-[var(--ds-frame-bg)] shadow-[var(--ds-pop-shadow)] duration-[380ms] ease-[cubic-bezier(0.34,1.36,0.64,1)] data-[state=closed]:duration-150 data-[state=closed]:ease-in data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.97] data-[state=open]:zoom-in-90 data-[state=open]:slide-in-from-bottom-4 rounded-[28px]",
+        "fixed left-[50%] top-[50%] z-50 grid grid-cols-[minmax(0,1fr)] min-w-0 w-[calc(100vw-1rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain translate-x-[-50%] translate-y-[-50%] gap-4 p-6 sm:p-7 bg-[var(--ds-frame-bg)] shadow-[var(--ds-pop-shadow)] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-[state=closed]:duration-150 data-[state=closed]:ease-in data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.97] data-[state=open]:zoom-in-[0.96] data-[state=open]:slide-in-from-bottom-2 rounded-[28px]",
         className,
       )}
       {...props}

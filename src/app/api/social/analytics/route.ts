@@ -5,6 +5,7 @@
 // workspace. Nothing here is estimated: empty data stays empty.
 import { z } from "zod";
 import { defineRoute } from "@/server/route";
+import { jsonError } from "@/server/api-auth";
 import { getDistributionProviderForWorkspace } from "@/lib/feature-flags";
 import type { SocialAnalytics } from "@/lib/sdr.functions";
 
@@ -64,7 +65,11 @@ export const GET = defineRoute({
         .eq("workspace_id", workspaceId)
         .gte("created_at", dayStart),
     ]);
-    if (pubs.error) return Response.json({ error: pubs.error.message }, { status: 500 });
+    // The database's own words stay in the log.
+    if (pubs.error) {
+      console.error("[api] social/analytics read failed", pubs.error.message);
+      return jsonError(500, "Could not load analytics.");
+    }
 
     const rows = (pubs.data ?? []) as Row[];
     const totals: SocialAnalytics["totals"] = {

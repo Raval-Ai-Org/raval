@@ -21,11 +21,14 @@ export type TourIcon =
   | "settings"
   | "share"
   | "inspo"
-  | "credits"
-  | "streak";
+  | "credits";
+
+export type TourChapter = "Make" | "Your brand" | "Post and grow" | "Your account";
 
 export type TourStop = {
   id: string;
+  /** The part of the tour it belongs to, shown above the title. */
+  chapter: TourChapter;
   icon: TourIcon;
   title: string;
   body: string;
@@ -42,6 +45,7 @@ export type TourStop = {
 const STOPS: TourStop[] = [
   {
     id: "chat",
+    chapter: "Make",
     icon: "chat",
     title: "Ask Mox for anything",
     body: "A post, a plan, an idea or a question about your numbers. Mox already knows your brand.",
@@ -52,6 +56,7 @@ const STOPS: TourStop[] = [
   },
   {
     id: "autopilot",
+    chapter: "Make",
     icon: "autopilot",
     title: "Let Autopilot run your posts",
     body: "Set it up once from Home. Mellox plans and makes your posts every week, and you approve what goes out.",
@@ -61,6 +66,7 @@ const STOPS: TourStop[] = [
   },
   {
     id: "create",
+    chapter: "Make",
     icon: "studio",
     title: "Create anything in one tap",
     body: "Posts, carousels, Stories, videos, ads and articles. Write a line or press Surprise me, then Generate.",
@@ -71,6 +77,7 @@ const STOPS: TourStop[] = [
   },
   {
     id: "brain",
+    chapter: "Your brand",
     icon: "brain",
     title: "Brain is what Mellox knows",
     body: "Your brand, products, goal, audience, competitors and market. The more it knows, the better every piece.",
@@ -80,6 +87,7 @@ const STOPS: TourStop[] = [
   },
   {
     id: "inspo",
+    chapter: "Your brand",
     icon: "inspo",
     title: "Set your look in Inspo",
     body: "Pick a picture style or let Mox rotate them. Set colours, fonts and logo, and add your photos to Media.",
@@ -90,6 +98,7 @@ const STOPS: TourStop[] = [
   },
   {
     id: "library",
+    chapter: "Your brand",
     icon: "library",
     title: "Everything you made, in one place",
     body: "Every post, picture and video is saved in your Library. A heart teaches Mox what you like.",
@@ -99,6 +108,7 @@ const STOPS: TourStop[] = [
   },
   {
     id: "calendar",
+    chapter: "Post and grow",
     icon: "calendar",
     title: "Plan and schedule",
     body: "Your calendar shows what goes out when. Campaigns plan a launch or event post by post.",
@@ -107,7 +117,18 @@ const STOPS: TourStop[] = [
     sidebar: true,
   },
   {
+    id: "inbox",
+    chapter: "Post and grow",
+    icon: "chat",
+    title: "Answer your comments",
+    body: "Instagram and Facebook comments in one place. Mox answers the easy ones and asks you when unsure.",
+    anchors: ["inbox"],
+    side: "right",
+    sidebar: true,
+  },
+  {
     id: "analytics",
+    chapter: "Post and grow",
     icon: "analytics",
     title: "See what is working",
     body: "Views, clicks and growth from your social accounts and website, and what to make more of.",
@@ -117,6 +138,7 @@ const STOPS: TourStop[] = [
   },
   {
     id: "visibility",
+    chapter: "Post and grow",
     icon: "visibility",
     title: "Get found by AI search",
     body: "See how assistants like ChatGPT read your website, and fix what holds it back.",
@@ -125,25 +147,8 @@ const STOPS: TourStop[] = [
     sidebar: true,
   },
   {
-    id: "inbox",
-    icon: "chat",
-    title: "Answer your comments",
-    body: "Instagram and Facebook comments land in one inbox. Mox drafts replies from what you teach it; you send.",
-    anchors: ["inbox"],
-    side: "right",
-    sidebar: true,
-  },
-  {
-    id: "communities",
-    icon: "chat",
-    title: "Join the conversations",
-    body: "Mellox finds threads on Reddit and other forums where people ask about what you do.",
-    anchors: ["communities"],
-    side: "right",
-    sidebar: true,
-  },
-  {
     id: "credits",
+    chapter: "Your account",
     icon: "credits",
     title: "Your credits",
     body: "Pictures and videos use credits; writing is included. Every price shows on the button first.",
@@ -153,6 +158,7 @@ const STOPS: TourStop[] = [
   },
   {
     id: "account",
+    chapter: "Your account",
     icon: "settings",
     title: "Connect your accounts",
     body: "In Settings, link your social accounts, apps and AI assistants, so Mellox can post for you.",
@@ -161,16 +167,8 @@ const STOPS: TourStop[] = [
     sidebar: true,
   },
   {
-    id: "streak",
-    icon: "streak",
-    title: "Keep your streak going",
-    body: "Post regularly and your streak and level grow. Mox gets better with every piece you make.",
-    anchors: ["streak"],
-    side: "bottom",
-    sidebar: false,
-  },
-  {
     id: "share",
+    chapter: "Your account",
     icon: "share",
     title: "Bring in your team and clients",
     body: "Invite teammates, or send a client a link to approve posts.",
@@ -209,6 +207,9 @@ const OPPOSITE: Record<TourSide, TourSide> = {
 const clamp = (value: number, min: number, max: number) =>
   Math.round(Math.max(min, Math.min(value, Math.max(min, max))));
 
+/** Under this a card can't show its title and buttons. */
+const MIN_CARD_HEIGHT = 180;
+
 /**
  * Where the card's top-left corner goes: beside the lit control on the wanted
  * side when it fits, else the opposite side, else wherever there is most room.
@@ -221,7 +222,7 @@ export function placeCard(
   prefer: TourSide,
   gap = 14,
   margin = 12,
-): { left: number; top: number; side: TourSide | "center" } {
+): { left: number; top: number; side: TourSide | "center"; maxHeight?: number } {
   const maxLeft = viewport.width - card.width - margin;
   const maxTop = viewport.height - card.height - margin;
   if (!target) {
@@ -241,12 +242,28 @@ export function placeCard(
   const cross: TourSide[] =
     prefer === "top" || prefer === "bottom" ? ["right", "left"] : ["bottom", "top"];
   const order: TourSide[] = [prefer, OPPOSITE[prefer], ...cross];
-  const side =
-    order.find((candidate) => room[candidate] >= 0) ??
-    [...order].sort((a, b) => room[b] - room[a])[0];
-
+  const fits = order.find((candidate) => room[candidate] >= 0);
   const centreX = target.left + target.width / 2 - card.width / 2;
   const centreY = target.top + target.height / 2 - card.height / 2;
+
+  // Nowhere takes the whole card (a short phone): make it shorter, above or
+  // below, rather than lay it over the control. Its text scrolls inside.
+  if (!fits) {
+    const above = target.top - gap - margin;
+    const below = viewport.height - (target.top + target.height) - gap - margin;
+    const space = Math.floor(Math.max(above, below));
+    if (space >= MIN_CARD_HEIGHT) {
+      const onTop = above >= below;
+      return {
+        left: clamp(centreX, margin, maxLeft),
+        top: Math.round(onTop ? target.top - gap - space : target.top + target.height + gap),
+        side: onTop ? "top" : "bottom",
+        maxHeight: space,
+      };
+    }
+  }
+
+  const side = fits ?? [...order].sort((a, b) => room[b] - room[a])[0];
   const raw =
     side === "top"
       ? { left: centreX, top: target.top - gap - card.height }

@@ -32,14 +32,26 @@ type CallOptions = {
   billingInline?: boolean;
 };
 
+const OFFLINE_ERROR = "We couldn't reach Mellox. Check your connection and try again.";
+const SESSION_ENDED_ERROR = "Your session ended. Please sign in again.";
+
 async function call(path: string, options: CallOptions = {}): Promise<unknown> {
-  const response = await authedFetch(`/api/rpc/${path}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ data: options.data ?? null }),
-    signal: options.signal,
-    billingInline: options.billingInline,
-  });
+  let response: Response;
+  try {
+    response = await authedFetch(`/api/rpc/${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ data: options.data ?? null }),
+      signal: options.signal,
+      billingInline: options.billingInline,
+    });
+  } catch (cause) {
+    // A cancelled request is the caller's own; anything else is the network,
+    // whose browser text ("Failed to fetch") means nothing to a person.
+    if (options.signal?.aborted || (cause as Error | null)?.name === "AbortError") throw cause;
+    if (cause instanceof TypeError) throw new ServerFnError(0, OFFLINE_ERROR);
+    throw cause;
+  }
 
   const text = await response.text();
   let payload: { result?: unknown; error?: unknown; message?: unknown; code?: unknown } | undefined;
@@ -62,9 +74,11 @@ async function call(path: string, options: CallOptions = {}): Promise<unknown> {
     // A 402 is the person's own plan ("You're out of credits"), already ours.
     throw new ServerFnError(
       response.status,
-      response.status === 402 && message
-        ? message
-        : userSafeMessage(message, messageForStatus(response.status)),
+      response.status === 401
+        ? SESSION_ENDED_ERROR
+        : response.status === 402 && message
+          ? message
+          : userSafeMessage(message, messageForStatus(response.status)),
       response.status === 402 && payload && typeof payload.code === "string"
         ? (payload as { code: string } & Record<string, unknown>)
         : null,

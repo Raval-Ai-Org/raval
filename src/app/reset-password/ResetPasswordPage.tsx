@@ -4,13 +4,14 @@ import { Link, useNavigate } from "@/lib/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, KeyRound } from "@/components/ui/gemini-icons";
 import { supabase } from "@/integrations/supabase/client";
-import { friendlyAuthError } from "@/lib/auth";
 import { preparePasswordRecovery } from "@/lib/password-recovery";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/brand/Logo";
+import { ResendConfirmation } from "@/components/auth/ResendConfirmation";
 import { toast } from "@/lib/toast";
+import { authErrorText } from "@/components/auth/auth-error";
 
 function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -70,7 +71,7 @@ function ResetPasswordPage() {
       toast.success("Password updated", { description: "You can now continue to your workspace." });
       navigate({ to: "/projects", replace: true });
     } catch (error) {
-      toast.error("Could not update password", { description: friendlyAuthError(error) });
+      toast.error("Could not update password", { description: authErrorText(error) });
     } finally {
       submitting.current = false;
       setLoading(false);
@@ -96,7 +97,7 @@ function ResetPasswordPage() {
                 ? "Verifying your password reset link…"
                 : ready
                   ? "Choose a new password for your Mellox AI account."
-                  : "Open the reset link from your email to continue."}
+                  : "Open the newest reset link from your email, or send yourself a new one."}
             </p>
           </div>
 
@@ -141,9 +142,12 @@ function ResetPasswordPage() {
               Checking your session…
             </p>
           ) : (
-            <Button asChild variant="outline" size="xl" className="w-full rounded-xl">
-              <Link to="/login">Back to login</Link>
-            </Button>
+            <div className="space-y-4">
+              <ResendConfirmation recovery />
+              <Button asChild variant="ghost" className="w-full rounded-xl">
+                <Link to="/login">Back to login</Link>
+              </Button>
+            </div>
           )}
         </div>
       </section>

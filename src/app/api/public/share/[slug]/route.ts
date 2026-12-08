@@ -3,6 +3,7 @@ import { createHash, scrypt, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { after } from "next/server";
 import { consumeRateLimit } from "@/server/rate-limit";
+import { readJsonBody } from "@/server/request-body";
 import { assetPathsFromMeta, mediaKind } from "@/lib/shares/snapshot";
 import { workspacePath } from "@/lib/workspace/paths";
 
@@ -324,7 +325,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ slug: stri
   const params = await ctx.params;
   let body: z.infer<typeof EventSchema>;
   try {
-    body = EventSchema.parse(await request.json());
+    // No sign-in here, so the body is read with a hard cap.
+    body = EventSchema.parse(await readJsonBody(request, 32_000));
   } catch {
     return json(400, { error: "Invalid body" });
   }

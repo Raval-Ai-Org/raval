@@ -8,15 +8,16 @@ import { tourStops, type TourStop } from "@/lib/tour/steps";
 import { cn } from "@/lib/utils";
 import { AppTour } from "./AppTour";
 
+// The sidebar's own order (src/lib/shell/nav.ts).
 const SIDEBAR: { tour: string; label: string }[] = [
   { tour: "create", label: "Create" },
-  { tour: "library", label: "Library" },
   { tour: "brain", label: "Brain" },
   { tour: "inspo", label: "Inspo" },
-  { tour: "analytics", label: "Analytics" },
+  { tour: "library", label: "Library" },
   { tour: "calendar", label: "Calendar" },
   { tour: "campaigns", label: "Campaigns" },
-  { tour: "communities", label: "Communities" },
+  { tour: "inbox", label: "Inbox" },
+  { tour: "analytics", label: "Analytics" },
   { tour: "visibility", label: "AI Visibility" },
 ];
 
@@ -25,6 +26,8 @@ export function TourLab() {
   const [open, setOpen] = useState(true);
   const [initialStep, setInitialStep] = useState(-1);
   const [autopilot, setAutopilot] = useState(true);
+  // `?hide=inbox` leaves a control off the page, as a switched-off part would.
+  const [hide, setHide] = useState("");
   const [drawer, setDrawer] = useState(false);
   const [last, setLast] = useState("");
   const [run, setRun] = useState(0);
@@ -34,6 +37,7 @@ export function TourLab() {
     const step = Number(params.get("step"));
     if (params.has("step") && Number.isFinite(step)) setInitialStep(step);
     if (params.get("autopilot") === "off") setAutopilot(false);
+    setHide(params.get("hide") ?? "");
     setReady(true);
   }, []);
 
@@ -57,7 +61,7 @@ export function TourLab() {
         )}
       >
         <div className="px-2 py-3 text-[13px] font-semibold">Mellox</div>
-        {SIDEBAR.map((item) => (
+        {SIDEBAR.filter((item) => item.tour !== hide).map((item) => (
           <button
             key={item.tour}
             type="button"

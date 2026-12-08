@@ -218,7 +218,7 @@ ${script.scenes[0].dialogue}`
                   ]
             }
             durations={[5, 10, 15]}
-            conceptPrice={25}
+            conceptPrice={0}
             videosLeft={8}
             busy={null}
             onWrite={() => {}}
@@ -226,7 +226,7 @@ ${script.scenes[0].dialogue}`
             onToggleBrandCreator={() => {}}
             onAddProducts={() => {}}
             onAddPeople={() => {}}
-            creatorPrice={15}
+            creatorPrice={30}
             onCreateCreator={async () => false}
             formatSuggested={
               scene === "ugc-empty"

@@ -7,8 +7,10 @@ const mocked = vi.hoisted(() => ({
   begin: vi.fn(),
   capture: vi.fn(),
   release: vi.fn(),
+  plan: { current: "starter" },
 }));
 
+vi.mock("@/server/billing/admin.server", () => ({ hasBillingAdminAccess: async () => false }));
 vi.mock("@/server/api-auth", () => ({
   requireUserId: async () => ({ ok: true, userId: "user-1", supabase: {} }),
   jsonError: (status: number, message: string) => Response.json({ error: message }, { status }),
@@ -28,6 +30,7 @@ vi.mock("@/server/billing/entitlements.server", () => ({
     enforcement: "on",
     role: "owner",
     frozen: false,
+    entitledPlan: mocked.plan.current,
   }),
 }));
 vi.mock("@/server/billing/schema.server", () => ({ billingSchemaReady: async () => true }));
@@ -61,6 +64,7 @@ async function scan() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocked.plan.current = "starter";
   mocked.allowance.mockResolvedValue({ error: null });
   mocked.begin.mockResolvedValue({ capture: mocked.capture, release: mocked.release });
   mocked.capture.mockResolvedValue(undefined);
@@ -98,5 +102,12 @@ describe("Brand DNA billing", () => {
     expect(body).toContain("website_unreadable");
     expect(mocked.release).toHaveBeenCalledOnce();
     expect(mocked.capture).not.toHaveBeenCalled();
+  });
+
+  it("scans nothing for an account with no plan, not even a first site", async () => {
+    mocked.plan.current = "free";
+    expect((await scan()).response.status).toBe(402);
+    expect(mocked.extract).not.toHaveBeenCalled();
+    expect(mocked.allowance).not.toHaveBeenCalled();
   });
 });

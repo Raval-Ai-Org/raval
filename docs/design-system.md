@@ -27,7 +27,7 @@ must not change when the app's styling does (see "Scope" below).
 5. **Pictures first.** Anything visual is a pin in a masonry wall, never a
    cropped thumbnail in a fixed grid.
 6. **Alive, not busy.** Pages fade up; cards rise in a short stagger and tilt
-   up to 4° toward the pointer; windows open on a soft spring; Mox blinks,
+   up to 4° toward the pointer; windows ease open; Mox blinks,
    floats and looks at the pointer. Reduced motion turns all of it off.
 
 ## Tokens (`src/styles.css`, "Mellox surface system")
@@ -41,7 +41,8 @@ must not change when the app's styling does (see "Scope" below).
 | `--ds-well-bg` / `--ds-well-bg-hover` | segmented controls, quiet rows, fields               |
 | `--ds-window-shadow`                  | the only elevation in the system                     |
 | `--ds-glow`                           | the lime halo                                        |
-| `--ds-ease`                           | `cubic-bezier(0.16, 1, 0.3, 1)` for every transition |
+| `--ds-ease`                           | `cubic-bezier(0.22, 1, 0.36, 1)` for every transition |
+| `--ds-dur-enter` / `-exit` / `-hover` | 240ms / 150ms / 200ms                                |
 
 ## Utilities
 
@@ -55,6 +56,25 @@ must not change when the app's styling does (see "Scope" below).
 | `ds-page-title` | the one heading on a page (20px semibold)    |
 | `ds-label`      | short sentence-case heading above a group    |
 | `ds-enter`      | how a page arrives                           |
+| `ds-rise`       | cards arriving in turn (set `--i`, max 8)    |
+| `ds-card-hover` | a Holo card that opens something             |
+| `ds-scrim`      | the backdrop behind a hand-made pop-up       |
+| `ds-pop`        | a floating window; on an icon, a small tick  |
+| `ds-sheet-r`    | a panel from the right edge                  |
+
+## Motion
+
+- Enter 180–280ms, leave 120–180ms. Move only `transform` and `opacity`,
+  4–12px, scale from 0.96–0.98. No `transition-all` on anything large.
+- Dialogs, sheets, menus, selects, tooltips, tabs, `AppModalShell` and
+  `SurfaceLayout` already animate. Add nothing on top.
+- Never put a global `animation` on `[role="dialog"]` or `[data-state]`.
+- Entrances use `animation-fill-mode: backwards`: a held transform breaks
+  hover lift.
+- A CSS variable in a Tailwind class is `duration-(--x)`, not `duration-[--x]`
+  (the latter compiles to nothing).
+- Reduced motion is handled globally, and for framer-motion by `MotionConfig`
+  in `AppProviders`.
 
 ## Pinterest language
 
@@ -88,7 +108,7 @@ Type scale: 11px meta · 12px controls · 13px card titles · 15px window title 
 - **Windows:** `AppModalShell` (`src/components/app/AppModalShell.tsx`). Sizes
   `sm`, `md`, `lg`, `xl`, and `2xl` for data-heavy surfaces. The header is
   a gradient icon tile and a bold 17px title; a `description` is read to
-  screen readers only. It opens on a soft spring over a light blur.
+  screen readers only. It opens with a short ease-out over a light blur.
   The window focuses itself on open, so no button opens wearing a focus ring.
 - **Rail layout:** `SurfaceLayout`, `SurfacePage`, `Tile`, `Stat`,
   `GroupLabel` (`src/components/app/surface/SurfaceLayout.tsx`). Used by AI

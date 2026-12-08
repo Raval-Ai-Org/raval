@@ -1,6 +1,7 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "framer-motion";
 import { useState } from "react";
 import { ConnectWindowReturn } from "@/components/app/connectors/ConnectWindowReturn";
 import { Toaster } from "@/components/ui/sonner";
@@ -38,9 +39,12 @@ export default function AppProviders({ children }: { children: React.ReactNode }
         {/* Public website analytics are consent-gated by MarketingLayout.
             Never record authenticated workspace/Google reports with Clarity. */}
         <ConnectWindowReturn />
-        <main id="main-content" tabIndex={-1}>
-          {children}
-        </main>
+        {/* JavaScript animation follows the system "reduce motion" setting too. */}
+        <MotionConfig reducedMotion="user">
+          <main id="main-content" tabIndex={-1}>
+            {children}
+          </main>
+        </MotionConfig>
         <Toaster />
       </ThemeProvider>
     </QueryClientProvider>

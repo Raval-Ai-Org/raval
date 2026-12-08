@@ -37,7 +37,7 @@ export function SuggestedActions({
         kind: suggestions[i].kind,
         ok: false,
         label: "Action failed",
-        detail: e instanceof Error ? e.message : undefined,
+        detail: e instanceof Error && e.message.length < 160 ? e.message : "Please try again.",
       });
     }
   };
@@ -76,14 +76,14 @@ export function SuggestedActions({
                 <button
                   type="button"
                   onClick={() => void approve(i)}
-                  className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-[12px] font-medium text-primary-foreground hover:brightness-105"
+                  className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 transition-[filter,transform] active:scale-95 max-md:h-10 text-[12px] font-medium text-primary-foreground hover:brightness-105"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden /> Yes, do it
                 </button>
                 <button
                   type="button"
                   onClick={() => set(i, "dismissed")}
-                  className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 text-[12px] text-muted-foreground hover:text-foreground"
+                  className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 transition-colors max-md:h-10 text-[12px] text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden /> No thanks
                 </button>
@@ -99,9 +99,9 @@ export function SuggestedActions({
                 }`}
               >
                 {state === "executing" ? (
-                  <Loader2 className="inline h-3 w-3 animate-spin" aria-label="Executing" />
+                  <Loader2 className="inline h-3 w-3 animate-spin" aria-label="Working" />
                 ) : state === "executed" ? (
-                  "Executed"
+                  "Done"
                 ) : state === "failed" ? (
                   "Failed"
                 ) : (

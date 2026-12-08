@@ -5,6 +5,7 @@
 // below on an even grid. Notes live in this browser (src/lib/notes-store.ts),
 // the same store the client portal's "Save to Memory" writes to.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "@/lib/toast";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Pin, Plus, Search, StickyNote, Trash2, X } from "@/components/ui/gemini-icons";
 import { dsFocus, dsIconBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
@@ -250,9 +251,24 @@ export function NotesBoard({ workspaceId }: { workspaceId: string }) {
       prev.map((n) => (n.id === id ? { ...n, ...patch, updatedAt: Date.now() } : n)),
     );
   }, []);
-  const remove = useCallback((id: string) => {
-    setNotes((prev) => prev.filter((n) => n.id !== id));
-  }, []);
+  const remove = useCallback(
+    (id: string) => {
+      const gone = readNotes(workspaceId).find((n) => n.id === id);
+      setNotes((prev) => prev.filter((n) => n.id !== id));
+      if (!gone) return;
+      toast("Note deleted", {
+        id: `note:${id}`,
+        action: {
+          label: "Undo",
+          onClick: () => {
+            writeNotes(workspaceId, [gone, ...readNotes(workspaceId).filter((n) => n.id !== id)]);
+            setNotes(readNotes(workspaceId));
+          },
+        },
+      });
+    },
+    [workspaceId],
+  );
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();

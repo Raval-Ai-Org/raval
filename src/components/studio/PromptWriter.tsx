@@ -280,7 +280,8 @@ export function WriteForMeButton({
         <Icon className="size-3.5" />
       </motion.span>
       <span className="relative">
-        {writer.label} · {creditsFor("ideas")} credits
+        {writer.label}
+        {creditsFor("ideas") ? ` · ${creditsFor("ideas")} credits` : ""}
       </span>
     </motion.button>
   );

@@ -14,6 +14,8 @@ import {
   useOptionalWorkspaceRole,
 } from "@/components/workspace/WorkspaceProvider";
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/empty-state";
+import { ServerFnError } from "@/lib/rpc-client";
 import { emitAppEvent } from "@/lib/app-events";
 import {
   connectableApps,
@@ -24,7 +26,7 @@ import {
 import { disconnectApp, getIntegrations, startAppConnect } from "@/lib/integrations.functions";
 import { AppLogo } from "@/components/brand/AppLogo";
 import { GroupLabel } from "@/components/app/surface/SurfaceLayout";
-import { ConnectionCard, ConnectionFact } from "./ConnectionCard";
+import { ConnectionCard, ConnectionFact, ConnectionSkeleton } from "./ConnectionCard";
 import { DisconnectDialog } from "./DisconnectDialog";
 import { useConnectWindow } from "./useConnectWindow";
 
@@ -167,7 +169,9 @@ export function AppsList({
         note={
           !view.configured
             ? "Connected apps aren't set up on this server yet."
-            : (attention[0]?.problem ?? app.note)
+            : !canEdit && (accounts.length === 0 || attention.length > 0)
+              ? "Ask an owner or admin of this brand to connect it."
+              : (attention[0]?.problem ?? app.note)
         }
       />
     );
@@ -188,15 +192,21 @@ export function ConnectedApps({
   const [view, setView] = useState<AppsView | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<Account | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!workspaceId) return;
     try {
       setView(await getIntegrations({ data: { workspaceId } }));
-    } catch {
-      // Off for this workspace (404) or unreachable: show nothing, as before.
-      setView(null);
+      setFailed(false);
+    } catch (cause) {
+      // Off for this workspace (404): show nothing. Anything else can be retried,
+      // and a list already on screen stays.
+      if (cause instanceof ServerFnError && cause.status === 404) setView(null);
+      else setFailed(true);
     }
+    setLoaded(true);
   }, [workspaceId]);
   useEffect(() => {
     void refresh();
@@ -213,7 +223,12 @@ export function ConnectedApps({
     void refresh();
   });
 
-  if (!workspaceId || !view) return null;
+  if (!workspaceId) return null;
+  if (!view) {
+    if (failed)
+      return <ErrorState size="sm" title="This app didn't load" onRetry={() => void refresh()} />;
+    return loaded ? null : <ConnectionSkeleton label="Loading apps" />;
+  }
   const canEdit = role === "owner" || role === "admin";
 
   const open = async (app: IntegrationApp, replaces?: string) => {

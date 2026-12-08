@@ -54,7 +54,9 @@ export function safeReturnPath(value: string | null | undefined): string | null 
   const base = "https://return-path.invalid";
   try {
     const url = new URL(value, base);
-    if (url.origin !== base) return null;
+    // "/..//evil.com" normalizes to "//evil.com", which a browser reads as
+    // another site.
+    if (url.origin !== base || url.pathname.startsWith("//")) return null;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return null;

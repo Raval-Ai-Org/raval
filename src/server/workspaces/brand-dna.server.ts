@@ -32,6 +32,30 @@ export async function readBrandDna(
     .eq("workspace_id", workspaceId)
     .maybeSingle();
   if (error || !data) return null;
+  return toStored(data);
+}
+
+/**
+ * For the editing screen: a failed read must not look like "no brand yet",
+ * or the browser would save its own older copy over the stored one.
+ */
+export async function readBrandDnaStrict(
+  db: SupabaseClient,
+  workspaceId: string,
+): Promise<StoredBrandDna | null> {
+  const { data, error } = await db
+    .from("workspace_brand_dna")
+    .select("dna, version, updated_at")
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+  if (error) {
+    console.error("[brand-dna] read failed", error.code, error.message);
+    throw new Error("Could not load Brand DNA");
+  }
+  return data ? toStored(data) : null;
+}
+
+function toStored(data: { dna: unknown; version: unknown; updated_at: unknown }): StoredBrandDna {
   return {
     dna: (data.dna ?? {}) as Record<string, unknown>,
     version: Number(data.version) || 1,

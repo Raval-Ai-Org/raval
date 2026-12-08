@@ -1,6 +1,6 @@
 ---
 name: sector-playbooks
-description: Mellox's 126 business types (sectors) and their playbooks (what to show, honest proof, buyer doubts, clichés) and the 841-brief example library, plus per-market notes (what to show, trusted proof, offers, local clichés per market group). Use when a post is off for a kind of business (a plumber, web agency, clinic, game studio), when adding or changing a sector, when a brief's "why it sells" line looks wrong, or when the sectors skill pack is being tuned or benchmarked.
+description: Mellox's 178 business types (sectors) and their playbooks (what to show, honest proof, buyer doubts, clichés) and the 1,202-brief example library, plus per-market notes (what to show, trusted proof, offers, local clichés per market group). Use when a post is off for a kind of business (a plumber, web agency, clinic, game studio), when adding or changing a sector, when a brief's "why it sells" line looks wrong, or when the sectors skill pack is being tuned or benchmarked.
 ---
 
 # Sector playbooks (Round 9, pack `sectors`)
@@ -21,7 +21,7 @@ Decision record: `docs/adr/0053-creative-skill-packs.md`. Off unless
   Never hand-edit them. Ids are stored, so add, never rename.
 - Example briefs: `evals/creative/briefs/g1..g10.json` (g7-g10 are Round 10), how to write them in
   `WRITING.md`, built by `scripts/briefs/build-briefs.mjs` into
-  `src/server/studio/example-briefs.generated.ts`. The owner keeps all 841 (567 from Round 9, 274 from Round 10);
+  `src/server/studio/example-briefs.generated.ts`. The owner keeps all 1,202 (567 from Round 9, 274 from Round 10, 361 from Round 11);
   never cut any without a yes.
 
 - Research files: `sectors-products-*`, `sectors-services-*` (Round 9, 86
@@ -33,8 +33,8 @@ Decision record: `docs/adr/0053-creative-skill-packs.md`. Off unless
   dropped by the build. Group ids are the list in `src/lib/studio/markets.ts`
   (`north-america`, `uk-ireland`, `western-europe`, `gulf`, `south-asia`,
   `southeast-asia`, `east-asia`, `latin-america` are Tier 1, plus
-  `nordics`, `central-eastern-europe`, `turkey`, `levant-north-africa`,
-  `africa`, `oceania`). 40 common sectors have Tier 1 notes; the schema is
+  `nordics`, `eastern-europe`, `turkiye`, `levant-north-africa`,
+  `sub-saharan-africa`, `oceania`). 60 common sectors have Tier 1 notes; the schema is
   optional, so add a group or a sector any time and rebuild.
 - `moments` (at most 6 per sector) are read by the events work (Round 10 E27);
   use the same names as other sectors ("Ramadan", "Eid", "Back to school").

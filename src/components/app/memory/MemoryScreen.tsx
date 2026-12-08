@@ -34,7 +34,8 @@ import { cn } from "@/lib/utils";
 export type MemoryHandlers = {
   setEnabled: (enabled: boolean) => void;
   /** `hours` null keeps it until removed. */
-  add: (body: string, hours: number | null) => void;
+  /** A rejected promise puts the words back in the box. */
+  add: (body: string, hours: number | null) => void | Promise<unknown>;
   edit: (id: string, body: string) => void;
   /** Make a temporary memory lasting. */
   keep: (id: string) => void;
@@ -71,8 +72,10 @@ export function MemoryScreen({
   const add = () => {
     const body = draft.trim();
     if (body.length < 3) return;
-    handlers.add(body, temporary ? TEMP_DEFAULT_HOURS : null);
     setDraft("");
+    Promise.resolve(handlers.add(body, temporary ? TEMP_DEFAULT_HOURS : null)).catch(() =>
+      setDraft((current) => current || body),
+    );
   };
 
   return (
@@ -325,7 +328,10 @@ function MemoryList({
                       {memory.expiresAt && (
                         <button
                           type="button"
-                          className={cn(dsIconBtn, "h-8 w-8")}
+                          className={cn(
+                            dsIconBtn,
+                            "h-8 w-8 [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:w-10",
+                          )}
                           disabled={busy}
                           onClick={() => handlers.keep(memory.id)}
                           aria-label="Keep for good"
@@ -336,7 +342,10 @@ function MemoryList({
                       )}
                       <button
                         type="button"
-                        className={cn(dsIconBtn, "h-8 w-8")}
+                        className={cn(
+                          dsIconBtn,
+                          "h-8 w-8 [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:w-10",
+                        )}
                         disabled={busy}
                         onClick={() => setEditing({ id: memory.id, body: memory.body })}
                         aria-label="Edit"
@@ -346,7 +355,10 @@ function MemoryList({
                       </button>
                       <button
                         type="button"
-                        className={cn(dsIconBtn, "h-8 w-8")}
+                        className={cn(
+                          dsIconBtn,
+                          "h-8 w-8 [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:w-10",
+                        )}
                         disabled={busy}
                         onClick={() => handlers.remove(memory.id)}
                         aria-label="Remove"

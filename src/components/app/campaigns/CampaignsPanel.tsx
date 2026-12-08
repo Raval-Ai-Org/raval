@@ -299,6 +299,18 @@ export function CampaignsPanel({
     busy,
   };
 
+  // A link to a campaign that can't be read says so instead of loading for ever.
+  const editing = mode.kind === "new" && !!mode.editId;
+  if (openId && one.isError && !one.data && (editing || !selected)) {
+    return (
+      <ErrorState
+        description="This campaign didn't load."
+        detail={one.error instanceof Error ? one.error.message : null}
+        onRetry={() => void one.refetch()}
+      />
+    );
+  }
+
   // Editing waits for the full campaign, so the designer starts from it.
   if (mode.kind === "new" && mode.editId && one.data?.id !== mode.editId)
     return <CampaignsLoading />;

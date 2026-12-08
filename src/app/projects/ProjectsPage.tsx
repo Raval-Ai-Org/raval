@@ -70,14 +70,11 @@ import {
   ExternalLink,
   Clock,
   LayoutDashboard,
-  UserCircle2,
-  Settings,
   HelpCircle,
-  UserPlus,
 } from "@/components/ui/gemini-icons";
 import { toast } from "@/lib/toast";
 import { BillingPanel, WalletPill } from "@/components/app/BillingPanel";
-import { FeatureGate, openFeatureUpgrade, useFeatureLocked } from "@/components/app/FeatureGate";
+import { FeatureGate } from "@/components/app/FeatureGate";
 import { emitAppEvent } from "@/lib/app-events";
 import { ServerFnError } from "@/lib/rpc-client";
 import { cn } from "@/lib/utils";
@@ -639,8 +636,6 @@ function AccountMenu({
   avatarUrl: string;
   onSignOut: () => void;
 }) {
-  const navigate = useNavigate();
-  const commandCenterLocked = useFeatureLocked("command_center");
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -662,37 +657,9 @@ function AccountMenu({
             Hi, {(name || email.split("@")[0] || "there").split(" ")[0]}!
           </div>
           <div className="text-[12px] text-muted-foreground truncate max-w-full">{email}</div>
-          <button
-            onClick={() => navigate({ to: ALL_WORKSPACES })}
-            className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card px-3.5 py-1.5 text-[12px] font-medium text-foreground transition hover:bg-muted"
-          >
-            <UserCircle2 className="h-3.5 w-3.5" /> Manage your account
-          </button>
         </div>
         <DropdownMenuSeparator className="m-0" />
         <div className="p-1.5">
-          <DropdownMenuItem
-            className="gap-2.5 rounded-lg py-2 text-[13px]"
-            onSelect={() =>
-              commandCenterLocked
-                ? openFeatureUpgrade("command_center")
-                : navigate({ to: "/agency" })
-            }
-          >
-            <LayoutDashboard className="h-4 w-4 text-muted-foreground" /> Command Center
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="gap-2.5 rounded-lg py-2 text-[13px]"
-            onSelect={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          >
-            <UserPlus className="h-4 w-4 text-muted-foreground" /> Add another client
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="gap-2.5 rounded-lg py-2 text-[13px]"
-            onSelect={() => navigate({ to: ALL_WORKSPACES })}
-          >
-            <Settings className="h-4 w-4 text-muted-foreground" /> Settings
-          </DropdownMenuItem>
           <DropdownMenuItem
             className="gap-2.5 rounded-lg py-2 text-[13px]"
             onSelect={() => emitAppEvent("open:usage")}
@@ -718,7 +685,13 @@ function AccountMenu({
           </DropdownMenuItem>
         </div>
         <div className="px-4 py-2.5 text-center text-[10.5px] text-muted-foreground/80 border-t border-border/50">
-          Privacy · Terms
+          <a href="/privacy" target="_blank" rel="noreferrer" className="hover:underline">
+            Privacy
+          </a>
+          {" · "}
+          <a href="/terms" target="_blank" rel="noreferrer" className="hover:underline">
+            Terms
+          </a>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

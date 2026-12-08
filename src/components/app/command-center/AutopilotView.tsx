@@ -133,7 +133,7 @@ export function AutopilotView({
       </div>
     );
   }
-  if (query.error) {
+  if (query.error && !query.data) {
     return (
       <ErrorState
         title="We couldn't load Autopilot"

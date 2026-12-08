@@ -20,7 +20,7 @@ export const dsPrimaryBtn = cn(
 /** A strong secondary action, Holo's ink pill (Save, Use this, Keep). */
 export const dsInkBtn = cn(
   "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-foreground font-semibold text-background",
-  "transition-all duration-200 hover:-translate-y-px hover:bg-foreground/90",
+  "transition-[background-color,color,opacity,transform,translate,scale] duration-200 hover:-translate-y-px hover:bg-foreground/90",
   "active:translate-y-0 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
   dsFocus,
 );
@@ -28,14 +28,14 @@ export const dsInkBtn = cn(
 /** Everything else that is a button: a quiet outlined pill. */
 export const dsGhostBtn = cn(
   "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-border/70 bg-card/80 font-medium text-foreground/85 backdrop-blur",
-  "transition-all duration-200 hover:border-foreground/20 hover:bg-secondary hover:text-foreground",
+  "transition-[background-color,border-color,color,opacity,transform,scale] duration-200 hover:border-foreground/20 hover:bg-secondary hover:text-foreground",
   "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
   dsFocus,
 );
 
 /** Icon-only round button (toolbar, card corner). */
 export const dsIconBtn = cn(
-  "grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors",
+  "grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-[background-color,color,transform,scale] active:scale-95",
   "hover:bg-[var(--ds-well-bg-hover)] hover:text-foreground disabled:opacity-40",
   dsFocus,
 );

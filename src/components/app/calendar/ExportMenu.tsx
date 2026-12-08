@@ -189,7 +189,11 @@ export function ExportMenu({
           </DropdownMenuItem>
         )}
         {workspaceId && !sheets && apps.canConnect && (
-          <DropdownMenuItem onSelect={() => emitAppEvent("open:settings", { section: "accounts" })}>
+          <DropdownMenuItem
+            onSelect={() =>
+              emitAppEvent("open:settings", { section: "connectors", connector: "googlesheets" })
+            }
+          >
             <ExternalLink className="h-4 w-4" />
             Connect Google Sheets
           </DropdownMenuItem>

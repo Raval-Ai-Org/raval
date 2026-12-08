@@ -76,25 +76,44 @@ export function commandQuery(input: string): string | null {
   return input.slice(1).trim().toLowerCase();
 }
 
-/** Commands for what was typed, best match first. [] when the menu is closed. */
-export function matchCommands(input: string, limit = 8): ChatCommand[] {
+/** Backlinks is paused ("coming soon"), so the menu never offers it. */
+const PAUSED_PLACES = ["backlinks"];
+
+/**
+ * Commands for what was typed, best match first. [] when the menu is closed.
+ * `hidden` is the places this workspace doesn't have (a flag that is off).
+ */
+export function matchCommands(
+  input: string,
+  limit = 8,
+  hidden: readonly string[] = [],
+): ChatCommand[] {
   const query = commandQuery(input);
   if (query === null) return [];
-  if (!query) return CHAT_COMMANDS.slice(0, limit);
-  const scored = CHAT_COMMANDS.map((command, index) => {
-    const label = command.label.toLowerCase();
-    const score = label.startsWith(query)
-      ? 0
-      : label.includes(query)
-        ? 1
-        : command.keywords.some((k) => k.startsWith(query))
-          ? 2
-          : command.keywords.some((k) => k.includes(query)) ||
-              command.hint.toLowerCase().includes(query)
-            ? 3
-            : -1;
-    return { command, score, index };
-  }).filter((entry) => entry.score >= 0);
+  const off = new Set([...PAUSED_PLACES, ...hidden]);
+  // "Remember" goes with the Memory place.
+  const offered = CHAT_COMMANDS.filter((command) =>
+    command.id === "ask-remember"
+      ? !off.has("memory")
+      : !(command.run.type === "open" && off.has(command.run.place)),
+  );
+  if (!query) return offered.slice(0, limit);
+  const scored = offered
+    .map((command, index) => {
+      const label = command.label.toLowerCase();
+      const score = label.startsWith(query)
+        ? 0
+        : label.includes(query)
+          ? 1
+          : command.keywords.some((k) => k.startsWith(query))
+            ? 2
+            : command.keywords.some((k) => k.includes(query)) ||
+                command.hint.toLowerCase().includes(query)
+              ? 3
+              : -1;
+      return { command, score, index };
+    })
+    .filter((entry) => entry.score >= 0);
   scored.sort((a, b) => a.score - b.score || a.index - b.index);
   return scored.slice(0, limit).map((entry) => entry.command);
 }

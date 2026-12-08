@@ -30,7 +30,9 @@ type Item = {
 export function ContentItemDialog() {
   const [id, setId] = useState<string | null>(null);
   const [item, setItem] = useState<Item | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<null | "approved" | "rejected" | "delete">(null);
+  const [missing, setMissing] = useState<null | "failed" | "gone">(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const on: Parameters<typeof addAppEventListener<"open:content-item">>[1] = (e) => {
@@ -41,24 +43,29 @@ export function ContentItemDialog() {
   }, []);
 
   useEffect(() => {
-    if (!id) return setItem(null);
+    setItem(null);
+    setMissing(null);
+    if (!id) return;
     let alive = true;
     void supabase
       .from("content_items")
       .select("id, title, body, kind, channel, status, media_url")
       .eq("id", id)
       .maybeSingle()
-      .then(({ data }) => {
-        if (alive) setItem((data as Item | null) ?? null);
+      .then(({ data, error }) => {
+        if (!alive) return;
+        setItem((data as Item | null) ?? null);
+        if (error) setMissing("failed");
+        else if (!data) setMissing("gone");
       });
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, attempt]);
 
   const decide = async (status: "approved" | "rejected") => {
     if (!item) return;
-    setBusy(true);
+    setBusy(status);
     try {
       if (status === "rejected" && item.status === "draft") {
         await updateContentItem({ data: { id: item.id, patch: { status: "pending" } } });
@@ -73,13 +80,13 @@ export function ContentItemDialog() {
     } catch (e) {
       toast.error("Couldn't update", { description: e instanceof Error ? e.message : undefined });
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
   const remove = async () => {
     if (!item || !window.confirm("Delete this item permanently?")) return;
-    setBusy(true);
+    setBusy("delete");
     try {
       await deleteContentItem({ data: { id: item.id } });
       emitAppEvent("content:changed");
@@ -88,7 +95,7 @@ export function ContentItemDialog() {
     } catch (e) {
       toast.error("Couldn't delete", { description: e instanceof Error ? e.message : undefined });
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
@@ -98,9 +105,11 @@ export function ContentItemDialog() {
 
   return (
     <Dialog open={!!id} onOpenChange={(v) => !v && setId(null)}>
-      <DialogContent className="flex max-h-[88vh] max-w-2xl flex-col gap-0 p-0">
+      <DialogContent className="flex max-h-[88dvh] max-w-2xl flex-col gap-0 p-0">
         <div className="border-b border-border px-5 py-4">
-          <DialogTitle className="text-base font-semibold">{item?.title || "Untitled"}</DialogTitle>
+          <DialogTitle className="text-base font-semibold">
+            {item ? item.title || "Untitled" : missing ? "Content" : "Opening…"}
+          </DialogTitle>
           <DialogDescription className="mt-1 text-xs">
             {legacyLabel
               ? `${legacyLabel} · a format Studio no longer creates. You can still approve, discard, or copy it.`
@@ -108,7 +117,20 @@ export function ContentItemDialog() {
           </DialogDescription>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-          {!item ? (
+          {missing ? (
+            <div role="alert" className="space-y-3 text-sm text-muted-foreground">
+              <p>
+                {missing === "failed"
+                  ? "We couldn't open this. Check your connection and try again."
+                  : "This item isn't here any more."}
+              </p>
+              {missing === "failed" ? (
+                <Button size="sm" variant="outline" onClick={() => setAttempt((n) => n + 1)}>
+                  Try again
+                </Button>
+              ) : null}
+            </div>
+          ) : !item ? (
             <div className="space-y-2" aria-busy>
               <div className="h-3 w-3/4 animate-pulse rounded bg-surface-2" />
               <div className="h-3 w-2/3 animate-pulse rounded bg-surface-2" />
@@ -126,11 +148,11 @@ export function ContentItemDialog() {
             size="sm"
             variant="ghost"
             onClick={() => void remove()}
-            disabled={!item || deliveryActive}
+            disabled={!item || deliveryActive || busy !== null}
             title={
               deliveryActive ? "Cancel the schedule or wait for publishing to finish" : undefined
             }
-            loading={busy}
+            loading={busy === "delete"}
           >
             <Trash />
             Delete
@@ -153,11 +175,17 @@ export function ContentItemDialog() {
                 size="sm"
                 variant="outline"
                 onClick={() => void decide("rejected")}
-                loading={busy}
+                disabled={busy !== null}
+                loading={busy === "rejected"}
               >
                 Discard
               </Button>
-              <Button size="sm" onClick={() => void decide("approved")} loading={busy}>
+              <Button
+                size="sm"
+                onClick={() => void decide("approved")}
+                disabled={busy !== null}
+                loading={busy === "approved"}
+              >
                 <Check />
                 Approve
               </Button>

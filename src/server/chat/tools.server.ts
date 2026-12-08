@@ -128,7 +128,7 @@ export const CHAT_ONLY_READ_TOOLS: McpTool[] = [
     name: "get_backlinks",
     title: "Backlinks",
     description:
-      "Backlink orders and placements for this workspace: what was bought, what is live and verified, what is still waiting, and the credit balance. Buying is done on the Backlinks screen, never from chat.",
+      "Backlink orders and placements for this workspace: what was bought, what is live and verified, what is still waiting, and the credit balance. Buying new backlinks is not open yet (coming soon): never send the person to buy.",
     input: {},
     scope: "workspace",
     minRole: "viewer",
@@ -234,10 +234,15 @@ const INBOX_TOOL = {
   },
 } as const;
 
+/** Places that exist but are paused ("coming soon"): chat never offers them. */
+const PAUSED_PLACES = new Set(["backlinks"]);
+
 const OPEN_TOOL = {
   description:
     "Offer a button that opens a place in Mellox. It only shows a button; nothing opens until the person clicks. Use it when the person asks where something is or would be better served on that screen.",
-  input: { place: z.enum(PLACE_IDS as [string, ...string[]]) },
+  input: {
+    place: z.enum(PLACE_IDS.filter((id) => !PAUSED_PLACES.has(id)) as [string, ...string[]]),
+  },
 };
 
 export type ChatToolSpec = {

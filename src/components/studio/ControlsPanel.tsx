@@ -18,6 +18,7 @@ import { showsPostCanvas } from "./PostCanvasSettings";
 import { studioPriceLabel } from "@/lib/studio/billing";
 import { needsStoryboard } from "@/lib/studio/video/board";
 import { useEntitlements } from "@/lib/billing/use-entitlements";
+import { VIDEO_CREDITS_PER_SECOND } from "@/lib/billing/catalog";
 import { Crown } from "@/components/icons";
 import { emitAppEvent } from "@/lib/app-events";
 import { isAiVideo, settleVideoControls } from "@/lib/studio/video/settle";
@@ -33,7 +34,7 @@ const MODEL_NAMES: Partial<Record<string, string>> = {
 };
 
 const INPUT =
-  "h-9 w-full rounded-lg border border-input bg-surface-3 px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/55";
+  "h-10 w-full rounded-lg border border-input bg-surface-3 px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/55";
 
 /** One-line description of the settings, for collapsed headers and summaries. */
 export function describeControls(session: StudioSession): string {
@@ -260,7 +261,7 @@ export function ControlsPanel({
           />
         </div>
       ) : null}
-      {session.type === "story" ? <StoryControls controls={c} set={set} /> : null}
+      {session.type === "story" ? <StoryControls key={session.id} controls={c} set={set} /> : null}
 
       {format.media === "optional-image" && !storyVideo && !c.seamless ? (
         <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-surface-3 px-3.5 py-3">
@@ -336,7 +337,7 @@ export function ControlsPanel({
           <p className="mt-2 text-xs text-muted-foreground">
             {animatedRecap
               ? "Each animated photo is a short clip, priced in credits."
-              : `${recommendedKey && MODEL_NAMES[recommendedKey] ? `${MODEL_NAMES[recommendedKey]} works best for this kind. ` : ""}Videos are priced per second in credits: Economy 1.5, Standard 3, Premium 5.`}
+              : `${recommendedKey && MODEL_NAMES[recommendedKey] ? `${MODEL_NAMES[recommendedKey]} works best for this kind. ` : ""}Videos are priced per second in credits: Economy ${VIDEO_CREDITS_PER_SECOND.draft}, Standard ${VIDEO_CREDITS_PER_SECOND.standard}, Premium ${VIDEO_CREDITS_PER_SECOND.premium}.`}
           </p>
         </div>
       )}
@@ -379,7 +380,7 @@ export function ControlsPanel({
         </button>
 
         {open ? (
-          <div className="space-y-5 border-t border-border px-3.5 pb-4 pt-4">
+          <div className="ds-enter space-y-5 border-t border-border px-3.5 pb-4 pt-4">
             {showRatio ? (
               <div>
                 <FieldLabel
@@ -569,7 +570,7 @@ function StoryControls({
                 title={"detail" in t ? t.detail : "Picked to differ from your last Stories"}
                 onClick={() => set({ storyTheme: t.id || undefined })}
                 className={cn(
-                  "rounded-full border px-3 py-1.5 text-xs font-medium transition-[colors,transform] active:scale-95",
+                  "rounded-full border px-3 py-1.5 text-xs font-medium transition-[color,background-color,border-color,transform] active:scale-95 max-sm:min-h-10",
                   on
                     ? "border-primary-border bg-primary-surface text-foreground"
                     : "border-border bg-surface-3 text-muted-foreground hover:text-foreground",

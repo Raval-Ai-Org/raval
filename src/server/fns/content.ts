@@ -239,6 +239,7 @@ export const createContentItem = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => CreateSchema.parse(data))
   .handler(async ({ data, context }) => {
+    await requireWorkspaceRole(context, data.workspaceId, "editor");
     const { data: row, error } = await context.supabase
       .from("content_items")
       .insert({

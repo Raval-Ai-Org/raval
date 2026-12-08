@@ -1,10 +1,11 @@
 "use client";
 
 import { useOptionalWorkspaceId } from "@/components/workspace/WorkspaceProvider";
-import { inWorkspace, WORKSPACES_HOME } from "@/lib/workspace/paths";
+import { chatPath, workspacePath, WORKSPACES_HOME } from "@/lib/workspace/paths";
+import { PLACES } from "@/lib/chat/places";
 import { addAppEventListener, emitAppEvent, removeAppEventListener } from "@/lib/app-events";
 import { useEffect, useState } from "react";
-import { useNavigate } from "@/lib/navigation";
+import { useNavigate, useRouterState } from "@/lib/navigation";
 import { Command } from "cmdk";
 import {
   LayoutGrid,
@@ -12,11 +13,9 @@ import {
   FileText,
   Globe,
   Lightbulb,
-  BarChart3,
   Sparkles,
   ArrowRight,
   MessageSquare,
-  Brain,
   CheckSquare,
   Zap,
   CornerDownLeft,
@@ -27,61 +26,27 @@ import { STUDIO_FORMATS, STUDIO_TYPE_ORDER } from "@/lib/studio/formats";
 import { UGC_ENTRY } from "@/lib/studio/ugc-entry";
 import { TYPE_ICON } from "@/components/studio/studio-ui";
 
-const ROUTES = [
-  {
-    to: "/app",
-    label: "Chat",
-    icon: LayoutGrid,
-    search: undefined as any,
-    analyticsTab: undefined as string | undefined,
-  },
-  {
-    to: "/app",
-    label: "Analytics · Overview",
-    icon: BarChart3,
-    search: undefined,
-    analyticsTab: "overview",
-  },
-  {
-    to: "/app",
-    label: "Analytics · Website (Google Analytics)",
-    icon: Globe,
-    search: undefined,
-    analyticsTab: "website",
-  },
-  {
-    to: "/app",
-    label: "Analytics · Search (Search Console)",
-    icon: Search,
-    search: undefined,
-    analyticsTab: "search",
-  },
-  {
-    to: "/app",
-    label: "Analytics · Insights",
-    icon: Lightbulb,
-    search: undefined,
-    analyticsTab: "insights",
-  },
-  {
-    to: "/app",
-    label: "Analytics · Content",
-    icon: FileText,
-    search: undefined,
-    analyticsTab: "content",
-  },
+// Places come from the one list chat's "/" menu uses. Left out: video ads (it
+// is under Create below), and places that are paused or behind a switch.
+const HIDDEN_PLACES = new Set(["video-ads", "backlinks", "experiments"]);
+const GO_PLACES = PLACES.filter((p) => !HIDDEN_PLACES.has(p.id)).map((p) =>
+  p.id === "studio" ? { ...p, label: "Create" } : p,
+);
+
+const ANALYTICS_TABS = [
+  { tab: "website", label: "Analytics · Website", icon: Globe },
+  { tab: "search", label: "Analytics · Search", icon: Search },
+  { tab: "content", label: "Analytics · Content", icon: FileText },
+  { tab: "insights", label: "Analytics · Insights", icon: Lightbulb },
 ] as const;
+
+const ITEM =
+  "flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground transition-colors data-[selected=true]:bg-secondary";
 
 const QUICK_PROMPTS = [
   { label: "Audit my SEO + AEO + GEO visibility", icon: Search },
   { label: "Find Reddit threads I should reply to", icon: MessageSquare },
   { label: "Plan this week's content & social posts", icon: FileText },
-] as const;
-
-const WORKSPACE_ACTIONS = [
-  { id: "brand-dna", label: "Open Brand DNA memory", icon: Brain, event: "open:brand-dna" },
-  { id: "tasks", label: "Open Tasks & alerts", icon: CheckSquare, event: "open:tasks" },
-  { id: "usage", label: "Plan & billing", icon: CheckSquare, event: "open:usage" },
 ] as const;
 
 export function CommandBar() {
@@ -111,23 +76,34 @@ export function CommandBar() {
     if (!open) setValue("");
   }, [open]);
 
-  const askChat = (prompt: string) => {
+  const onHomeOrChat = useRouterState({
+    select: (s) => /\/app(\/chat(\/[^/]+)?)?\/?$/.test(s.location.pathname),
+  });
+
+  // Like a sidebar press: whatever window is open steps aside first.
+  const leave = () => {
     setOpen(false);
+    emitAppEvent("shell:leave");
+  };
+
+  const askChat = (prompt: string) => {
+    leave();
+    if (workspaceId && !onHomeOrChat) navigate({ to: chatPath(workspaceId) });
     emitAppEvent("chat:prefill", prompt);
     emitAppEvent("chat:focus");
     emit({ kind: "nav", title: "Asked Mellox AI" });
   };
 
-  const go = (to: string, label: string, search?: any) => {
-    setOpen(false);
-    // Every route here is inside the current workspace.
-    navigate({ to: workspaceId ? inWorkspace(workspaceId, to) : WORKSPACES_HOME, search });
+  const go = (to: string, label: string) => {
+    leave();
+    navigate({ to });
     emit({ kind: "nav", title: `Opened ${label}` });
   };
 
-  const fireEvent = (name: (typeof WORKSPACE_ACTIONS)[number]["event"]) => {
-    setOpen(false);
-    emitAppEvent(name);
+  const openPlace = (place: (typeof GO_PLACES)[number]) => {
+    leave();
+    emitAppEvent(place.event, place.detail as never);
+    emit({ kind: "nav", title: `Opened ${place.label}` });
   };
 
   if (!open) return null;
@@ -135,18 +111,15 @@ export function CommandBar() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-foreground/25 backdrop-blur-md p-4 pt-[12vh] animate-fade-in"
+      className="ds-scrim fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12dvh]"
       onClick={() => setOpen(false)}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Command menu"
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl animate-scale-in"
+        className="ds-pop w-full max-w-xl overflow-hidden border border-border"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          boxShadow: "0 30px 80px -20px hsl(217 91% 50% / 0.35), 0 1px 0 0 hsl(var(--border))",
-        }}
       >
         <Command label="Command Menu" className="flex flex-col" shouldFilter={true}>
           <div className="flex items-center gap-2 border-b border-border bg-gradient-to-b from-card to-popover px-3.5">
@@ -155,14 +128,14 @@ export function CommandBar() {
               autoFocus
               value={value}
               onValueChange={setValue}
-              placeholder="Ask Mellox AI, jump to a module, toggle an agent…"
-              className="flex h-12 w-full bg-transparent text-[14px] outline-none placeholder:text-muted-foreground"
+              placeholder="Ask Mellox AI or find a place…"
+              className="flex h-12 w-full min-w-0 bg-transparent text-[14px] outline-none placeholder:text-muted-foreground"
             />
             <kbd className="hidden sm:inline rounded border border-border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground">
               ESC
             </kbd>
           </div>
-          <Command.List className="max-h-[60vh] overflow-y-auto p-1.5 scrollbar-thin">
+          <Command.List className="max-h-[min(60dvh,32rem)] overflow-y-auto p-1.5 scrollbar-thin">
             {/* Always-on "Ask Mellox AI" — appears at top whenever user has typed */}
             {trimmed.length > 0 && (
               <Command.Item
@@ -217,29 +190,67 @@ export function CommandBar() {
             )}
 
             <Command.Group
-              heading="Navigate"
+              heading="Go to"
               className="px-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
             >
-              {ROUTES.map((r) => (
+              {[
+                { label: "Home", icon: LayoutGrid, to: workspaceId && workspacePath(workspaceId) },
+                { label: "Chat", icon: MessageSquare, to: workspaceId && chatPath(workspaceId) },
+              ].map((r) => (
                 <Command.Item
                   key={r.label}
                   value={`go ${r.label}`}
-                  onSelect={() => {
-                    if (r.analyticsTab) {
-                      setOpen(false);
-                      emitAppEvent("open:analytics", { tab: r.analyticsTab });
-                      emit({ kind: "nav", title: `Opened ${r.label}` });
-                    } else {
-                      go(r.to, r.label, r.search);
-                    }
-                  }}
-                  className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground data-[selected=true]:bg-secondary"
+                  onSelect={() => go(r.to || WORKSPACES_HOME, r.label)}
+                  className={ITEM}
                 >
                   <r.icon className="h-4 w-4 text-muted-foreground" />
                   <span className="flex-1">{r.label}</span>
                   <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
                 </Command.Item>
               ))}
+              {GO_PLACES.map((p) => (
+                <Command.Item
+                  key={p.id}
+                  value={`go ${p.label}`}
+                  keywords={[...p.keywords, p.hint]}
+                  onSelect={() => openPlace(p)}
+                  className={ITEM}
+                >
+                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                  <span className="shrink-0">{p.label}</span>
+                  <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                    {p.hint}
+                  </span>
+                </Command.Item>
+              ))}
+              {ANALYTICS_TABS.map((t) => (
+                <Command.Item
+                  key={t.tab}
+                  value={`go ${t.label}`}
+                  onSelect={() => {
+                    leave();
+                    emitAppEvent("open:analytics", { tab: t.tab });
+                    emit({ kind: "nav", title: `Opened ${t.label}` });
+                  }}
+                  className={ITEM}
+                >
+                  <t.icon className="h-4 w-4 text-muted-foreground" />
+                  <span className="flex-1">{t.label}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+                </Command.Item>
+              ))}
+              <Command.Item
+                value="go Tasks & alerts"
+                onSelect={() => {
+                  setOpen(false);
+                  emitAppEvent("open:tasks");
+                }}
+                className={ITEM}
+              >
+                <CheckSquare className="h-4 w-4 text-muted-foreground" />
+                <span className="flex-1">Tasks & alerts</span>
+                <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+              </Command.Item>
             </Command.Group>
 
             <Command.Group
@@ -288,25 +299,8 @@ export function CommandBar() {
                 <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
               </Command.Item>
             </Command.Group>
-
-            <Command.Group
-              heading="Workspace"
-              className="px-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
-            >
-              {WORKSPACE_ACTIONS.map((w) => (
-                <Command.Item
-                  key={w.id}
-                  value={`open ${w.label}`}
-                  onSelect={() => fireEvent(w.event)}
-                  className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm data-[selected=true]:bg-secondary"
-                >
-                  <w.icon className="h-4 w-4 text-aura" />
-                  <span className="flex-1">{w.label}</span>
-                </Command.Item>
-              ))}
-            </Command.Group>
           </Command.List>
-          <div className="flex items-center justify-between border-t border-border bg-card/50 px-3 py-2 text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between border-t border-border bg-card/50 px-3 py-2 text-[11px] text-muted-foreground max-sm:hidden">
             <span className="flex items-center gap-1.5">
               <Sparkles className="h-3 w-3 text-aura" /> Mellox AI · Universal command
             </span>
@@ -317,7 +311,7 @@ export function CommandBar() {
               </kbd>{" "}
               run
               <kbd className="ml-1 rounded border border-border bg-background px-1 py-0.5">
-                ⌘K
+                {/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}
               </kbd>{" "}
               close
             </span>

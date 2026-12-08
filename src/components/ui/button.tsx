@@ -29,7 +29,7 @@ const buttonVariants = cva(
     "relative inline-flex max-w-full items-center justify-center gap-2 rounded-md text-center",
     "font-medium tracking-tight cursor-pointer select-none",
     "transition-[background-color,border-color,color,box-shadow,transform]",
-    "duration-[--motion-duration-base] ease-[--motion-ease-standard]",
+    "duration-(--motion-duration-base) ease-(--motion-ease-standard)",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none",
     "active:scale-[0.98]",

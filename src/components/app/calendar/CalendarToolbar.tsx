@@ -35,7 +35,7 @@ function Option({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors",
+        "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors max-sm:min-h-10 max-sm:px-3",
         on
           ? "border-primary/40 bg-primary/12 text-foreground"
           : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -65,7 +65,7 @@ function FilterMenu({
           type="button"
           className={cn(
             dsGhostBtn,
-            "h-8 shrink-0 px-2.5 text-[12px] @3xl:px-3",
+            "h-8 shrink-0 px-2.5 text-[12px] max-sm:h-10 max-sm:min-w-10 @3xl:px-3",
             count > 0 && "border-primary/40 bg-primary/10 text-foreground",
           )}
           aria-label={count ? `Filter, ${count} on` : "Filter"}
@@ -170,7 +170,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (value: strin
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={dsIconBtn}
+        className={cn(dsIconBtn, "max-sm:h-10 max-sm:w-10")}
         aria-label="Search posts"
         title="Search"
       >
@@ -194,7 +194,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (value: strin
           setOpen(false);
         }}
         placeholder="Search posts"
-        className="h-8 w-full rounded-full border border-border bg-[var(--ds-well-bg)] pl-8 pr-7 text-[12.5px] outline-none focus:border-primary"
+        className="h-8 w-full rounded-full border border-border bg-[var(--ds-well-bg)] pl-8 pr-7 text-[12.5px] outline-none focus:border-primary max-sm:h-10 max-sm:text-base"
       />
       {value !== "" && (
         <button
@@ -252,7 +252,7 @@ export function CalendarToolbar({
           <button
             type="button"
             onClick={() => onStep(-1)}
-            className={dsIconBtn}
+            className={cn(dsIconBtn, "max-sm:h-10 max-sm:w-10")}
             aria-label={`Previous ${unit}`}
           >
             <ChevronLeft className="h-4 w-4" />
@@ -260,7 +260,7 @@ export function CalendarToolbar({
           <button
             type="button"
             onClick={() => onStep(1)}
-            className={dsIconBtn}
+            className={cn(dsIconBtn, "max-sm:h-10 max-sm:w-10")}
             aria-label={`Next ${unit}`}
           >
             <ChevronRight className="h-4 w-4" />
@@ -269,7 +269,7 @@ export function CalendarToolbar({
         <button
           type="button"
           onClick={onToday}
-          className={cn(dsGhostBtn, "hidden h-8 shrink-0 px-3 text-[12px] @md:inline-flex")}
+          className={cn(dsGhostBtn, "h-8 shrink-0 px-3 text-[12px] max-sm:h-10")}
         >
           Today
         </button>
@@ -289,7 +289,10 @@ export function CalendarToolbar({
           <button
             type="button"
             onClick={onNewPost}
-            className={cn(dsGhostBtn, "h-8 shrink-0 px-2.5 text-[12px] @3xl:px-3")}
+            className={cn(
+              dsGhostBtn,
+              "h-8 shrink-0 px-2.5 text-[12px] max-sm:h-10 max-sm:min-w-10 @3xl:px-3",
+            )}
             aria-label="New post"
           >
             <Plus className="h-3.5 w-3.5" />

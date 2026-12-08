@@ -120,9 +120,9 @@ const TONE_PLATE: Record<Tone, string> = {
 };
 
 const TOOL =
-  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-foreground transition-colors duration-[--motion-duration-fast] hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 [&_svg]:size-3.5";
+  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 max-sm:h-10 text-xs font-medium text-foreground transition-colors duration-[--motion-duration-fast] hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 [&_svg]:size-3.5";
 const TOOL_ICON =
-  "grid size-8 place-items-center rounded-full text-foreground/80 transition-colors duration-[--motion-duration-fast] hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 [&_svg]:size-3.5";
+  "grid size-8 place-items-center rounded-full max-sm:size-10 text-foreground/80 transition-colors duration-[--motion-duration-fast] hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 [&_svg]:size-3.5";
 const FLOAT =
   "rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)]/90 p-1 shadow-[var(--ds-card-shadow)] backdrop-blur-xl";
 
@@ -246,6 +246,7 @@ export function ReviewPanel({
   const distributionReady = fixtureDistribution ?? canDistribute(sdr);
 
   const [rows, setRows] = useState<ReviewRow[]>(fixtureRows ?? []);
+  const [rowsFailed, setRowsFailed] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<StudioJobOutput>(job.output);
   const [dirty, setDirty] = useState(false);
@@ -287,10 +288,13 @@ export function ReviewPanel({
   const loadRows = useCallback(async () => {
     if (fixtureRows) return;
     if (!job.content_item_ids?.length) return setRows([]);
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("content_items")
       .select("id, status, title, body, meta, scheduled_at")
       .in("id", job.content_item_ids);
+    // A failed read keeps what was already shown and says so, with a retry.
+    setRowsFailed(!!error);
+    if (error) return;
     setRows(
       ((data ?? []) as ReviewRow[]).sort(
         (a, b) => job.content_item_ids.indexOf(a.id) - job.content_item_ids.indexOf(b.id),
@@ -734,7 +738,6 @@ export function ReviewPanel({
   const pictureOnly =
     singlePicture && media?.status === "ready" && !!media.url && !editing && !asPost;
 
-  const hasMedia = !!media && media.status !== "failed";
   // One Canva control per post: a carousel opens all its slides, anything
   // else its one picture.
   const canvaSource =
@@ -889,6 +892,21 @@ export function ReviewPanel({
 
   /* ── Checks: what a careful editor would verify before approving ── */
   const checks: Check[] = [];
+  if (rowsFailed)
+    checks.push({
+      key: "rows",
+      state: "fail",
+      label: "Couldn't load this post's status",
+      action: (
+        <button
+          type="button"
+          onClick={() => void loadRows()}
+          className="shrink-0 text-xs font-medium text-foreground underline-offset-4 hover:underline"
+        >
+          Try again
+        </button>
+      ),
+    });
   if (draft.variants?.length) {
     for (const p of platforms) {
       const spec = PLATFORMS[p];
@@ -938,7 +956,7 @@ export function ReviewPanel({
                   disabled={revising}
                   className="shrink-0 text-xs font-medium text-foreground underline-offset-4 hover:underline disabled:opacity-50"
                 >
-                  Retry
+                  Retry · {mediaPrice}
                 </button>
               ),
             },
@@ -975,7 +993,7 @@ export function ReviewPanel({
             disabled={revising}
             className="shrink-0 text-xs font-medium text-foreground underline-offset-4 hover:underline disabled:opacity-50"
           >
-            Refine visual
+            Refine · {mediaPrice}
           </button>
         ) : undefined,
     });
@@ -1362,7 +1380,7 @@ export function ReviewPanel({
                   }
                 >
                   <RefreshCw />
-                  Retry
+                  Retry · {partial.some((p) => p.target === "media") ? mediaPrice : newTakePrice}
                 </Button>
               </div>
             ) : null}
@@ -1481,7 +1499,11 @@ export function ReviewPanel({
                     title={`Same description, a new version · ${newTakePrice}`}
                   >
                     <RefreshCw />
-                    <span className="hidden sm:inline">New take · {newTakePrice}</span>
+                    {/* A phone has no hover: the price is always on the button. */}
+                    <span>
+                      <span className="max-sm:sr-only">New take · </span>
+                      {newTakePrice}
+                    </span>
                   </button>
                   {singlePicture && media?.status === "ready" ? (
                     <button

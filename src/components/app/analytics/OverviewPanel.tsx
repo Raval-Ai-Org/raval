@@ -168,7 +168,7 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
               <button
                 type="button"
                 onClick={() => onTabChange("social")}
-                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition hover:text-foreground [@media(hover:none)]:min-h-10"
               >
                 All posts <ArrowRight className="size-3" />
               </button>
@@ -261,7 +261,7 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
                   <button
                     type="button"
                     onClick={() => onTabChange("website")}
-                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition hover:text-foreground [@media(hover:none)]:min-h-10"
                   >
                     All pages <ArrowRight className="size-3" />
                   </button>
@@ -287,7 +287,7 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
                   <button
                     type="button"
                     onClick={() => onTabChange("search")}
-                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+                    className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition hover:text-foreground [@media(hover:none)]:min-h-10"
                   >
                     All terms <ArrowRight className="size-3" />
                   </button>
@@ -344,7 +344,7 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
             <button
               type="button"
               onClick={() => onTabChange("insights")}
-              className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+              className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition hover:text-foreground [@media(hover:none)]:min-h-10"
             >
               All insights <ArrowRight className="size-3" />
             </button>

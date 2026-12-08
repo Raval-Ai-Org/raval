@@ -97,7 +97,7 @@ export function FormatPicker({
             aria-selected={group === t.id}
             onClick={() => setGroup(t.id)}
             className={cn(
-              "h-8 rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+              "h-8 rounded-full px-3.5 text-xs font-medium transition-colors pointer-coarse:h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
               group === t.id
                 ? "bg-foreground text-background"
                 : "bg-[var(--ds-well-bg)] text-muted-foreground hover:text-foreground",
@@ -130,7 +130,7 @@ export function FormatPicker({
               </span>
               <span className="text-[13px] font-semibold">Auto</span>
               <span className="text-[11px] text-muted-foreground">
-                Mox tries three formats that suit your brand
+                Mox picks a format that suits your brand
               </span>
               {value === "auto" ? <Selected /> : null}
             </button>

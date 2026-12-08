@@ -141,7 +141,7 @@ export function StoryboardView({
 
       <div
         className={cn(
-          "grid gap-4",
+          "grid grid-cols-1 gap-4",
           wide
             ? "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
             : "md:grid-cols-[minmax(0,340px)_minmax(0,1fr)]",
@@ -157,7 +157,7 @@ export function StoryboardView({
             // Never taller than about half the screen, so the script stays in reach on phones.
             style={{
               aspectRatio: ratio,
-              maxWidth: wide ? undefined : `min(340px, ${(52 * shape).toFixed(2)}vh)`,
+              maxWidth: wide ? undefined : `min(340px, ${(52 * shape).toFixed(2)}dvh)`,
             }}
           >
             <AnimatePresence initial={false}>
@@ -205,7 +205,7 @@ export function StoryboardView({
                 if (!playing && active >= board.scenes.length - 1) setActive(0);
                 setPlaying((p) => !p);
               }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--ds-well-bg)] px-4 text-[12.5px] font-semibold text-foreground transition hover:ring-1 hover:ring-[var(--ds-tile-border)]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--ds-well-bg)] px-4 text-[12.5px] font-semibold text-foreground transition hover:ring-1 hover:ring-[var(--ds-tile-border)]"
             >
               {playing ? (
                 <Pause className="size-4" aria-hidden />
@@ -218,7 +218,7 @@ export function StoryboardView({
               type="button"
               onClick={() => pick(Math.min(active + 1, board.scenes.length - 1))}
               disabled={active >= board.scenes.length - 1}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-40"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-semibold text-muted-foreground transition hover:text-foreground disabled:opacity-40"
             >
               Next scene
               <ArrowRight className="size-4" aria-hidden />
@@ -319,7 +319,7 @@ export function StoryboardView({
             type="button"
             onClick={onChange}
             disabled={disabled || busy}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-[13px] font-semibold text-foreground ring-1 ring-[var(--ds-tile-border)] transition hover:bg-[var(--ds-well-bg)] disabled:opacity-50"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold text-foreground ring-1 ring-[var(--ds-tile-border)] transition hover:bg-[var(--ds-well-bg)] disabled:opacity-50"
           >
             <Pencil className="size-4" aria-hidden />
             {changeLabel}
@@ -329,7 +329,7 @@ export function StoryboardView({
           type="button"
           onClick={onCreate}
           disabled={disabled || busy}
-          className="studio-cta inline-flex h-10 items-center justify-center gap-2 rounded-full px-6 text-[13px] font-semibold disabled:opacity-60"
+          className="studio-cta inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-6 py-2 text-[13px] font-semibold disabled:opacity-60"
         >
           <Sparkles className="size-4" aria-hidden />
           {busy ? "Starting…" : createLabel}

@@ -160,7 +160,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       {
         id: "visibility",
-        label: "AI search",
+        label: "AI Visibility",
         icon: "visibility",
         target: { kind: "event", event: "open:ai-visibility" },
         tour: "visibility",

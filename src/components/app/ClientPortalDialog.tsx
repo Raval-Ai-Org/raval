@@ -190,6 +190,8 @@ function usePortal(workspaceId: string | null, open: boolean): Portal {
 export function ClientPortalDialog({ workspaceId }: { workspaceId: string | null }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"inbox" | "new" | "links">("inbox");
+  // The New link form stays mounted, so a look at another tab loses nothing.
+  const [formKey, setFormKey] = useState(0);
 
   useEffect(() => {
     const h = () => setOpen(true);
@@ -229,10 +231,12 @@ export function ClientPortalDialog({ workspaceId }: { workspaceId: string | null
         <TabsContent value="inbox" className="mt-5">
           <InboxView workspaceId={workspaceId} portal={portal} onNew={() => setTab("new")} />
         </TabsContent>
-        <TabsContent value="new" className="mt-5">
+        <TabsContent value="new" forceMount className="mt-5 data-[state=inactive]:hidden">
           <NewShareView
+            key={formKey}
             workspaceId={workspaceId}
             onDone={() => {
+              setFormKey((k) => k + 1);
               void portal.refresh();
               setTab("links");
             }}
@@ -1005,7 +1009,7 @@ function ManageView({ portal, onNew }: { portal: Portal; onNew: () => void }) {
               </div>
 
               {asking ? (
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex max-w-full flex-wrap items-center gap-1.5">
                   <span className="text-[12px] text-muted-foreground">
                     {asking === "rotate"
                       ? "The old link will stop working."

@@ -93,7 +93,8 @@ export function CheckoutShell({
               <button
                 type="button"
                 onClick={back.onClick}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-foreground/10 bg-background px-3 text-[12.5px] font-medium text-foreground/80 transition hover:border-foreground/25 hover:text-foreground"
+                aria-label={back.label}
+                className="inline-flex h-8 items-center justify-center max-sm:h-10 max-sm:w-10 gap-1.5 rounded-full border border-foreground/10 bg-background px-3 text-[12.5px] font-medium text-foreground/80 transition hover:border-foreground/25 hover:text-foreground"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span className="max-sm:hidden">{back.label}</span>

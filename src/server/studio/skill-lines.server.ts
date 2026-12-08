@@ -60,8 +60,7 @@ export function brandTypeChoice(args: {
  */
 export function brandCountry(args: { ctx: StudioContext; country?: string | null }): string | null {
   if (args.country) return args.country;
-  const look = args.ctx.style as { market?: { country?: unknown } } | null | undefined;
-  const chosen = typeof look?.market?.country === "string" ? look.market.country : null;
+  const chosen = args.ctx.chosenCountry ?? null;
   const language = args.ctx.style ? contentLanguageOf(args.ctx.style) : null;
   try {
     return countryOf({ chosen, website: args.ctx.website, language });

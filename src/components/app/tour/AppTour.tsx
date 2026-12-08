@@ -4,11 +4,14 @@
 //
 // Presentational: it is given the stops (src/lib/tour/steps.ts) and finds each
 // one's control on the page by its `data-tour` name. The page behind is dimmed
-// and cannot be clicked; the control a stop is about is lit. A stop whose
+// and cannot be clicked; the control a stop is about is lit. Mox guides: the
+// light glides from control to control and the card follows. Arrow keys,
+// Enter, Escape and a sideways swipe all work.
+// A stop whose
 // control isn't on screen is shown centred, so a layout change never breaks
 // the tour. It starts nothing and saves nothing by itself: the last card's
 // buttons are a person's own click, handed to `onClose`.
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
 import { BrainIcon } from "@/components/app/brain/BrainMark";
@@ -29,7 +32,6 @@ import {
   type LucideIcon,
   Palette,
   Gauge,
-  Flame,
 } from "@/components/icons";
 import {
   TOUR_FINISH,
@@ -54,11 +56,22 @@ const ICONS: Record<TourIcon, LucideIcon> = {
   share: Share2,
   inspo: Palette,
   credits: Gauge,
-  streak: Flame,
 };
 
 /** Room between a lit control and the edge of its light. */
 const HALO = 6;
+/** How long the tour takes to fade away. */
+const LEAVE_MS = 150;
+/** A sideways finger move at least this long turns the page. */
+const SWIPE = 48;
+const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
+
+function reducedMotion(): boolean {
+  return (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.chatMotion === "reduced"
+  );
+}
 
 type Lit = { rect: TourRect; radius: number };
 type Scene = { lit: Lit | null; vw: number; vh: number };
@@ -69,7 +82,9 @@ function findAnchor(names: string[]): HTMLElement | null {
     const found = document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`);
     for (const el of found) {
       const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) return el;
+      // A control that is there but hidden counts as not on screen.
+      const hidden = el.checkVisibility?.({ visibilityProperty: true }) === false;
+      if (r.width > 0 && r.height > 0 && !hidden) return el;
     }
   }
   return null;
@@ -111,7 +126,11 @@ export function AppTour({
   // The card appears in place; only later moves are animated.
   const [settled, setSettled] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const leaveTimer = useRef(0);
   const returnFocus = useRef<Element | null>(null);
 
   const stop = step >= 0 && step < stops.length ? stops[step] : null;
@@ -122,6 +141,17 @@ export function AppTour({
   onStopRef.current = onStop;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+
+  // Fade away, then hand over. A second press does nothing.
+  const close = useCallback((action?: TourFinishAction) => {
+    if (leaveTimer.current) return;
+    setLeaving(true);
+    leaveTimer.current = window.setTimeout(
+      () => onCloseRef.current(action),
+      reducedMotion() ? 0 : LEAVE_MS,
+    );
+  }, []);
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
 
   useEffect(() => {
     returnFocus.current = document.activeElement;
@@ -151,10 +181,12 @@ export function AppTour({
       let lit: Lit | null = null;
       if (el) {
         let r = el.getBoundingClientRect();
-        const off = r.bottom > vh || r.top < 0;
-        if (off && broughtIntoView !== el) {
+        // Brought into view once, also inside a list that scrolls on its own.
+        // Not while a drawer is still sliding in from the side.
+        if (broughtIntoView !== el && r.left >= 0 && r.right <= vw) {
           broughtIntoView = el;
-          el.scrollIntoView({ block: "center", inline: "nearest" });
+          const off = r.bottom > vh || r.top < 0;
+          el.scrollIntoView({ block: off ? "center" : "nearest", inline: "nearest" });
           r = el.getBoundingClientRect();
         }
         if (radiusOf !== el) {
@@ -191,20 +223,26 @@ export function AppTour({
     };
   }, [anchors]);
 
+  // The card's natural size, even while it is held shorter, so placing it
+  // never flips back and forth.
   useLayoutEffect(() => {
     const card = cardRef.current;
-    if (!card) return;
-    const measure = () =>
+    const scroll = scrollRef.current;
+    if (!card || !scroll) return;
+    const measure = () => {
+      const width = card.offsetWidth;
+      const height = card.offsetHeight + Math.max(0, scroll.scrollHeight - scroll.clientHeight);
       setCardSize((current) =>
-        current?.width === card.offsetWidth && current.height === card.offsetHeight
-          ? current
-          : { width: card.offsetWidth, height: card.offsetHeight },
+        current?.width === width && current.height === height ? current : { width, height },
       );
+    };
+    scroll.scrollTop = 0;
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(card);
+    if (scroll.firstElementChild) observer.observe(scroll.firstElementChild);
     return () => observer.disconnect();
-  }, [mounted]);
+  }, [mounted, step]);
 
   const placed = cardSize && scene.vw > 0;
   useEffect(() => {
@@ -228,21 +266,29 @@ export function AppTour({
     const onKey = (event: KeyboardEvent) => {
       const card = cardRef.current;
       if (!card) return;
+      // The tour owns these keys while it shows: nothing behind it reacts.
+      const take = () => {
+        event.preventDefault();
+        event.stopPropagation();
+      };
       if (event.key === "Escape") {
-        event.preventDefault();
-        onCloseRef.current();
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
+        take();
+        close();
+      } else if (
+        event.key === "ArrowRight" ||
+        (event.key === "Enter" && document.activeElement === card)
+      ) {
+        take();
         setStep((current) => Math.min(current + 1, last));
       } else if (event.key === "ArrowLeft") {
-        event.preventDefault();
+        take();
         setStep((current) => Math.max(current - 1, -1));
       } else if (event.key === "Tab") {
         // Keep the keyboard inside the card.
         const items = Array.from(card.querySelectorAll<HTMLElement>("button:not([disabled])"));
         if (!items.length) return;
         const at = items.indexOf(document.activeElement as HTMLElement);
-        event.preventDefault();
+        take();
         const next = event.shiftKey
           ? at <= 0
             ? items.length - 1
@@ -255,7 +301,36 @@ export function AppTour({
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [last]);
+  }, [last, close]);
+
+  // Swipe left for next, right for back. The touches stop here, so the app's
+  // own drawer swipe never moves under the tour.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    let from: { x: number; y: number } | null = null;
+    const onStart = (event: TouchEvent) => {
+      event.stopPropagation();
+      const t = event.touches[0];
+      from = event.touches.length === 1 && t ? { x: t.clientX, y: t.clientY } : null;
+    };
+    const onEnd = (event: TouchEvent) => {
+      event.stopPropagation();
+      const t = event.changedTouches[0];
+      if (!from || !t) return;
+      const dx = t.clientX - from.x;
+      const dy = t.clientY - from.y;
+      from = null;
+      if (Math.abs(dx) < SWIPE || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      setStep((current) => Math.max(-1, Math.min(current + (dx < 0 ? 1 : -1), last)));
+    };
+    root.addEventListener("touchstart", onStart, { passive: true });
+    root.addEventListener("touchend", onEnd, { passive: true });
+    return () => {
+      root.removeEventListener("touchstart", onStart);
+      root.removeEventListener("touchend", onEnd);
+    };
+  }, [mounted, last]);
 
   if (!mounted) return null;
 
@@ -274,22 +349,26 @@ export function AppTour({
     width: 0,
     height: 0,
   };
-  const move = settled
-    ? "transition-[transform,opacity] duration-300 ease-[var(--ds-ease)] motion-reduce:transition-none"
-    : "";
   const titleId = `tour-title-${phase === "stop" ? stop?.id : phase}`;
   const Icon = stop ? ICONS[stop.icon] : null;
 
   return createPortal(
     <div
+      ref={rootRef}
       data-mellox-app
       data-testid="app-tour"
       data-step={phase === "stop" ? stop?.id : phase}
       data-lit={lit ? "true" : "false"}
-      className="fixed inset-0 z-[90] text-foreground"
+      // `pointer-events-auto`: a window behind may have switched them off on
+      // <body>, and the tour must still be usable.
+      className={cn(
+        "pointer-events-auto fixed inset-0 z-[90] text-foreground",
+        "transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none",
+        leaving && "opacity-0",
+      )}
     >
       {/* Nothing behind the tour can be clicked while it shows. */}
-      <div aria-hidden className="absolute inset-0" />
+      <div aria-hidden className="absolute inset-0 touch-none" />
 
       {/* One box: its shadow is the dim, the box itself is the light. */}
       <div
@@ -298,7 +377,10 @@ export function AppTour({
         className={cn(
           "pointer-events-none absolute",
           settled &&
-            "transition-[left,top,width,height,border-radius,box-shadow] duration-300 ease-[var(--ds-ease)] motion-reduce:transition-none",
+            cn(
+              "transition-[left,top,width,height,border-radius] duration-[280ms] motion-reduce:transition-none",
+              EASE,
+            ),
         )}
         style={{
           left: hole.left,
@@ -306,9 +388,20 @@ export function AppTour({
           width: hole.width,
           height: hole.height,
           borderRadius: lit ? lit.radius : 0,
-          boxShadow: `0 0 0 2px hsl(var(--primary) / ${lit ? 0.9 : 0}), 0 0 28px 4px hsl(var(--primary) / ${lit ? 0.28 : 0}), 0 0 0 200vmax rgb(0 0 0 / 0.6)`,
+          boxShadow: "0 0 0 200vmax rgb(0 0 0 / 0.6)",
         }}
-      />
+      >
+        <span
+          className={cn(
+            "absolute inset-0 rounded-[inherit] transition-opacity duration-200",
+            lit ? "opacity-100" : "opacity-0",
+          )}
+          style={{
+            boxShadow:
+              "0 0 0 2px hsl(var(--primary) / 0.9), 0 0 28px 4px hsl(var(--primary) / 0.28)",
+          }}
+        />
+      </div>
 
       <div
         ref={cardRef}
@@ -317,97 +410,122 @@ export function AppTour({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          "ds-window ds-glow absolute left-0 top-0 max-h-[calc(100dvh-24px)] overflow-y-auto rounded-[22px] outline-none",
+          "ds-window ds-glow absolute left-0 top-0 flex flex-col overflow-hidden rounded-[22px] outline-none",
           phase === "stop" ? "w-[min(360px,calc(100vw-24px))]" : "w-[min(440px,calc(100vw-24px))]",
-          move,
+          settled &&
+            cn(
+              "transition-[transform,opacity] duration-[280ms] motion-reduce:transition-none",
+              EASE,
+            ),
         )}
         style={{
           transform: position ? `translate3d(${position.left}px, ${position.top}px, 0)` : undefined,
           opacity: position ? 1 : 0,
+          maxHeight: position?.maxHeight ?? "calc(100dvh - 24px)",
         }}
       >
-        {phase === "welcome" && (
-          <div
-            key="welcome"
-            className="ds-enter flex flex-col items-center px-6 pb-6 pt-8 text-center"
-          >
-            <span className="mox-float">
-              <MoxFace mood="happy" size={72} track />
-            </span>
-            <h2 id={titleId} className="mt-3 text-[22px] font-bold tracking-[-0.02em]">
-              Welcome to Mellox{name ? `, ${name}` : ""}
-            </h2>
-            <p className="mt-2 max-w-[340px] text-[14px] leading-relaxed text-muted-foreground">
-              I learn your brand and make your marketing. Let me show you around.
-            </p>
-            <div className="mt-5 grid w-full grid-cols-3 gap-2">
-              {(
-                [
-                  [Wand, "Create"],
-                  [CalendarIcon, "Plan"],
-                  [BarChart3, "Grow"],
-                ] as const
-              ).map(([PillarIcon, label]) => (
-                <div
-                  key={label}
-                  className="ds-tile flex flex-col items-center gap-1.5 px-2 py-3 text-[12.5px] font-medium"
-                >
-                  <PillarIcon className="h-[18px] w-[18px] text-primary-ink" aria-hidden />
-                  {label}
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 flex w-full flex-col gap-2 sm:flex-row-reverse">
-              <button
-                type="button"
-                onClick={() => go(0)}
-                className={cn(dsPrimaryBtn, "h-10 flex-1 px-5 text-[13.5px]")}
-              >
-                Start the tour
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </button>
-              <button
-                type="button"
-                onClick={() => onClose()}
-                className={cn(dsGhostBtn, "h-10 flex-1 px-5 text-[13.5px]")}
-              >
-                Skip
-              </button>
-            </div>
-            <p className="mt-4 text-[12px] text-muted-foreground">
-              You can take it again from your account menu.
-            </p>
-          </div>
-        )}
-
         {phase === "stop" && stop && Icon && (
-          <div className="p-5">
-            <div className="flex items-center justify-between">
-              <span
-                data-testid="tour-count"
-                className="text-[11.5px] font-medium tabular-nums text-muted-foreground"
-              >
-                {step + 1} of {stops.length}
+          <div className="shrink-0 px-5 pt-4">
+            <div className="flex items-center gap-3">
+              <span className="relative shrink-0">
+                <MoxFace mood="happy" size={40} />
+                <span className="ds-grad-pill absolute -bottom-1 -right-1.5 grid h-5 w-5 place-items-center rounded-full text-[var(--mox-ink)]">
+                  <Icon className="h-3 w-3" aria-hidden />
+                </span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[12px] font-semibold leading-tight">
+                  {stop.chapter}
+                </span>
+                <span
+                  data-testid="tour-count"
+                  className="block text-[11.5px] tabular-nums leading-tight text-muted-foreground"
+                >
+                  {step + 1} of {stops.length}
+                </span>
               </span>
               <button
                 type="button"
-                onClick={() => onClose()}
+                onClick={() => close()}
                 aria-label="Close the tour"
-                className={cn(dsIconBtn, "-mr-1.5 -mt-1.5")}
+                className={cn(dsIconBtn, "-mr-1.5 h-10 w-10 sm:h-8 sm:w-8")}
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
             </div>
-            <div key={stop.id} className="ds-enter" aria-live="polite">
-              <div className="mt-2 flex items-center gap-3">
-                <span className="ds-grad-pill grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[var(--mox-ink)]">
-                  <Icon className="h-[18px] w-[18px]" aria-hidden />
-                </span>
-                <h2 id={titleId} className="text-[17px] font-bold leading-snug tracking-[-0.015em]">
-                  {stop.title}
-                </h2>
+            <div aria-hidden className="mt-3 h-1 overflow-hidden rounded-full bg-foreground/10">
+              <div
+                className={cn(
+                  "ds-grad-bar h-full w-full origin-left transition-transform duration-[280ms] motion-reduce:transition-none",
+                  EASE,
+                )}
+                style={{ transform: `scaleX(${(step + 1) / stops.length})` }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div ref={scrollRef} className="min-h-0 overflow-y-auto overscroll-contain">
+          {phase === "welcome" && (
+            <div
+              key="welcome"
+              className="ds-enter flex flex-col items-center px-6 pb-6 pt-8 text-center"
+            >
+              <span className="mox-float">
+                <MoxFace mood="happy" size={72} track />
+              </span>
+              <h2 id={titleId} className="mt-3 text-[22px] font-bold tracking-[-0.02em]">
+                Welcome to Mellox{name ? `, ${name}` : ""}
+              </h2>
+              <p className="mt-2 max-w-[340px] text-[14px] leading-relaxed text-muted-foreground">
+                I&apos;m Mox. I learn your brand and make your marketing. Let me show you around.
+              </p>
+              <div className="mt-5 grid w-full grid-cols-3 gap-2">
+                {(
+                  [
+                    [Wand, "Create"],
+                    [CalendarIcon, "Plan"],
+                    [BarChart3, "Grow"],
+                  ] as const
+                ).map(([PillarIcon, label]) => (
+                  <div
+                    key={label}
+                    className="ds-tile flex flex-col items-center gap-1.5 px-2 py-3 text-[12.5px] font-medium"
+                  >
+                    <PillarIcon className="h-[18px] w-[18px] text-primary-ink" aria-hidden />
+                    {label}
+                  </div>
+                ))}
               </div>
-              <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground">
+              <div className="mt-6 flex w-full flex-col gap-2 sm:flex-row-reverse">
+                <button
+                  type="button"
+                  onClick={() => go(0)}
+                  className={cn(dsPrimaryBtn, "h-11 px-5 text-[13.5px] sm:h-10 sm:flex-1")}
+                >
+                  Start the tour
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => close()}
+                  className={cn(dsGhostBtn, "h-11 px-5 text-[13.5px] sm:h-10 sm:flex-1")}
+                >
+                  Skip
+                </button>
+              </div>
+              <p className="mt-4 text-[12px] text-muted-foreground">
+                You can take it again from your account menu.
+              </p>
+            </div>
+          )}
+
+          {phase === "stop" && stop && (
+            <div key={stop.id} className="ds-enter px-5 pt-3" aria-live="polite">
+              <h2 id={titleId} className="text-[17px] font-bold leading-snug tracking-[-0.015em]">
+                {stop.title}
+              </h2>
+              <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">
                 {stop.body}
               </p>
               {stop.tip && (
@@ -416,85 +534,85 @@ export function AppTour({
                 </p>
               )}
             </div>
-            <div className="mt-5 flex items-center gap-2">
-              <span className="flex flex-1 items-center gap-1" aria-hidden>
-                {stops.map((s, i) => (
-                  <span
-                    key={s.id}
-                    className={cn(
-                      "h-1.5 rounded-full transition-all duration-300 ease-[var(--ds-ease)]",
-                      i === step ? "ds-grad-bar w-5" : "w-1.5",
-                      i < step && "bg-[var(--mox-green)]/60",
-                      i > step && "bg-foreground/15",
-                    )}
-                  />
-                ))}
-              </span>
-              <button
-                type="button"
-                onClick={() => go(step - 1)}
-                className={cn(dsGhostBtn, "h-9 px-4 text-[13px]")}
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={() => go(step + 1)}
-                className={cn(dsPrimaryBtn, "h-9 px-4 text-[13px]")}
-              >
-                {step === stops.length - 1 ? "Finish" : "Next"}
-              </button>
-            </div>
-          </div>
-        )}
+          )}
 
-        {phase === "finish" && (
-          <div key="finish" className="ds-enter flex flex-col px-6 pb-6 pt-8">
-            <span className="mox-float mx-auto">
-              <MoxFace mood="excited" size={72} />
+          {phase === "finish" && (
+            <div key="finish" className="ds-enter flex flex-col px-6 pb-6 pt-8">
+              <span className="mox-float mx-auto">
+                <MoxFace mood="excited" size={72} />
+              </span>
+              <h2
+                id={titleId}
+                className="mt-3 text-center text-[22px] font-bold tracking-[-0.02em]"
+              >
+                You&apos;re ready
+              </h2>
+              <p className="mt-2 text-center text-[14px] text-muted-foreground">
+                Pick a first step.
+              </p>
+              <div className="mt-5 flex flex-col gap-2">
+                {TOUR_FINISH.map((action) => {
+                  const ActionIcon = ICONS[action.icon];
+                  return (
+                    <button
+                      key={action.id}
+                      type="button"
+                      onClick={() => close(action.id)}
+                      className="ds-tile ds-tile-hover group flex items-center gap-3 px-3.5 py-3 text-left text-[13.5px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    >
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/12 text-primary-ink">
+                        <ActionIcon className="h-4 w-4" aria-hidden />
+                      </span>
+                      <span className="min-w-0 flex-1">{action.label}</span>
+                      <ArrowRight
+                        className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                        aria-hidden
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-5 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => go(step - 1)}
+                  className={cn(dsGhostBtn, "h-10 px-4 text-[13px] sm:h-9")}
+                >
+                  Back
+                </button>
+                <button
+                  type="button"
+                  onClick={() => close()}
+                  className={cn(dsGhostBtn, "h-10 px-4 text-[13px] sm:h-9")}
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Outside the scrolling part, so Next is always there. */}
+        {phase === "stop" && (
+          <div className="flex shrink-0 items-center gap-2 px-5 pb-4 pt-4">
+            <span className="min-w-0 flex-1 text-[11.5px] leading-tight text-muted-foreground">
+              <span className="pointer-coarse:hidden">Arrow keys work too</span>
+              <span className="hidden pointer-coarse:inline">Or swipe</span>
             </span>
-            <h2 id={titleId} className="mt-3 text-center text-[22px] font-bold tracking-[-0.02em]">
-              You&apos;re ready
-            </h2>
-            <p className="mt-2 text-center text-[14px] text-muted-foreground">Pick a first step.</p>
-            <div className="mt-5 flex flex-col gap-2">
-              {TOUR_FINISH.map((action) => {
-                const ActionIcon = ICONS[action.icon];
-                return (
-                  <button
-                    key={action.id}
-                    type="button"
-                    onClick={() => onClose(action.id)}
-                    className="ds-tile ds-tile-hover group flex items-center gap-3 px-3.5 py-3 text-left text-[13.5px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                  >
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/12 text-primary-ink">
-                      <ActionIcon className="h-4 w-4" aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1">{action.label}</span>
-                    <ArrowRight
-                      className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
-                      aria-hidden
-                    />
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-5 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => go(step - 1)}
-                className={cn(dsGhostBtn, "h-9 px-4 text-[13px]")}
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={() => onClose()}
-                className={cn(dsGhostBtn, "h-9 px-4 text-[13px]")}
-              >
-                Done
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => go(step - 1)}
+              className={cn(dsGhostBtn, "h-10 px-4 text-[13px] sm:h-9")}
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              onClick={() => go(step + 1)}
+              className={cn(dsPrimaryBtn, "h-10 min-w-[84px] px-4 text-[13px] sm:h-9")}
+            >
+              {step === stops.length - 1 ? "Finish" : "Next"}
+            </button>
           </div>
         )}
       </div>

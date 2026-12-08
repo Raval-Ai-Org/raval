@@ -6,6 +6,7 @@
 // `label`, `tagline` and `beats` are what people read: plain everyday words.
 // `directive` is sent to the model: as specific as it needs to be.
 // Ids are stored on jobs and content rows — add templates, never rename ids.
+import { CATEGORY_TEMPLATES } from "./category-templates";
 import type { StudioType } from "./formats";
 import type { GoalId, StudioControls } from "./jobs";
 import { SEASONAL_TEMPLATES } from "./seasonal-templates";
@@ -1125,6 +1126,8 @@ export const STUDIO_TEMPLATES: StudioTemplate[] = [
   },
   /* ───────────── Seasons and holidays (Round 10, seasonal-templates.ts) ───────────── */
   ...SEASONAL_TEMPLATES,
+  /* ───────────── Kinds of business (Round 11, category-templates.ts) ───────────── */
+  ...CATEGORY_TEMPLATES,
 ];
 
 /** A cross-format shortlist for the start screen. */

@@ -123,6 +123,8 @@ export type StudioContext = {
    * line each (momentPlaybookLine). Absent when the pack is off.
    */
   momentNotes?: string[];
+  /** The person's "Main market" (Settings → Language), when they chose one. */
+  chosenCountry?: string | null;
   /** Campaigns running now and the step each is on (ADR-0039). */
   campaignsNow?: { name: string; phase: string | null; purpose: string }[];
   /**
@@ -422,6 +424,8 @@ function sharedUser(
     hook?: HookStyle;
     skillLines?: readonly string[];
     skills?: CreativeSkills;
+    schoolLine?: BuildArgs["schoolLine"];
+    languageLine?: BuildArgs["languageLine"];
     /** Round 9: how people reach the brand on WhatsApp (whatsapp.ts), when it has one. */
     contactLine?: string | null;
     extra?: Section[];
@@ -455,6 +459,8 @@ function sharedUser(
         ctx.audience && `Audience: ${ctx.audience}`,
         ctx.website && `Website: ${ctx.website}`,
         ...skillLinesBody(args.skillLines),
+        args.schoolLine ?? "",
+        args.languageLine ?? "",
         args.contactLine ?? "",
         `Today: ${ctx.today}`,
       ]
@@ -776,6 +782,14 @@ export type BuildArgs = {
    * taste only, never menus. Shown inside the Business section.
    */
   skillLines?: readonly string[];
+  /** `stories` pack: one carousel arc or Story recipe line (storytelling/). */
+  storyGuide?: string | null;
+  /** `ads` pack: the one or two persuasion levers this ad may use. */
+  adGuide?: string | null;
+  /** `schools` pack: the habits of the brand's market, one line (schools/). */
+  schoolLine?: string | null;
+  /** `language` pack: native copy habits for the content language (copy-banks/). */
+  languageLine?: string | null;
   /** Context pack: the caption this picture goes with (the director never saw it). */
   pictureCaption?: string;
 };
@@ -904,10 +918,12 @@ export function buildCarouselPrompt(args: BuildArgs): BuiltPrompt<z.infer<typeof
         "Continuity: each slide picks up where the one before stopped and leaves a reason to see the next. Slide 2 must pay off the cover. Never restart the topic, never repeat a point, and keep the same terms for the same things from the first slide to the last.",
         "Read alone in order, the headings must tell the whole story.",
         ...COVER_TEST,
-        structure
-          ? `Structure for the middle slides: ${structure.label}. ${structure.directive}`
-          : "",
-        structure
+        args.storyGuide
+          ? args.storyGuide
+          : structure
+            ? `Structure for the middle slides: ${structure.label}. ${structure.directive}`
+            : "",
+        structure && !args.storyGuide
           ? `\`kicker\` is a label of 1 to 3 words above the heading that shows where the reader is, such as ${structure.kickerHint}. Keep the labels in one consistent pattern across the middle slides. Leave it empty on the last slide.`
           : args.skills?.relevance
             ? "`kicker` is optional: 1 to 3 words above the heading only when the slides are a real sequence or contrast. Else leave it empty."
@@ -986,6 +1002,7 @@ export function buildStoryPrompt(args: BuildArgs): BuiltPrompt<z.infer<typeof St
           ? `Write exactly ${count} ${count === 1 ? "frame" : "frames"}, in this order:\n${framePlanText(theme, count)}`
           : `Write exactly ${count} frames.`,
         theme ? `Theme: ${theme.label}. ${theme.directive}` : "",
+        args.storyGuide ?? "",
         "A Story frame is seen for about five seconds on a phone. Big words, one idea per frame. Each frame must make the viewer want the next; the first frame must work alone.",
         "It is ONE Story, not separate cards: keep the same subject and the same terms from the first frame to the last.",
         "Frame text is drawn on the image: no emoji, no hashtags, no markdown, no 'swipe up', no arrows, no 'tap' instructions.",
@@ -1101,6 +1118,7 @@ export function buildAdPrompt(args: BuildArgs): BuiltPrompt<z.infer<typeof AdSch
           .filter(Boolean)
           .join(" "),
         adFamilyLine(args.adObjective),
+        args.adGuide ?? "",
         ...creativeSystemLines({
           deliverable: args.briefRead?.deliverable,
           trend: !!radarForBrief(args.ctx.radar, args.intent.brief, args.controls?.trendId),

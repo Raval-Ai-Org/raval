@@ -15,6 +15,7 @@ import { ArrowRight, Heart, RefreshCw, RotateCcw, Wand2, X } from "@/components/
 import { Illustration, type IlloKind } from "@/components/app/home/illustrations";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { duration, ease } from "@/lib/motion";
@@ -67,6 +68,7 @@ export function IdeaSwipeDeck({
     initial ? "ready" : "loading",
   );
   const [loadingMore, setLoadingMore] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [exit, setExit] = useState<DeckAction>("skip");
 
   const fetchIdeas = useCallback(
@@ -112,7 +114,7 @@ export function IdeaSwipeDeck({
     return () => {
       cancelled = true;
     };
-  }, [open, fetchIdeas, workspaceId, type, fixtureIdeas]);
+  }, [open, fetchIdeas, workspaceId, type, fixtureIdeas, attempt]);
 
   const update = useCallback(
     (next: Deck) => {
@@ -140,7 +142,8 @@ export function IdeaSwipeDeck({
     try {
       update(addIdeas(deck, await fetchIdeas(true)));
     } catch {
-      setStatus("error");
+      // The deck and its saved ideas stay; only the new batch failed.
+      toast.error("Couldn't get more ideas. Please try again.");
     } finally {
       setLoadingMore(false);
     }
@@ -215,7 +218,17 @@ export function IdeaSwipeDeck({
             </div>
           ) : status === "error" ? (
             <div className="grid h-full place-items-center rounded-[var(--ds-radius-tile)] bg-surface-2 p-6 text-center text-sm text-muted-foreground">
-              Ideas aren&apos;t available right now. You can still write your own brief.
+              <div className="space-y-3">
+                <p>Ideas aren&apos;t available right now. You can still write your own brief.</p>
+                <Button
+                  variant="outline"
+                  className="rounded-full"
+                  onClick={() => setAttempt((n) => n + 1)}
+                >
+                  <RefreshCw className="size-4" />
+                  Try again
+                </Button>
+              </div>
             </div>
           ) : top ? (
             <AnimatePresence initial={false} custom={exit}>

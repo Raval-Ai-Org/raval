@@ -5,7 +5,6 @@
 // after onboarding or from `open:start-here`.
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { AppModalShell } from "@/components/app/AppModalShell";
 import { CardArrow, GradProgress } from "@/components/app/surface/MoxParts";
 import { Mox } from "@/components/brand/mox/Mox";
@@ -101,6 +100,11 @@ export function StartHereCard({ start }: { start: StartHereView }) {
   );
 }
 
+/** Onboarding's press-and-hold hands over with this flag. */
+const ENTERED_KEY = "mox:entered";
+/** Shorter than the app tour's own wait, so the two never open together. */
+const OPEN_AFTER_MS = 700;
+
 /** Mounted once in the shell. Opens on the event, and once after onboarding. */
 export function StartHereModal({ workspaceId }: { workspaceId: string }) {
   const [open, setOpen] = useState(false);
@@ -108,21 +112,37 @@ export function StartHereModal({ workspaceId }: { workspaceId: string }) {
   useEffect(() => {
     const onOpen = () => setOpen(true);
     addAppEventListener("open:start-here", onOpen);
-    // Onboarding's press-and-hold hands over with this flag.
+    let timer = 0;
     try {
-      if (sessionStorage.getItem("mox:entered") === workspaceId) {
-        sessionStorage.removeItem("mox:entered");
-        window.setTimeout(onOpen, 900);
+      if (sessionStorage.getItem(ENTERED_KEY) === workspaceId) {
+        const arrive = () => {
+          // Never under or over the app tour: wait until it has gone.
+          if (document.querySelector('[data-testid="app-tour"]')) {
+            timer = window.setTimeout(arrive, OPEN_AFTER_MS);
+            return;
+          }
+          sessionStorage.removeItem(ENTERED_KEY);
+          onOpen();
+        };
+        timer = window.setTimeout(arrive, OPEN_AFTER_MS);
       }
     } catch {
       /* ignore */
     }
-    return () => removeAppEventListener("open:start-here", onOpen);
+    return () => {
+      window.clearTimeout(timer);
+      removeAppEventListener("open:start-here", onOpen);
+    };
   }, [workspaceId]);
-  const pick = (id: StartHereId) => {
+  const then = (next: () => void) => {
     setOpen(false);
-    window.setTimeout(() => openStartHereStep(id), 120);
+    window.setTimeout(next, 120);
   };
+  const pick = (id: StartHereId) => then(() => openStartHereStep(id));
+  // Nothing is claimed before the reads are in.
+  const count = start.ready ? `${start.done} of ${start.total} done` : "Checking what I know";
+  const allDone = start.ready && start.complete;
+  const next = allDone ? null : start.next;
   return (
     <AppModalShell
       open={open}
@@ -130,42 +150,42 @@ export function StartHereModal({ workspaceId }: { workspaceId: string }) {
       size="sm"
       Icon={Sparkles}
       title="Start here"
-      description={`Step ${Math.min(start.done + 1, start.total)} of ${start.total}`}
+      description={count}
       srDescription="A few things that help Mox make posts that sound like you."
       bodyClassName="p-4"
     >
       <div className="flex items-center gap-3 pb-3">
         <Mox pose="wave" size={72} float />
         <p className="text-[14px] font-semibold leading-snug">
-          Teach me your brand. <span className="ds-grad-text">Every step makes posts better.</span>
+          {allDone ? "I know your brand. " : "Teach me your brand. "}
+          <span className="ds-grad-text">
+            {allDone ? "Let's make something." : "Every step makes posts better."}
+          </span>
         </p>
       </div>
-      <GradProgress value={start.done / start.total} label="Set up" className="mb-3" />
+      <p className="mb-1.5 text-[12px] font-semibold tabular-nums text-muted-foreground">{count}</p>
+      <GradProgress
+        value={start.ready ? start.done / start.total : 0}
+        label="Set up"
+        className="mb-3"
+      />
       <StartHereList steps={start.steps} onPick={pick} />
-      <AnimatePresence>
-        {start.next && (
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-4 flex items-center justify-end gap-2"
-          >
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="h-9 rounded-full px-4 text-[13px] font-semibold text-muted-foreground hover:bg-[var(--ds-well-bg)] hover:text-foreground"
-            >
-              Skip
-            </button>
-            <button
-              type="button"
-              onClick={() => start.next && pick(start.next.id)}
-              className="ds-grad-pill h-9 rounded-full px-5 text-[13px] font-bold"
-            >
-              Continue
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="mt-4 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="h-10 rounded-full px-4 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-[var(--ds-well-bg)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:h-9"
+        >
+          {allDone ? "Close" : "Later"}
+        </button>
+        <button
+          type="button"
+          onClick={() => (next ? pick(next.id) : then(() => emitAppEvent("open:create-launcher")))}
+          className="ds-grad-pill h-10 rounded-full px-5 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:h-9"
+        >
+          {next ? `Add your ${next.label.toLowerCase()}` : "Create something"}
+        </button>
+      </div>
     </AppModalShell>
   );
 }

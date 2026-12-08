@@ -145,7 +145,9 @@ function guardedLookup(resolve: LookupFn, isBlocked: AddressPredicate): LookupFn
 export type SafeFetchOptions = {
   /** Optional provider boundary, checked before connecting on every redirect hop. */
   validateUrl?: (url: URL) => boolean;
-  method?: "GET" | "HEAD";
+  /** A write (POST / DELETE) never follows a redirect: the 3xx is returned. */
+  method?: "GET" | "HEAD" | "POST" | "DELETE";
+  body?: string | Uint8Array;
   headers?: Record<string, string>;
   /** Whole-request deadline, redirects included. Default 10s. */
   timeoutMs?: number;
@@ -238,6 +240,15 @@ async function readCapped(
   return { bytes, truncated };
 }
 
+function sameOrigin(location: string | null, from: URL): boolean {
+  if (!location) return false;
+  try {
+    return new URL(location, from).origin === from.origin;
+  } catch {
+    return false;
+  }
+}
+
 export function createSafeFetch(deps: SafeFetchDeps = {}) {
   const dispatcher = new Agent({
     connect: {
@@ -254,18 +265,28 @@ export function createSafeFetch(deps: SafeFetchDeps = {}) {
     let url = assertPublicUrl(typeof input === "string" ? input : new URL(input.toString()));
     let requestHeaders = opts.headers;
     const redirects: { status: number; url: string }[] = [];
+    const method = opts.method ?? "GET";
+    const isRead = method === "GET" || method === "HEAD";
 
     for (let hop = 0; ; hop++) {
       if (opts.validateUrl && !opts.validateUrl(url)) throw new SsrfBlockedError();
       const res = await undiciFetch(url, {
-        method: opts.method ?? "GET",
+        method,
         headers: requestHeaders,
+        body: opts.body,
         redirect: "manual",
         signal,
         dispatcher,
       });
 
-      if (REDIRECT_STATUSES.has(res.status)) {
+      // A write is only re-sent when the server asks for exactly that (307/308)
+      // and stays on the same origin; otherwise its answer is returned as it is.
+      const follow =
+        REDIRECT_STATUSES.has(res.status) &&
+        (isRead ||
+          ((res.status === 307 || res.status === 308) &&
+            sameOrigin(res.headers.get("location"), url)));
+      if (follow) {
         const location = res.headers.get("location");
         await res.body?.cancel().catch(() => {});
         if (!location) throw new Error(`Redirect ${res.status} without a Location header`);

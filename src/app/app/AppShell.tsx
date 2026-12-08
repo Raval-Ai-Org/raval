@@ -18,7 +18,7 @@ import { AutopilotBeacon } from "@/components/app/autopilot/composer/AutopilotDe
 import { autopilotPath } from "@/components/app/autopilot/composer/useComposerAutopilot";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useWorkspace, useWorkspaceActions } from "@/components/workspace/WorkspaceProvider";
+import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
 import {
   brainPath,
   campaignsPath,
@@ -140,7 +140,6 @@ function AppShell() {
   // before this shell mounts — there is no loading-from-localStorage phase in
   // which another workspace's name, logo or chats could show.
   const workspace = useWorkspace();
-  const { patch: patchWorkspace } = useWorkspaceActions();
   const workspaceId = workspace.id;
   // Plan features for the lock labels on paid sidebar items.
   const billing = useEntitlements();
@@ -413,15 +412,19 @@ function AppShell() {
     };
     const onAudience = () => openBrain("audience");
     const onCompetitors = () => openBrain("competitors");
+    // Chat's "coach" button: Brain's Today list, on every screen size.
+    const onCoach = () => openBrain("home", "today");
     addAppEventListener("open:brain", onBrain);
     addAppEventListener("open:brand-dna", onBrandDna);
     addAppEventListener("open:audience", onAudience);
     addAppEventListener("open:competitors", onCompetitors);
+    addAppEventListener("open:marketing-coach", onCoach);
     return () => {
       removeAppEventListener("open:brain", onBrain);
       removeAppEventListener("open:brand-dna", onBrandDna);
       removeAppEventListener("open:audience", onAudience);
       removeAppEventListener("open:competitors", onCompetitors);
+      removeAppEventListener("open:marketing-coach", onCoach);
     };
   }, [openBrain, navigate, workspaceId]);
 
@@ -462,11 +465,17 @@ function AppShell() {
     return () => window.clearInterval(timer);
   }, [tourReady, tourWasSeen, tourOpen, onChatScreen, markTourSeen, startTour]);
   useEffect(() => {
-    // After the account menu has closed and handed its focus back.
-    const onTour = () => window.setTimeout(startTour, 160);
+    const onTour = () => {
+      // The stops point at Home: clear any window and go there first.
+      emitAppEvent("shell:leave");
+      setWindowNav(null);
+      if (!onChatScreen) navigate({ to: homeHref });
+      // After the account menu has closed and handed its focus back.
+      window.setTimeout(startTour, 160);
+    };
     addAppEventListener("open:tour", onTour);
     return () => removeAppEventListener("open:tour", onTour);
-  }, [startTour]);
+  }, [startTour, onChatScreen, navigate, homeHref]);
   const onTourStop = useCallback(
     (stop: TourStop | null) => {
       if (stop?.sidebar) setNavOpen(true);
@@ -616,7 +625,11 @@ function AppShell() {
       </div>
 
       {/* Only the list scrolls; Mox and the account stay in view. */}
-      <div className="-mx-2.5 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-2.5 pb-3 pt-2 scrollbar-thin">
+      {/* layoutScroll: the sliding highlight stays true when the list is scrolled. */}
+      <motion.div
+        layoutScroll
+        className="-mx-2.5 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-2.5 pb-3 pt-2 scrollbar-thin"
+      >
         <SidebarNav
           activeId={activeId}
           lockFor={lockFor}
@@ -642,7 +655,7 @@ function AppShell() {
             </div>
           </>
         )}
-      </div>
+      </motion.div>
 
       <div className="flex shrink-0 flex-col gap-1.5 border-t border-[var(--ds-card-border)] pt-2.5">
         <MoxGauge />
@@ -824,7 +837,7 @@ function AppShell() {
               className="ds-enter pointer-events-none absolute inset-y-0 right-0 -z-10 w-[320px] border-l border-border/60 bg-sidebar"
             />
           ) : null}
-          {/* LEFT — menu (phone) · workspace */}
+          {/* LEFT — menu (tablet; a phone has Menu in the bottom bar) · workspace */}
           <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
@@ -832,7 +845,7 @@ function AppShell() {
               aria-label="Open sidebar"
               aria-controls="app-inline-nav"
               aria-expanded={navOpen}
-              className="grid size-11 shrink-0 place-items-center rounded-full text-foreground hover:bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
+              className="grid size-11 shrink-0 place-items-center rounded-full text-foreground hover:bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-md:hidden lg:hidden"
             >
               <Menu className="size-5" aria-hidden />
             </button>
@@ -1000,6 +1013,7 @@ function AppShell() {
         >
           <Link
             to={homeHref}
+            onClick={() => emitAppEvent("shell:leave")}
             aria-label="Home"
             aria-current={activeId === "home" ? "page" : undefined}
             className={cn(
@@ -1012,6 +1026,7 @@ function AppShell() {
           </Link>
           <Link
             to={chatPath(workspaceId)}
+            onClick={() => emitAppEvent("shell:leave")}
             aria-label="Chat"
             aria-current={activeId === "chat" ? "page" : undefined}
             className={cn(
@@ -1034,9 +1049,16 @@ function AppShell() {
           </button>
           <button
             type="button"
-            onClick={() => openBrain()}
-            className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            onClick={() => {
+              emitAppEvent("shell:leave");
+              openBrain();
+            }}
+            className={cn(
+              "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              activeId === "brain" ? "text-foreground" : "text-foreground/60",
+            )}
             aria-label="Open Brain"
+            aria-current={activeId === "brain" ? "page" : undefined}
           >
             <BrainIcon className="size-5" />
             <span className="text-[10px] font-semibold">Brain</span>
@@ -1078,11 +1100,7 @@ function AppShell() {
         {studioInUse && <StudioComposer />}
         <ContentItemDialog />
         <LibraryDialog />
-        <WorkspaceDialogs
-          workspaceId={workspaceId}
-          workspaceName={workspaceName}
-          onRenamed={(name) => patchWorkspace({ name })}
-        />
+        <WorkspaceDialogs workspaceId={workspaceId} />
         <ContentCalendar workspaceId={workspaceId} />
       </Suspense>
       <StartHereModal workspaceId={workspaceId} />

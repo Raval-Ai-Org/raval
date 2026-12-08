@@ -142,7 +142,7 @@ function Detail({
               )}
               {live &&
                 (confirmEnd ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 p-1 pl-3 text-[12.5px]">
+                  <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-[20px] bg-destructive/10 p-1 pl-3 text-[12.5px]">
                     End it? Unmade posts are dropped.
                     <button
                       type="button"
@@ -441,7 +441,7 @@ function GoalBox({
             type="button"
             data-testid="edit-count"
             onClick={() => setDraft(goal.count === null ? "" : String(goal.count))}
-            className={cn(dsGhostBtn, "h-8 px-3 text-[12px]")}
+            className={cn(dsGhostBtn, "h-8 px-3 text-[12px] max-sm:h-10")}
           >
             <Pencil className="size-3.5" />
             {goal.count === null ? "Add count" : "Update"}
@@ -625,14 +625,14 @@ function PieceCard({
                 min={c.startsOn}
                 max={c.endsOn}
                 onChange={(e) => setForm((f) => ({ ...f, date: e.target.value || f.date }))}
-                className="h-8 min-w-0 flex-1 rounded-xl border border-border/70 bg-transparent px-2 text-[12px]"
+                className="h-8 min-w-0 flex-1 rounded-xl border border-border/70 bg-transparent px-2 text-[12px] max-sm:h-10 max-sm:text-base"
               />
               <input
                 type="time"
                 aria-label="Time"
                 value={form.time}
                 onChange={(e) => setForm((f) => ({ ...f, time: e.target.value || f.time }))}
-                className="h-8 w-24 rounded-xl border border-border/70 bg-transparent px-2 text-[12px]"
+                className="h-8 w-24 rounded-xl border border-border/70 bg-transparent px-2 text-[12px] max-sm:h-10 max-sm:w-28 max-sm:text-base"
               />
             </div>
             <textarea
@@ -640,17 +640,20 @@ function PieceCard({
               value={form.idea}
               maxLength={700}
               onChange={(e) => setForm((f) => ({ ...f, idea: e.target.value }))}
-              className="min-h-[72px] w-full resize-y rounded-xl border border-border/70 bg-transparent px-2.5 py-2 text-[12.5px] leading-relaxed outline-none focus:border-primary/50"
+              className="min-h-[72px] w-full resize-y rounded-xl border border-border/70 bg-transparent px-2.5 py-2 text-[12.5px] leading-relaxed outline-none focus:border-primary/50 max-sm:text-base"
             />
             <div className="flex justify-end gap-1.5">
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className={cn(dsGhostBtn, "h-8 px-3 text-[12px]")}
+                className={cn(dsGhostBtn, "h-8 px-3 text-[12px] max-sm:h-10")}
               >
                 Cancel
               </button>
-              <button type="submit" className={cn(dsPrimaryBtn, "h-8 px-3 text-[12px]")}>
+              <button
+                type="submit"
+                className={cn(dsPrimaryBtn, "h-8 px-3 text-[12px] max-sm:h-10")}
+              >
                 Save
               </button>
             </div>
@@ -676,7 +679,7 @@ function PieceCard({
               <button
                 type="button"
                 onClick={() => onOpen(contentId)}
-                className={cn(dsGhostBtn, "h-7 px-2.5 text-[11.5px]")}
+                className={cn(dsGhostBtn, "h-7 px-2.5 text-[11.5px] max-sm:h-10 max-sm:px-4")}
               >
                 {piece.state === "waiting" ? "Review" : "Open"}
               </button>
@@ -686,7 +689,7 @@ function PieceCard({
                 type="button"
                 aria-label="Edit post"
                 onClick={() => setEditing(true)}
-                className={cn(dsIconBtn, "ml-auto size-7")}
+                className={cn(dsIconBtn, "ml-auto size-7 max-sm:size-10")}
               >
                 <Pencil className="size-3.5" />
               </button>

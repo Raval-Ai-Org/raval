@@ -271,7 +271,7 @@ test("an expired attempt is rejected locally and rerendered with a fresh nonce",
   await page.clock.setFixedTime(new Date(Date.now() + 11 * 60 * 1000));
   await page.getByRole("button", { name: "Continue with Google" }).click();
   await expect(
-    page.getByText("That Google sign-in attempt expired. Please try again.", { exact: true }),
+    page.getByText("That sign-in attempt expired. Please try again.", { exact: true }),
   ).toBeVisible();
   expect(state.exchanges).toHaveLength(0);
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeEnabled();

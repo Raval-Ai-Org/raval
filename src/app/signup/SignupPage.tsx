@@ -16,6 +16,7 @@ import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { AuthCaptcha, useAuthCaptcha } from "@/components/auth/AuthCaptcha";
 import { AuthShell, authRow } from "@/components/auth/AuthShell";
 import { toast } from "@/lib/toast";
+import { authErrorText } from "@/components/auth/auth-error";
 
 function SignupPage() {
   const captcha = useAuthCaptcha();
@@ -63,18 +64,18 @@ function SignupPage() {
         },
       });
       if (error) {
-        toast.error("Could not create account", { description: friendlyAuthError(error) });
+        toast.error("Could not create account", { description: authErrorText(error) });
         return;
       }
       if (data.session) {
-        await ensureWorkspace();
+        await ensureWorkspace().catch(() => {});
         navigate({ to: nextPath, replace: true });
         return;
       }
       setConfirmationSent(true);
       toast.success("Check your email to confirm");
     } catch (error) {
-      toast.error("Could not create account", { description: friendlyAuthError(error) });
+      toast.error("Could not create account", { description: authErrorText(error) });
     } finally {
       setEmailLoading(false);
       captcha.reset();
@@ -99,7 +100,7 @@ function SignupPage() {
         },
       });
       if (error) {
-        toast.error("Could not resend confirmation", { description: friendlyAuthError(error) });
+        toast.error("Could not resend confirmation", { description: authErrorText(error) });
         return;
       }
       setConfirmationSent(true);
@@ -107,7 +108,7 @@ function SignupPage() {
         description: "Check your inbox and spam folder.",
       });
     } catch (error) {
-      toast.error("Could not resend confirmation", { description: friendlyAuthError(error) });
+      toast.error("Could not resend confirmation", { description: authErrorText(error) });
     } finally {
       setResendLoading(false);
       captcha.reset();
@@ -115,7 +116,7 @@ function SignupPage() {
   };
 
   const onGoogleSuccess = async () => {
-    await ensureWorkspace();
+    await ensureWorkspace().catch(() => {});
     navigate({ to: nextPath, replace: true });
   };
 

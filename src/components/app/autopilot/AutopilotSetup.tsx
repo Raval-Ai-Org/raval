@@ -726,4 +726,6 @@ export type SuggestionState = {
   data?: StrategySuggestion;
   loading: boolean;
   failed: boolean;
+  /** Ask again after a failed read. */
+  retry?: () => void;
 };

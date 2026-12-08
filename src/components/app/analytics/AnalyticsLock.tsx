@@ -7,6 +7,7 @@
 // good (changing or removing the connection lives in Settings → Connections).
 // Overview, Social, Content and Insights never wait for Google.
 import { AlertTriangle, Lock, ShieldCheck } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
 import { emitAppEvent } from "@/lib/app-events";
 import type { GoogleConnectionView } from "@/lib/analytics/types";
@@ -169,16 +170,24 @@ function SourceList() {
   );
 }
 
-function LockedScreen({ state, view }: { state: AccessState; view?: GoogleConnectionView }) {
+function LockedScreen({
+  state,
+  view,
+  onRetry,
+}: {
+  state: AccessState;
+  view?: GoogleConnectionView;
+  onRetry: () => void;
+}) {
   const ws = useWorkspace();
   const isAdmin = ws.role === "admin" || ws.role === "owner";
 
   return (
-    <div className="relative min-h-[560px] lg:min-h-[calc(100vh-13rem)]">
+    <div className="relative min-h-[560px] lg:min-h-[calc(100dvh-13rem)]">
       <div className="absolute inset-0 overflow-hidden">
         <LockedPreview />
       </div>
-      <div className="absolute inset-0 z-10 grid place-items-center bg-background/45 px-4 backdrop-blur-[2px]">
+      <div className="relative z-10 grid min-h-[inherit] place-items-center bg-background/45 px-4 py-6 backdrop-blur-[2px]">
         {state === "unavailable" ? (
           <LockCard
             tone="warning"
@@ -190,7 +199,11 @@ function LockedScreen({ state, view }: { state: AccessState; view?: GoogleConnec
             tone="warning"
             title="We couldn't check your connection"
             body="Something went wrong on our side. Try again in a moment."
-          />
+          >
+            <Button size="sm" variant="outline" className="mt-5" onClick={onRetry}>
+              Try again
+            </Button>
+          </LockCard>
         ) : state === "reconnect" ? (
           <LockCard
             tone="warning"
@@ -280,7 +293,7 @@ export function GoogleConnectBanner({ reconnect = false }: { reconnect?: boolean
 
 /** Renders a Google report (Website, Search) only once a Google source exists. */
 export function GoogleGate({ children }: { children: React.ReactNode }) {
-  const { data, isLoading, isError } = useGoogleConnection();
+  const { data, isLoading, isError, refetch } = useGoogleConnection();
   const state: AccessState =
     isLoading && !data ? "loading" : isError && !data ? "failed" : accessStateOf(data);
 
@@ -299,6 +312,7 @@ export function GoogleGate({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  if (state !== "open") return <LockedScreen state={state} view={data} />;
+  if (state !== "open")
+    return <LockedScreen state={state} view={data} onRetry={() => void refetch()} />;
   return <>{children}</>;
 }

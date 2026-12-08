@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle, Loader2, RefreshCw } from "lucide-react";
+import { AlertTriangle, Globe, Loader2 } from "lucide-react";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { completeWordPressOAuth, selectWordPressSite } from "@/lib/wordpress.functions";
 import {
@@ -12,6 +13,7 @@ import {
   isConnectWindow,
 } from "@/lib/connectors/connect-window";
 import { ServerFnError } from "@/lib/rpc-client";
+import { StalledHelp } from "./StalledHelp";
 import { inWorkspace, WORKSPACES_HOME, workspacePath } from "@/lib/workspace/paths";
 
 type Site = {
@@ -68,7 +70,6 @@ export function WordPressConnectCallback() {
     const state = search.get("state") ?? "";
     const code = search.get("code") ?? "";
     const error = search.get("error");
-    const errorDescription = search.get("error_description") ?? "";
     const clear = () => window.history.replaceState(null, "", window.location.pathname);
 
     if (error) {
@@ -78,9 +79,7 @@ export function WordPressConnectCallback() {
         message:
           error === "access_denied"
             ? "WordPress.com authorization was cancelled."
-            : errorDescription
-              ? "WordPress.com did not finish the connection. Please try again."
-              : "WordPress.com did not finish the connection. Please try again.",
+            : "WordPress.com did not finish the connection. Please try again.",
       });
       return;
     }
@@ -149,15 +148,13 @@ export function WordPressConnectCallback() {
       });
       leave(view.next, view.workspaceId);
     } catch (e) {
+      // The list stays, so another try is one press away.
       setBusySiteId(null);
-      setView({
-        kind: "error",
-        message: e instanceof Error ? e.message : "That WordPress.com site could not be selected.",
-      });
+      toast.error(
+        e instanceof Error ? e.message : "That WordPress.com site could not be selected.",
+      );
     }
   };
-
-  const backHref = view.kind === "sites" ? view.next : WORKSPACES_HOME;
 
   return (
     <main className="grid min-h-dvh place-items-center bg-background p-4 text-foreground">
@@ -166,8 +163,8 @@ export function WordPressConnectCallback() {
         aria-live="polite"
       >
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-[#21759b] text-white">
-            <CheckCircle className="size-5" />
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary">
+            <Globe className="size-5" />
           </span>
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -190,10 +187,13 @@ export function WordPressConnectCallback() {
         </div>
 
         {view.kind === "working" && (
-          <p className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
-            Connecting to WordPress.com...
-          </p>
+          <>
+            <p className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" />
+              Connecting to WordPress.com…
+            </p>
+            <StalledHelp />
+          </>
         )}
 
         {view.kind === "sites" && (
@@ -274,14 +274,9 @@ export function WordPressConnectCallback() {
                 Close
               </Button>
             ) : (
-              <div className="flex gap-2">
-                <Button asChild variant="outline" className="flex-1">
-                  <Link href={backHref}>Back to Mellox</Link>
-                </Button>
-                <Button className="flex-1" onClick={() => window.location.assign(WORKSPACES_HOME)}>
-                  <RefreshCw className="mr-2 size-3.5" /> Try again
-                </Button>
-              </div>
+              <Button asChild variant="outline" className="w-full">
+                <Link href={WORKSPACES_HOME}>Back to Mellox</Link>
+              </Button>
             )}
           </div>
         )}

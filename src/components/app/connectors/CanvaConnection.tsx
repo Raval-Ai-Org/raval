@@ -68,7 +68,7 @@ export function CanvaConnection() {
         async () =>
           (
             await startCanvaConnect({
-              data: { workspaceId, returnPath: `${window.location.pathname}?settings=accounts` },
+              data: { workspaceId, returnPath: `${window.location.pathname}?settings=connectors` },
             })
           ).url,
       );
@@ -116,45 +116,58 @@ export function CanvaConnection() {
               : null
         }
         actions={
-          canEdit &&
-          status &&
-          (connected ? (
-            <Button variant="ghost" size="sm" disabled={busy} onClick={() => setConfirmOpen(true)}>
-              Disconnect
+          !status && error ? (
+            <Button size="sm" variant="outline" onClick={() => void refresh()}>
+              Try again
             </Button>
           ) : (
-            <>
+            canEdit &&
+            status &&
+            (connected ? (
               <Button
+                variant="ghost"
                 size="sm"
-                variant="outline"
-                disabled={busy || !status.configured}
-                onClick={() => void connect()}
+                disabled={busy}
+                onClick={() => setConfirmOpen(true)}
               >
-                {busy
-                  ? "Opening…"
-                  : canvaWindow.waiting
-                    ? "Waiting for Canva…"
-                    : needsAttention
-                      ? "Reconnect"
-                      : "Connect"}
+                Disconnect
               </Button>
-              {needsAttention && (
+            ) : (
+              <>
                 <Button
-                  variant="ghost"
                   size="sm"
-                  disabled={busy}
-                  onClick={() => setConfirmOpen(true)}
+                  variant="outline"
+                  disabled={busy || !status.configured}
+                  onClick={() => void connect()}
                 >
-                  Disconnect
+                  {busy
+                    ? "Opening…"
+                    : canvaWindow.waiting
+                      ? "Waiting for Canva…"
+                      : needsAttention
+                        ? "Reconnect"
+                        : "Connect"}
                 </Button>
-              )}
-            </>
-          ))
+                {needsAttention && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => setConfirmOpen(true)}
+                  >
+                    Disconnect
+                  </Button>
+                )}
+              </>
+            ))
+          )
         }
         note={
           status && !status.configured
             ? (status.configurationMessage ?? "Canva is not set up on this server yet.")
-            : undefined
+            : status && !canEdit && !connected
+              ? "Ask an owner, admin or editor of this brand to connect Canva."
+              : undefined
         }
         error={error}
       />

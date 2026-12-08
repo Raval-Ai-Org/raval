@@ -11,6 +11,7 @@ import {
   isConnectWindow,
 } from "@/lib/connectors/connect-window";
 import { ServerFnError } from "@/lib/rpc-client";
+import { StalledHelp } from "./StalledHelp";
 
 export function CanvaCallback() {
   const search = useSearchParams();
@@ -105,6 +106,7 @@ export function CanvaCallback() {
               className="mx-auto block size-6 animate-spin rounded-full border-2 border-border border-t-primary"
             />
             <p className="mt-4 text-[14px] font-medium">Connecting Canva…</p>
+            <StalledHelp />
           </>
         )}
       </div>

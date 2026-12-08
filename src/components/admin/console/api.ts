@@ -30,6 +30,8 @@ export async function adminApi<T>(
       : {}),
     // Admin work is never attributed to a customer workspace.
     workspaceId: null,
+  }).catch(() => {
+    throw new AdminApiError("Couldn't reach the server. Check your connection.", 0);
   });
   const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
   if (!response.ok) {

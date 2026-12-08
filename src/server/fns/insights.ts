@@ -196,6 +196,7 @@ export const upsertMemoryInsights = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
+    await requireWorkspaceRole(context, data.workspaceId, "editor");
     const rows = data.items.map((it) => ({
       workspace_id: data.workspaceId,
       kind: it.kind ?? "insight",

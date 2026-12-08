@@ -42,7 +42,14 @@ export function PickScreen({
   const choose = (o: Option) => {
     if (picked !== null) return;
     setPicked(o.value);
-    timer.current = window.setTimeout(() => onPick(o.value), reduce ? 60 : PICK_BEAT_MS);
+    timer.current = window.setTimeout(
+      () => {
+        onPick(o.value);
+        // Still here (a save failed on the last question): bring the cards back.
+        timer.current = window.setTimeout(() => setPicked(null), 1200);
+      },
+      reduce ? 60 : PICK_BEAT_MS,
+    );
   };
 
   useEffect(() => {

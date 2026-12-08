@@ -32,7 +32,8 @@ export function DiscoverTab({
   onDiscover: () => void;
   onTrack: (id: string) => void;
   onIgnore: (id: string) => void;
-  onAdd: (url: string) => void;
+  /** Rejects when it couldn't be added, so the typed address is kept. */
+  onAdd: (url: string) => Promise<unknown>;
   adding: boolean;
   busyId: string | null;
 }) {
@@ -41,9 +42,11 @@ export function DiscoverTab({
   const submitManual = (event: React.FormEvent) => {
     event.preventDefault();
     const value = url.trim();
-    if (!value) return;
-    onAdd(value);
-    setUrl("");
+    if (!value || adding) return;
+    onAdd(value).then(
+      () => setUrl(""),
+      () => undefined, // the hook already said why
+    );
   };
 
   return (

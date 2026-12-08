@@ -14,20 +14,28 @@ const FILES = [
   // Round 10 (F35): 40 more sectors.
   "sectors-round10-a",
   "sectors-round10-b",
+  // Round 11: 52 more, kept beside this script (a path, not a docs name).
+  "scripts/sectors/research/sectors-round11",
 ];
 // Round 10 (T11): optional sector x market notes, merged by id.
-const MARKET_FILES = ["sectors-markets-a", "sectors-markets-b"];
+const MARKET_FILES = [
+  "sectors-markets-a",
+  "sectors-markets-b",
+  "scripts/sectors/research/markets-round11",
+];
+// A bare name is a docs research file; a path is read as it is.
+const pathOf = (name) => `${name.includes("/") ? name : `docs/studio/research-2026-11/${name}`}.md`;
 // The group ids of src/lib/studio/markets.ts (a test keeps them in step).
 const MARKET_GROUPS = new Set([
   "north-america",
   "uk-ireland",
   "western-europe",
   "nordics",
-  "central-eastern-europe",
-  "turkey",
+  "eastern-europe",
+  "turkiye",
   "gulf",
   "levant-north-africa",
-  "africa",
+  "sub-saharan-africa",
   "south-asia",
   "southeast-asia",
   "east-asia",
@@ -79,7 +87,7 @@ const EXTRA = {
 
 const sectors = [];
 for (const name of FILES) {
-  const md = readFileSync(`docs/studio/research-2026-11/${name}.md`, "utf8");
+  const md = readFileSync(pathOf(name), "utf8");
   for (const m of md.matchAll(/```json\s*([\s\S]*?)```/g)) {
     let s;
     try {
@@ -120,7 +128,7 @@ for (const name of FILES) {
 }
 const markets = new Map();
 for (const name of MARKET_FILES) {
-  const md = readFileSync(`docs/studio/research-2026-11/${name}.md`, "utf8");
+  const md = readFileSync(pathOf(name), "utf8");
   for (const m of md.matchAll(/```json\s*([\s\S]*?)```/g)) {
     const b = JSON.parse(m[1]);
     if (typeof b?.marketsFor !== "string") continue;

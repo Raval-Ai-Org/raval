@@ -263,7 +263,7 @@ function Panel({ workspaceId }: { workspaceId: string }) {
           onDiscover={() => discover.mutate()}
           onTrack={(id) => setStatus.mutate({ competitorId: id, status: "tracked" })}
           onIgnore={(id) => setStatus.mutate({ competitorId: id, status: "ignored" })}
-          onAdd={(url) => add.mutate({ url })}
+          onAdd={(url) => add.mutateAsync({ url })}
           adding={add.isPending}
           busyId={setStatus.isPending ? (setStatus.variables?.competitorId ?? null) : null}
         />

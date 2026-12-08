@@ -73,7 +73,7 @@ for (const vp of VIEWPORTS) {
       await expect(page.getByRole("button", { name: /Primary #0B3D91/ })).toBeVisible();
       await page.getByRole("button", { name: "Bold" }).click();
       await next.click();
-      await page.locator("form").getByRole("button", { name: "Skip for now" }).click();
+      await page.locator("form").getByRole("button", { name: "Skip this" }).click();
       await expect(last(page)).toHaveText("part:competitors");
       await page.getByLabel("Competitor name").fill("Bean Bros");
       await page.getByRole("button", { name: "Add", exact: true }).click();

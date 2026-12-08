@@ -186,6 +186,13 @@ export function StudioComposer() {
         e.preventDefault();
         return;
       }
+      // The options panel is one step in: Escape closes it first.
+      const panelBack = document.querySelector<HTMLButtonElement>("[data-studio-panel-back]");
+      if (panelBack) {
+        e.preventDefault();
+        panelBack.click();
+        return;
+      }
       // From full screen, Escape first returns to the window.
       if (session && fullScreen && !isMobile) {
         e.preventDefault();
@@ -513,9 +520,8 @@ export function ComposerBody({
             opacity: 0,
             y: session.step === "review" ? 14 : 10,
             scale: session.step === "review" ? 0.99 : 1,
-            filter: "blur(4px)",
           }}
-          animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: duration.medium, ease: ease.emphasized }}
         >
           {session.step === "intent" ? (
@@ -683,7 +689,7 @@ function TypeSwitcher({ session }: { session: StudioSession }) {
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="max-h-[70vh] w-[min(92vw,520px)] overflow-y-auto p-3"
+        className="max-h-[70dvh] w-[min(92vw,520px)] overflow-y-auto p-3"
       >
         <TypePicker
           value={session.type}
@@ -723,10 +729,10 @@ export function IntentStep({
   const canvas = canvasPickers(session.type, session.controls);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const ready = session.brief.trim().length >= 3 && !missing;
-  const busy =
-    !!session.pendingKey ||
-    Boolean(session.uploadingReference) ||
-    (needsVideoQuote(session.type, session.controls) && !session.controls.videoQuote);
+  // Fields lock only while sending or uploading. Waiting for a video price
+  // holds Generate alone, so the video option can still be changed.
+  const busy = !!session.pendingKey || Boolean(session.uploadingReference);
+  const pricing = needsVideoQuote(session.type, session.controls) && !session.controls.videoQuote;
   const template = getTemplate(session.template);
   const blanks = countBlanks(session.brief);
   const hasBrand = useMemo(() => !!readBrandPayload(session.workspaceId), [session.workspaceId]);
@@ -738,7 +744,7 @@ export function IntentStep({
   }, [session.id, session.type, isMobile]);
 
   const submit = () => {
-    if (!ready || busy || writer.busy) return;
+    if (!ready || busy || pricing || writer.busy) return;
     const id = session.id;
     // Holo: Generate hands the piece to the corner list at once and gets out
     // of the way: nobody waits on a loading page. It is made on the server;
@@ -766,8 +772,6 @@ export function IntentStep({
   const sidePanel = !isMobile;
   const openPanel = () => onDrawerChange?.(true);
   const goalLabel = GOALS.find((g) => g.id === session.goal)?.label;
-  // Post kinds are retired (ADR-0051): the brief decides what a post is.
-  const categoryLabel: string | undefined = undefined;
   const { data: catalogue } = useStudioProducts(session.workspaceId);
   const productLabel = catalogue?.find((p) => p.id === session.controls.productId)?.name;
   const showProduct = !canvas.product && session.type !== "script" && !session.sourceScript;
@@ -913,7 +917,7 @@ export function IntentStep({
                             sourceLabel: undefined,
                           })
                         }
-                        className="rounded px-1.5 py-0.5 hover:bg-surface-2 hover:text-foreground"
+                        className="rounded px-1.5 py-0.5 transition-colors hover:bg-surface-2 hover:text-foreground max-sm:min-h-10 max-sm:px-3"
                       >
                         Remove
                       </button>
@@ -930,7 +934,7 @@ export function IntentStep({
                       <button
                         type="button"
                         onClick={() => applyTemplate(session.id, null)}
-                        className="rounded px-1.5 py-0.5 hover:bg-surface-2 hover:text-foreground"
+                        className="rounded px-1.5 py-0.5 transition-colors hover:bg-surface-2 hover:text-foreground max-sm:min-h-10 max-sm:px-3"
                       >
                         Remove
                       </button>
@@ -948,7 +952,7 @@ export function IntentStep({
                             ideaSource: undefined,
                           })
                         }
-                        className="rounded px-1.5 py-0.5 hover:bg-surface-2 hover:text-foreground"
+                        className="rounded px-1.5 py-0.5 transition-colors hover:bg-surface-2 hover:text-foreground max-sm:min-h-10 max-sm:px-3"
                       >
                         Clear
                       </button>
@@ -1072,8 +1076,8 @@ export function IntentStep({
                   icon={<SlidersHorizontal />}
                   label="Options"
                   hint={
-                    [productLabel, goalLabel, categoryLabel].filter(Boolean).join(" · ") ||
-                    (showProduct ? "Product, goal, kind of post" : "Goal, kind of post")
+                    [productLabel, goalLabel].filter(Boolean).join(" · ") ||
+                    (showProduct ? "Product, goal, templates" : "Goal, templates")
                   }
                   onClick={openPanel}
                 />
@@ -1092,7 +1096,7 @@ export function IntentStep({
               {!drawerOpen ? (
                 <PanelHandle
                   key="studio-panel-handle"
-                  marked={!!categoryLabel || !!session.goal || !!session.controls.productId}
+                  marked={!!session.goal || !!session.controls.productId}
                   onOpen={openPanel}
                 />
               ) : null}
@@ -1118,7 +1122,7 @@ export function IntentStep({
             <motion.aside
               key="studio-panel"
               id="studio-drawer"
-              aria-label="Options and ideas"
+              aria-label="Options"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%", transition: { duration: duration.base, ease: ease.accelerate } }}
@@ -1129,7 +1133,8 @@ export function IntentStep({
                 <button
                   type="button"
                   onClick={() => onDrawerChange?.(false)}
-                  className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] py-1.5 pl-2.5 pr-3.5 text-[13px] font-semibold shadow-[var(--ds-card-shadow)] transition hover:-translate-x-0.5"
+                  data-studio-panel-back
+                  className="inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] py-1.5 pl-2.5 pr-3.5 text-[13px] font-semibold shadow-[var(--ds-card-shadow)] transition hover:-translate-x-0.5"
                 >
                   <ArrowLeft className="size-4" />
                   Back
@@ -1161,12 +1166,12 @@ export function IntentStep({
       )}
 
       {/* Holo: the price and one gradient pill float in the corner. */}
-      <footer className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-end gap-3 px-4 pb-4 @3xl/composer:px-6 @3xl/composer:pb-5">
-        <div className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)]/85 p-1.5 pl-3 shadow-[0_18px_40px_-20px_rgb(0_0_0/0.35)] backdrop-blur-xl">
+      <footer className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-end gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] @3xl/composer:px-6 @3xl/composer:pb-5">
+        <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-end gap-2.5 rounded-[28px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)]/85 p-1.5 pl-3 shadow-[0_18px_40px_-20px_rgb(0_0_0/0.35)] backdrop-blur-xl">
           {missing ? (
             <span
               role="status"
-              className="text-xs font-semibold text-foreground"
+              className="min-w-0 text-xs font-semibold text-foreground"
               data-testid="studio-missing"
             >
               {missing}
@@ -1175,7 +1180,7 @@ export function IntentStep({
           <StudioPrice session={session} />
           <Button
             onClick={submit}
-            disabled={!ready || busy || writer.busy}
+            disabled={!ready || busy || pricing || writer.busy}
             size="lg"
             className="studio-cta rounded-full px-6"
           >
@@ -1237,9 +1242,9 @@ function PanelHandle({ marked, onOpen }: { marked: boolean; onOpen: () => void }
       <button
         type="button"
         onClick={onOpen}
-        aria-label="Open options and ideas"
+        aria-label="Open options"
         aria-controls="studio-drawer"
-        title="Options and ideas"
+        title="Options"
         className={cn(
           "group relative flex h-14 w-7 items-center justify-center rounded-l-2xl border border-r-0 border-[var(--ds-card-border)] bg-[var(--ds-card-bg)]/90 text-muted-foreground shadow-[-10px_0_30px_-16px_rgb(0_0_0/0.35)] backdrop-blur-xl transition-[width,color] duration-200 hover:w-9 hover:text-foreground focus-visible:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55",
           marked && "panel-handle-nudge",
@@ -1273,11 +1278,13 @@ function PanelChip({
     <button
       type="button"
       onClick={onClick}
-      className="group inline-flex h-10 items-center gap-2 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-3 pr-4 text-[13px] font-semibold text-foreground shadow-[var(--ds-card-shadow)] transition hover:-translate-y-px [&_svg]:size-4 [&_svg]:text-[var(--mox-green)]"
+      className="group inline-flex h-10 max-w-full items-center gap-2 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-3 pr-4 text-[13px] font-semibold text-foreground shadow-[var(--ds-card-shadow)] transition hover:-translate-y-px [&_svg]:size-4 [&_svg]:text-[var(--mox-green)]"
     >
       {icon}
       {label}
-      {hint ? <span className="font-medium text-muted-foreground">· {hint}</span> : null}
+      {hint ? (
+        <span className="min-w-0 truncate font-medium text-muted-foreground">· {hint}</span>
+      ) : null}
     </button>
   );
 }
@@ -1285,6 +1292,7 @@ function PanelChip({
 /** The price of the next Generate, from the same rule the server charges by. */
 function StudioPrice({ session }: { session: StudioSession }) {
   const [quoteError, setQuoteError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   // A product the brief names is picked here too, and its photos priced in.
   const product = useBriefProduct(session);
   const controls = withProductPhotos(session, product);
@@ -1323,7 +1331,24 @@ function StudioPrice({ session }: { session: StudioSession }) {
     };
     // The quote is invalidated only by settings that change the provider price.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session.id, quotedVideo, quoteSignature, session.controls.videoQuote?.hash]);
+  }, [session.id, quotedVideo, quoteSignature, session.controls.videoQuote?.hash, attempt]);
+  // Generate waits on this price, so a failed check must offer another go.
+  if (quotedVideo && quoteError && !session.controls.videoQuote)
+    return (
+      <span data-slot="cost-chip" role="alert" className="ml-auto text-xs text-muted-foreground">
+        Couldn&apos;t check the price.{" "}
+        <button
+          type="button"
+          onClick={() => {
+            setQuoteError(false);
+            setAttempt((n) => n + 1);
+          }}
+          className="min-h-10 font-semibold text-foreground underline underline-offset-2"
+        >
+          Try again
+        </button>
+      </span>
+    );
   // A long or premium video is made as its storyboard first: Generate costs
   // the storyboard; the video's own price shows on the storyboard's Create.
   if (needsStoryboard({ type: session.type, controls: session.controls }))
@@ -1349,9 +1374,7 @@ function StudioPrice({ session }: { session: StudioSession }) {
       <span data-slot="cost-chip" className="ml-auto text-xs text-muted-foreground">
         {session.controls.videoQuote
           ? `${studioPriceLabel({ type: session.type, controls: session.controls })} · ${session.controls.videoQuote.resolution ?? ""} ${session.controls.videoQuote.aspectRatio ?? ""}`
-          : quoteError
-            ? "Choose another video option"
-            : "Checking price…"}
+          : "Checking price…"}
       </span>
     );
   if (session.controls.paymentSource === "creation")

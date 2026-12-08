@@ -615,6 +615,12 @@ function NotesBox({ value, onSave }: { value: string; onSave: (value: string) =>
       placeholder="Slow push-ins, soft cuts, warm music…"
       value={text}
       onChange={(e) => setText(e.target.value)}
+      // Leaving before the pause ends must not lose what was typed.
+      onBlur={() => {
+        if (text === saved.current) return;
+        saved.current = text;
+        save.current(text);
+      }}
     />
   );
 }

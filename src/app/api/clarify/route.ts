@@ -1,5 +1,8 @@
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { defineRoute } from "@/server/route";
+import { paidTargetForUserRoute } from "@/server/billing/accounts.server";
+import { beginDeferredMetered } from "@/server/billing/metered.server";
 import { runTool } from "@/lib/ai";
 import { clarifyPrompt } from "@/lib/ai/prompts";
 
@@ -54,7 +57,7 @@ export const POST = defineRoute({
   auth: "user",
   body: Schema,
   rateLimit: "generate",
-  handler: async ({ body }) => {
+  handler: async ({ body, userId, supabase, attributedWorkspaceId }) => {
     // TS heuristic — skip the LLM for prompts already concrete.
     const p = body.prompt.trim();
     const wc = p.split(/\s+/).length;
@@ -69,6 +72,21 @@ export const POST = defineRoute({
     if (wc < 4 || (concreteHint && looksActionable) || p.length > 400) {
       return Response.json({ needs_clarification: false, questions: [] });
     }
+
+    // Included in every plan, never debited; but with no plan nothing runs.
+    const target = await paidTargetForUserRoute({
+      attributedWorkspaceId,
+      userId,
+      supabase: supabase as unknown as SupabaseClient,
+    });
+    await beginDeferredMetered({
+      ...target,
+      userId,
+      actionName: "clarify",
+      meter: "credits",
+      amount: 0,
+      idempotencyKey: "clarify",
+    });
 
     const { system, user } = clarifyPrompt(body.prompt, body.brandContext);
     const parsed = await runTool<Result>({

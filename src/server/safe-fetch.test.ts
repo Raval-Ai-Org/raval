@@ -227,3 +227,15 @@ describe("safeFetch", () => {
     });
   });
 });
+
+describe("writes", () => {
+  it("never follows a redirect on a POST", async () => {
+    const fetcher = createSafeFetch({ lookup: fakeLookup, isBlockedAddress: () => false });
+    const res = await fetcher(`http://public.test:${port}/to-relative`, {
+      method: "POST",
+      body: "{}",
+    });
+    expect(res.status).toBe(301);
+    expect(res.redirects).toEqual([]);
+  });
+});

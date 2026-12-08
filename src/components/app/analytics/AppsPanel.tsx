@@ -42,7 +42,7 @@ import { emitAppEvent } from "@/lib/app-events";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { Card } from "./ui";
-import { ReportSkeleton } from "./SourceGate";
+import { ReportError, ReportSkeleton } from "./SourceGate";
 
 export type AppsReport = Awaited<ReturnType<typeof getAppReports>>;
 
@@ -400,12 +400,7 @@ export function AppsPanel() {
 
   if (!ws) return null;
   if (query.isLoading && !query.data) return <ReportSkeleton />;
-  if (!query.data)
-    return (
-      <p className="py-10 text-center text-[13px] text-muted-foreground">
-        Couldn't read connected apps. Try again in a moment.
-      </p>
-    );
+  if (!query.data) return <ReportError error={query.error} onRetry={() => void query.refetch()} />;
 
   const admin = role === "owner" || role === "admin";
   const connect = async (app: string) => {

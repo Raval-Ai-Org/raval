@@ -449,7 +449,7 @@ export type PromptInspection = {
   prompt: string;
 };
 
-/** Corner that use-post-image will composite the logo into. Story format
+/** Corner the logo is composited into. Story format
  *  uses top-left to stay clear of the bottom Reels UI chrome; feed formats
  *  use bottom-right (least-attention zone, keeps the hero visible). */
 export function logoCorner(size: ImgSize): "top-left" | "bottom-right" {

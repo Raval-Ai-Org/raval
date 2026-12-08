@@ -6,6 +6,7 @@
 import { openFeatureUpgrade } from "@/components/app/FeatureGate";
 import { useEntitlements } from "@/lib/billing/use-entitlements";
 import { emitAppEvent } from "@/lib/app-events";
+import { useOptionalWorkspaceRole } from "@/components/workspace/WorkspaceProvider";
 import { useNavigate } from "@/lib/navigation";
 import type { PulseCampaign } from "@/lib/pulse/pulse";
 import { autopilotPath } from "../composer/useComposerAutopilot";
@@ -21,6 +22,7 @@ export function HomeAutopilot({
   campaigns?: PulseCampaign[];
 }) {
   const navigate = useNavigate();
+  const role = useOptionalWorkspaceRole();
   const status = useAutopilotStatus(workspaceId);
   const billing = useEntitlements();
   const program = status.data?.status === "running" || status.data?.status === "paused";
@@ -40,12 +42,12 @@ export function HomeAutopilot({
     : !program
       ? lockedPlan
         ? { kind: "locked", plan: lockedPlan }
-        : { kind: "off", canManage: true }
+        : { kind: "off", canManage: role !== "editor" && role !== "viewer" }
       : query.data
         ? { kind: "live", view: query.data }
         : query.error
           ? { kind: "failed" }
-          : { kind: "loading" };
+          : { kind: "loading", program: true };
 
   const place = (target: LinkedPlace) => {
     if (target === "campaigns")

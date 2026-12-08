@@ -5,6 +5,8 @@
 // src/server/fns/products.ts and src/server/fns/goals.ts.
 import { useEffect, useRef, useState } from "react";
 import { ShoppingBag, Target } from "@/components/icons";
+import { ErrorState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Catalogue } from "@/components/onboarding/ProductsStep";
 import {
   GoalStep,
@@ -27,11 +29,13 @@ import { toast } from "@/lib/toast";
 
 export function ProductsPreview({ workspaceId }: { workspaceId: string | null | undefined }) {
   const [products, setProducts] = useState<Product[] | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!workspaceId) return;
+    setFailed(false);
     listProducts({ data: { workspaceId } })
       .then(setProducts)
-      .catch(() => setProducts([]));
+      .catch(() => setFailed(true));
   }, [workspaceId]);
   const photos = (products ?? []).flatMap((p) => p.images.slice(0, 1)).slice(0, 3);
   if (products && !products.length)
@@ -58,7 +62,7 @@ export function ProductsPreview({ workspaceId }: { workspaceId: string | null | 
         </div>
       )}
       <p className="line-clamp-3 text-[13px] leading-relaxed text-foreground/85">
-        {products ? productsSummary(products) : "…"}
+        {products ? productsSummary(products) : failed ? "Couldn't load. Open to try again." : "…"}
       </p>
     </div>
   );
@@ -66,17 +70,25 @@ export function ProductsPreview({ workspaceId }: { workspaceId: string | null | 
 
 export function GoalPreview({ workspaceId }: { workspaceId: string | null | undefined }) {
   const [goals, setGoals] = useState<WorkspaceGoals | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!workspaceId) return;
+    setFailed(false);
     getGoals({ data: { workspaceId } })
       .then((v) => setGoals(v.goals))
-      .catch(() => setGoals(null));
+      .catch(() => setFailed(true));
   }, [workspaceId]);
   return (
     <div className="flex h-full flex-col gap-2">
       <Target className="h-5 w-5 text-primary-ink" />
       <p className="line-clamp-3 text-[13px] leading-relaxed text-foreground/85">
-        {goals === undefined ? "…" : goals ? goalLine(goals) : "Set what your marketing is for"}
+        {failed
+          ? "Couldn't load. Open to try again."
+          : goals === undefined
+            ? "…"
+            : goals
+              ? goalLine(goals)
+              : "Set what your marketing is for"}
       </p>
     </div>
   );
@@ -154,11 +166,24 @@ export function GoalEditor({ workspaceId }: { workspaceId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
 
+  // The form waits for the saved goal: an empty form over a failed read would
+  // let a save replace the real goal.
+  const [load, setLoad] = useState<"loading" | "ready" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    let live = true;
+    setLoad("loading");
     getGoals({ data: { workspaceId } })
-      .then((v) => v.goals && setDraft(goalDraftFrom(v.goals)))
-      .catch(() => undefined);
-  }, [workspaceId]);
+      .then((v) => {
+        if (!live) return;
+        if (v.goals) setDraft(goalDraftFrom(v.goals));
+        setLoad("ready");
+      })
+      .catch(() => live && setLoad("error"));
+    return () => {
+      live = false;
+    };
+  }, [workspaceId, attempt]);
 
   const submit = async () => {
     setSaving(true);
@@ -175,6 +200,18 @@ export function GoalEditor({ workspaceId }: { workspaceId: string }) {
       setSaving(false);
     }
   };
+
+  if (load === "loading")
+    return (
+      <div className="space-y-3" aria-busy>
+        <Skeleton className="h-10 w-2/3 rounded-full" />
+        <Skeleton className="h-48 w-full rounded-[var(--ds-radius-tile)]" />
+      </div>
+    );
+  if (load === "error")
+    return (
+      <ErrorState title="We couldn't load your goal" onRetry={() => setAttempt((n) => n + 1)} />
+    );
 
   return (
     <GoalStep

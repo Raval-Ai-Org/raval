@@ -190,7 +190,7 @@ export function DeliveryView({
           <Button
             size="sm"
             variant="outline"
-            className="h-7 gap-1.5 text-[11.5px]"
+            className="h-10 gap-1.5 text-[11.5px] sm:h-7"
             loading={retrying}
             onClick={() => void retry()}
           >

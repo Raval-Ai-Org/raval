@@ -7,6 +7,7 @@ import { z } from "zod";
 import { jsonError } from "@/server/api-auth";
 import { defineRoute } from "@/server/route";
 import { runWorker } from "@/server/agents/service";
+import { beginDeferredMetered } from "@/server/billing/metered.server";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,19 @@ export const POST = defineRoute({
   body: Body,
   workspaceId: ({ body }) => body.workspaceId,
   rateLimit: ({ userId, workspaceId }) => ({ tier: "audit", subject: `${userId}:${workspaceId}` }),
-  handler: async ({ body, workspaceId, userId }) => {
+  handler: async ({ body, workspaceId, userId, role }) => {
+    // content-fit asks a model: included, never debited, but not without a plan.
+    if (body.worker === "content-fit") {
+      await beginDeferredMetered({
+        workspaceId,
+        userId,
+        role,
+        actionName: "agent.content-fit",
+        meter: "credits",
+        amount: 0,
+        idempotencyKey: "agent.content-fit",
+      });
+    }
     const out = await runWorker({
       worker: body.worker,
       workspaceId,

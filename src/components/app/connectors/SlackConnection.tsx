@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
+import { emitAppEvent } from "@/lib/app-events";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useOptionalWorkspaceRole } from "@/components/workspace/WorkspaceProvider";
@@ -235,29 +236,35 @@ export function SlackConnection({ workspaceId }: { workspaceId: string }) {
           ) : undefined
         }
         actions={
-          state?.enabled &&
-          (connected ? (
-            <Button size="sm" variant="outline" onClick={() => setExpanded((v) => !v)}>
-              {expanded ? "Close" : "Set up"}
+          !state && error ? (
+            <Button size="sm" variant="outline" onClick={() => void refresh()}>
+              Try again
             </Button>
           ) : (
-            canManage && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={!!busy || !state.configured}
-                onClick={connect}
-              >
-                {busy === "connect"
-                  ? "Opening…"
-                  : slackWindow.waiting
-                    ? "Waiting for Slack…"
-                    : conn
-                      ? "Reconnect"
-                      : "Connect"}
+            state?.enabled &&
+            (connected ? (
+              <Button size="sm" variant="outline" onClick={() => setExpanded((v) => !v)}>
+                {expanded ? "Close" : "Set up"}
               </Button>
-            )
-          ))
+            ) : (
+              canManage && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!!busy || !state.configured}
+                  onClick={connect}
+                >
+                  {busy === "connect"
+                    ? "Opening…"
+                    : slackWindow.waiting
+                      ? "Waiting for Slack…"
+                      : conn
+                        ? "Reconnect"
+                        : "Connect"}
+                </Button>
+              )
+            ))
+          )
         }
         note={
           state && !state.enabled
@@ -294,7 +301,7 @@ export function SlackConnection({ workspaceId }: { workspaceId: string }) {
                             value={current?.channel_id ?? ""}
                             disabled={!canManage || !!busy}
                             onChange={(e) => void changeChannel(m.purpose, e.target.value)}
-                            className={`${field} min-w-[170px]`}
+                            className={`${field} min-w-0 flex-1 sm:min-w-[170px] sm:flex-none`}
                           >
                             <option value="">No channel</option>
                             {current && !channels.some((c) => c.id === current.channel_id) && (
@@ -489,7 +496,14 @@ export function SlackConnection({ workspaceId }: { workspaceId: string }) {
           setExpanded(false);
           void run(
             "disconnect",
-            () => disconnectSlack({ data: { workspaceId } }),
+            async () => {
+              await disconnectSlack({ data: { workspaceId } });
+              // The next Slack workspace has its own channels and link code.
+              loadedChannels.current = false;
+              setChannels([]);
+              setCode("");
+              emitAppEvent("connections:changed");
+            },
             "Slack disconnected",
           );
         }}

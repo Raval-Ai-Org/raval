@@ -7,12 +7,12 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { authedFetch } from "@/lib/authed-fetch";
 import { ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { supabase } from "@/integrations/supabase/client";
+import { signOutAndRedirect } from "@/lib/auth";
 import type { PromoOffer } from "@/lib/billing/promo";
 import {
   checkoutHref,
@@ -23,7 +23,7 @@ import {
 import type { BillingInterval, PaidPlanId } from "@/lib/billing/catalog";
 import { asPlan } from "@/lib/billing/present";
 import type { BillingView } from "@/lib/billing/use-entitlements";
-import { CheckoutShell } from "./checkout-parts";
+import { CheckoutShell, OutlineButton } from "./checkout-parts";
 import { LaunchStep } from "./LaunchStep";
 import { PayStep } from "./PayStep";
 import { PlanStep } from "./PlanStep";
@@ -32,6 +32,7 @@ const SUBSCRIBED = ["active", "past_due", "paused", "trialing"];
 
 export function CheckoutFlow() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const params = useSearchParams();
   const link = useMemo(() => readCheckoutLink(new URLSearchParams(params.toString())), [params]);
   const [changedTo, setChangedTo] = useState<PaidPlanId | null>(null);
@@ -106,7 +107,7 @@ export function CheckoutFlow() {
   // With no plan there is nowhere in the app to go back to: Back signs out.
   const leave = () => {
     if (!locked) return router.push(link.from);
-    void supabase.auth.signOut().finally(() => router.replace("/login"));
+    void signOutAndRedirect(queryClient);
   };
 
   const back =
@@ -154,7 +155,7 @@ export function CheckoutFlow() {
         onRetry={() => void refetch()}
       />
     );
-  } else if (link.step === "launch" || changedTo) {
+  } else if (changedTo || (link.step === "launch" && link.sessionId)) {
     body = (
       <LaunchStep
         sessionId={link.sessionId}
@@ -176,6 +177,22 @@ export function CheckoutFlow() {
           ))}
         </div>
       </div>
+    );
+  } else if (link.step === "pay" && link.promo && promoQuery.isFetching && !promo) {
+    // Never open a full-price payment while the trial code is still being checked.
+    body = <Skeleton className="h-[460px] rounded-[26px]" />;
+  } else if (link.step === "pay" && link.promo && promoQuery.error && !subscribed) {
+    body = (
+      <ErrorState
+        title="Couldn't use your trial code"
+        description={promoQuery.error.message}
+        onRetry={() => void promoQuery.refetch()}
+        action={
+          <OutlineButton className="h-10 px-5 text-[13px]" onClick={() => go({ promo: null })}>
+            Continue without the code
+          </OutlineButton>
+        }
+      />
     );
   } else if (link.step === "pay" && link.item && data.isOwner) {
     body = (
@@ -224,7 +241,12 @@ export function CheckoutFlow() {
   return (
     <CheckoutShell
       step={
-        changedTo ? "launch" : link.step === "pay" && data && !data.isOwner ? "plan" : link.step
+        changedTo
+          ? "launch"
+          : (link.step === "pay" && data && !data.isOwner) ||
+              (link.step === "launch" && !link.sessionId)
+            ? "plan"
+            : link.step
       }
       back={back}
     >

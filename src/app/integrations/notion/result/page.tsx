@@ -21,7 +21,7 @@ export default async function NotionResult({
           Return to your Mellox workspace and try again.
         </p>
         <Link
-          className="mt-5 inline-flex rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground"
+          className="mt-5 inline-flex min-h-10 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground"
           href="/projects"
         >
           Your workspaces

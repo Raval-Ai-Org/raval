@@ -98,7 +98,20 @@ const services = section(
 // Round 10: the regional set is judged on its own too, so a change that wins
 // in English but loses in Arabic, Urdu or Korean markets can't ship.
 const regionalRows = judged.filter((r) => r.id.startsWith("rg-"));
-const regional = regionalRows.length ? section("Regional brands (every Tier 1 market)", regionalRows) : null;
+const regional = regionalRows.length
+  ? section("Regional brands (every Tier 1 market)", regionalRows)
+  : null;
+// Carousels, Stories and ads are each judged on their own too: a pack that
+// helps posts but hurts one of them can't ship.
+const formats = [
+  ["fm-car-", "Carousels", "carousels"],
+  ["fm-st-", "Stories", "Stories"],
+  ["fm-ad-", "Ads", "ads"],
+].flatMap(([prefix, title, word]) => {
+  const rows = judged.filter((r) => r.id.startsWith(prefix));
+  return rows.length ? [{ word, ...section(title, rows) }] : [];
+});
+const formatWorse = formats.flatMap((f) => f.worse);
 let votes = "";
 if (existsSync(path.join(dir, "votes.json"))) {
   const v = read("votes.json");
@@ -117,11 +130,12 @@ const reasons = [
   all.worse.length ? `worse on ${all.worse.join(", ")}` : "",
   services.worse.length ? `services worse on ${services.worse.join(", ")}` : "",
   regional?.worse.length ? `regional brands worse on ${regional.worse.join(", ")}` : "",
+  ...formats.map((f) => (f.worse.length ? `${f.word} worse on ${f.worse.join(", ")}` : "")),
 ]
   .filter(Boolean)
   .join("; ");
 const gate =
-  all.pass && !services.worse.length && !regional?.worse.length
+  all.pass && !services.worse.length && !regional?.worse.length && !formatWorse.length
     ? `PASS: ${arms[1]} may be switched on.`
     : `NOT YET: keep ${arms[1]} off${reasons ? ` (${reasons})` : ""}; it needs a 60% win with the lower bound above 50%.`;
 const report = [
@@ -132,6 +146,7 @@ const report = [
   all.text,
   services.text,
   regional?.text ?? "",
+  ...formats.map((f) => f.text),
   votes,
 ].join("\n");
 writeFileSync(path.join(dir, "report.md"), report);
@@ -146,13 +161,14 @@ const row = {
   version: String(read("key.json").version ?? ""),
   arms,
   pairs: all.n,
-  pass: Boolean(all.pass && !services.worse.length && !regional?.worse.length),
-  worse: [...all.worse, ...services.worse, ...(regional?.worse ?? [])],
+  pass: Boolean(
+    all.pass && !services.worse.length && !regional?.worse.length && !formatWorse.length,
+  ),
+  worse: [...all.worse, ...services.worse, ...(regional?.worse ?? []), ...formatWorse],
   scoredAt: new Date().toISOString(),
 };
 writeFileSync(
   ledgerPath,
-  JSON.stringify([...ledger.filter((r) => r.run !== runId), row], null, 2) + "
-",
+  JSON.stringify([...ledger.filter((r) => r.run !== runId), row], null, 2) + "\n",
 );
 console.log(report);

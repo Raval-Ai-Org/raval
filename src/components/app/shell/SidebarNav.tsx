@@ -4,7 +4,7 @@
 // label over compact rows; the active row is a white pill that slides between
 // rows. `collapsed` draws the same list as an icon rail.
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   BarChart3,
   BookOpen,
@@ -65,6 +65,9 @@ export function SidebarNav({
   /** A pointer or focus reached a row: load what its press will need. */
   onWarm?: (item: NavItem) => void;
 }) {
+  // The highlight slides between rows; with reduced motion it just moves.
+  const reduce = useReducedMotion();
+  const slide = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 480, damping: 38 };
   const groups = NAV_GROUPS.map((g) => ({
     ...g,
     items: g.items.filter((i) => (!i.flag || showFlag(i.flag)) && (!collapsed || i.rail)),
@@ -92,11 +95,18 @@ export function SidebarNav({
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "relative grid h-10 w-10 place-items-center rounded-full text-foreground/60 transition-all hover:bg-[var(--ds-well-bg)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-                      active &&
-                        "bg-[var(--ds-card-bg)] text-foreground shadow-[var(--ds-card-shadow)]",
+                      active && "text-foreground hover:bg-transparent",
                     )}
                   >
-                    <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />
+                    {active && (
+                      <motion.span
+                        layoutId="rail-active"
+                        aria-hidden
+                        className="absolute inset-0 rounded-full bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]"
+                        transition={slide}
+                      />
+                    )}
+                    <Icon className="relative h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="right" sideOffset={8}>
@@ -138,7 +148,7 @@ export function SidebarNav({
                     lock ? `${item.label} (needs the ${PLANS[lock].label} plan)` : undefined
                   }
                   className={cn(
-                    "group relative flex h-8 w-full items-center gap-2.5 rounded-full px-2.5 text-left text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                    "group relative flex h-8 w-full shrink-0 items-center max-lg:h-10 gap-2.5 rounded-full px-2.5 text-left text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                     active
                       ? "font-semibold text-foreground"
                       : "text-foreground/70 hover:text-foreground",
@@ -149,7 +159,7 @@ export function SidebarNav({
                       layoutId="sidebar-active"
                       aria-hidden
                       className="absolute inset-0 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]"
-                      transition={{ type: "spring", stiffness: 480, damping: 38 }}
+                      transition={slide}
                     />
                   ) : (
                     <span

@@ -90,7 +90,6 @@ function TiltCard({
   className?: string;
   style?: CSSProperties;
   onClick: () => void;
-  /** Pointer or focus arrived: load what the click will need. */
   label: string;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -142,7 +141,7 @@ function BrandReady() {
     <TiltCard
       label="Open Brain"
       onClick={() => emitAppEvent("open:brain")}
-      className="relative h-full w-full min-h-[184px] overflow-hidden p-5 @xl:min-h-[220px] [background-image:radial-gradient(120%_90%_at_100%_100%,hsl(150_90%_55%/0.13),transparent_62%)]"
+      className="relative h-full w-full min-h-[184px] overflow-hidden p-5 [animation:none] @xl:min-h-[220px] [background-image:radial-gradient(120%_90%_at_100%_100%,hsl(150_90%_55%/0.13),transparent_62%)]"
     >
       <h3 className="text-[18px] font-bold tracking-[-0.015em]">Mox knows your brand</h3>
       <p className="mt-1 text-[12px] text-muted-foreground">Everything is set up.</p>
@@ -172,8 +171,6 @@ export function HomeBento({
   /** Opens the idea deck (any format, or blog topics). */
   onSwipe?: (type?: StudioType) => void;
   start: StartHereView;
-  /** Kept for callers; Home has no greeting any more (Holo). */
-  name?: string | null;
   /** What is happening now (free read): the strip on top and Ask Mox. */
   pulse?: WorkspacePulse | null | undefined;
   /** Opens the place where the waiting posts are. */
@@ -186,8 +183,6 @@ export function HomeBento({
   onAsk?: (text: string) => void;
   /** Opens the Reddit agent (a route). */
   onCommunities?: () => void;
-  /** Kept for callers; the cards replace the "Try" ideas. */
-  starters?: ReactNode;
   /** Home's Autopilot area (HomeAutopilot), under the top cards. */
   autopilot?: ReactNode;
   /**
@@ -274,7 +269,7 @@ export function HomeBento({
           <button
             type="button"
             onClick={() => emitAppEvent("open:create-launcher")}
-            className="rounded-full px-2.5 py-1 text-[12px] font-semibold text-muted-foreground hover:bg-[var(--ds-well-bg)] hover:text-foreground"
+            className="rounded-full px-2.5 py-1 text-[12px] font-semibold text-muted-foreground transition-colors hover:bg-[var(--ds-well-bg)] hover:text-foreground max-md:h-10 max-md:px-3.5"
           >
             See all
           </button>
@@ -385,7 +380,7 @@ function RightNow({
           item.id === "waiting"
             ? onOpenWaiting
             : item.id === "goal"
-              ? () => emitAppEvent("open:brain", { section: "brand" })
+              ? () => emitAppEvent("open:brain", { section: "brand", tab: "goal" })
               : () =>
                   emitAppEvent("open:campaigns", {
                     campaignId: "campaignId" in item ? item.campaignId : undefined,
@@ -397,7 +392,7 @@ function RightNow({
             type="button"
             onClick={open}
             className={cn(
-              "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold shadow-[var(--ds-card-shadow)] transition-transform duration-200 hover:-translate-y-px active:scale-95",
+              "inline-flex h-8 max-md:h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold shadow-[var(--ds-card-shadow)] transition-transform duration-200 hover:-translate-y-px active:scale-95",
               item.id === "waiting"
                 ? "ds-grad-pill border-transparent"
                 : "border-[var(--ds-card-border)] bg-[var(--ds-card-bg)]",

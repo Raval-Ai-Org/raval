@@ -186,6 +186,12 @@ export function WorkspaceProvider({
             setState({ status: "loading" });
             setAttempt((n) => n + 1);
           }}
+          action={
+            // A hard link on purpose: a clean start with nothing from this workspace.
+            <a href="/projects?all=1" className="text-sm font-medium underline underline-offset-4">
+              All workspaces
+            </a>
+          }
         />
       </div>
     );

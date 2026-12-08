@@ -61,7 +61,7 @@ export function AnnouncementStrip({
       {items.map((item) => (
         <div
           key={item.id}
-          className={cn("flex items-center gap-3 px-4 py-2 text-[13px]", TONE[item.tone])}
+          className={cn("ds-enter flex items-center gap-3 px-4 py-2 text-[13px]", TONE[item.tone])}
         >
           <p className="min-w-0 flex-1">
             <span className="font-semibold">{item.title}</span>
@@ -85,7 +85,7 @@ export function AnnouncementStrip({
               type="button"
               onClick={() => onClose(item.id)}
               aria-label={`Close announcement: ${item.title}`}
-              className="grid h-6 w-6 shrink-0 place-items-center rounded-full hover:bg-foreground/10"
+              className="grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors hover:bg-foreground/10 max-md:-my-1.5 max-md:h-10 max-md:w-10"
             >
               <XIcon className="h-3.5 w-3.5" />
             </button>

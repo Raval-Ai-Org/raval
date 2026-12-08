@@ -45,6 +45,8 @@ export type InspoView = {
   error: string | null;
   /** The card just removed, while Undo is still offered. */
   removed: InspoCard | null;
+  /** The first read failed: say so and offer to try again. */
+  loadFailed?: boolean;
 };
 
 export type InspoHandlers = {
@@ -74,4 +76,6 @@ export type InspoHandlers = {
   useInPost: (card: InspoCard) => void;
   openBrand: (tab?: string) => void;
   dismissError: () => void;
+  /** Read the board again after a failed load. */
+  retry?: () => void;
 };

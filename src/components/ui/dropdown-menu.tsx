@@ -104,7 +104,7 @@ const DropdownMenuSubContent = React.forwardRef<
       sideOffset={overlapOffset ?? sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        "z-50 min-w-[8rem] max-w-[calc(100vw-1rem)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[20px] border border-[var(--ds-card-border)] bg-[var(--ds-frame-bg)] shadow-[var(--ds-pop-shadow)] p-1.5 text-popover-foreground duration-200 ease-[cubic-bezier(0.34,1.36,0.64,1)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-(--radix-dropdown-menu-content-transform-origin)",
+        "z-50 min-w-[8rem] max-w-[calc(100vw-1rem)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[20px] border border-[var(--ds-card-border)] bg-[var(--ds-frame-bg)] shadow-[var(--ds-pop-shadow)] p-1.5 text-popover-foreground duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-[state=closed]:duration-[120ms] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.97] data-[state=open]:zoom-in-[0.96] data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-(--radix-dropdown-menu-content-transform-origin)",
         className,
       )}
       {...props}
@@ -125,8 +125,8 @@ const DropdownMenuContent = React.forwardRef<
         ref={ref}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 max-w-[calc(100vw-1rem)] max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem] overscroll-contain overflow-y-auto overflow-x-hidden rounded-[20px] border border-[var(--ds-card-border)] bg-[var(--ds-frame-bg)] shadow-[var(--ds-pop-shadow)] p-1.5 text-popover-foreground duration-200 ease-[cubic-bezier(0.34,1.36,0.64,1)]",
-          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-(--radix-dropdown-menu-content-transform-origin)",
+          "z-50 max-w-[calc(100vw-1rem)] max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem] overscroll-contain overflow-y-auto overflow-x-hidden rounded-[20px] border border-[var(--ds-card-border)] bg-[var(--ds-frame-bg)] shadow-[var(--ds-pop-shadow)] p-1.5 text-popover-foreground duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-[state=closed]:duration-[120ms]",
+          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.97] data-[state=open]:zoom-in-[0.96] data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-(--radix-dropdown-menu-content-transform-origin)",
           className,
         )}
         {...props}

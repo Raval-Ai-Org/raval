@@ -85,6 +85,8 @@ export function NotionConnection({
   const [conflicts, setConflicts] = useState<Conflict[] | null>(null);
   const [result, setResult] = useState<Record<string, number> | null>(null);
   const [disconnectOpen, setDisconnectOpen] = useState(false);
+  const [pagesFailed, setPagesFailed] = useState(false);
+  const [pagesTry, setPagesTry] = useState(0);
   const refresh = useCallback(async () => {
     try {
       setStatus(await getNotionConnection({ data: { workspaceId } }));
@@ -119,6 +121,8 @@ export function NotionConnection({
     if (!setup) return;
     setDestinations(null);
     setAddTo(null);
+    setPagesFailed(false);
+    setError(null);
     void listNotionDestinations({ data: { workspaceId } })
       .then(setDestinations)
       .catch((cause) => {
@@ -129,9 +133,10 @@ export function NotionConnection({
         )
           setStatus((current) => (current ? { ...current, status: "error" } : current));
         setError(cause instanceof Error ? cause.message : "Could not load your Notion pages.");
+        setPagesFailed(true);
         setDestinations([]);
       });
-  }, [setup, workspaceId]);
+  }, [setup, workspaceId, pagesTry]);
   const run = async (operation: () => Promise<unknown>, success?: string) => {
     setBusy(true);
     setError(null);
@@ -158,7 +163,7 @@ export function NotionConnection({
         async () =>
           (
             await startNotionConnect({
-              data: { workspaceId, returnPath: `${window.location.pathname}?settings=accounts` },
+              data: { workspaceId, returnPath: `${window.location.pathname}?settings=connectors` },
             })
           ).url,
       ),
@@ -183,70 +188,79 @@ export function NotionConnection({
   const pages = (destinations ?? []).filter((d) => d.kind === "page");
   const sources = (destinations ?? []).filter((d) => d.kind === "data_source");
   const needsAttention = status?.status === "error";
-  const actions = !connected ? (
-    <>
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={busy || !canEdit || !status?.configured}
-        onClick={connect}
-      >
-        {notionWindow.waiting ? "Waiting for Notion…" : needsAttention ? "Reconnect" : "Connect"}
+  const actions =
+    !status && error ? (
+      <Button size="sm" variant="outline" onClick={() => void refresh()}>
+        Try again
       </Button>
-      {needsAttention && (
+    ) : !connected ? (
+      <>
         <Button
           size="sm"
-          variant="ghost"
-          disabled={busy || !canEdit}
-          onClick={() => setDisconnectOpen(true)}
+          variant="outline"
+          disabled={busy || !canEdit || !status?.configured}
+          onClick={connect}
         >
-          Disconnect
+          {notionWindow.waiting ? "Waiting for Notion…" : needsAttention ? "Reconnect" : "Connect"}
         </Button>
-      )}
-    </>
-  ) : (
-    <>
-      {status.dataSourceId ? (
-        <Button size="sm" variant="outline" disabled={busy || !canEdit} onClick={sync}>
-          <RefreshCw className={cn("size-3.5", busy && "animate-spin")} /> Sync
-        </Button>
-      ) : (
-        <Button size="sm" disabled={busy || !canEdit} onClick={() => setSetup(true)}>
-          Choose database
-        </Button>
-      )}
-      {status.destinationUrl && (
-        <a
-          className={cn(dsGhostBtn, "h-8 px-3 text-xs")}
-          href={status.destinationUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Open <ExternalLink className="size-3.5" />
-          <span className="sr-only">in Notion (opens in a new tab)</span>
-        </a>
-      )}
-      {canEdit && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="icon" variant="ghost" aria-label="More Notion actions" disabled={busy}>
-              <MoreHorizontal className="size-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {status.dataSourceId && (
-              <>
-                <DropdownMenuItem onSelect={openPreview}>Import from Notion</DropdownMenuItem>
-                <DropdownMenuItem onSelect={exportItems}>Export to Notion</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setSetup(true)}>Change database</DropdownMenuItem>
-              </>
-            )}
-            <DropdownMenuItem onSelect={() => setDisconnectOpen(true)}>Disconnect</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-    </>
-  );
+        {needsAttention && (
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={busy || !canEdit}
+            onClick={() => setDisconnectOpen(true)}
+          >
+            Disconnect
+          </Button>
+        )}
+      </>
+    ) : (
+      <>
+        {status.dataSourceId ? (
+          <Button size="sm" variant="outline" disabled={busy || !canEdit} onClick={sync}>
+            <RefreshCw className={cn("size-3.5", busy && "animate-spin")} /> Sync
+          </Button>
+        ) : (
+          <Button size="sm" disabled={busy || !canEdit} onClick={() => setSetup(true)}>
+            Choose database
+          </Button>
+        )}
+        {status.destinationUrl && (
+          <a
+            className={cn(dsGhostBtn, "h-8 px-3 text-xs")}
+            href={status.destinationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open <ExternalLink className="size-3.5" />
+            <span className="sr-only">in Notion (opens in a new tab)</span>
+          </a>
+        )}
+        {canEdit && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="icon" variant="ghost" aria-label="More Notion actions" disabled={busy}>
+                <MoreHorizontal className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {status.dataSourceId && (
+                <>
+                  <DropdownMenuItem onSelect={openPreview}>Import from Notion</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={exportItems}>Export to Notion</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setSetup(true)}>
+                    Change database
+                  </DropdownMenuItem>
+                </>
+              )}
+              <DropdownMenuItem onSelect={() => setDisconnectOpen(true)}>
+                Disconnect
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </>
+    );
   return (
     <>
       {compact ? (
@@ -262,7 +276,11 @@ export function NotionConnection({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {!connected ? (
+            {!status && error ? (
+              <DropdownMenuItem onSelect={() => void refresh()}>
+                Couldn’t check Notion. Try again
+              </DropdownMenuItem>
+            ) : !connected ? (
               <>
                 <DropdownMenuItem
                   disabled={!canEdit || busy || !status?.configured}
@@ -310,7 +328,9 @@ export function NotionConnection({
                 )}
                 <DropdownMenuItem onSelect={() => setSetup(true)}>Change database</DropdownMenuItem>
                 <DropdownMenuItem
-                  onSelect={() => emitAppEvent("open:settings", { section: "accounts" })}
+                  onSelect={() =>
+                    emitAppEvent("open:settings", { section: "connectors", connector: "notion" })
+                  }
                 >
                   <Settings2 className="mr-2 size-4" />
                   Settings
@@ -363,7 +383,9 @@ export function NotionConnection({
           note={
             status && !status.configured
               ? (status.configurationMessage ?? "Notion is not set up on this server yet.")
-              : undefined
+              : status && !canEdit && !connected
+                ? "Ask an owner, admin or editor of this brand to connect Notion."
+                : undefined
           }
           error={error}
         />
@@ -380,6 +402,18 @@ export function NotionConnection({
             <div className="space-y-2" role="status" aria-busy="true">
               <span className="ds-well block h-11 animate-pulse rounded-xl" />
               <span className="ds-well block h-11 animate-pulse rounded-xl" />
+            </div>
+          ) : pagesFailed ? (
+            <div className="ds-well rounded-2xl p-4 text-sm">
+              <p className="font-medium">Your Notion pages didn’t load</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => setPagesTry((count) => count + 1)}>
+                  Try again
+                </Button>
+                <Button size="sm" variant="ghost" disabled={busy} onClick={connect}>
+                  Reconnect Notion
+                </Button>
+              </div>
             </div>
           ) : !destinations.length ? (
             <div className="ds-well rounded-2xl p-4 text-sm">

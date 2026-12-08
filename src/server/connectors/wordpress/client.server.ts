@@ -9,7 +9,7 @@ import "server-only";
 // Writes are never retried: an unknown outcome is settled by reading back
 // (findBySlug / getObject), because a repeated POST creates a second post.
 import { fetchWithRetry, fetchWithTimeout } from "@/server/upstream";
-import { WordPressApiError, normalizeWordPressUrl } from "./api.server";
+import { WordPressApiError, normalizeWordPressUrl, wordpressSiteFetch } from "./api.server";
 import { WORDPRESS_API_ENDPOINT } from "./config.server";
 
 export type WordPressAuth =
@@ -115,18 +115,20 @@ export class WordPressClient {
   }
 
   async get<T>(path: string): Promise<T> {
-    const response = await fetchWithRetry(
-      wordpressUrl(this.auth, path),
-      {
-        headers: { accept: "application/json", authorization: authorization(this.auth) },
-        cache: "no-store",
-      },
-      {
-        timeoutMs: 15_000,
-        retries: 2,
-        onTransportError: (f) => new WordPressApiError(502, `WordPress ${f.kind}.`),
-      },
-    );
+    const url = wordpressUrl(this.auth, path);
+    const headers = { accept: "application/json", authorization: authorization(this.auth) };
+    const response =
+      this.auth.kind === "basic"
+        ? await wordpressSiteFetch(url, { headers }, { timeoutMs: 15_000, retries: 2 })
+        : await fetchWithRetry(
+            url,
+            { headers, cache: "no-store" },
+            {
+              timeoutMs: 15_000,
+              retries: 2,
+              onTransportError: (f) => new WordPressApiError(502, `WordPress ${f.kind}.`),
+            },
+          );
     const body = await response.json().catch(() => null);
     if (!response.ok) {
       const code = (body as { code?: unknown } | null)?.code;
@@ -153,19 +155,20 @@ export class WordPressClient {
       authorization: authorization(this.auth),
       ...(init.raw ? init.raw.headers : { "content-type": "application/json" }),
     };
-    const response = await fetchWithTimeout(
-      wordpressUrl(this.auth, path),
-      {
-        method: init.method ?? "POST",
-        headers,
-        body: init.raw ? (init.raw.bytes as BodyInit) : JSON.stringify(body),
-        cache: "no-store",
-      },
-      {
-        timeoutMs: 30_000,
-        onTransportError: (f) => new WordPressApiError(502, `WordPress ${f.kind}.`),
-      },
-    );
+    const url = wordpressUrl(this.auth, path);
+    const method = init.method ?? "POST";
+    const payload = init.raw ? init.raw.bytes : JSON.stringify(body);
+    const response =
+      this.auth.kind === "basic"
+        ? await wordpressSiteFetch(url, { method, headers, body: payload }, { timeoutMs: 30_000 })
+        : await fetchWithTimeout(
+            url,
+            { method, headers, body: payload as BodyInit, cache: "no-store" },
+            {
+              timeoutMs: 30_000,
+              onTransportError: (f) => new WordPressApiError(502, `WordPress ${f.kind}.`),
+            },
+          );
     const json = await response.json().catch(() => null);
     if (!response.ok) {
       const code = (json as { code?: unknown } | null)?.code;

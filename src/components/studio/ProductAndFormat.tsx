@@ -123,7 +123,7 @@ export function ProductPicker({
   showEmpty?: boolean;
   title?: string;
 }) {
-  const { data: products, isLoading } = useStudioProducts(workspaceId);
+  const { data: products, isLoading, isError, refetch } = useStudioProducts(workspaceId);
   const reduce = useReducedMotionSafe();
   if (isLoading && showEmpty)
     return (
@@ -134,6 +134,23 @@ export function ProductPicker({
             <Skeleton key={i} className="h-[132px] rounded-2xl" />
           ))}
         </div>
+      </div>
+    );
+  // A failed read must not look like an empty catalogue.
+  if (isError && !products && showEmpty)
+    return (
+      <div>
+        <FieldLabel>{title}</FieldLabel>
+        <p className="text-xs text-muted-foreground">
+          Couldn&apos;t load your products.{" "}
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex min-h-10 items-center font-semibold text-foreground underline underline-offset-4"
+          >
+            Try again
+          </button>
+        </p>
       </div>
     );
   if (!products?.length) {

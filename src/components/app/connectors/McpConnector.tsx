@@ -74,6 +74,9 @@ export function McpConnector({ workspaceId }: { workspaceId: string }) {
       serverUrl={serverUrl}
       tools={tools}
       activity={canManage ? (activity.isLoading ? null : (activity.data ?? [])) : undefined}
+      onRetryActivity={
+        activity.isError && !activity.data ? () => void activity.refetch() : undefined
+      }
       onChange={(next) => save.mutate(next)}
       onCopy={async () => {
         try {

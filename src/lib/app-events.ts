@@ -24,8 +24,6 @@ export type AppEventMap = {
   "approvals:changed": RowChange | undefined;
   /** The selected workspace changed; `id: null` on sign-out. */
   "workspace:changed": { id: string | null } | undefined;
-  /** Open the Operations inbox (agent findings, runs, approvals). */
-  "open:operations": { tab?: "findings" | "approvals" | "runs" } | undefined;
   /** Open Plan & billing, optionally on a tab. */
   "open:usage": { tab?: "overview" | "plans" | "topup" | "prices" | "history" } | undefined;
   "billing:changed": { balance?: number } | undefined;
@@ -54,7 +52,6 @@ export type AppEventMap = {
   "geo:audit-complete": undefined;
   /** Analytics data or insights changed (sync finished, insight refreshed, Google connected). */
   "analytics:changed": undefined;
-  "gen:queue:changed": undefined;
 
   // ── Shell ───────────────────────────────────────────────────────────
   /** A full window opened or closed; the sidebar highlights its row (nav.ts id). */
@@ -184,11 +181,9 @@ export type AppEventMap = {
     | undefined;
   /** Navigates to the Inbox (comment replies) at /w/<id>/app/inbox. Only ever fired by a button. */
   "open:inbox": undefined;
-  "open:details": undefined;
   /** Opens Brain → Home → Today (the day's plan). */
   "open:marketing-coach": undefined;
   "open:publish": undefined;
-  "open:rename": undefined;
   "open:schedule": undefined;
   /** The "Start here" checklist (Mellox 2.0), from the top bar or after onboarding. */
   "open:start-here": undefined;
@@ -239,7 +234,6 @@ export type AppEventMap = {
         max?: number;
       }
     | undefined;
-  "toggle:ai-visibility": undefined;
   "toggle:studio": undefined;
 };
 

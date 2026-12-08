@@ -11,7 +11,8 @@ import { ConnectionStatus } from "./ConnectionCard";
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
-export type TileTone = "on" | "attention" | "off";
+/** "unknown": its status couldn't be read. */
+export type TileTone = "on" | "attention" | "off" | "unknown";
 
 /** The top of the page: what is connected, at a glance. */
 export function ConnectHero({
@@ -19,7 +20,10 @@ export function ConnectHero({
   marks,
   count,
   attention,
+  unknown = false,
 }: {
+  /** Some statuses couldn't be read, so "None yet" can't be claimed. */
+  unknown?: boolean;
   title: string;
   /** Logos of what is connected (drawn at 44px), newest first. */
   marks: { id: string; node: ReactNode }[];
@@ -74,7 +78,15 @@ export function ConnectHero({
         <p className="text-[15px] font-semibold text-foreground">{title}</p>
         <ConnectionStatus
           tone={attention ? "attention" : on ? "connected" : "off"}
-          text={attention ? `${attention} to reconnect` : on ? `${count} connected` : "None yet"}
+          text={
+            attention
+              ? `${attention} to reconnect`
+              : on
+                ? `${count} connected`
+                : unknown
+                  ? "Couldn't check"
+                  : "None yet"
+          }
         />
       </div>
     </div>
@@ -121,7 +133,7 @@ export function LogoTile({
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`${name}${tone === "on" ? ", connected" : tone === "attention" ? ", reconnect needed" : ""}`}
+        aria-label={`${name}${tone === "on" ? ", connected" : tone === "attention" ? ", reconnect needed" : tone === "unknown" ? ", couldn't check" : ""}`}
         className={cn(
           "group relative flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-[24px] border p-2",
           "border-[var(--ds-tile-border)] bg-[var(--ds-tile-bg)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
@@ -131,7 +143,7 @@ export function LogoTile({
           tone === "attention" && "border-warning/40",
         )}
       >
-        {tone !== "off" && (
+        {(tone === "on" || tone === "attention") && (
           <span className="absolute right-2.5 top-2.5 grid size-2.5 place-items-center" aria-hidden>
             {tone === "on" && (
               <span className="absolute inline-flex size-full rounded-full bg-success opacity-50 motion-safe:animate-ping" />
@@ -147,7 +159,13 @@ export function LogoTile({
         <span className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]">
           {logo}
         </span>
-        <span className="w-full truncate text-center text-[12.5px] font-medium leading-tight text-foreground">
+        {tone === "unknown" && (
+          <span
+            aria-hidden
+            className="absolute right-2.5 top-2.5 size-2.5 rounded-full border border-muted-foreground"
+          />
+        )}
+        <span className="line-clamp-2 w-full break-words text-center text-[12.5px] font-medium leading-tight text-foreground">
           {name}
         </span>
         {badge && (
@@ -175,7 +193,7 @@ export function OpenedView({
       <button
         type="button"
         onClick={onBack}
-        className="-ml-2 inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-[var(--ds-well-bg)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        className="-ml-2 inline-flex h-10 items-center gap-1 rounded-full px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-[var(--ds-well-bg)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
       >
         <ChevronLeft className="size-4" aria-hidden />
         {backLabel}

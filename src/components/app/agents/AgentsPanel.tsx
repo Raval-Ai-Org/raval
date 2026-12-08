@@ -4,7 +4,7 @@
 // does, where its work shows up and its real state (from getAgents, which only
 // counts stored rows), then the Operations inbox: what the agents found, what
 // waits for approval and what they did. `AgentsRoster` is presentational.
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useOptionalWorkspaceId } from "@/components/workspace/WorkspaceProvider";
 import { ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -79,6 +79,8 @@ export function AgentsPanel() {
   const workspaceId = useOptionalWorkspaceId();
   const [agents, setAgents] = useState<AgentRow[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
     if (!workspaceId) return;
@@ -90,13 +92,13 @@ export function AgentsPanel() {
     return () => {
       live = false;
     };
-  }, [workspaceId]);
+  }, [workspaceId, attempt]);
 
   if (!workspaceId) return null;
   return (
     <div className="space-y-6">
       {failed ? (
-        <ErrorState title="Couldn't load the agents" description="Try again in a moment." />
+        <ErrorState title="Couldn't load the agents" onRetry={retry} />
       ) : agents ? (
         <AgentsRoster agents={agents} />
       ) : (

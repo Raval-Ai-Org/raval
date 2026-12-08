@@ -91,6 +91,10 @@ import {
   type ChatToolActivity,
 } from "@/lib/chat/events";
 import { findPlace } from "@/lib/chat/places";
+import { useAutopilotStatus } from "./autopilot/hooks";
+import { useMemoryAvailable } from "./memory/use-memory";
+import { getProofEngineStatus } from "@/lib/experiments.functions";
+import { ErrorState } from "@/components/ui/empty-state";
 import type { MemoryChange } from "@/lib/memory/contracts";
 
 type MsgKind = "text" | "clarify" | "actions" | "notice" | "error" | "studio" | "upgrade";
@@ -219,6 +223,15 @@ export function ChatPanel({
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
   const nearBottomRef = useRef(true);
+  const lastScrollTopRef = useRef(0);
+  // One send at a time: a second Enter before the first reply starts is ignored.
+  const sendingRef = useRef(false);
+  // The conversation the reply being written belongs to.
+  const streamConversationRef = useRef<string | null>(null);
+  // Attached files are being added before Studio starts.
+  const [preparing, setPreparing] = useState(false);
+  const [historyError, setHistoryError] = useState(false);
+  const [historyAttempt, setHistoryAttempt] = useState(0);
 
   // Model choice is remembered per browser.
   useEffect(() => {
@@ -442,9 +455,20 @@ export function ChatPanel({
 
   useEffect(() => {
     conversationRef.current = conversationId;
-    if (preserveMessagesOnRouteRef.current) preserveMessagesOnRouteRef.current = false;
-    else setMessages([]);
+    // The route catching up with the chat just started here: keep everything.
+    if (preserveMessagesOnRouteRef.current) {
+      preserveMessagesOnRouteRef.current = false;
+      return;
+    }
+    // Another chat: nothing from the last one follows it.
+    setMessages([]);
     setInput("");
+    setClarifying(false);
+    setFailedTurn(null);
+    setHistoryLoading(false);
+    setHistoryError(false);
+    setShowJumpToLatest(false);
+    nearBottomRef.current = true;
   }, [conversationId]);
 
   useEffect(() => {
@@ -505,17 +529,24 @@ export function ChatPanel({
         skipNextHistoryLoadRef.current = false;
       } else {
         setHistoryLoading(true);
+        setHistoryError(false);
         void (async () => {
           // A conversation only opens inside its own workspace. A link to another
           // workspace's (or a deleted) conversation must not be reused — new
           // messages would otherwise attach to it under this workspace.
-          const { data: owned } = await supabase
+          const { data: owned, error: ownedError } = await supabase
             .from("conversations")
             .select("id")
             .eq("id", conversationId)
             .eq("workspace_id", workspaceId)
             .maybeSingle();
           if (cancelled) return;
+          // A failed read is not "this chat isn't here": offer another try.
+          if (ownedError) {
+            setHistoryLoading(false);
+            setHistoryError(true);
+            return;
+          }
           if (!owned) {
             setHistoryLoading(false);
             if (conversationRef.current === conversationId) conversationRef.current = null;
@@ -523,17 +554,22 @@ export function ChatPanel({
             navigate({ to: workspacePath(workspaceId), replace: true });
             return;
           }
-          const { data } = await supabase
+          // The newest 100, shown oldest first.
+          const { data, error } = await supabase
             .from("chat_messages")
             .select("*")
             .eq("workspace_id", workspaceId)
             .eq("conversation_id", conversationId)
-            .order("created_at", { ascending: true })
+            .order("created_at", { ascending: false })
             .limit(100);
           if (cancelled || conversationRef.current !== conversationId) return;
           setHistoryLoading(false);
+          if (error) setHistoryError(true);
           if (data) {
-            const rows = data.map(fromRow).filter((m): m is Msg => m !== null);
+            const rows = [...data]
+              .reverse()
+              .map(fromRow)
+              .filter((m): m is Msg => m !== null);
             setMessages((current) => (current.length === 0 ? rows : current));
             requestAnimationFrame(() => scrollToLatest("auto"));
             void refreshActionStates(rows);
@@ -609,7 +645,7 @@ export function ChatPanel({
     return () => {
       cancelled = true;
     };
-  }, [workspaceId, conversationId]);
+  }, [workspaceId, conversationId, historyAttempt]);
 
   /* ───────────── scrolling: stay with the reply while it's written ───────────── */
 
@@ -620,8 +656,12 @@ export function ChatPanel({
   const onChatScroll = () => {
     const c = scrollRef.current;
     if (!c) return;
-    const near = c.scrollHeight - c.scrollTop - c.clientHeight < 140;
-    nearBottomRef.current = near;
+    const gap = c.scrollHeight - c.scrollTop - c.clientHeight;
+    const near = gap < 140;
+    // Scrolling up, even a little, lets go of the reply being written.
+    const movedUp = c.scrollTop < lastScrollTopRef.current - 2;
+    lastScrollTopRef.current = c.scrollTop;
+    nearBottomRef.current = movedUp ? gap < 8 : near;
     setShowJumpToLatest(!near && messagesRef.current.length > 0);
   };
 
@@ -636,6 +676,8 @@ export function ChatPanel({
       if (nearBottomRef.current) c.scrollTop = c.scrollHeight;
     });
     ro.observe(el);
+    // The box growing or a phone keyboard opening shrinks the list too.
+    ro.observe(c);
     return () => ro.disconnect();
   }, [showingConversation]);
 
@@ -676,11 +718,17 @@ export function ChatPanel({
     };
   }, [workspaceId]);
 
+  // Put the caret in the box on a computer only: on a phone it would pop the
+  // keyboard up by itself, and on Home it would open the slim pill unasked.
+  const wasStreamingRef = useRef(false);
   useEffect(() => {
-    composerRef.current?.focus();
+    if ((chatView || conversationId) && window.matchMedia("(pointer: fine)").matches)
+      composerRef.current?.focus();
   }, []);
   useEffect(() => {
-    if (!streaming) composerRef.current?.focus();
+    if (!streaming && wasStreamingRef.current && window.matchMedia("(pointer: fine)").matches)
+      composerRef.current?.focus();
+    wasStreamingRef.current = streaming;
   }, [streaming]);
 
   // Compact brand context for the planner.
@@ -1031,6 +1079,17 @@ export function ChatPanel({
   };
 
   const send = async (override?: string) => {
+    if (sendingRef.current) return;
+    sendingRef.current = true;
+    try {
+      await sendMessage(override);
+    } finally {
+      sendingRef.current = false;
+      setPreparing(false);
+    }
+  };
+
+  const sendMessage = async (override?: string) => {
     const text = (override ?? input).trim();
     const outgoingAttachments = attachments;
     const hasAttachments = outgoingAttachments.length > 0;
@@ -1082,7 +1141,8 @@ export function ChatPanel({
     };
     const priorMessages = messagesRef.current;
     setMessages((m) => [...m, userMsg]);
-    setInput("");
+    // A suggestion or shortcut leaves whatever the person was typing alone.
+    if (override === undefined) setInput("");
     setAttachments([]);
     requestAnimationFrame(() => scrollToLatest());
 
@@ -1143,6 +1203,7 @@ export function ChatPanel({
       const referenceMode = choice?.mode;
       let referenceAssetIds: string[] | undefined;
       let sourceVideoAssetIds: string[] | undefined;
+      if (clipAttachments.length || imageAttachments.length) setPreparing(true);
       try {
         if (videoMode === "brand")
           sourceVideoAssetIds = await uploadStudioImages(clipAttachments, 5);
@@ -1160,6 +1221,7 @@ export function ChatPanel({
           description: error instanceof Error ? error.message : "Please attach it again.",
         });
       }
+      setPreparing(false);
       if (
         (videoMode === "brand" && !sourceVideoAssetIds?.length) ||
         (videoMode !== "brand" && imageAttachments.length && !referenceAssetIds?.length)
@@ -1307,10 +1369,19 @@ export function ChatPanel({
     // and conversation even if the user opens another chat before it finishes.
     const streamWorkspaceId = workspaceId;
     const streamConversationId = conversationRef.current;
+    streamConversationRef.current = streamConversationId;
+    // New rows go on screen only while that chat is still the one shown.
+    const here = () => conversationRef.current === streamConversationId;
+    const append = (msg: Msg) => {
+      if (here()) setMessages((m) => [...m, msg]);
+    };
+    const aId = crypto.randomUUID();
+    let acc = "";
     const controller = new AbortController();
     abortRef.current = controller;
     setFailedTurn(null);
     setStreaming(true);
+    nearBottomRef.current = true;
     emitAppEvent("chat:working", { label: "Mellox is thinking…" });
     const lastUser = [...history].reverse().find((h) => h.role === "user")?.content ?? "";
     if (lastUser) {
@@ -1344,21 +1415,16 @@ export function ChatPanel({
 
       if (res.status === 402) {
         const block = await res.json().catch(() => null);
-        setFailedTurn(history);
-        setMessages((m) => [
-          ...m,
-          {
-            id: crypto.randomUUID(),
-            role: "assistant",
-            kind: "upgrade",
-            content: "",
-            payload:
-              block && typeof block.code === "string" ? block : { code: "insufficient_balance" },
-            live: true,
-          },
-        ]);
-        setStreaming(false);
-        emitAppEvent("chat:idle");
+        if (here()) setFailedTurn(history);
+        append({
+          id: crypto.randomUUID(),
+          role: "assistant",
+          kind: "upgrade",
+          content: "",
+          payload:
+            block && typeof block.code === "string" ? block : { code: "insufficient_balance" },
+          live: true,
+        });
         stopPreviewPlan();
         return;
       }
@@ -1370,39 +1436,36 @@ export function ChatPanel({
         const reason =
           res.status === 429
             ? "You're sending messages quickly. Wait a moment and try again."
-            : res.status === 402
-              ? "You've used all your AI credits for now."
-              : res.status === 401 || res.status === 503
-                ? "The AI service isn't set up yet."
+            : res.status === 401
+              ? "You've been signed out. Sign in again, then try once more."
+              : res.status >= 500
+                ? "Mox couldn't answer just now. Try again in a moment."
                 : detail;
-        setFailedTurn(history);
-        setMessages((m) => [
-          ...m,
-          {
-            id: crypto.randomUUID(),
-            role: "assistant",
-            kind: "error",
-            content: reason,
-            live: true,
-          },
-        ]);
-        setStreaming(false);
-        emitAppEvent("chat:idle");
+        if (here()) setFailedTurn(history);
+        append({
+          id: crypto.randomUUID(),
+          role: "assistant",
+          kind: "error",
+          content: reason,
+          live: true,
+        });
         stopPreviewPlan();
         return;
       }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buf = "";
-      let acc = "";
       let truncated = false;
       // Memory changes and buttons the server sends alongside the words.
       const extras: ChatReplyExtras = {};
-      const aId = crypto.randomUUID();
-      setMessages((m) => [
-        ...m,
-        { id: aId, role: "assistant", kind: "text", content: "", status: "streaming", live: true },
-      ]);
+      append({
+        id: aId,
+        role: "assistant",
+        kind: "text",
+        content: "",
+        status: "streaming",
+        live: true,
+      });
       while (true) {
         if (controller.signal.aborted) {
           await reader.cancel().catch(() => {});
@@ -1437,8 +1500,8 @@ export function ChatPanel({
               setMessages((m) => m.map((x) => (x.id === aId ? { ...x, content: visible } : x)));
             }
           } catch {
-            buf = line + "\n" + buf;
-            break;
+            // The line is complete, so a bad one is skipped: putting it back
+            // would stall the rest of the reply behind it.
           }
         }
       }
@@ -1462,6 +1525,11 @@ export function ChatPanel({
         console.warn("tool parse failed", e);
       }
       const carried = hasExtras(extras);
+      // Nothing came back at all: say so, with a way to try again.
+      if (!acc.trim() && !carried && !offers.length && !suggestions.length) {
+        if (controller.signal.aborted) throw new DOMException("Stopped", "AbortError");
+        throw new Error("Mox didn't send a reply.");
+      }
       setMessages((m) =>
         m.map((x) =>
           x.id === aId
@@ -1472,19 +1540,22 @@ export function ChatPanel({
       if (extras.memory?.length) {
         emitAppEvent("memory:changed", { workspaceId: streamWorkspaceId });
       }
-      if (offers.length || suggestions.length || detectedActions.length) {
-        const payload: ActionsPayload = { offers, suggestions, actions: detectedActions };
-        setMessages((m) => [
-          ...m,
-          {
-            id: crypto.randomUUID(),
-            role: "assistant",
-            kind: "actions",
-            content: "",
-            payload,
-            live: true,
-          },
-        ]);
+      // One set of buttons per reply: our own guesses step aside when the
+      // reply already brought some.
+      const detected =
+        suggestions.length || extras.offers?.length || extras.actions?.length
+          ? []
+          : detectedActions;
+      if (offers.length || suggestions.length || detected.length) {
+        const payload: ActionsPayload = { offers, suggestions, actions: detected };
+        append({
+          id: crypto.randomUUID(),
+          role: "assistant",
+          kind: "actions",
+          content: "",
+          payload,
+          live: true,
+        });
       }
 
       if (streamConversationId && (acc.trim() || carried)) {
@@ -1506,33 +1577,53 @@ export function ChatPanel({
       if ((error as Error)?.name === "AbortError" || controller.signal.aborted) {
         // The user stopped it. Keep whatever streamed in and say so, rather
         // than reporting a connection failure they caused deliberately.
-        setMessages((m) => [
-          ...m.map((x) => (x.status === "streaming" ? { ...x, status: "cancelled" as const } : x)),
-          {
-            id: crypto.randomUUID(),
-            role: "assistant",
-            kind: "notice",
-            content: "Stopped.",
-            live: true,
-          },
-        ]);
+        setMessages((m) =>
+          m
+            .filter((x) => !(x.status === "streaming" && !x.content))
+            .map((x) => (x.status === "streaming" ? { ...x, status: "cancelled" as const } : x)),
+        );
+        append({
+          id: crypto.randomUUID(),
+          role: "assistant",
+          kind: "notice",
+          content: "Stopped.",
+          live: true,
+        });
+        // What was written before Stop is still there after a reload.
+        const partial = acc.replace(/\[\[action:[^\]]*(?:\]\]|$)/g, "").trim();
+        if (partial && streamConversationId) {
+          void supabase
+            .from("chat_messages")
+            .insert({
+              id: aId,
+              workspace_id: streamWorkspaceId,
+              conversation_id: streamConversationId,
+              user_id: userId,
+              role: "assistant",
+              kind: "text",
+              content: partial,
+              status: "completed",
+            })
+            .then(() => undefined);
+        }
       } else {
-        setFailedTurn(history);
-        setMessages((m) => [
-          ...m.filter((x) => !(x.status === "streaming" && !x.content)),
-          {
-            id: crypto.randomUUID(),
-            role: "assistant",
-            kind: "error",
-            content:
-              (error as Error)?.message?.trim() ||
-              "The connection dropped before the reply finished.",
-            live: true,
-          },
-        ]);
+        const raw = (error as Error)?.message?.trim() ?? "";
+        const reason =
+          !raw || /failed to fetch|networkerror|network error|load failed|terminated/i.test(raw)
+            ? "The connection dropped. Check your internet and try again."
+            : raw;
+        if (here()) setFailedTurn(history);
+        setMessages((m) => m.filter((x) => !(x.status === "streaming" && !x.content)));
+        append({
+          id: crypto.randomUUID(),
+          role: "assistant",
+          kind: "error",
+          content: reason,
+          live: true,
+        });
       }
     } finally {
-      abortRef.current = null;
+      if (abortRef.current === controller) abortRef.current = null;
       setStreaming(false);
       setActivity(null);
       setMessages((m) =>
@@ -1576,7 +1667,13 @@ export function ChatPanel({
     };
     const prior = messagesRef.current;
     setMessages((m) => [...m, synthetic]);
-    const activeConversationId = await ensureConversation();
+    let activeConversationId: string;
+    try {
+      activeConversationId = await ensureConversation();
+    } catch {
+      toast.error("Couldn't send your choices. Try again.");
+      return;
+    }
     await supabase.from("chat_messages").insert({
       id: synthetic.id,
       workspace_id: workspaceId,
@@ -1616,7 +1713,7 @@ export function ChatPanel({
 
   /* ───────────── render ───────────── */
 
-  const empty = messages.length === 0 && !historyLoading;
+  const empty = messages.length === 0 && !historyLoading && !historyError;
   // Home (Mellox 2.0): a new chat outside the Chat entry shows the cards, with
   // the message box docked under them. Sending moves to the conversation.
   const home = empty && !conversationId && !chatView;
@@ -1625,15 +1722,22 @@ export function ChatPanel({
     .map((m) => m.kind === "text" && m.role === "assistant")
     .lastIndexOf(true);
   const waitingForWords =
-    clarifying && !messages.some((m) => m.kind === "clarify" && !m.payload?.done)
+    preparing || (clarifying && !messages.some((m) => m.kind === "clarify" && !m.payload?.done))
       ? true
-      : streaming && (last?.role !== "assistant" || (last.kind === "text" && !last.content));
+      : streaming &&
+        streamConversationRef.current === conversationRef.current &&
+        (last?.role !== "assistant" || (last.kind === "text" && !last.content));
   const lastUserText = [...messages].reverse().find((m) => m.role === "user")?.content;
+  // Follow-up ideas only under a reply that has no buttons of its own.
   const showNextSteps =
     !streaming &&
     !clarifying &&
+    !preparing &&
     last?.role === "assistant" &&
-    ((last.kind === "text" && !!last.content) || last.kind === "actions");
+    last.kind === "text" &&
+    !!last.content &&
+    !last.extras?.actions?.length &&
+    !last.extras?.offers?.length;
 
   const placeholder = attachments.length
     ? "Ask something about your files…"
@@ -1647,6 +1751,21 @@ export function ChatPanel({
   // What waits for a person and what is running, read once for the box and
   // the ideas under it (src/lib/pulse/pulse.ts). Free; starts nothing.
   const pulse = useWorkspacePulse(workspaceId).data;
+  // The "/" menu leaves out what this workspace doesn't have.
+  const proofStatus = useServerFn(getProofEngineStatus);
+  const proofEngine = useQuery({
+    queryKey: ["proof-engine-status", workspaceId],
+    queryFn: () => proofStatus({ data: { workspaceId } }),
+    staleTime: 10 * 60_000,
+    retry: false,
+  }).data;
+  const autopilotStatus = useAutopilotStatus(workspaceId).data;
+  const memoryAvailable = useMemoryAvailable(workspaceId);
+  const hiddenPlaces = [
+    ...(proofEngine?.enabled ? [] : ["experiments"]),
+    ...(autopilotStatus && !autopilotStatus.enabled ? ["autopilot"] : []),
+    ...(memoryAvailable ? [] : ["memory"]),
+  ];
   // Home's cards (free reads; a card only opens a place).
   const startHere = useStartHere(workspaceId);
   // Same cached read Start here already makes: real lines on Home's brain tiles.
@@ -1726,6 +1845,14 @@ export function ChatPanel({
               className="mx-auto flex w-full max-w-3xl flex-col gap-7 px-4 pb-12 pt-6 md:px-6 md:pt-10"
             >
               {historyLoading && messages.length === 0 ? <HistorySkeleton /> : null}
+              {historyError && messages.length === 0 ? (
+                <ErrorState
+                  size="sm"
+                  title="Couldn't open this chat"
+                  detail="Check your internet and try again."
+                  onRetry={() => setHistoryAttempt((n) => n + 1)}
+                />
+              ) : null}
               {messages.map((m, i) => {
                 const animate = !!m.live && !reducedMotion;
                 if (m.kind === "clarify" && m.payload) {
@@ -1845,7 +1972,13 @@ export function ChatPanel({
                 {waitingForWords ? (
                   <ThinkingIndicator
                     key="thinking"
-                    label={clarifying ? "Reading your message" : activity?.label}
+                    label={
+                      preparing
+                        ? "Adding your files"
+                        : clarifying
+                          ? "Reading your message"
+                          : activity?.label
+                    }
                   />
                 ) : null}
               </AnimatePresence>
@@ -1908,14 +2041,16 @@ export function ChatPanel({
             onRemoveAttachment={removeAttachment}
             attachments={attachments}
             streaming={streaming}
-            busy={clarifying}
+            busy={clarifying || preparing}
+            hiddenPlaces={hiddenPlaces}
             modelId={modelId}
             onModelChange={changeModel}
             placeholder={placeholder}
             toolbarSlot={
               <>
                 {autopilot.toolbarSlot}
-                {pulse ? <WaitingChip pulse={pulse} onOpen={openWaiting} /> : null}
+                {/* Home's "Right now" already says what waits. */}
+                {pulse && !home ? <WaitingChip pulse={pulse} onOpen={openWaiting} /> : null}
               </>
             }
             // The "/" menu: a person's own pick, so it may open a place or ask.

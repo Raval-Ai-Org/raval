@@ -15,7 +15,13 @@ import {
   type ManualBrand,
 } from "@/components/onboarding/ManualBrandStep";
 import { useManualInspiration } from "@/components/onboarding/manual/use-manual-inspiration";
-import { manualDnaFields, readManualDraft, type ManualPart } from "@/lib/onboarding/manual-brand";
+import {
+  MANUAL_PARTS,
+  manualDnaFields,
+  readManualDraft,
+  type ManualPart,
+} from "@/lib/onboarding/manual-brand";
+import { isResumable, readProgress, resumeStep, type Progress } from "@/lib/onboarding/progress";
 import { ProductsStep } from "@/components/onboarding/ProductsStep";
 import { browserContentLanguage } from "@/components/onboarding/LanguageStep";
 import { withLanguage } from "@/lib/brand-look/languages";
@@ -196,6 +202,8 @@ function Onboarding() {
   const scanKey = (id: string) => `onboarding:scan:${id}`;
   const manualKey = (id: string) => `onboarding:manual:${id}`;
   const answersKey = (id: string) => `onboarding:answers:${id}`;
+  // Where they were and what they picked after the questions.
+  const progressKey = (id: string) => `onboarding:progress:${id}`;
   const inspiration = useManualInspiration(workspaceId);
   // The brand's own photos (team, place, work): Inspo media, saved as picked.
   const ownPhotos = useManualInspiration(workspaceId, { max: MAX_ONBOARDING_PHOTOS });
@@ -283,10 +291,33 @@ function Onboarding() {
     } catch {
       /* nothing kept */
     }
-    if (recovered) {
+    let at: Progress | null = null;
+    let hasScan = false;
+    try {
+      at = readProgress(JSON.parse(localStorage.getItem(progressKey(workspace.id)) || "null"));
+      const scan = JSON.parse(localStorage.getItem(scanKey(workspace.id)) || "null") as {
+        url?: string;
+      } | null;
+      hasScan = Boolean(scan?.url && recovered && scan.url === normalizeUrl(recovered));
+    } catch {
+      /* nothing kept */
+    }
+    if (at) {
+      setManualPart(at.manualPart);
+      if (at.language) setLanguage(at.language);
+      setEdits(at.edits);
+      setAudience(at.audience);
+      setFontEdit(at.fonts);
+    }
+    if (at?.mode === "manual") {
+      // Carrying on by hand: the old address is left alone, nothing is scanned.
+      if (draft) setManual(draft);
+      setMode("manual");
+      setStep(resumeStep(at, false));
+    } else if (recovered) {
       setWebsiteUrl(recovered);
-      setStep("ask");
-    } else if (draft) {
+      setStep(at ? resumeStep(at, hasScan) : "ask");
+    } else if (draft && !at) {
       setManual(draft);
       setMode("manual");
       setStep("manual");
@@ -340,6 +371,24 @@ function Onboarding() {
     }
   }, [workspaceId, answers, askIndex]);
 
+  useEffect(() => {
+    if (!workspaceId || !isResumable(step)) return;
+    const at: Progress = {
+      mode,
+      step,
+      manualPart,
+      language,
+      edits: edits as Record<string, string>,
+      audience,
+      fonts: fontEdit,
+    };
+    try {
+      localStorage.setItem(progressKey(workspaceId), JSON.stringify(at));
+    } catch {
+      /* storage unavailable */
+    }
+  }, [workspaceId, mode, step, manualPart, language, edits, audience, fontEdit]);
+
   // Each new screen moves focus to its heading, so keyboard and screen-reader
   // users land on the new content instead of a control that no longer exists.
   useEffect(() => {
@@ -380,7 +429,9 @@ function Onboarding() {
   /** Scan the site in the background while the person answers. */
   const runScan = async (rawUrl: string, attempt = 0) => {
     const url = normalizeUrl(rawUrl);
-    if (!workspaceId || !validUrl(url) || (scanStatus === "loading" && attempt === 0)) return;
+    if (!workspaceId || !validUrl(url)) return;
+    const running = scanStatus === "loading" && !scanAbort.current?.signal.aborted;
+    if (attempt === 0 && running && scanFor.current === url) return;
     if (scanFor.current === url && scanStatus === "ok") return;
 
     scanFor.current = url;
@@ -664,6 +715,11 @@ function Onboarding() {
   const finishSetup = async () => {
     if (!workspaceId || saving) return;
     setSaving(true);
+    // Brand DNA first: a workspace is only marked set up once it is saved.
+    if (!(await saveDna())) {
+      setSaving(false);
+      return;
+    }
     const dna = currentDna();
     const finalUrl = siteUrl();
     const { error } = await supabase
@@ -688,14 +744,13 @@ function Onboarding() {
       });
       return;
     }
-    const ok = await saveDna();
     setSaving(false);
-    if (!ok) return;
     try {
       localStorage.removeItem(urlKey(workspaceId));
       localStorage.removeItem(scanKey(workspaceId));
       localStorage.removeItem(manualKey(workspaceId));
       localStorage.removeItem(answersKey(workspaceId));
+      localStorage.removeItem(progressKey(workspaceId));
     } catch {
       /* storage unavailable */
     }
@@ -726,7 +781,6 @@ function Onboarding() {
 
   const skip = async () => {
     if (!workspaceId || saving) return;
-    scanAbort.current?.abort();
     setSaving(true);
     const finalUrl = siteUrl();
     const { error } = await supabase
@@ -742,6 +796,7 @@ function Onboarding() {
       toast.error("Couldn't skip setup", { description: "Your URL is still saved. Try again." });
       return;
     }
+    scanAbort.current?.abort();
     // What was answered is still used, even when the rest is skipped.
     if (answers.focus) await persistGoals();
     saveBrandDnaFor(workspaceId, { ...currentDna(), status: "idle", extractedAt: null }, true);
@@ -749,6 +804,7 @@ function Onboarding() {
       localStorage.removeItem(urlKey(workspaceId));
       localStorage.removeItem(manualKey(workspaceId));
       localStorage.removeItem(answersKey(workspaceId));
+      localStorage.removeItem(progressKey(workspaceId));
     } catch {
       /* storage unavailable */
     }
@@ -780,6 +836,9 @@ function Onboarding() {
   const back = (): (() => void) | null => {
     if (step === "ask" && index > 0) return () => setAskIndex(index - 1);
     if (step === "first") return () => setStep("connect");
+    // The brand kit steps back one part at a time.
+    const part = MANUAL_PARTS.indexOf(manualPart);
+    if (step === "manual" && part > 0) return () => setManualPart(MANUAL_PARTS[part - 1]);
     const prev = previousStep(step, flow);
     if (!prev) return null;
     return () => {
@@ -947,7 +1006,8 @@ function Onboarding() {
           trail={<AnswerTrail chips={trail} reduce={reduce} />}
           screenKey={screenKey}
           reduce={reduce}
-          onBack={step === "website" || step === "first" ? null : back()}
+          // The brand kit has its own Back beside its Continue.
+          onBack={step === "website" || step === "first" || step === "manual" ? null : back()}
           onSkip={step === "first" || step === "connect" ? null : () => void skip()}
           skipping={saving}
           action={action}
@@ -984,6 +1044,7 @@ function Onboarding() {
                   }}
                   onNoWebsite={() => {
                     scanAbort.current?.abort();
+                    setScanStatus("idle");
                     setWebsiteUrl("");
                     setMode("manual");
                     setStep("manual");
@@ -1063,27 +1124,31 @@ function Onboarding() {
             />
           )}
           {step === "scan" && (
-            <div className="grid h-full place-items-center overflow-y-auto">
-              <ScanStage
-                url={websiteUrl}
-                status={scanStatus}
-                progress={progress}
-                phase={phase}
-                discoveries={discoveries}
-                competitors={competitors}
-                competitorResearchStatus={competitorResearchStatus}
-                error={scanError}
-                reduce={reduce}
-                headingRef={headingRef}
-                onRetry={() => void runScan(websiteUrl)}
-                onEdit={() => setStep("website")}
-                onSkip={() => {
-                  // No usable scan: carry on by hand from the brand kit.
-                  scanAbort.current?.abort();
-                  setMode("manual");
-                  setStep("manual");
-                }}
-              />
+            // my-auto centres it without cutting off the top on short screens.
+            <div className="flex h-full flex-col overflow-y-auto">
+              <div className="my-auto w-full">
+                <ScanStage
+                  url={websiteUrl}
+                  status={scanStatus}
+                  progress={progress}
+                  phase={phase}
+                  discoveries={discoveries}
+                  competitors={competitors}
+                  competitorResearchStatus={competitorResearchStatus}
+                  error={scanError}
+                  reduce={reduce}
+                  headingRef={headingRef}
+                  onRetry={() => void runScan(websiteUrl)}
+                  onEdit={() => setStep("website")}
+                  onSkip={() => {
+                    // No usable scan: carry on by hand from the brand kit.
+                    scanAbort.current?.abort();
+                    setScanStatus("idle");
+                    setMode("manual");
+                    setStep("manual");
+                  }}
+                />
+              </div>
             </div>
           )}
           {step === "review" && (
