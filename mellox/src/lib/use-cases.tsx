@@ -82,14 +82,14 @@ export const USE_CASES: UseCase[] = [
       { feature: "ai-visibility", title: "A new service to sell", text: "Show each client how ChatGPT, Gemini and Perplexity describe them, and turn every gap into a fix." },
     ],
     plans: ["agency"],
-    planNote: "Growth works for smaller rosters. Enterprise is for networks with 30+ brands.",
+    planNote: "Growth works for smaller rosters. Scale is for networks with 30+ brands.",
     faqs: [
       {
         q: "How do I add a second or third client brand?",
-        a: "From your workspace switcher, create a new brand workspace. Growth includes 3 and Agency includes 10. Extra brands can be added on Growth, Agency and Enterprise for $39 a month each.",
+        a: "From your workspace switcher, create a new brand workspace. Growth includes 3 and Agency includes 10. Extra brands can be added on Growth, Agency and Scale for $39 a month each.",
       },
-      { q: "Can clients see their work?", a: "Yes. Client portals and share links are available on Growth, Agency and Enterprise." },
-      { q: "Is white label available?", a: "The Agency command center is white label ready on the Agency and Enterprise plans." },
+      { q: "Can clients see their work?", a: "Yes. Client portals and share links are available on Growth, Agency and Scale." },
+      { q: "Is white label available?", a: "The Agency command center is white label ready on the Agency and Scale plans." },
       {
         q: "Does anything publish without my approval?",
         a: "No. Every generated draft lands in a Needs Approval queue. Nothing schedules or publishes until you review and confirm it.",
@@ -181,7 +181,7 @@ export const USE_CASES: UseCase[] = [
     plans: ["growth"],
     planNote: "Agency adds unlimited seats if your team grows past five.",
     faqs: [
-      { q: "Can the whole team work in Mellox?", a: "Yes. Team members see drafts, approvals and live updates together in the same workspace. Starter has 2 seats, Growth has 5, and Agency and Enterprise have unlimited seats." },
+      { q: "Can the whole team work in Mellox?", a: "Yes. Team members see drafts, approvals and live updates together in the same workspace. Starter has 2 seats, Growth has 5, and Agency and Scale have unlimited seats." },
       {
         q: "How do approvals work?",
         a: "Every generated draft lands in a Needs Approval queue. Nothing schedules or publishes until someone reviews and confirms it. Approval workflows are included from Growth.",
@@ -190,7 +190,7 @@ export const USE_CASES: UseCase[] = [
         q: "Can we see how our site performs?",
         a: "Yes. Alongside AI visibility audits, paid plans include GA4 and Search Console insights so strategy and results sit in one place.",
       },
-      { q: "Where do we get help?", a: "Email support@mellox.ai. Growth gets priority email support, and Agency gets priority support with an onboarding call." },
+      { q: "Where do we get help?", a: "Email support@mellox.ai. Growth gets 24 hour email replies, and Agency gets priority support with an onboarding call." },
     ],
     story: ANTROSYS,
   },

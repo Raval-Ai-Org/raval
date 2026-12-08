@@ -63,7 +63,7 @@ export default function PricingMatrix() {
                   <th key={c.name} scope="col" className={isHl(i) ? "hl" : undefined}>
                     <span className="pz-mx-name">{c.name}</span>
                     <small>{c.price}</small>
-                    {c.name === "Enterprise" ? (
+                    {c.name === "Scale" ? (
                       <a href="/demo?interest=scale" className={isHl(i) ? "pz-mx-cta is-dark" : "pz-mx-cta is-plain"}>
                         Book a demo
                       </a>

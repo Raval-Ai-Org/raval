@@ -185,7 +185,7 @@ export const FAQS = [
   },
   {
     q: "Which plans include publishing?",
-    a: "Publishing is included on every paid plan and never uses credits. A fair use limit protects against spam.",
+    a: "Publishing is on paid plans: up to 100 posts a month on Starter, 500 on Growth, 3,000 on Agency and 10,000 on Scale.",
   },
   {
     q: "Do you connect to my website?",

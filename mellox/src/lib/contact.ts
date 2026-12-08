@@ -54,7 +54,7 @@ export const SUPPORT_FORM: FormConfig = {
       options: [
         "General question",
         "Billing or account",
-        "Enterprise and volume pricing",
+        "Scale plan and volume pricing",
         "Agency onboarding",
         "Report a problem",
         "AI safety / NCII report",
@@ -187,7 +187,7 @@ export const DEMO_INTERESTS = [
   "Agency (multiple client brands)",
   "Startup or growing team",
   "Business marketing team",
-  "Enterprise and volume pricing",
+  "Scale plan and volume pricing",
   "Not sure yet",
 ];
 
@@ -268,7 +268,7 @@ export const CONTACT_FAQS = [
   },
   {
     q: "How fast will I get a reply?",
-    a: "It depends on your plan. Starter gets email support, Growth gets priority email support, Agency gets priority support with an onboarding call, and Enterprise gets a dedicated account manager.",
+    a: "It depends on your plan. Starter gets email support, Growth gets 24 hour email replies, Agency gets priority support with an onboarding call, and Scale gets a dedicated success manager.",
   },
   {
     q: "Where do I go for billing or account issues?",
@@ -276,7 +276,7 @@ export const CONTACT_FAQS = [
   },
   {
     q: "I want volume pricing for a large team. Who do I talk to?",
-    a: "Enterprise is built for networks and large teams with 30 or more brands, and pricing is quoted around your roster. Select Enterprise and volume pricing in the form and tell us about your team.",
+    a: "Scale is built for networks and large teams with 30 or more brands, and pricing is quoted around your roster. Select Scale plan and volume pricing in the form and tell us about your team.",
   },
   {
     q: "Can I get help setting up Brand DNA or my first audit?",

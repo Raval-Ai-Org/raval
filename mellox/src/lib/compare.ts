@@ -40,8 +40,8 @@ export type Category = {
 export const MELLOX: Platform = {
   name: "Mellox AI",
   note: "mellox.ai",
-  // Public API is not offered yet (coming soon on Enterprise), so it counts as missing.
-  row: "fffffffffffffn",
+  // Public API is limited to the Scale plan, so it counts as partial.
+  row: "fffffffffffffp",
   self: true,
 };
 
@@ -135,7 +135,7 @@ export const HEAD_TO_HEAD = {
     { label: "Permanently free plan", levels: ["n", "f", "n", "n"] as Level[] },
     { label: "Entry price per month", text: ["$49", "$0", "$99", "$69"] },
   ],
-  rowsBy: ["fffffffffffffn", "fpffpnnnnnnnnn", "nppnnnfffnfnnf", "fffpnnnnpnpnnf"],
+  rowsBy: ["fffffffffffffp", "fpffpnnnnnnnnn", "nppnnnfffnfnnf", "fffpnnnnpnpnnf"],
 };
 
 export const HONESTY = [
@@ -217,7 +217,7 @@ export const COMPARE_FAQS = [
   },
   {
     q: "Does Mellox have a public API?",
-    a: "Not yet. API access is coming soon on Enterprise, so it is marked as missing in the table. You can already connect Claude and ChatGPT over MCP.",
+    a: "API access is included on the Scale plan, so it is marked partial in the table. Lower plans do not include it.",
   },
   {
     q: "How current is this comparison?",

@@ -10,8 +10,8 @@ const money = (n: number) => `${Math.round(n).toLocaleString("en-US")}`;
 
 /** How many features a card shows before "Show all": keeps the four cards short. */
 const SHOWN = 4;
-/** What paying yearly saves, about the same on every plan. */
-const SAVE = 20;
+/** Annual billing is 10 months for the price of 12. */
+const SAVE = Math.round((2 / 12) * 100);
 
 /** A price that counts to its new value when the billing period changes. */
 function Count({ to }: { to: number }) {
@@ -61,7 +61,7 @@ function PlanCard({ plan, annual, index }: { plan: Plan; annual: boolean; index:
         <div className="pz-price" aria-live="polite">
           <span className="pz-cur">$</span>
           <span className="pz-now">
-            <Count to={annual && plan.yearly ? plan.yearly / 12 : m} />
+            <Count to={annual ? (m * 10) / 12 : m} />
           </span>
           <span className="pz-per">/month</span>
           <span className={`pz-old${annual ? " is-on" : ""}`} aria-hidden={!annual}>
@@ -70,7 +70,7 @@ function PlanCard({ plan, annual, index }: { plan: Plan; annual: boolean; index:
         </div>
       )}
       <p className="pz-note">
-        {m === null ? "Volume pricing for networks and large teams" : annual ? `Billed annually, $${money(plan.yearly ?? m * 12)} a year` : "Billed monthly"}
+        {m === null ? "Volume pricing for networks and large teams" : annual ? `Billed annually, $${money(m * 10)} a year` : "Billed monthly"}
       </p>
 
       {m === null ? (

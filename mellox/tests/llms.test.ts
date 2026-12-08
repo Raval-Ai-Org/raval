@@ -22,7 +22,7 @@ describe("llms.txt", async () => {
   });
 
   it("links every product page, use case and blog post with absolute urls", () => {
-    for (const f of FEATURES) expect(short).toContain(`${SITE_URL}/features#${f.slug}`);
+    for (const f of FEATURES) expect(short).toContain(`${SITE_URL}/features/${f.slug}`);
     for (const u of USE_CASES) expect(short).toContain(`${SITE_URL}/use-cases/${u.slug}`);
     for (const p of posts) expect(short).toContain(`${SITE_URL}/blog/${p.slug}`);
     expect(short).toContain(`${SITE_URL}/llms-full.txt`);
@@ -100,9 +100,7 @@ describe("sitemap.xml", async () => {
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls).toContain(SITE_URL);
     expect(urls).toContain(`${SITE_URL}/pricing`);
-    // features are sections of one page now, so the sitemap lists /features only
-    expect(urls).toContain(`${SITE_URL}/features`);
-    expect(urls.filter((u) => u.startsWith(`${SITE_URL}/features/`))).toEqual([]);
+    for (const f of FEATURES) expect(urls).toContain(`${SITE_URL}/features/${f.slug}`);
     for (const u of USE_CASES) expect(urls).toContain(`${SITE_URL}/use-cases/${u.slug}`);
     // blog posts come from getPosts(), which compiles MDX (not available under vitest): compare with what it returns
     for (const p of await getPosts()) expect(urls).toContain(`${SITE_URL}/blog/${p.slug}`);

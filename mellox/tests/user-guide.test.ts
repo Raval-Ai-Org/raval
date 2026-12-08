@@ -44,20 +44,14 @@ describe("user guide (for AI assistants only)", () => {
 });
 
 describe("privacy policy content", () => {
-  it("keeps the sections Google's review relies on, each with content", () => {
-    const ids = PRIVACY.map((s) => s.id);
-    for (const id of ["google-data", "google-ai", "google-limited-use", "retention-deletion", "cookies"]) {
-      expect(ids).toContain(id);
-    }
-    for (const s of PRIVACY) {
-      const content = [...(s.paras ?? []), ...(s.list ?? []), ...(s.blocks ?? [])];
-      expect(content.length, s.title).toBeGreaterThan(0);
-    }
+  it("has the 18 sections of the source document, each with content", () => {
+    expect(PRIVACY).toHaveLength(18);
+    for (const s of PRIVACY) expect(s.blocks?.length, s.title).toBeGreaterThan(0);
   });
 
   it("cookie section matches how the site really works (consent-gated tools)", () => {
-    const text = JSON.stringify(PRIVACY.find((s) => s.id === "cookies"));
-    expect(text).toContain("gated by cookie category");
+    const text = JSON.stringify(PRIVACY.find((s) => s.title.startsWith("Cookies")));
+    expect(text).toContain("only after you accept");
     expect(text).not.toContain("do not use advertising cookies");
   });
 

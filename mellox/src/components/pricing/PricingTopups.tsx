@@ -2,7 +2,7 @@
 
 import { PackageOpen } from "lucide-react";
 import { useState, type CSSProperties } from "react";
-import { ADDONS, CREDIT_PACKS, VIDEO_EXAMPLES } from "@/lib/pricing";
+import { ADDONS, CREDIT_PACKS, VIDEO_PACKS } from "@/lib/pricing";
 import ZenHead from "./ZenHead";
 
 const APP_URL = "https://app.mellox.ai";
@@ -19,15 +19,15 @@ export default function PricingTopups() {
         <ZenHead
           icon={<PackageOpen size={15} strokeWidth={1.8} aria-hidden="true" />}
           label="Top ups and add-ons"
-          title="Need more? Top up whenever you like."
-          blurb="Credit packs stay valid for 12 months. Add-ons bill monthly and scale one thing at a time."
+          title="Need more? Buy it once, keep it forever."
+          blurb="Credit packs and video packs never expire. Add-ons bill monthly and scale one thing at a time."
         />
 
         <div className="px-packs">
           <article className="px-card" data-reveal>
             <div className="px-pack-kicker">Credit packs</div>
             <h3 className="px-h3">Slide to pick your pack</h3>
-            <p className="px-sub">Bigger packs cost less per credit. Credits work on everything, video included.</p>
+            <p className="px-sub">Bigger packs carry a bonus. Credits work on everything except video.</p>
 
             <div className="px-pack-top">
               <div>
@@ -35,10 +35,13 @@ export default function PricingTopups() {
                   {fmt(d.credits)}
                   <small>credits</small>
                 </div>
+                <span className={`px-bonus ${d.bonus ? "" : "none"}`}>
+                  {d.bonus ? `+${d.bonus}% BONUS` : "NO BONUS"}
+                </span>
               </div>
               <div className="px-pack-price">
                 <div className="p">${d.price}</div>
-                <div className="r">${(d.price / d.credits).toFixed(2)} per credit</div>
+                <div className="r">${((d.price / d.credits) * 1000).toFixed(2)} per 1,000 credits</div>
               </div>
             </div>
 
@@ -64,29 +67,34 @@ export default function PricingTopups() {
 
             <div className="px-eq">
               <div>
-                <b>{fmt(d.credits)}</b>image posts
+                <b>{fmt(Math.floor(d.credits / 30))}</b>image posts
               </div>
               <div>
-                <b>{fmt(Math.floor(d.credits / 2))}</b>premium articles
+                <b>{fmt(Math.floor(d.credits / 100))}</b>premium articles
               </div>
             </div>
             <a href={APP_URL} className="px-cta px-cta-lime" style={{ marginTop: 0 }}>
               Buy credits
             </a>
-            <p className="px-foot">One time purchase. Valid for 12 months.</p>
+            <p className="px-foot">One time purchase. Never expires.</p>
           </article>
 
           <article className="px-card" data-reveal style={{ transitionDelay: "90ms" }}>
-            <div className="px-pack-kicker">Video</div>
-            <h3 className="px-h3">Same credits, priced per second</h3>
-            <p className="px-sub">There is no separate video balance. Your plan credits and top ups both pay for video.</p>
-            {VIDEO_EXAMPLES.map((v) => (
-              <div key={v.title} className="px-vp">
+            <div className="px-pack-kicker">Video packs</div>
+            <h3 className="px-h3">Video packs</h3>
+            <p className="px-sub">
+              Video credits are separate so renders never drain your posting credits. One video credit is one 8
+              second Standard video.
+            </p>
+            {VIDEO_PACKS.map((v) => (
+              <div key={v.credits} className="px-vp">
                 <div>
-                  <b>{v.title}</b>
-                  <span>{v.detail}</span>
+                  <b>{v.credits} video credits</b>
+                  <span>{v.rate} per video credit</span>
                 </div>
-                <b>{v.cost}</b>
+                <a href={APP_URL} className="px-buy">
+                  {v.price}
+                </a>
               </div>
             ))}
           </article>

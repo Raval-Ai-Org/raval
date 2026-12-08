@@ -1,5 +1,4 @@
-// Pricing content for /pricing. Source of truth: the product's catalog (../src/lib/billing/catalog.ts, pricing v4).
-// Change a number there first, then here and in pricing-matrix.ts.
+// Pricing content for /pricing. Source of truth: "Mellox AI Pricing.html".
 import type { Faq } from "./faqs";
 import { NEW_FAQS } from "./whats-new";
 
@@ -10,8 +9,6 @@ export type Plan = {
   tagline: string;
   /** Monthly price in USD; null = custom pricing */
   monthly: number | null;
-  /** Price of a whole year when billed yearly; null = custom pricing */
-  yearly: number | null;
   credits: string;
   imagePosts: string;
   articles: string;
@@ -24,149 +21,171 @@ export type Plan = {
   featured?: boolean;
 };
 
-const INCLUDED_TEXT = "Text posts, captions, scripts and standard articles included";
-
 export const PLANS: Plan[] = [
   {
     id: "starter",
     name: "Starter",
-    tagline: "For one brand",
+    tagline: "For one brand getting started",
     monthly: 49,
-    yearly: 468,
-    credits: "150 credits a month",
-    imagePosts: "Up to 150 image posts",
-    articles: INCLUDED_TEXT,
-    video: "or five 10-second Standard videos",
+    credits: "2,000 credits/mo",
+    imagePosts: "~ 66 image posts",
+    articles: "~ 20 premium articles",
+    video: "+ 4 video credits (about 4 Standard videos)",
     chips: ["1 brand", "2 seats"],
     cta: "Get Starter",
     features: [
-      "Unlimited text posts, captions and scripts",
-      "Image posts, carousels, Stories and ads",
-      "Creator and AI videos, up to Premium and Cinematic",
-      "Autopilot plans, writes and schedules for you",
-      "Campaigns and the content calendar",
-      "See what ChatGPT, Gemini and Perplexity say about you",
-      "Competitors and your market, checked weekly",
-      "Unlimited publishing to every network",
+      "Brand DNA scan and Brand Kit included",
+      "30 Mellox Pro chat messages, 800 Flash chat",
+      "25 tracked AI prompts, checked weekly",
+      "4 site scans a month, up to 50 pages",
+      "Track 3 competitors",
+      "Weekly Market Brain update and Coach briefing",
+      "Publish up to 100 posts a month",
+      "Autopilot, Claude and ChatGPT over MCP, Slack, Notion and Canva",
+      "Email support",
     ],
   },
   {
     id: "growth",
     name: "Growth",
     badge: "Most popular",
-    tagline: "For growing brands and small teams",
+    tagline: "For teams publishing every week",
     monthly: 149,
-    yearly: 1428,
-    credits: "500 credits a month",
-    imagePosts: "Up to 500 image posts",
-    articles: INCLUDED_TEXT,
-    video: "or sixteen 10-second Standard videos",
+    credits: "6,000 credits/mo",
+    imagePosts: "~ 200 image posts",
+    articles: "~ 60 premium articles",
+    video: "+ 12 video credits (about 12 Standard videos)",
     chips: ["3 brands", "5 seats"],
     cta: "Get Growth",
     featuresIntro: "Everything in Starter, plus:",
-    features: ["Approvals and a client portal", "One-click website fixes and Fix all", "GEO Engineer for your code", "4\u00d7 the tracked AI questions"],
+    features: [
+      "Pooled credits across brands",
+      "100 tracked prompts across 3 AI engines",
+      "Campaign plans and approval workflows",
+      "Client portal and share links",
+      "CMS fixes for WordPress and Webflow",
+      "1080p, premium and long take video",
+      "Credit rollover on annual plans",
+      "Email support with 24 hour replies",
+    ],
     featured: true,
   },
   {
     id: "agency",
     name: "Agency",
     badge: "Best for agencies",
-    tagline: "For agencies with client brands",
-    monthly: 399,
-    yearly: 3828,
-    credits: "1,500 credits a month",
-    imagePosts: "Up to 1,500 image posts",
-    articles: INCLUDED_TEXT,
-    video: "or fifty 10-second Standard videos",
+    tagline: "For agencies running client brands",
+    monthly: 449,
+    credits: "18,000 credits/mo",
+    imagePosts: "~ 600 image posts",
+    articles: "~ 180 premium articles",
+    video: "+ 40 video credits, pooled across brands",
     chips: ["10 brands", "Unlimited seats"],
     cta: "Get Agency",
     featuresIntro: "Everything in Growth, plus:",
-    features: ["Every client brand on one screen", "Your logo and colours on client reports", "Unlimited seats", "Priority support and an onboarding call"],
+    features: [
+      "Agency command center, white label ready",
+      "300 pooled tracked prompts",
+      "GitHub PR fixes and GEO Engineer agent",
+      "Cinematic video, 4 renders at once",
+      "Track 30 competitors",
+      "Publish up to 3,000 posts a month",
+      "Priority support and an onboarding call",
+    ],
   },
   {
     id: "scale",
-    name: "Enterprise",
+    name: "Scale",
     badge: "Custom",
-    tagline: "For large teams",
+    tagline: "For networks and large teams",
     monthly: null,
-    yearly: null,
-    credits: "4,500+ credits a month",
-    imagePosts: "Up to 4,500 image posts",
-    articles: INCLUDED_TEXT,
-    video: "Video priced per second, in the same credits",
+    credits: "50,000 credits/mo",
+    imagePosts: "~ 1,600 image posts",
+    articles: "~ 500 premium articles",
+    video: "+ 100 video credits, pooled across brands",
     chips: ["30+ brands", "Unlimited seats"],
     cta: "Book a demo",
     ctaNote: "Talk to us about your roster",
     featuresIntro: "Everything in Agency, plus:",
-    features: ["A dedicated account manager", "Support with a guaranteed response time", "The highest limits on everything", "SSO and API access (coming soon)"],
+    features: [
+      "1,000 tracked prompts, 90 competitors",
+      "8 video renders at once",
+      "SSO, API access and an SLA",
+      "A dedicated success manager",
+      "Volume pricing built around your roster",
+    ],
   },
 ];
 
 export const CREDIT_PACKS = [
-  { price: 15, credits: 50 },
-  { price: 49, credits: 200 },
-  { price: 129, credits: 600 },
+  { price: 25, credits: 2500, bonus: 0 },
+  { price: 100, credits: 10500, bonus: 5 },
+  { price: 250, credits: 27500, bonus: 10 },
+  { price: 500, credits: 57500, bonus: 15 },
 ];
 
-/** Video is priced in the same credits, per second. These are worked examples. */
-export const VIDEO_EXAMPLES = [
-  { title: "Short Draft clip", detail: "8 seconds or less", cost: "4 credits" },
-  { title: "Short Standard clip", detail: "8 seconds or less", cost: "8 credits" },
-  { title: "Standard video", detail: "10 seconds, 3 credits a second", cost: "30 credits" },
-  { title: "Premium video", detail: "10 seconds, 5 credits a second", cost: "50 credits" },
+export const VIDEO_PACKS = [
+  { credits: 10, rate: "$2.90", price: "$29" },
+  { credits: 30, rate: "$2.63", price: "$79" },
+  { credits: 100, rate: "$2.49", price: "$249" },
 ];
 
 export const ADDONS = [
-  { name: "Extra brand", price: "$39", desc: "One more workspace with 75 credits a month, 25 tracked AI questions and weekly Market Brain. Growth, Agency and Enterprise." },
-  { name: "+100 tracked AI questions", price: "$29", desc: "One hundred more questions, checked weekly on ChatGPT, Gemini and Perplexity." },
-  { name: "Extra seat", price: "$12", desc: "One more teammate. Starter and Growth." },
+  { name: "Extra brand", price: "$39", desc: "One more workspace with its own tracked prompts, credits and weekly Market Brain. Growth, Agency, Scale." },
+  { name: "+100 tracked prompts", price: "$39", desc: "One hundred more prompts, checked weekly on your plan's engines." },
+  { name: "Daily tracking", price: "$149", desc: "Moves 100 prompts from weekly checks to daily checks." },
+  { name: "Google AI Overviews engine", price: "$15", desc: "Adds real AI Overview capture, per 100 prompts." },
+  { name: "Daily Market Brain", price: "$29", desc: "Refreshes market intelligence every day instead of weekly, per brand." },
+  { name: "+200 Mellox Pro messages", price: "$29", desc: "Extra Pro chat for strategy heavy months." },
+  { name: "Extra seat", price: "$15", desc: "One more teammate. Starter and Growth." },
+  { name: "White label domain", price: "$49", desc: "Serve the client portal on your agency's own domain. Agency and Scale." },
 ];
 
 export const CREDIT_MENU: [string, string][] = [
-  ["Text posts, captions, scripts, standard articles", "Included"],
-  ["Image post or ad", "1"],
-  ["Carousel, 6 slides", "5"],
-  ["Story", "2"],
-  ["Product poster or premium picture", "2"],
-  ["Campaign plan", "1"],
-  ["Premium article, about 1,200 words", "2"],
-  ["Long form article, about 2,500 words", "3"],
-  ["Motion graphic", "3"],
-  ["Competitor report", "1"],
-  ["Brand DNA re-scan (the first scan is included)", "3"],
-  ["GEO fix proposal, per finding", "3"],
-  ["One-click website fix", "1"],
-  ["GEO Engineer run", "10"],
+  ["Social post set, up to 3 platforms", "12"],
+  ["Standard image", "15"],
+  ["Image post, copy and image", "30"],
+  ["Carousel", "30"],
+  ["Premium image", "40"],
+  ["Campaign plan", "55"],
+  ["Premium article, about 1,200 words", "100"],
+  ["Long form article, about 2,500 words", "140"],
+  ["Marketing Coach briefing, on demand", "100"],
+  ["Competitor intelligence report", "30"],
+  ["Brand DNA re-scan", "125"],
+  ["GEO fix proposal, per finding", "150"],
+  ["GEO CMS fix, WordPress or Webflow", "55"],
+  ["Extra site scan, per 100 pages", "35"],
 ];
 
 export const VIDEO_MENU: [string, string][] = [
-  ["Draft video", "1.5 a second"],
-  ["Standard video", "3 a second"],
-  ["Long take video", "4 a second"],
-  ["Premium video", "5 a second"],
-  ["Cinematic video", "6 a second"],
+  ["Draft video", "0.5 to 0.75 VC"],
+  ["Standard video", "1 to 1.25 VC"],
+  ["Premium video", "1.5 to 2 VC"],
+  ["Long take video", "1 to 2 VC"],
+  ["Cinematic video", "2 VC"],
 ];
 
 export const PRICING_FAQS: Faq[] = [
   {
     q: "What is a credit?",
-    a: "One credit makes one image post. Text work is included on every plan: post sets, captions, scripts, standard articles and publishing. Bigger work costs more (a Story is 2, a long article 3) and video is priced per second. The price shows on the button before you spend.",
+    a: "Credits pay for AI work: posts, images, articles, research and audits. One credit is worth $0.01 at face value. A social post set costs 12 credits, an image post 30 and a premium article 100. The full list is on this page.",
   },
   {
-    q: "How is video priced?",
-    a: "In the same credits, per second: Draft 1.5, Standard 3, Long take 4, Premium 5 and Cinematic 6. A 10-second Standard video is 30 credits. A short clip of 8 seconds or less is 4 credits on Draft and 8 on Standard.",
+    q: "Why does video have its own allowance?",
+    a: "So a few renders can never drain the credits you need for posts and articles. One video credit buys one 8 second Standard video. Draft quality costs less, Premium and Cinematic cost more, and the price shows on the Generate button before you spend.",
   },
   {
     q: "Do unused credits roll over?",
-    a: "Yes. Unused plan credits roll over for one month, up to one month of your plan's credits. Top-ups stay valid for 12 months.",
+    a: "Not on monthly plans. On annual Growth, Agency and Scale plans, up to one month of your allowance carries over. Credit packs and video packs you buy never expire.",
   },
   {
     q: "What happens when I run out?",
-    a: "You get a nudge at 80% of your credits or Pro messages, with a one-click top-up or an upgrade. Flash chat is unlimited within fair use. Pro chat is 1 credit a message after your plan's allowance.",
+    a: "You get a nudge at 80% of your credits, video credits or Pro messages, with one click packs or an upgrade. Flash chat is fair use, then 2 credits a message. Pro chat is 25 credits a message after your plan's allowance.",
   },
   {
     q: "How does annual billing work?",
-    a: "You save about 20%. Starter is $468 a year ($39 a month), Growth $1,428 ($119 a month) and Agency $3,828 ($319 a month).",
+    a: "You pay for 10 months and get 12. Starter is $490 a year, Growth $1,490 and Agency $4,490, which works out to the per month prices shown above.",
   },
   {
     q: "Can I pause instead of cancelling?",
@@ -174,11 +193,11 @@ export const PRICING_FAQS: Faq[] = [
   },
   {
     q: "Can I add more brands or seats?",
-    a: "Extra brands are $39 a month on Growth and Agency, each with its own credits. Extra seats are $12 a month on Starter and Growth. Agency already has unlimited seats.",
+    a: "Extra brands are $39 a month on Growth, Agency and Scale. Extra seats are $15 a month on Starter and Growth. Agency already has unlimited seats.",
   },
   {
-    q: "What does Enterprise include?",
-    a: "Enterprise is for 30 or more brands, with 4,500 or more credits a month, a dedicated account manager and support with a guaranteed response time. SSO and API access are coming soon. Talk to us for a quote.",
+    q: "What does Contact us include?",
+    a: "Scale is built for networks and large teams: 30 or more brands, 50,000 credits, 100 video credits, SSO, API access, an SLA and a dedicated success manager. Pricing is built around your roster, so we quote it.",
   },
   ...NEW_FAQS,
 ];

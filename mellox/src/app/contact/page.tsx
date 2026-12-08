@@ -12,13 +12,13 @@ import "@/components/contact/contact.css";
 
 export const metadata: Metadata = {
   title: "Contact and support",
-  description: "Talk to a human, or just send us a message. Reach the Mellox team for support, billing, agency onboarding and Enterprise pricing.",
+  description: "Talk to a human, or just send us a message. Reach the Mellox team for support, billing, agency onboarding and Scale plan pricing.",
   alternates: { canonical: "/contact" },
 };
 
 const CHANNELS = [
-  { t: "Email support", d: "Starter gets email support, Growth gets priority email, Agency gets priority support and an onboarding call.", a: "support@mellox.ai", h: "mailto:support@mellox.ai" },
-  { t: "Enterprise and volume pricing", d: "Networks and large teams get a dedicated success manager and pricing built around the roster.", a: "Talk to us", h: "mailto:support@mellox.ai?subject=Mellox%20Enterprise%20plan" },
+  { t: "Email support", d: "Starter gets email support, Growth gets 24 hour replies, Agency gets priority support and an onboarding call.", a: "support@mellox.ai", h: "mailto:support@mellox.ai" },
+  { t: "Scale and volume pricing", d: "Networks and large teams get a dedicated success manager and pricing built around the roster.", a: "Talk to us", h: "mailto:support@mellox.ai?subject=Mellox%20Scale%20plan" },
   { t: "Look it up first", d: "Guides and quick answers on audits, approvals, clients and billing.", a: "Docs and FAQ", h: "/docs" },
 ];
 

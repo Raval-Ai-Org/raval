@@ -82,13 +82,13 @@ export const FEATURES: Feature[] = [
       { icon: MessagesSquare, title: "Voice and tone", text: "How you talk: formal or friendly, short or detailed, and the words you use or avoid." },
       { icon: Users, title: "Audience", text: "Who you speak to, what they care about and what they already know." },
       { icon: Lock, title: "Hard rules", text: "The things you never want broken, such as tone limits, banned jargon or positioning that must stay intact." },
-      { icon: Palette, title: "Brand look", text: "Your look and style, so visuals match your site and not a stock template. Included with every plan." },
+      { icon: Palette, title: "Brand Kit", text: "Your look and style, so visuals match your site and not a stock template. Included with every plan." },
       { icon: Brain, title: "Held by the Brand Brain", text: "One of the four brains keeps your Brand DNA in mind across everything Mellox makes." },
       { icon: ShieldCheck, title: "You stay in control", text: "Choose Brand DNA only for strictly on-brand output, or loosen it per request when you want something more experimental." },
     ],
     table: {
       title: "Included on every plan",
-      intro: "The Brand DNA scan and your brand look come with every plan. Each brand workspace is its own brand.",
+      intro: "The Brand DNA scan and Brand Kit come with every plan. Each brand workspace is its own brand.",
       rows: ["Brand workspaces", "Seats"],
     },
     faqs: [
@@ -102,7 +102,7 @@ export const FEATURES: Feature[] = [
       },
       {
         q: "Can I use it for more than one brand?",
-        a: "Yes. Plans include 1, 3, 10 or 30+ brand workspaces, and extra brand workspaces can be added on Growth, Agency and Enterprise.",
+        a: "Yes. Plans include 1, 3, 10 or 30+ brand workspaces, and extra brand workspaces can be added on Growth, Agency and Scale.",
       },
     ],
   },
@@ -139,8 +139,8 @@ export const FEATURES: Feature[] = [
         "Site scans per month (max pages)",
         "Competitors tracked",
         "GEO fix proposals",
-        "One-click fixes: WordPress, Webflow, GitHub",
-        "GEO Engineer agent and Fix all",
+        "CMS fixes, WordPress and Webflow",
+        "GitHub PR fixes and GEO Engineer agent",
       ],
     },
     faqs: [
@@ -228,7 +228,7 @@ export const FEATURES: Feature[] = [
     table: {
       title: "Publishing on each plan",
       intro: "How many posts you can publish each month, and the tools that help you plan them.",
-      rows: ["Publishing to every network", "Campaign plans and content calendar", "Approval workflows"],
+      rows: ["Social posts published per month", "Campaign plans", "Approval workflows"],
     },
     faqs: [
       {
@@ -266,12 +266,12 @@ export const FEATURES: Feature[] = [
     ],
     itemsTitle: "Built for the way agencies work",
     items: [
-      { icon: Layers, title: "Brand workspaces", text: "One workspace per client brand: 3 on Growth, 10 on Agency and 30+ on Enterprise, with extra brands available for $39 a month each." },
+      { icon: Layers, title: "Brand workspaces", text: "One workspace per client brand: 3 on Growth, 10 on Agency and 30+ on Scale, with extra brands available for $39 a month each." },
       { icon: BarChart3, title: "Pooled credits", text: "Credits are pooled across your brands, so a quiet client does not leave credits unused while a busy one runs out." },
       { icon: Link2, title: "Client portal and share links", text: "Give clients a view of drafts, approvals and results without handing over your whole workspace." },
       { icon: KeyRound, title: "Command center, white label ready", text: "The Agency command center is the home for every client brand, ready to carry your branding." },
-      { icon: Users, title: "Unlimited seats", text: "Add your whole team on Agency and Enterprise. Everyone sees drafts, approvals and live updates together." },
-      { icon: LifeBuoy, title: "Priority support and onboarding", text: "Agency includes priority support and an onboarding call. Enterprise adds a dedicated account manager." },
+      { icon: Users, title: "Unlimited seats", text: "Add your whole team on Agency and Scale. Everyone sees drafts, approvals and live updates together." },
+      { icon: LifeBuoy, title: "Priority support and onboarding", text: "Agency includes priority support and an onboarding call. Scale adds a dedicated success manager." },
     ],
     table: {
       title: "Agency features by plan",
@@ -279,7 +279,7 @@ export const FEATURES: Feature[] = [
       rows: [
         "Brand workspaces",
         "Seats",
-        "One credit wallet across your brands",
+        "Pooled credits across brands",
         "Client portal and share links",
         "Agency command center, white label",
         "Tracked prompts, checked weekly",
@@ -289,15 +289,15 @@ export const FEATURES: Feature[] = [
     faqs: [
       {
         q: "How do I add a second or third client brand?",
-        a: "From your workspace switcher, create a new brand workspace. Growth includes 3 and Agency includes 10. Extra brands can be added on Growth, Agency and Enterprise for $39 a month each.",
+        a: "From your workspace switcher, create a new brand workspace. Growth includes 3 and Agency includes 10. Extra brands can be added on Growth, Agency and Scale for $39 a month each.",
       },
       {
         q: "Can clients see their work?",
-        a: "Yes. Client portals and share links are available on Growth, Agency and Enterprise.",
+        a: "Yes. Client portals and share links are available on Growth, Agency and Scale.",
       },
       {
         q: "Is white label available?",
-        a: "The Agency command center is white label ready on the Agency and Enterprise plans.",
+        a: "The Agency command center is white label ready on the Agency and Scale plans.",
       },
     ],
   },
@@ -329,7 +329,7 @@ export const FEATURES: Feature[] = [
     table: {
       title: "Autopilot on each plan",
       intro: "Autopilot is part of the paid plans, alongside the publishing and planning tools it works with.",
-      rows: ["Autopilot mode", "Publishing to every network", "Campaign plans and content calendar"],
+      rows: ["Autopilot mode", "Social posts published per month", "Campaign plans"],
     },
     faqs: [
       {
@@ -342,7 +342,7 @@ export const FEATURES: Feature[] = [
       },
       {
         q: "Which plans include Autopilot?",
-        a: "Autopilot is included on the paid plans: Starter, Growth, Agency and Enterprise. See the pricing page for the full comparison.",
+        a: "Autopilot is included on the paid plans: Starter, Growth, Agency and Scale. See the pricing page for the full comparison.",
       },
     ],
   },
@@ -395,7 +395,7 @@ export const FEATURES: Feature[] = [
 
 export const FEATURE_BY_SLUG = Object.fromEntries(FEATURES.map((f) => [f.slug, f])) as Record<FeatureSlug, Feature>;
 
-/** Plan names, in matrix order (Starter, Growth, Agency, Enterprise). */
+/** Plan names, in matrix order (Starter, Growth, Agency, Scale). */
 export const PLAN_COLUMNS = MATRIX_COLUMNS;
 
 /** Looks up a row of the pricing matrix by its exact label. Throws in dev if the label drifts. */

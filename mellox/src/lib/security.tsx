@@ -10,7 +10,7 @@ import { CheckCheck, CreditCard, Download, KeyRound, Link2, Lock, ServerCog, Shi
 //   "export your Brand DNA and content", "no lock-in"                          -> FAQ "Can I cancel at any time?"
 //   encryption in transit, access controls, server-side secrets, card handling,
 //   AI providers, no sale of data                                              -> Privacy Policy (security, AI processing, sharing)
-//   SSO and API access (coming soon)                                           -> Pricing (Enterprise)
+//   SSO, API access, SLA                                                       -> Pricing (Scale plan)
 
 export type TrustItem = { icon: LucideIcon; title: string; text: string };
 
@@ -66,8 +66,8 @@ export const PROTECT: TrustItem[] = [
 ];
 
 export const ENTERPRISE = [
-  "SSO and API access are coming soon on Enterprise",
-  "A dedicated account manager on Enterprise",
+  "SSO, API access and an SLA on the Scale plan",
+  "A dedicated success manager on Scale",
   "Priority support and an onboarding call on Agency",
 ];
 
