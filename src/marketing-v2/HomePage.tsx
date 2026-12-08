@@ -18,6 +18,8 @@ import StatsReveal from "@/marketing-v2/components/StatsReveal";
 import Footer from "@/marketing-v2/components/Footer";
 import FaqSplit from "@/marketing-v2/components/FaqSplit";
 import Testimonials from "@/marketing-v2/components/Testimonials";
+import ButtonMotion from "@/marketing-v2/components/ButtonMotion";
+import VisitorCursor from "@/marketing-v2/components/VisitorCursor";
 import JsonLd from "@/marketing-v2/components/JsonLd";
 import Navbar from "@/marketing-v2/components/Navbar";
 import { HOME_FAQS } from "@/marketing-v2/lib/faqs";
@@ -27,6 +29,7 @@ import "@/marketing-v2/components/pricing/pricing.css";
 import "@/marketing-v2/components/hero-clean.css";
 import "@/marketing-v2/components/hero-scene.css";
 import "./home.css";
+import "./theme.css";
 
 export default function Home() {
   return (
@@ -35,6 +38,8 @@ export default function Home() {
       data-theme="light"
     >
       <JsonLd data={faqJsonLd(HOME_FAQS)} />
+      <ButtonMotion />
+      <VisitorCursor />
       <main className="flex flex-1 flex-col">
         {/* Hero: one scroll-driven shot (see hero-scene.css). The copy lifts away, the clouds part, the hills sink
             away, the meadow rises and the app window grows to centre stage. */}

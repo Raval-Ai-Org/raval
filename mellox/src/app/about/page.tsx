@@ -40,7 +40,7 @@ export default function AboutPage() {
             <p className="pz-lede">The AI marketing team, built so you stop paying for ten tools to do one job.</p>
           </div>
           <div className="pz-about-video" data-reveal>
-            <LoopVideo src="/Home/about-meadow.mp4" />
+            <LoopVideo src="/Home/about-meadow.mp4" poster="/Home/about-meadow-poster.webp" />
           </div>
         </section>
 

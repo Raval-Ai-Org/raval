@@ -8,7 +8,8 @@ const FADE = 3.6; // seconds the end of one pass overlaps the start of the next;
  * A muted background video that never visibly restarts. Two copies are stacked: shortly before the playing one ends, the other starts
  * from the beginning and fades in on top of it. The old one stays fully opaque underneath, so the page never shows through mid-blend.
  */
-export default function LoopVideo({ src }: { src: string }) {
+/** `poster` is a still of the first frame, shown while the video loads (it is several MB on a phone). */
+export default function LoopVideo({ src, poster }: { src: string; poster?: string }) {
   const first = useRef<HTMLVideoElement>(null);
   const second = useRef<HTMLVideoElement>(null);
 
@@ -68,8 +69,8 @@ export default function LoopVideo({ src }: { src: string }) {
   }, []);
 
   return (
-    <div className="pz-loop">
-      <video ref={first} src={src} autoPlay muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
+    <div className="pz-loop" style={poster ? { background: `url(${poster}) center / cover no-repeat` } : undefined}>
+      <video ref={first} src={src} poster={poster} autoPlay muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
       <video ref={second} src={src} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} style={{ opacity: 0 }} />
     </div>
   );

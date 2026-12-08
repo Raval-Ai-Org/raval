@@ -32,3 +32,38 @@
 
 @media (prefers-reduced-motion: reduce) { .tm-track { animation: none; } .tm-rail { overflow-x: auto; } .tm-dup { display: none; } }
 @media (max-width: 700px) { .tm-card { width: 78vw; } }
+
+
+/* Phones and touch screens: a row you swipe, one card at a time, instead of a frozen strip. */
+@media (max-width: 700px), (pointer: coarse), (hover: none) {
+  .tm-rail {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    padding: 4px 20px 40px;
+    scrollbar-width: none;
+  }
+  .tm-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .tm-track {
+    animation: none;
+    gap: 14px;
+  }
+  .tm-dup {
+    display: none;
+  }
+  .tm-card {
+    margin: 0;
+    height: auto;
+    min-height: 280px;
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 700px) {
+  .tm-card {
+    width: min(82vw, 340px);
+    padding: 28px 26px 26px;
+  }
+}

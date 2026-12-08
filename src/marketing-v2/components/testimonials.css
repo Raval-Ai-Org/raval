@@ -198,3 +198,37 @@
     width: 78vw;
   }
 }
+
+/* Phones and touch screens: a row you swipe, one card at a time, instead of a frozen strip. */
+@media (max-width: 700px), (pointer: coarse), (hover: none) {
+  .marketing-v2 .tm-rail {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    padding: 4px 20px 40px;
+    scrollbar-width: none;
+  }
+  .marketing-v2 .tm-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .marketing-v2 .tm-track {
+    animation: none;
+    gap: 14px;
+  }
+  .marketing-v2 .tm-dup {
+    display: none;
+  }
+  .marketing-v2 .tm-card {
+    margin: 0;
+    height: auto;
+    min-height: 280px;
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 700px) {
+  .marketing-v2 .tm-card {
+    width: min(82vw, 340px);
+    padding: 28px 26px 26px;
+  }
+}

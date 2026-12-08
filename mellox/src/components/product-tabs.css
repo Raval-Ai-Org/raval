@@ -237,3 +237,29 @@
   .pt-copy h3 { font-size: 3rem; }
   .pt-copy p { font-size: 19px; }
 }
+
+
+/* Small screens: the app screen is shown larger and cropped, instead of a whole screen too small to read. */
+@media (max-width: 900px) {
+  .pt-scale {
+    --s: 0.75;
+  }
+  .pt-panel {
+    min-height: 0;
+  }
+  .pt-stage {
+    height: 420px;
+  }
+}
+@media (max-width: 600px) {
+  .pt-scale {
+    --s: 0.56;
+  }
+  .pt-stage {
+    margin: 24px 0 0 20px;
+    height: 340px;
+  }
+  .pt-copy {
+    padding: 28px 20px 0;
+  }
+}

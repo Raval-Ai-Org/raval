@@ -65,3 +65,14 @@
 .tr-hills { background-image: url("/Home/hills-grass.webp"); background-position: center bottom; background-size: 100% auto; }
 .tr-stage { height: min(calc(var(--k) * 78cqw), calc(var(--k) * 1100px)); }
 @media (prefers-reduced-motion: reduce) { .tr-sky::after { animation: none; } }
+
+
+/* Phones: the scene grows to fit the heading, so the logos' arc sits below the button instead of over the text. */
+@media (max-width: 700px) {
+  .tr-stage {
+    height: auto;
+  }
+  .tr-head {
+    padding-bottom: calc(var(--k) * 36cqw + 56px);
+  }
+}

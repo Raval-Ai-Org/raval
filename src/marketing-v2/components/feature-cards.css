@@ -1820,3 +1820,26 @@
     zoom: 1.4;
   }
 }
+
+/* Phones and tablets: rows grow with their card (the fixed desktop rows above made cards overlap). */
+@media (max-width: 980px) {
+  .marketing-v2 .fc-bento {
+    grid-template-rows: none;
+    grid-auto-rows: minmax(410px, auto);
+  }
+}
+@media (max-width: 640px) {
+  .marketing-v2 .fc-bento {
+    gap: 16px;
+    grid-auto-rows: auto;
+  }
+}
+@media (max-width: 640px) {
+  .marketing-v2 .bn-publish {
+    min-height: 510px;
+  }
+  .marketing-v2 .bn-recommend .is-recommend {
+    height: 150px;
+    top: 140px;
+  }
+}
