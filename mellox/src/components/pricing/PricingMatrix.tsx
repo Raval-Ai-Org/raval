@@ -1,6 +1,7 @@
-import { Check, SlidersHorizontal, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { MATRIX, MATRIX_COLUMNS, type Cell, type MatrixGroup } from "@/lib/pricing-matrix";
-import SectionHead from "./SectionHead";
+import SkyHeader from "./SkyHeader";
+import ZenHead from "./ZenHead";
 
 const isHl = (i: number) => "highlight" in MATRIX_COLUMNS[i];
 
@@ -45,13 +46,11 @@ function GroupRows({ group }: { group: MatrixGroup }) {
 
 export default function PricingMatrix() {
   return (
-    <section id="compare-plans" className="px-section">
+    <section id="compare-plans" className="px-section pz-sec">
       <div className="px-inner">
-        <SectionHead
-          icon={<SlidersHorizontal size={32} strokeWidth={1.4} aria-hidden="true" />}
-          label="Comparison"
-          title="Compare plans in detail."
-          blurb="Every plan, side by side. See what each one includes and find the right fit."
+        <ZenHead
+          title="Compare plans side by side."
+          blurb="See exactly what is included in each plan and find the right fit for your team."
         />
         <div className="px-mx-scroll" data-reveal tabIndex={0} aria-label="Plan comparison table, scrollable">
           <table className="px-mx">
@@ -62,8 +61,17 @@ export default function PricingMatrix() {
                 </th>
                 {MATRIX_COLUMNS.map((c, i) => (
                   <th key={c.name} scope="col" className={isHl(i) ? "hl" : undefined}>
-                    {c.name}
+                    <span className="pz-mx-name">{c.name}</span>
                     <small>{c.price}</small>
+                    {c.name === "Scale" ? (
+                      <a href="/demo?interest=scale" className={isHl(i) ? "pz-mx-cta is-dark" : "pz-mx-cta is-plain"}>
+                        Book a demo
+                      </a>
+                    ) : (
+                      <a href="https://app.mellox.ai" className={isHl(i) ? "pz-mx-cta is-dark" : "pz-mx-cta is-plain"}>
+                        Get started
+                      </a>
+                    )}
                   </th>
                 ))}
               </tr>
@@ -75,6 +83,15 @@ export default function PricingMatrix() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      <SkyHeader />
+      {/* the end of the table opens onto a sky with a dandelion hill across the bottom */}
+      <div className="pz-hills" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="pz-hill pz-hill-l" src="/Home/dandelions.webp" alt="" width={897} height={355} loading="lazy" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="pz-hill pz-hill-r" src="/Home/dandelions.webp" alt="" width={897} height={355} loading="lazy" />
       </div>
     </section>
   );

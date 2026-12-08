@@ -80,7 +80,7 @@
   width: 100%;
   height: auto;
   margin-top: 24px;
-  border-radius: 20px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.1);
 }
 .cl-group {

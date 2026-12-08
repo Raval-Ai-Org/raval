@@ -14,6 +14,18 @@ const nextConfig: NextConfig = {
     formats: ["image/webp"], // every optimised image is served as WebP
     minimumCacheTTL: 60 * 60 * 24 * 30, // keep optimised images for 30 days
   },
+  async redirects() {
+    // The separate feature pages were folded into /features, and "In-house teams" became "Businesses".
+    return [
+      ...["brand-dna", "ai-visibility", "four-brains", "distribution", "agency-mode", "autopilot", "connections"].map((slug) => ({
+        source: `/features/${slug}`,
+        destination: `/features#${slug}`,
+        permanent: true,
+      })),
+      { source: "/features/mellox-2", destination: "/features#mox", permanent: true },
+      { source: "/use-cases/in-house-teams", destination: "/use-cases/businesses", permanent: true },
+    ];
+  },
   async headers() {
     // Static images and logos rarely change: let browsers and CDNs keep them for a day, and serve stale for a week while
     // revalidating. (Rename a file when you replace it so visitors always see the new one.)

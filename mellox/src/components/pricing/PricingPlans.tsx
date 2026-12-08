@@ -1,125 +1,161 @@
 "use client";
 
-import { Check, Columns2, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { Check, ChevronDown, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { PLANS, type Plan } from "@/lib/pricing";
-import SectionHead from "./SectionHead";
+import "./pricing-zen.css";
 
 const APP_URL = "https://app.mellox.ai";
-const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+const money = (n: number) => `${Math.round(n).toLocaleString("en-US")}`;
+
+/** How many features a card shows before "Show all": keeps the four cards short. */
+const SHOWN = 4;
+/** Annual billing is 10 months for the price of 12. */
+const SAVE = Math.round((2 / 12) * 100);
+
+/** A price that counts to its new value when the billing period changes. */
+function Count({ to }: { to: number }) {
+  const [v, setV] = useState(to);
+  const from = useRef(to);
+  useEffect(() => {
+    if (from.current === to) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      from.current = to;
+      setV(to);
+      return;
+    }
+    const a = from.current;
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / 750);
+      const cur = a + (to - a) * (1 - Math.pow(1 - p, 3));
+      from.current = cur;
+      setV(cur);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to]);
+  return <>{money(v)}</>;
+}
 
 function PlanCard({ plan, annual, index }: { plan: Plan; annual: boolean; index: number }) {
   const m = plan.monthly;
+  const [all, setAll] = useState(false);
+  const extra = Math.max(0, plan.features.length - SHOWN);
+  const shown = all ? plan.features : plan.features.slice(0, SHOWN);
   return (
-    <article
-      className={`px-card ${plan.featured ? "featured" : ""}`}
-      data-reveal
-      style={{ transitionDelay: `${index * 90}ms` }}
-    >
-      <div className="px-plan-top">
+    <article className={`pz-card${plan.featured ? " is-featured" : ""}`} data-reveal style={{ transitionDelay: `${index * 90}ms` }}>
+      <div className="pz-top">
         <h3>{plan.name}</h3>
-        {plan.badge && <span className="px-badge">{plan.badge}</span>}
+        {plan.badge && m !== null && <span className="pz-badge">{plan.badge}</span>}
       </div>
-      <p className="px-tagline">{plan.tagline}</p>
+      <p className="pz-tag">{plan.tagline}</p>
 
-      <div className="px-credits">
-        <div className="px-credits-main">
-          <Sparkles size={18} aria-hidden="true" />
+      {m === null ? (
+        <div className="pz-price">
+          <span className="pz-now pz-custom">Custom</span>
+        </div>
+      ) : (
+        <div className="pz-price" aria-live="polite">
+          <span className="pz-cur">$</span>
+          <span className="pz-now">
+            <Count to={annual ? (m * 10) / 12 : m} />
+          </span>
+          <span className="pz-per">/month</span>
+          <span className={`pz-old${annual ? " is-on" : ""}`} aria-hidden={!annual}>
+            ${money(m)}
+          </span>
+        </div>
+      )}
+      <p className="pz-note">
+        {m === null ? "Volume pricing for networks and large teams" : annual ? `Billed annually, $${money(m * 10)} a year` : "Billed monthly"}
+      </p>
+
+      {m === null ? (
+        <a href="/demo?interest=scale" className="pz-cta pz-cta-plain">
+          Book a demo
+        </a>
+      ) : (
+        <a href={APP_URL} className={plan.featured ? "px-cta pz-cta" : "pz-cta pz-cta-plain"}>
+          Get started
+        </a>
+      )}
+
+      <div className="pz-credits">
+        <div className="pz-credits-main">
+          <Sparkles size={16} aria-hidden="true" />
           <span>{plan.credits}</span>
         </div>
         <div>{plan.imagePosts}</div>
         <div>{plan.articles}</div>
-        <div className="vc">{plan.video}</div>
-        <div className="px-chips">
+        <div>{plan.video}</div>
+        <div className="pz-chips">
           {plan.chips.map((c) => (
             <span key={c}>{c}</span>
           ))}
         </div>
       </div>
 
-      {m === null ? (
-        <>
-          <div className="px-price">
-            <span className="now custom">Custom</span>
-          </div>
-          <p className="px-note">Volume pricing for networks and large teams</p>
-          <a href="/demo?interest=scale" className="px-cta hero-cta">
-            {plan.cta}
-          </a>
-          <p className="px-save">{plan.ctaNote}</p>
-        </>
-      ) : (
-        <>
-          <div className="px-price" aria-live="polite">
-            {annual && <span className="old">{money(m)}</span>}
-            <span className="now">{money(annual ? (m * 10) / 12 : m)}</span>
-          </div>
-          <p className="px-note">
-            {annual ? `per month, billed annually (${money(m * 10)} a year)` : "per month, billed monthly"}
-          </p>
-          <a href={APP_URL} className={`px-cta ${plan.featured ? "px-cta-lime" : "hero-cta"}`}>
-            {plan.cta}
-          </a>
-          <p className="px-save">
-            {annual ? (
-              <>
-                Save <b>{money(m * 2)}</b> compared to monthly
-              </>
-            ) : (
-              <>
-                Annual billing saves <b>{money(m * 2)}</b> a year
-              </>
-            )}
-          </p>
-        </>
-      )}
-
-      <ul className="px-feats">
+      <ul className="pz-feats" id={`feats-${plan.id}`}>
         {plan.featuresIntro && <li className="intro">{plan.featuresIntro}</li>}
-        {plan.features.map((f) => (
+        {shown.map((f) => (
           <li key={f}>
-            <span className="px-tick">
-              <Check strokeWidth={2.4} aria-hidden="true" />
+            <span className="pz-tick">
+              <Check strokeWidth={2.6} aria-hidden="true" />
             </span>
             <span>{f}</span>
           </li>
         ))}
       </ul>
+      {extra > 0 && (
+        <button type="button" className="pz-more" aria-expanded={all} aria-controls={`feats-${plan.id}`} onClick={() => setAll((v) => !v)}>
+          {all ? "Show fewer" : `Show all features (+${extra})`}
+          <ChevronDown size={15} aria-hidden="true" className={all ? "is-open" : undefined} />
+        </button>
+      )}
     </article>
   );
 }
 
+/** The top of the pricing page: a sky, the heading, the billing switch and the plans in one glass frame. */
 export default function PricingPlans() {
   const [annual, setAnnual] = useState(true);
 
   return (
-    <section id="plans" className="px-section">
-      <div className="px-inner">
-        <SectionHead
-          icon={<Columns2 size={32} strokeWidth={1.4} aria-hidden="true" />}
-          label="Plans"
-          title="Simple plans. Credits you control."
-          blurb="Every plan includes all four marketing brains. Credits pay for the work, video has its own allowance, and top-ups never expire."
-          wide
-        />
+    <section id="plans" className="pz-sky" aria-labelledby="pz-title">
+      <div className="pz-clouds" aria-hidden="true" />
+      <div className="pz-head">
+        <p className="pz-pill">Pricing</p>
+        <h1 id="pz-title">Flexible plans for every team</h1>
+        <p className="pz-lede">From solo founders to global agencies, Mellox is an AI marketing team that plans, creates, publishes and gets your brand cited by AI.</p>
 
-        <div className="px-toggle" role="group" aria-label="Billing period" data-reveal>
-          <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>
-            Monthly
+      </div>
+
+      <div className="pz-stack">
+        <div className="pz-switch pz-tab" role="group" aria-label="Billing period">
+          <span className={annual ? undefined : "is-on"}>Monthly</span>
+          <button type="button" role="switch" aria-checked={annual} aria-label="Bill yearly" className={annual ? "is-yearly" : undefined} onClick={() => setAnnual((v) => !v)}>
+            <i />
           </button>
-          <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>
-            Annual <span className="px-free-tag">2 months free</span>
-          </button>
+          <span className={annual ? "is-on" : undefined}>Yearly</span>
+          <b>Save {SAVE}%</b>
         </div>
-
-        <div className="px-plans mt-8">
+      <div className="pz-frame">
+        <div className="pz-plans">
           {PLANS.map((p, i) => (
             <PlanCard key={p.id} plan={p} annual={annual} index={i} />
           ))}
         </div>
-        <p className="px-foot" data-reveal>
-          All prices in USD. Annual billing is 10 months for the price of 12.
+        <p className="pz-foot">
+          <span>Book a demo before you buy</span>
+          <i aria-hidden="true" />
+          <span>Monthly plans cancel anytime</span>
+          <i aria-hidden="true" />
+          <span>All prices in USD</span>
         </p>
+      </div>
       </div>
     </section>
   );

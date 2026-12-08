@@ -183,10 +183,7 @@
   color: var(--mx-fg);
 }
 .intro-outro h2 span {
-  background: linear-gradient(100deg, var(--mx-fg) 0%, #cbe960 70%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--mx-lime-text, #cbe960);
 }
 .intro-outro p {
   margin: clamp(16px, 2vw, 28px) 0 0;
@@ -264,7 +261,7 @@
     padding: clamp(30px, 8vw, 44px) clamp(16px, 5vw, 28px) clamp(32px, 8.5vw, 46px);
     overflow: hidden;
     isolation: isolate;
-    border-radius: 30px;
+    border-radius: 0;
     border: 1px solid rgb(var(--mx-w) / 0.1);
     background: linear-gradient(180deg, rgb(var(--mx-w) / 0.045), rgb(var(--mx-w) / 0.015));
     box-shadow: inset 0 1px 0 rgb(var(--mx-w) / 0.12);

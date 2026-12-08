@@ -10,8 +10,9 @@ export default function UseCaseStory({ story }: { story?: CaseStory }) {
   return (
     <section className="px-section">
       <div className="px-inner">
-        <p className="px-label">Customer story</p>
-        <div className="px-rule" />
+        <p className="mx-label">
+              <span className="pz-sec-pill">Customer story</span>
+            </p>
         <article className="px-card uc-story" data-reveal>
           {story.photo && (
             // eslint-disable-next-line @next/next/no-img-element

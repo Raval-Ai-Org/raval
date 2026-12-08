@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getPosts } from "@/lib/blog";
 import { RELEASES } from "@/lib/changelog";
-import { FEATURES } from "@/lib/features";
 import { PRIVACY_UPDATED } from "@/lib/privacy";
 import { SITE_URL } from "@/lib/seo";
 import { TERMS_UPDATED } from "@/lib/terms";
@@ -37,7 +36,6 @@ const PAGES: Page[] = [
   { path: "/demo", priority: 0.9, changeFrequency: "monthly" },
   { path: "/compare", priority: 0.8, changeFrequency: "monthly" },
   { path: "/features", priority: 0.9, changeFrequency: "monthly" },
-  { path: "/features/mellox-2", priority: 0.8, changeFrequency: "monthly" },
   { path: "/integrations", priority: 0.7, changeFrequency: "monthly" },
   { path: "/docs", priority: 0.7, changeFrequency: "weekly" },
   { path: "/faq", priority: 0.7, changeFrequency: "monthly" },
@@ -84,12 +82,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         p.lastModified ?? (p.path === "/blog" && newestPost ? iso(newestPost) : productDate),
       changeFrequency: p.changeFrequency,
       priority: p.priority,
-    })),
-    ...FEATURES.map((f) => ({
-      url: `${SITE_URL}/features/${f.slug}`,
-      lastModified: productDate,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
     })),
     ...USE_CASES.map((u) => ({
       url: `${SITE_URL}/use-cases/${u.slug}`,

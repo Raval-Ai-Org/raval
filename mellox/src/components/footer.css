@@ -1,226 +1,79 @@
-/* ---------- CTA + footer ---------- */
-.mx-footer {
-  position: relative;
-  z-index: 20;
-  overflow: hidden;
-  background: var(--mx-bg);
-  color: var(--mx-fg);
-}
+/* Footer: a closing call to action over the meadow, then one white card. Always light, fixed ink. */
+footer.ft { position: relative; overflow: hidden; padding: clamp(60px, 7vw, 100px) clamp(6px, 1.2vw, 20px) 24px; color: #0d1114; background: #fff url("/Home/footer-meadow.webp") center bottom / cover no-repeat; }
+footer.ft::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 55%; pointer-events: none; background: linear-gradient(180deg, #fff 0, rgb(255 255 255 / 0.6) 45%, rgb(255 255 255 / 0)); }
+footer.ft > * { position: relative; }
 
-.mx-visual {
-  position: relative;
-  padding-top: clamp(80px, 9vw, 150px);
-  padding-bottom: clamp(120px, 17vw, 280px);
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--mx-bg); /* opaque base so the grain blend has something to blend with */
-}
-/* melt the picture into the black link area */
-.mx-visual::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 30%;
-  z-index: 3;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent 0%, rgb(var(--mx-bg-rgb) / 0.82) 70%, var(--mx-bg) 100%);
-}
+.ft-cta { max-width: 40rem; margin: 0 auto; text-align: center; }
+.ft-cta h2 { margin: 0; font-size: clamp(2rem, 4.6vw, 3.5rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
+.ft-cta p { max-width: 30rem; margin: 18px auto 0; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.55; color: rgb(13 17 20 / 0.66); text-wrap: balance; }
+.ft-btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+.ft-go { display: inline-flex; align-items: center; gap: 14px; height: 54px; padding: 0 8px 0 28px; border-radius: 99px; font-size: 16px; font-weight: 600; color: #fff; background: #0d1114; box-shadow: 0 0 0 5px rgb(255 255 255 / 0.55), 0 18px 34px -18px rgb(13 17 20 / 0.6); transition: transform 0.25s ease; }
+.ft-go:hover { transform: translateY(-2px); }
+.ft-go i, .ft-mail i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-style: normal; font-size: 16px; color: #0d1114; background: #fff; }
+.ft-demo { display: inline-flex; align-items: center; height: 54px; padding: 0 30px; border-radius: 99px; font-size: 16px; font-weight: 600; color: #0d1114; background: rgb(255 255 255 / 0.92); box-shadow: 0 14px 30px -20px rgb(13 17 20 / 0.5); }
 
-/* faint orange / lime / blue light bleeding in behind the headline */
-.mx-aurora {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background:
-    radial-gradient(34% 62% at 22% 62%, rgb(254 112 50 / 0.34), transparent 70%),
-    radial-gradient(28% 55% at 50% 66%, rgb(203 233 96 / 0.16), transparent 70%),
-    radial-gradient(34% 62% at 80% 60%, rgb(7 86 231 / 0.42), transparent 70%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 40%, #000 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 40%, #000 100%);
-}
+.ft-card { container-type: inline-size; max-width: 1600px; margin: clamp(90px, 11vw, 170px) auto 0; padding: 0 clamp(24px, 5cqw, 72px) 28px; overflow: hidden; border-radius: 36px; background: #fff; box-shadow: 0 40px 80px -40px rgb(13 17 20 / 0.5); }
+/* logo and name, set like the navbar’s */
+.ft-lockup { display: inline-flex; align-items: center; gap: 10px; }
+.ft-lockup b { font-family: var(--font-michroma), sans-serif; font-size: 18px; font-weight: 400; line-height: 1; letter-spacing: 0.02em; white-space: nowrap; transform: translateY(-1px); }
 
-/* --- Get started --- */
-.mx-cta {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-inline: 20px;
-  text-align: center;
-}
-.mx-cta-title {
-  margin: 0;
-  font-size: clamp(2.1rem, 5.2vw, 4.4rem);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-}
-.mx-cta-sub {
-  margin: clamp(20px, 2.4vw, 32px) 0 0;
-  max-width: 540px;
-  font-size: clamp(15px, 1.35vw, 19px);
-  line-height: 1.6;
-  color: rgb(var(--mx-w) / 0.55);
-}
-.mx-cta-btn {
-  margin-top: clamp(28px, 3.4vw, 48px);
-  padding: 15px 40px;
-  border-radius: 18px;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--mx-fg);
-}
+.ft-main { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 3.7fr); gap: 40px; padding: clamp(36px, 4cqw, 60px) 0 clamp(36px, 3.6cqw, 52px); }
+.ft-brand p { margin: 16px 0 0; max-width: 22rem; font-size: 17px; line-height: 1.45; color: rgb(13 17 20 / 0.7); }
+.ft-mail { display: inline-flex; align-items: center; gap: 14px; height: 50px; margin-top: 22px; padding: 0 7px 0 24px; border-radius: 99px; font-size: 15px; font-weight: 600; color: #fff; background: #0d1114; }
+.ft-mail i { width: 36px; height: 36px; }
+.ft-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.ft-cols h3 { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.ft-cols ul { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.ft-cols a { font-size: 14.5px; color: rgb(13 17 20 / 0.62); transition: color 0.2s; }
+.ft-cols a:hover, .ft-cols a:focus-visible { color: #0d1114; }
 
-/* --- glowing arc under the wordmark (rim light only) --- */
-.mx-stage { position: relative; margin-top: clamp(56px, 8vw, 130px); }
-.mx-arc {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: calc(100% + 0.6vw);
-  width: 150vw;
-  aspect-ratio: 1;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: linear-gradient(90deg,
-    transparent 12%, var(--brain-orange) 27%, var(--brand-lime) 41%, var(--mx-fg) 50%, var(--brain-purple) 59%, #3d7bff 73%, transparent 88%);
-  -webkit-mask-image: radial-gradient(closest-side, transparent 93%, #000 97%, transparent 100%);
-  mask-image: radial-gradient(closest-side, transparent 93%, #000 97%, transparent 100%);
-  filter: blur(11px) brightness(1.3);
-}
+.ft-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; padding-top: 22px; border-top: 1px solid rgb(13 17 20 / 0.1); font-size: 13.5px; color: rgb(13 17 20 / 0.6); }
+.ft-bottom p { margin: 0; }
+.ft-cookie { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(13 17 20 / 0.3); }
+.ft-cookie:hover { color: #0d1114; }
+.ft-credit a { color: #0d1114; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
-/* --- giant wordmark --- */
-.mx-word {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: center;
-  gap: 0.28em;
-  /* Michroma is very wide and only has one weight, so the size is tuned to keep the old footprint */
-  font-family: var(--font-michroma), var(--font-google-sans-flex), sans-serif;
-  font-size: clamp(48px, 9.9vw, 190px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  user-select: none;
-  pointer-events: none;
-}
-.mx-w {
-  flex: none;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.mx-w-side {
-  background-image: linear-gradient(90deg, rgb(var(--mx-w) / 0.2), rgb(var(--mx-w) / 0.07));
-}
-.mx-w-right {
-  background-image: linear-gradient(90deg, rgb(var(--mx-w) / 0.07), rgb(var(--mx-w) / 0.2));
-}
-.mx-w-main {
-  background-image: linear-gradient(90deg,
-    #cbe960 0%, #e6f2a8 20%, #ffffff 40%, #ffffff 56%, #d6c4ee 70%, #8fb6ff 86%, #5b9bff 100%);
-  filter: drop-shadow(0 0 44px rgb(203 233 96 / 0.22)) drop-shadow(0 0 60px rgb(7 86 231 / 0.2));
-}
+@media (max-width: 1000px) { .ft-main { grid-template-columns: 1fr; } .ft-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; } }
+@media (max-width: 560px) { .ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ft-card { border-radius: 26px; } }
 
-.mx-grain {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  background-size: 240px 240px;
-  mix-blend-mode: overlay;
-  opacity: 0.28;
-}
 
-/* --- link columns --- */
-.mx-links {
-  position: relative;
-  z-index: 4;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 48px 24px;
-  width: min(81%, 1536px);
-  margin: clamp(8px, 2vw, 30px) auto 0;
-}
-.mx-links h3 {
-  margin: 0 0 clamp(18px, 2.2vw, 30px);
-  font-size: clamp(16px, 1.35vw, 20px);
-  font-weight: 500;
-  color: var(--mx-fg);
-}
-.mx-links ul {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(2px, 0.5vw, 8px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.mx-links a {
-  /* padding gives a comfortable 32px+ tap target without changing the visual rhythm */
-  display: inline-block;
-  padding: 7px 0;
-  font-size: clamp(15px, 1.3vw, 19px);
-  color: rgb(var(--mx-w) / 0.62);
-  transition: color 0.2s ease;
-}
-.mx-links a:hover { color: var(--brand-lime); }
+/* the pile: social buttons and little words drop to the floor of the card */
+.ft-pile { position: relative; height: clamp(210px, 17.5cqw, 240px); margin: 0 calc(-1 * clamp(24px, 5cqw, 72px)); overflow: hidden; }
+.ft-ball { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; font-weight: 600; text-align: center; line-height: 1.05; user-select: none; -webkit-user-select: none; touch-action: none; cursor: grab; will-change: transform; transform: translate3d(0, -400px, 0); }
+.ft-ball.is-held { cursor: grabbing; z-index: 2; }
+.ft-soc { background: #fff; border: 7px solid var(--c, #0d1114); box-shadow: 0 16px 28px -14px rgb(13 17 20 / 0.6); }
+.ft-soc img { display: block; width: 46%; height: 46%; object-fit: contain; pointer-events: none; }
+.ft-fill { padding: 4px; letter-spacing: -0.01em; }
+.ft-fill.c0 { color: #052e16; background: linear-gradient(135deg, #d8f56b, #a6e879); }
+.ft-fill.c1 { color: #052e16; background: linear-gradient(135deg, #5fe3c4, #34d6b4); }
+.ft-fill.c2 { color: #fff; background: #0d1114; }
+.ft-fill.c3 { color: #fff; background: #14532d; }
 
-/* --- bottom bar --- */
-.mx-bottom {
-  position: relative;
-  z-index: 4;
-  margin-top: clamp(56px, 6vw, 96px);
-  border-top: 1px solid rgb(var(--mx-w) / 0.1);
-  padding: 22px 0 max(26px, env(safe-area-inset-bottom));
-}
-.mx-bottom-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 32px;
-  width: min(81%, 1536px);
-  margin: 0 auto;
-  font-size: clamp(13px, 1.05vw, 15px);
-  line-height: 1.5;
-}
-.mx-bottom-row p {
-  margin: 0;
-  color: rgb(var(--mx-w) / 0.55);
-}
-.mx-credit a {
-  /* padding makes a comfortable tap target without changing how the line reads */
-  display: inline-block;
-  padding: 8px 0;
-  font-weight: 500;
-  color: rgb(var(--mx-w) / 0.85);
-  text-decoration: underline;
-  text-decoration-color: rgb(var(--mx-w) / 0.25);
-  text-underline-offset: 4px;
-  transition: color 0.2s ease, text-decoration-color 0.2s ease;
-}
-.mx-credit a:hover,
-.mx-credit a:focus-visible { color: var(--brand-lime); text-decoration-color: currentColor; }
-.mx-credit a:focus-visible { outline: 2px solid #cbe960; outline-offset: 4px; border-radius: 4px; }
+.ft-email { display: inline-flex; align-items: center; justify-content: center; height: 54px; margin-top: 22px; padding: 0 30px; border-radius: 99px; font-size: 17px; font-weight: 600; color: #fff; background: #1b1b1b; box-shadow: 0 14px 28px -16px rgb(13 17 20 / 0.7); transition: transform 0.25s ease, background 0.25s ease; }
+.ft-email:hover, .ft-email:focus-visible { transform: translateY(-2px); background: #0d1114; }
 
-.mx-cookie-btn {
-  padding: 8px 0;
-  font: inherit;
-  color: rgb(var(--mx-w) / 0.55);
-  background: none;
-  border: 0;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-.mx-cookie-btn:hover { color: var(--mx-fg); }
-.mx-cookie-btn:focus-visible { outline: 2px solid #cbe960; outline-offset: 4px; border-radius: 4px; }
+/* the get-started banner: a pale sky card with a dandelion hill in the corner */
 
-@media (max-width: 760px) {
-  .mx-links { grid-template-columns: repeat(2, minmax(0, 1fr)); width: calc(100% - 40px); }
-  .mx-bottom-row { width: calc(100% - 40px); flex-direction: column; align-items: flex-start; gap: 0; }
-}
+/* long columns show four links; the toggle sits at the very end, whether open or closed */
+.ft-toggle { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; padding: 0; font: inherit; font-size: 14.5px; font-weight: 600; color: #16a34a; background: none; border: 0; cursor: pointer; }
+.ft-toggle svg { transition: transform 0.25s ease; }
+.ft-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.ft-toggle:hover { color: #0c8f40; }
+
+/* the extra links ease open and closed: height and fade, slow and even */
+.ft-extra { display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: 0; transition: grid-template-rows 0.9s cubic-bezier(0.45, 0, 0.55, 1), opacity 0.9s cubic-bezier(0.45, 0, 0.55, 1), margin-top 0.9s cubic-bezier(0.45, 0, 0.55, 1), visibility 0s linear 0.9s; visibility: hidden; }
+.ft-extra > ul { min-height: 0; overflow: hidden; }
+.ft-extra.is-open { grid-template-rows: 1fr; opacity: 1; margin-top: 9px; visibility: visible; transition-delay: 0s; }
+.ft-toggle svg { transition: transform 0.9s cubic-bezier(0.45, 0, 0.55, 1); }
+@media (prefers-reduced-motion: reduce) { .ft-extra, .ft-toggle svg { transition: none; } }
+
+
+/* the get-started banner: no card behind it, so the meadow behind the footer shows straight through. A soft dark wash behind
+   the words (and a light text shadow) keeps them readable over the flowers; the rest of the strip stays see-through. */
+.ft-banner { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 190px; width: min(100%, 1060px); margin: 0 auto clamp(18px, 2cqw, 28px); padding: 34px clamp(24px, 3.4cqw, 44px); overflow: hidden; border-radius: 30px; border: 1px solid rgb(13 17 20 / 0.08); background: linear-gradient(180deg, #e2f3ff 0%, #f5fbff 100%); }
+.ft-banner-hill { position: absolute; right: -2%; bottom: -1px; width: min(58%, 600px); height: auto; pointer-events: none; user-select: none; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%); mask-image: linear-gradient(90deg, transparent 0, #000 26%); }
+.ft-banner-copy { position: relative; z-index: 1; max-width: 30rem; }
+.ft-banner h3 { margin: 0; font-size: clamp(22px, 2.2cqw, 28px); font-weight: 600; letter-spacing: -0.02em; }
+.ft-banner p { margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: rgb(13 17 20 / 0.62); }
+.ft-banner .ft-go { position: relative; z-index: 1; flex: none; margin-right: clamp(12px, 4cqw, 56px); }
+@media (max-width: 700px) { .ft-banner { flex-direction: column; align-items: flex-start; min-height: 0; padding: 26px 22px 150px; } .ft-banner-hill { width: 86%; } .ft-banner .ft-go { margin-right: 0; } }

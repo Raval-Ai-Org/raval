@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { prefersStaticMotion } from "@/lib/motion";
+import "./hero-background.css"; // the headline lines, caret and the app window live here
 
 /** Each headline is two lines: a plain line and an accent line. The first one is also the page's real <h1> text. */
 const HEADLINES: readonly [string, string][] = [

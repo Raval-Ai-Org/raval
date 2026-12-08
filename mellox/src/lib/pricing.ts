@@ -117,36 +117,6 @@ export const PLANS: Plan[] = [
   },
 ];
 
-export const TRY_FIRST = [
-  {
-    id: "free",
-    kicker: "No card needed",
-    name: "Free plan",
-    blurb: "Scan your brand, see your first AI visibility findings, and try the assistant.",
-    features: [
-      "100 credits to spend, one time",
-      "1 brand with a Brand DNA scan",
-      "5 tracked AI prompts, checked weekly",
-      "1 site scan, up to 25 pages",
-      "30 Mellox Flash chat messages",
-    ],
-    cta: "Start free",
-  },
-  {
-    id: "trial",
-    kicker: "14 days of Growth",
-    name: "Growth trial",
-    blurb: "Run a real workflow across several brands before you commit to a plan.",
-    features: [
-      "500 credits and 2 video credits",
-      "3 brand workspaces",
-      "20 Mellox Pro chat messages",
-      "Card required to start",
-    ],
-    cta: "Start 14 day trial",
-  },
-];
-
 export const CREDIT_PACKS = [
   { price: 25, credits: 2500, bonus: 0 },
   { price: 100, credits: 10500, bonus: 5 },
@@ -182,7 +152,7 @@ export const CREDIT_MENU: [string, string][] = [
   ["Long form article, about 2,500 words", "140"],
   ["Marketing Coach briefing, on demand", "100"],
   ["Competitor intelligence report", "30"],
-  ["Brand DNA re-scan, first scan free", "125"],
+  ["Brand DNA re-scan", "125"],
   ["GEO fix proposal, per finding", "150"],
   ["GEO CMS fix, WordPress or Webflow", "55"],
   ["Extra site scan, per 100 pages", "35"],

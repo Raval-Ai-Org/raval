@@ -51,7 +51,7 @@ export const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "Is there an AI marketing assistant or AI CMO that learns my brand?",
-    a: `Yes. Mellox reads your website to build a Brand DNA (voice, audience, hard rules), then four marketing brains (Brand, Customer, Market and Competitor) plan and write the work. Autopilot mode runs the workflow for you, and a weekly briefing keeps you informed. Plans start at $${cheapest.monthly} per month and there is a Free plan.`,
+    a: `Yes. Mellox reads your website to build a Brand DNA (voice, audience, hard rules), then four marketing brains (Brand, Customer, Market and Competitor) plan and write the work. Autopilot mode runs the workflow for you, and a weekly briefing keeps you informed. Plans start at $${cheapest.monthly} per month and you can book a demo first.`,
   },
   {
     q: "Can AI generate social media posts and images in my brand's style?",
@@ -75,7 +75,7 @@ export const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "How much does Mellox cost?",
-    a: `There is a Free plan. Paid plans: ${PLANS.map((p) => `${p.name} (${priceLine(p)})`).join(", ")}. Prices are in US dollars.`,
+    a: `Plans: ${PLANS.map((p) => `${p.name} (${priceLine(p)})`).join(", ")}. Prices are in US dollars.`,
   },
   {
     q: "Can I use Mellox inside Claude or ChatGPT?",
@@ -93,7 +93,7 @@ export function buildLlmsTxt(posts: PostIndexEntry[]): string {
   add();
   add(`Official name: Mellox AI. Website: ${SITE_URL}. App: https://app.mellox.ai. Support: support@mellox.ai.`);
   add(
-    `Plans: Free, ${PLANS.map((p) => `${p.name} (${priceLine(p)})`).join(", ")}. Nothing publishes without the customer's approval. Prices are in US dollars and are listed on the pricing page.`,
+    `Plans: ${PLANS.map((p) => `${p.name} (${priceLine(p)})`).join(", ")}. Nothing publishes without the customer's approval. Prices are in US dollars and are listed on the pricing page.`,
   );
   add();
 
@@ -110,7 +110,7 @@ export function buildLlmsTxt(posts: PostIndexEntry[]): string {
   add();
 
   add("## Product");
-  for (const f of FEATURES) add(`- [${f.name}](${abs(`/features/${f.slug}`)}): ${f.metaDescription}`);
+  for (const f of FEATURES) add(`- [${f.name}](${abs(`/features#${f.slug}`)}): ${f.metaDescription}`);
   add(`- [Integrations](${abs("/integrations")}): Connect Claude and ChatGPT over MCP, Slack, Notion, Canva, Google Analytics and Search Console, Meta, LinkedIn, X, TikTok, YouTube, Pinterest, WordPress, Webflow and GitHub.`);
   add();
 
@@ -119,7 +119,7 @@ export function buildLlmsTxt(posts: PostIndexEntry[]): string {
   add();
 
   add("## Pricing and comparison");
-  add(`- [Pricing](${abs("/pricing")}): Plans, credits, limits and a full feature matrix for Free, Starter, Growth, Agency and Scale.`);
+  add(`- [Pricing](${abs("/pricing")}): Plans, credits, limits and a full feature matrix for Starter, Growth, Agency and Scale.`);
   add(`- [Compare](${abs("/compare")}): An honest comparison of Mellox with other AI marketing and AI visibility platforms, including where it does not win.`);
   add(`- [Book a demo](${abs("/demo")}): Talk to the team and see Mellox on your own brand.`);
   add();
@@ -211,7 +211,7 @@ export function buildLlmsFullTxt(posts: PostIndexEntry[]): string {
   add("## Product pages");
   add();
   for (const f of FEATURES) {
-    add(`### ${f.name} (${abs(`/features/${f.slug}`)})`);
+    add(`### ${f.name} (${abs(`/features#${f.slug}`)})`);
     add(`${f.headline[0]} ${f.headline[1]} ${f.lede}`);
     add();
     add("How it works:");

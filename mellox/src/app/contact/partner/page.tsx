@@ -1,11 +1,9 @@
+import PageHero from "@/components/page/PageHero";
 import type { Metadata } from "next";
 import { Handshake } from "lucide-react";
 import Link from "next/link";
 import ContactForm from "@/components/contact/ContactForm";
 import Footer from "@/components/Footer";
-import GlassFilter from "@/components/GlassFilter";
-import Navbar from "@/components/Navbar";
-import PricingHeroBackground from "@/components/pricing/PricingHeroBackground";
 import PricingReveal from "@/components/pricing/PricingReveal";
 import { PARTNER_FORM } from "@/lib/contact";
 import "@/components/pricing/pricing.css";
@@ -19,21 +17,16 @@ export const metadata: Metadata = {
 
 export default function PartnerPage() {
   return (
-    <div className="px relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="px mx relative flex min-h-screen flex-col overflow-x-clip">
       <PricingReveal />
-      <header className="px-hero relative flex flex-col items-center px-5 pb-20 pt-36 sm:pt-40">
-        <PricingHeroBackground />
-        <GlassFilter />
-        <Navbar />
-        <div className="relative z-10 flex flex-col items-center">
-          <p className="px-hero-pill">
-            <Handshake size={26} strokeWidth={1.4} aria-hidden="true" />
-            Partner and collaboration
-          </p>
-          <h1 className="ct-h1">Partner and collaboration</h1>
-          <p className="lede">Explore collaboration and integration opportunities with Mellox.</p>
-        </div>
-      </header>
+      <PageHero
+        icon={<Handshake aria-hidden="true" />}
+        pill="Partner and collaboration"
+        title="Partner and collaboration"
+        lede="Explore collaboration and integration opportunities with Mellox."
+        scene="soft"
+      />
+
       <main>
         <section className="px-section" style={{ paddingTop: 0 }}>
           <div className="px-inner ct-single">

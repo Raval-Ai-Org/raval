@@ -1,0 +1,50 @@
+/* The four brains. Mellox palette: ink #0d1114, deep green #14532d, lime #cbe960. Each brain brings its own colour (--c). */
+.fb { --fb-ink: #0d1114; --fb-mut: rgb(13 17 20 / 0.6); padding: clamp(56px, 8vw, 110px) 0 clamp(40px, 6vw, 80px); background: #eff1f3; color: var(--fb-ink); }
+
+.fb-head { max-width: 46rem; margin: 0 auto; padding-inline: 20px; text-align: center; }
+.fb-pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 99px; font-size: 14px; font-weight: 600; background: rgb(255 255 255 / 0.85); box-shadow: 0 0 0 1px rgb(20 83 45 / 0.12); }
+.fb-pill svg { color: #14532d; }
+.fb h2 { margin: 24px 0 0; font-size: clamp(2rem, 4.4vw, 3.5rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
+.fb-head p { max-width: 30rem; margin: 18px auto 0; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.55; color: var(--fb-mut); text-wrap: balance; }
+
+/* the split, pinned while the five brains pass through it. The track gives each one its share of scrolling. */
+.fb-track { height: calc(var(--n) * 90vh + 100vh); height: calc(var(--n) * 90svh + 100svh); margin-top: clamp(28px, 4vw, 56px); }
+.fb-split { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); height: 100vh; height: 100svh; overflow: hidden; }
+.fb-media { position: relative; margin-block: 16px; overflow: hidden; border-radius: 0 36px 36px 0; background: #7fb2e0 url("/Home/brains-hills.webp") center bottom / cover no-repeat; }
+.fb-stage { position: absolute; inset: 0; overflow: hidden; }
+.fb-story { position: relative; overflow: hidden; }
+
+/* one screen per slide, every slide the size of the picture */
+.fb-slide { position: absolute; inset: 0; display: grid; place-items: center; will-change: transform; }
+.fb-card { position: relative; width: var(--sw, 80%); height: var(--sh, 360px); overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 34px 60px -26px rgb(8 30 20 / 0.6); }
+.fb-win { position: absolute; inset: 0; overflow: hidden; }
+.fb-scale { width: 720px; transform: scale(var(--s, 0.7)); transform-origin: 0 0; background: #fff; }
+
+.fb-block { position: absolute; inset: 0; display: flex; align-items: center; padding: 24px clamp(24px, 5vw, 96px); will-change: transform, opacity; }
+.fb-copy { max-width: 32rem; min-width: 0; }
+.fb-top { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+.fb-num { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: var(--c); }
+.fb-copy h3 { margin: 0; font-size: clamp(2.1rem, 3.8vw, 3.6rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; }
+.fb-copy p { margin: 20px 0 0; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.6; color: var(--fb-mut); }
+.fb-ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: color-mix(in srgb, var(--c) 14%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent); }
+.fb-ico i { display: block; width: 28px; height: 28px; background: var(--c); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
+.fb-ico .bs-four { width: 28px; height: 28px; gap: 3px; }
+.fb-ico .bs-four i { width: 100%; height: 100%; }
+.fb-points { display: grid; gap: 0; margin: 30px 0 0; padding: 0; list-style: none; max-width: 28rem; }
+.fb-points li { position: relative; padding: 14px 0 14px 34px; font-size: 15px; line-height: 1.45; color: #0d1114; border-top: 1px solid rgb(13 17 20 / 0.08); }
+.fb-points li:last-child { border-bottom: 1px solid rgb(13 17 20 / 0.08); }
+.fb-points li::before { content: ""; position: absolute; left: 0; top: 15px; width: 20px; height: 20px; border-radius: 50%; background: color-mix(in srgb, var(--c) 16%, #fff) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3E%3Cpath d=%27M5.5 10.4l3 3 6-6.4%27 fill=%27none%27 stroke=%27%230d1114%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / 100% no-repeat; }
+
+@media (max-width: 900px) {
+  .fb-split { grid-template-columns: 1fr; grid-template-rows: 44% minmax(0, 1fr); }
+  .fb-media { margin: 0; border-radius: 0 0 28px 28px; }
+  .fb-block { align-items: flex-start; padding: 18px 20px; }
+  .fb-top { gap: 12px; margin-bottom: 12px; }
+  .fb-ico { width: 40px; height: 40px; border-radius: 13px; }
+  .fb-ico i, .fb-ico .bs-four { width: 20px; height: 20px; }
+  .fb-copy h3 { font-size: 1.6rem; }
+  .fb-copy p { margin-top: 8px; font-size: 14px; line-height: 1.45; }
+  .fb-points { margin-top: 12px; }
+  .fb-points li { padding-block: 8px; font-size: 13px; }
+  .fb-points li::before { top: 8px; width: 18px; height: 18px; }
+}

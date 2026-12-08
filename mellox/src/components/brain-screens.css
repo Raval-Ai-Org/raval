@@ -1,0 +1,110 @@
+/* The four brain screens, coded. Designed at 720 px wide; FourBrains scales them. Animations only run while the
+   screen is on show (.fb-win.is-on), so each one plays again every time you switch to it. */
+.bs { --ink: #0f1417; --mut: #6b7480; --line: rgb(13 17 20 / 0.08); --soft: rgb(13 17 20 / 0.045); --shadow: 0 1px 2px rgb(13 17 20 / 0.04), 0 10px 24px -16px rgb(13 17 20 / 0.25);
+  width: 720px; min-height: 600px; color: var(--ink); font-size: 12.5px; line-height: 1.35; text-align: left; font-family: inherit;
+  background: radial-gradient(40% 30% at 100% 0%, rgb(214 240 110 / 0.5), transparent 70%), #fafcfb; }
+.bs * { box-sizing: border-box; }
+.bs h3, .bs h4, .bs h5, .bs p { margin: 0; }
+.bs-h { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+.bs-sub { margin-top: 6px; font-size: 12.5px; color: var(--mut); }
+.bs-body { padding: 18px 20px 24px; }
+.bs-card { border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.bs-btn { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 32px; padding: 0 14px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #fff; border: 1px solid var(--line); }
+.bs-btn.dark { color: #fff; background: #0d1114; border-color: #0d1114; }
+.bs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.bs-chips span { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 11px; border-radius: 99px; font-size: 11px; color: #3c4540; background: #fff; border: 1px solid var(--line); }
+.bs-chips .live b { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+
+/* tab bar with the brain's own tab lit */
+
+/* ---------------- Brand ---------------- */
+.bs-kicker { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; }
+.bs-kicker b { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgb(34 197 94 / 0.2); }
+.bs-brand .bs-h { margin-top: 6px; font-size: 28px; }
+.bs-scan { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding: 10px 14px; overflow: hidden; border-radius: 14px; font-size: 11.5px; font-weight: 600; color: #14532d; background: rgb(214 245 224 / 0.6); border: 1px dashed #86d9a4; }
+.bs-scan span { display: inline-flex; align-items: center; gap: 6px; }
+.bs-scan em { font-style: normal; font-weight: 500; color: var(--mut); }
+.bs-scan i { position: absolute; left: 0; bottom: 0; height: 2.5px; width: 100%; background: linear-gradient(90deg, #cdee5c, #22c55e); transform-origin: 0 50%; transform: scaleX(1); }
+.fb-win.is-on .bs-scan i { animation: bs-grow 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes bs-grow { from { transform: scaleX(0); } }
+.bs-bgrid { display: grid; grid-template-columns: 1.1fr 1fr 1fr; grid-template-rows: 150px 130px; gap: 12px; margin-top: 14px; }
+.bs-logo { grid-row: span 2; display: grid; place-items: center; padding: 14px; background: linear-gradient(160deg, #fde6e0, #f6f0e6); }
+.bs-logo > div { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 28px; background: #0d1114; box-shadow: 0 18px 30px -16px rgb(13 17 20 / 0.5); }
+.bs-fonts { grid-column: span 2; display: flex; align-items: center; justify-content: space-around; }
+.bs-fonts b { display: block; font-size: 44px; font-weight: 700; letter-spacing: -0.03em; }
+.bs-fonts small { font-size: 9.5px; letter-spacing: 0.1em; color: var(--mut); }
+.bs-voice { padding: 14px 16px; }
+.bs-voice h5 { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+.bs-slider { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; color: var(--mut); }
+.bs-slider i { position: relative; height: 5px; border-radius: 5px; background: var(--soft); }
+.bs-slider b { position: absolute; left: var(--v); top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #22c55e, 0 3px 6px rgb(0 0 0 / 0.2); }
+.fb-win.is-on .bs-slider b { animation: bs-knob 1.4s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both; }
+@keyframes bs-knob { from { left: 10%; } }
+.bs-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; }
+.bs-swatches span { display: flex; align-items: flex-end; padding: 6px; border-radius: 10px; font-size: 8px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.4); }
+.fb-win.is-on .bs-swatches span { animation: bs-pop 0.5s cubic-bezier(0.34, 1.4, 0.5, 1) var(--d) both; }
+@keyframes bs-pop { from { opacity: 0; transform: scale(0.7); } }
+
+/* ---------------- Customer ---------------- */
+.bs-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; }
+.bs-group { margin-top: 14px; padding: 16px 18px 12px; }
+.bs-group h4 { font-size: 15px; font-weight: 700; }
+.bs-meta { margin-top: 3px; font-size: 11px; color: var(--mut); }
+.bs-row { margin-top: 12px; }
+.bs-row h5 { font-size: 11.5px; font-weight: 700; }
+.bs-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 5px; }
+.bs-line span { font-size: 12px; }
+.bs-line em { flex: none; padding: 3px 9px; border-radius: 99px; font-style: normal; font-size: 9.5px; color: var(--mut); background: var(--soft); }
+.fb-win.is-on .bs-line { animation: bs-in 0.5s ease var(--d) both; }
+@keyframes bs-in { from { opacity: 0; transform: translateX(-10px); } }
+
+/* ---------------- Market ---------------- */
+.bs-mtop { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 18px; background: radial-gradient(40% 80% at 0% 0%, rgb(34 197 94 / 0.08), transparent 70%), #fff; }
+.bs-brandtag { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; color: #15803d; }
+.bs-mtop .bs-h { font-size: 20px; }
+.bs-mtop .bs-sub { max-width: 330px; }
+.bs-lens { display: grid; grid-template-columns: 150px 1fr auto; align-items: end; gap: 10px; margin-top: 12px; padding: 14px; border-radius: 16px; border: 1px dashed rgb(13 17 20 / 0.14); background: rgb(255 255 255 / 0.55); }
+.bs-lens small { display: block; margin-bottom: 4px; font-size: 10.5px; color: var(--mut); }
+.bs-lens div > span { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 11px; border-radius: 10px; font-size: 12px; background: #fff; border: 1px solid var(--line); }
+.bs-lens .scan { height: 34px; }
+.bs-trends { display: grid; gap: 10px; margin-top: 12px; }
+.bs-trend { position: relative; display: grid; grid-template-columns: 1fr 90px 56px; align-items: center; gap: 14px; padding: 14px 16px 38px; border-radius: 16px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.bs-trend b { display: block; font-size: 13px; font-weight: 600; }
+.bs-trend small { display: block; margin-top: 3px; font-size: 10.5px; color: var(--mut); }
+.bs-trend em { font-style: normal; font-size: 18px; font-weight: 700; color: #15803d; text-align: right; }
+.bs-spark { display: flex; align-items: flex-end; gap: 4px; height: 34px; }
+.bs-spark i { flex: 1; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #7bdc8e, #cdee5c); }
+.fb-win.is-on .bs-trend { animation: bs-in 0.5s ease var(--d) both; }
+.fb-win.is-on .bs-spark i { animation: bs-bar 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d) + var(--j) * 0.06s) both; transform-origin: 50% 100%; }
+@keyframes bs-bar { from { transform: scaleY(0); } }
+.bs-move { position: absolute; left: 16px; right: 16px; bottom: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; color: var(--mut); }
+.bs-move u { text-decoration: none; font-weight: 600; color: #15803d; }
+
+/* ---------------- Competitor ---------------- */
+.bs-find { display: grid; justify-items: center; align-content: center; gap: 3px; width: 250px; height: 62px; border-radius: 20px; font-size: 12.5px; font-weight: 700; background: linear-gradient(90deg, #cdee5c, #34d6b4); box-shadow: 0 14px 28px -14px rgb(52 214 180 / 0.7); }
+.bs-find span { display: inline-flex; align-items: center; gap: 6px; }
+.bs-find small { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; font-size: 10px; font-weight: 600; background: rgb(255 255 255 / 0.4); }
+.fb-win.is-on .bs-find { animation: bs-in 0.5s ease both; }
+.bs-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.bs-stats div { padding: 12px 14px; border-radius: 14px; background: rgb(255 255 255 / 0.75); border: 1px solid var(--line); }
+.bs-stats div:first-child { background: rgb(220 245 226 / 0.7); }
+.bs-stats b { display: block; font-size: 22px; font-weight: 700; }
+.bs-stats small { font-size: 10.5px; color: var(--mut); }
+.bs-rivals { display: grid; gap: 10px; margin-top: 12px; }
+.bs-rival { padding: 14px 16px; border-radius: 16px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.fb-win.is-on .bs-rival { animation: bs-in 0.5s ease var(--d) both; }
+.bs-rtop { display: flex; align-items: center; gap: 10px; }
+.bs-rtop > div { flex: 1; }
+.bs-rtop b { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.bs-rtop b em { padding: 2px 9px; border-radius: 99px; font-style: normal; font-size: 9.5px; font-weight: 700; background: linear-gradient(90deg, #cdee5c, #34d6b4); }
+.bs-rtop u { padding: 3px 10px; border-radius: 99px; text-decoration: none; font-size: 10px; font-weight: 600; color: #8a5a1c; background: #f5e9dc; border: 1px solid #ecd9c2; }
+.bs-rtop u.direct { color: #a3262f; background: #fbe4e6; border-color: #f4c7cb; }
+.bs-fav { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; font-size: 14px; font-weight: 700; color: #ee3445; background: #f3f1ee; }
+.bs-rival p { margin-top: 8px; font-size: 12px; color: var(--mut); }
+.bs-fact { margin-top: 8px; padding: 7px 12px; border-radius: 10px; font-size: 11px; background: rgb(220 245 226 / 0.7); }
+.bs-fact b { color: #15803d; font-weight: 600; }
+.bs-rival small { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 10.5px; color: var(--mut); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-scan i, .bs-slider b, .bs-swatches span, .bs-line, .bs-trend, .bs-spark i, .bs-find, .bs-rival { animation: none !important; }
+}

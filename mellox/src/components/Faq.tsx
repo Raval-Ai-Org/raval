@@ -3,6 +3,7 @@
 import { ArrowRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import ZenHead from "@/components/pricing/ZenHead";
 import { type Faq as FaqItem } from "@/lib/faqs";
 import "./faq.css";
 
@@ -78,9 +79,6 @@ export default function Faq({
     return () => io.disconnect();
   }, []);
 
-  // the standalone /faq page has no other h1, so its title is the page heading
-  const Heading = standalone ? "h1" : "h2";
-
   // two independent columns so opening one answer never stretches its neighbour
   const left = items.filter((_, i) => i % 2 === 0);
   const right = items.filter((_, i) => i % 2 === 1);
@@ -88,22 +86,8 @@ export default function Faq({
   return (
     <section id="faq" ref={rootRef} className={`faq ${standalone ? "faq-standalone" : ""}`}>
       <div className="faq-inner">
-        <div className="faq-label" data-reveal>
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <circle cx="16" cy="16" r="13" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M16 14v8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            <circle cx="16" cy="10" r="1.1" fill="currentColor" />
-          </svg>
-          <span>FAQ</span>
-        </div>
-        <div className="faq-rule" data-reveal />
-
-        <div className="faq-head">
-          <Heading data-reveal>{title}</Heading>
-          <p data-reveal style={{ transitionDelay: "120ms" }}>
-            {blurb}
-          </p>
-        </div>
+        {/* the standalone /faq page has its own hero, so it needs no heading here */}
+        {!standalone && <ZenHead label="FAQ" title={title} blurb={blurb} />}
 
         <div className="faq-grid">
           <Column items={left} offset={0} />

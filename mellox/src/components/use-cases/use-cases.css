@@ -7,7 +7,7 @@
   flex-direction: column;
   gap: 10px;
   padding: clamp(22px, 2.4vw, 32px);
-  border-radius: 24px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.09);
   background: linear-gradient(180deg, rgb(var(--mx-w) / 0.035), rgb(var(--mx-w) / 0.012));
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s;
@@ -38,7 +38,7 @@
 /* ---------- Customer story ---------- */
 .uc-story { flex-direction: row; align-items: stretch; gap: clamp(24px, 4vw, 56px); margin-top: clamp(26px, 4vw, 48px); padding: clamp(20px, 3vw, 40px); }
 @media (max-width: 800px) { .uc-story { flex-direction: column; } }
-.uc-photo { flex: 0 0 min(36%, 340px); width: min(36%, 340px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; border: 1px solid rgb(var(--mx-w) / 0.12); }
+.uc-photo { flex: 0 0 min(36%, 340px); width: min(36%, 340px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0; border: 1px solid rgb(var(--mx-w) / 0.12); }
 @media (max-width: 800px) { .uc-photo { width: 100%; flex-basis: auto; aspect-ratio: 16 / 11; } }
 .uc-story-body { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 18px; }
 .uc-company { font-size: 14px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }

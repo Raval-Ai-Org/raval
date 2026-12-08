@@ -3,6 +3,7 @@
 import { Check, Play } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Mox from "@/components/mox/Mox";
+import ZenHead from "@/components/pricing/ZenHead";
 import { JOURNEY, NETWORKS, type SceneId } from "@/lib/platform";
 import { scrollToY } from "@/lib/smooth-scroll";
 import "./journey.css";
@@ -397,21 +398,9 @@ export default function MoxJourney({ title = "From your website to real results.
   };
 
   return (
-    <section id="journey" ref={rootRef} className="jn" aria-labelledby="jn-title">
+    <section id="journey" ref={rootRef} className="jn" aria-label={title}>
       <div className="jn-inner">
-        <div className="jn-label" data-reveal>
-          <Mox pose="face" height={34} decorative />
-          <span>HOW MELLOX WORKS</span>
-        </div>
-        <div className="jn-rule" data-reveal />
-        <div className="jn-head">
-          <h2 id="jn-title" data-reveal>
-            {title}
-          </h2>
-          <p data-reveal style={{ transitionDelay: "120ms" }}>
-            {blurb}
-          </p>
-        </div>
+        <ZenHead label="How Mellox works" title={title} blurb={blurb} />
 
         <div ref={wrapRef} className="jn-pin">
           <div className="jn-stage">

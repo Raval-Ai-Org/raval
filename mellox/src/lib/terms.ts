@@ -47,7 +47,7 @@ export const TERMS: TermsSection[] = [
     id: "plans",
     title: "Plans, credits and billing",
     paras: [
-      "Mellox is offered on a free plan, a 14 day Growth trial and paid plans (Starter, Growth, Agency and Scale). Current prices and allowances are shown on our pricing page, in US dollars.",
+      "Mellox is offered on paid plans (Starter, Growth, Agency and Scale). Current prices and allowances are shown on our pricing page, in US dollars.",
     ],
     list: [
       "Credits pay for AI work such as posts, images, articles, research and audits. One credit is worth $0.01 at face value, and the cost of each job is shown before you run it.",

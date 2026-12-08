@@ -2,6 +2,8 @@ import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import SectionHead from "@/components/pricing/SectionHead";
 import { EXISTING_CONNECTORS, MELLOX2, NEW_CONNECTORS, type Mellox2Section } from "@/lib/mellox2";
+import Mox from "@/components/mox/Mox";
+import ShippedExplorer from "./ShippedExplorer";
 import "./mellox2.css";
 
 /* Needs the `.px` wrapper (pricing.css) for its tokens, like WhatsNew. */
@@ -15,7 +17,7 @@ function Badges({ s }: { s: Mellox2Section }) {
   );
 }
 
-/** Home page: Mox as the main visual, then a card for every Mellox 2.0 feature. */
+/** Home page: Mox as the main visual, then one spotlight that walks through everything in Mellox 2.0. */
 export function Mellox2Home() {
   return (
     <section id="mellox-2" className="px-section m2">
@@ -23,17 +25,35 @@ export function Mellox2Home() {
         <div className="m2-hero" data-reveal>
           <div className="m2-hero-copy">
             <p className="m2-pill">Mellox 2.0</p>
-            <h2>Meet Mox, your guide through Mellox.</h2>
+            <h2>
+              Meet Mox, your guide <span>through Mellox.</span>
+            </h2>
             <p>
               A new look, a simpler app and a 3D character who greets you, chats, runs your onboarding and keeps you company while Mellox works.
             </p>
+            <ul className="m2-hero-list">
+              <li>Greets you</li>
+              <li>Chats</li>
+              <li>Runs your onboarding</li>
+              <li>Keeps you company</li>
+            </ul>
             <Link href="/features/mellox-2" className="m2-cta">
               See everything new <span aria-hidden="true">→</span>
             </Link>
           </div>
           <div className="m2-hero-art">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/mox/hero-gradient.webp" alt="Mox, the Mellox 3D character, smiling" width={560} height={560} />
+            <span className="m2-hero-ring m2-ring-a" aria-hidden="true" />
+            <span className="m2-hero-ring m2-ring-b" aria-hidden="true" />
+            <Mox pose="wave" height={430} float className="m2-hero-mox" />
+            <span className="m2-bubble m2-b1" aria-hidden="true">
+              Hi, I am Mox!
+            </span>
+            <span className="m2-bubble m2-b2" aria-hidden="true">
+              <i>✓</i> Site scanned
+            </span>
+            <span className="m2-bubble m2-b3" aria-hidden="true">
+              <i>✓</i> Your week is planned
+            </span>
           </div>
         </div>
 
@@ -42,25 +62,8 @@ export function Mellox2Home() {
           label="New in Mellox 2.0"
           title="Everything we shipped, in one app."
           blurb="Campaigns, Inspo, video, creator ads, posters, analytics and more."
-          wide
         />
-        <div className="m2-grid">
-          {MELLOX2.filter((s) => s.id !== "mox").map((s, i) => {
-            const Icon = s.icon;
-            return (
-              <Link key={s.id} href={`/features/mellox-2#${s.id}`} className="px-card m2-card" data-reveal style={{ transitionDelay: `${(i % 3) * 70}ms` }}>
-                <div className="m2-card-top">
-                  <span className="m2-icon">
-                    <Icon size={22} strokeWidth={1.7} aria-hidden="true" />
-                  </span>
-                  <Badges s={s} />
-                </div>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </Link>
-            );
-          })}
-        </div>
+        <ShippedExplorer />
       </div>
     </section>
   );
@@ -139,8 +142,9 @@ export function ConnectorGrid() {
   return (
     <section id="new-connectors" className="px-section m2">
       <div className="px-inner">
-        <p className="px-label">New connectors</p>
-        <div className="px-rule" />
+        <p className="mx-label">
+              <span className="pz-sec-pill">New connectors</span>
+            </p>
         <div className="ft-head" data-reveal>
           <h2>New connectors in Mellox 2.0</h2>
           <p>Publish, edit, save and track with the apps your team already uses.</p>

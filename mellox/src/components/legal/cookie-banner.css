@@ -10,7 +10,7 @@
   width: min(1040px, calc(100vw - 32px));
   transform: translateX(-50%);
   padding: 20px 24px;
-  border-radius: 26px;
+  border-radius: 0;
   color: var(--mx-fg);
   background: rgb(var(--mx-bg-rgb) / 0.94);
   border: 1px solid rgb(var(--mx-w) / 0.14);

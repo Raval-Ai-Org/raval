@@ -163,7 +163,7 @@ export const PILLARS: Pillar[] = [
     ],
     pose: "think",
     color: "#B489D1",
-    href: "/features/four-brains",
+    href: "/features#brain",
   },
   {
     id: "studio",
@@ -183,7 +183,7 @@ export const PILLARS: Pillar[] = [
     ],
     pose: "write",
     color: "#0756E7",
-    href: "/features/four-brains",
+    href: "/features#studio",
   },
   {
     id: "autopilot",
@@ -200,7 +200,7 @@ export const PILLARS: Pillar[] = [
     ],
     pose: "relax",
     color: "#23FD36",
-    href: "/features/autopilot",
+    href: "/features#autopilot",
   },
   {
     id: "campaigns",
@@ -248,7 +248,7 @@ export const PILLARS: Pillar[] = [
     ],
     pose: "search",
     color: "#0756E7",
-    href: "/features/ai-visibility",
+    href: "/features#visibility",
   },
   {
     id: "experiments",
@@ -310,7 +310,7 @@ export const PILLARS: Pillar[] = [
     ],
     pose: "suit",
     color: "#EE3445",
-    href: "/features/agency-mode",
+    href: "/features#team",
   },
 ];
 

@@ -100,7 +100,6 @@ export const softwareApplicationJsonLd = {
   operatingSystem: "Web",
   publisher: { "@id": `${SITE_URL}/#organization` },
   offers: [
-    { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD", url: "https://app.mellox.ai" },
     ...PLANS.filter((p) => p.monthly !== null).map((p) => ({
       "@type": "Offer",
       name: p.name,

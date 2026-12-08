@@ -4,27 +4,21 @@ import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import ThemeToggle from "./ThemeToggle";
+import "./navbar.css";
 
 const APP_URL = "https://app.mellox.ai";
+const LOGIN_URL = "https://mellox.ai/login";
 
 type Child = { label: string; hint: string; href: string; group?: string };
 type NavLink = { label: string; href: string; children?: Child[] };
 
-// Five items in the pill: three menus and two plain links. Everything else lives inside the menus.
+// Five items in the bar: three menus and two plain links. Everything else lives inside the menus.
 const links: NavLink[] = [
   {
     label: "Product",
     href: "/features",
     children: [
-      { label: "All features", hint: "Follow Mox through everything Mellox does", href: "/features" },
-      { label: "Mellox 2.0 and Mox", hint: "Everything new, with Mox", href: "/features/mellox-2" },
-      { label: "Brand DNA", hint: "AI that sounds like you", href: "/features/brand-dna" },
-      { label: "AI Visibility (GEO)", hint: "See how AI talks about you", href: "/features/ai-visibility" },
-      { label: "The Four Brains", hint: "Four specialists, one answer", href: "/features/four-brains" },
-      { label: "Distribution", hint: "Publish natively everywhere", href: "/features/distribution" },
-      { label: "Agency Mode", hint: "Every client, one command deck", href: "/features/agency-mode" },
-      { label: "Autopilot", hint: "Sit back and watch it work", href: "/features/autopilot" },
+      { label: "Features", hint: "Meet Mox and everything Mellox does", href: "/features" },
       { label: "Integrations", hint: "Claude, ChatGPT, Slack, Notion, Canva", href: "/integrations" },
     ],
   },
@@ -34,7 +28,7 @@ const links: NavLink[] = [
     children: [
       { label: "Agencies", hint: "Every client, one command deck", href: "/use-cases/agencies" },
       { label: "Startups", hint: "A marketing team without hiring one", href: "/use-cases/startups" },
-      { label: "In-house teams", hint: "One shared workspace", href: "/use-cases/in-house-teams" },
+      { label: "Businesses", hint: "One shared workspace", href: "/use-cases/businesses" },
     ],
   },
   { label: "Pricing", href: "/pricing" },
@@ -52,9 +46,6 @@ const links: NavLink[] = [
   },
   { label: "About", href: "/about" },
 ];
-
-const linkClass =
-  "glass-link block whitespace-nowrap rounded-full px-4 py-2 text-[16px] font-medium text-white/90 transition hover:bg-white/15 hover:text-white xl:px-5 xl:text-[17px]";
 
 function Menu({ link }: { link: NavLink }) {
   const [open, setOpen] = useState(false);
@@ -74,61 +65,33 @@ function Menu({ link }: { link: NavLink }) {
     };
   }, [open]);
 
-
   return (
     <li
       ref={ref}
-      className="relative"
+      className="nb-item"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onBlur={(e) => {
         if (!ref.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
       }}
     >
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className={`${linkClass} flex items-center gap-1.5`}
-      >
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="nb-link">
         {link.label}
-        <ChevronDown
-          size={16}
-          strokeWidth={2}
-          aria-hidden="true"
-          className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}
-        />
+        <ChevronDown size={14} strokeWidth={2} aria-hidden="true" className={open ? "is-open" : undefined} />
       </button>
 
-      {/* pt-3 keeps the hover bridge between the trigger and the panel */}
-      <div
-        className={`absolute left-1/2 top-full z-50 w-[19rem] -translate-x-1/2 pt-3 transition duration-200 ${
-          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"
-        }`}
-      >
-        <ul
-          role="menu"
-          className="rounded-3xl border border-white/10 bg-[var(--mx-panel)]/95 p-2 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl"
-        >
+      {/* the padding on top keeps the hover bridge between the trigger and the panel */}
+      <div className={`nb-drop${open ? " is-open" : ""}`}>
+        <ul role="menu" className="nb-panel">
           {link.children!.map((c, i, all) => {
             // show a group heading only where the group changes from the previous item
             const heading = c.group && c.group !== all[i - 1]?.group ? c.group : null;
             return (
               <li key={c.href} role="none">
-                {heading && (
-                  <p className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40 first:pt-2">
-                    {heading}
-                  </p>
-                )}
-                <Link
-                  role="menuitem"
-                  href={c.href}
-                  onClick={() => setOpen(false)}
-                  className="block rounded-2xl px-4 py-2.5 transition hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none"
-                >
-                  <span className="block text-[16px] font-medium text-white">{c.label}</span>
-                  <span className="block text-[13px] text-white/50">{c.hint}</span>
+                {heading && <p className="nb-group">{heading}</p>}
+                <Link role="menuitem" href={c.href} onClick={() => setOpen(false)} className="nb-sub">
+                  <span>{c.label}</span>
+                  <small>{c.hint}</small>
                 </Link>
               </li>
             );
@@ -149,21 +112,22 @@ export default function Navbar() {
   };
 
   return (
-    <header className="absolute inset-x-0 top-0 z-50">
-      <div className="grid h-[96px] w-full grid-cols-[1fr_auto] items-center px-4 sm:px-6 min-[1180px]:grid-cols-[1fr_auto_1fr] min-[1180px]:px-8">
-        <Link href="/" aria-label="Mellox AI home" className="flex items-center gap-3 justify-self-start py-2.5">
-          <Image src="/brand/mark-lime.svg" alt="" width={44} height={23} priority />
-          <span className="font-display text-xl tracking-wide text-white">MELLOX</span>
+    <header className="nb">
+      <div className="nb-bar">
+        <Link href="/" aria-label="Mellox AI home" className="nb-brand">
+          <Image src="/brand/mark-lime.svg" alt="" width={38} height={20} priority className="nb-mark nb-mark-lime" />
+          <Image src="/brand/mark-green.svg" alt="" width={38} height={20} priority className="nb-mark nb-mark-green" />
+          <span>Mellox AI</span>
         </Link>
 
-        <nav aria-label="Primary" className="glass hidden rounded-full px-2 py-3 min-[1180px]:block">
-          <ul className="flex items-center">
+        <nav aria-label="Primary" className="nb-nav">
+          <ul>
             {links.map((l) =>
               l.children ? (
                 <Menu key={l.label} link={l} />
               ) : (
-                <li key={l.href}>
-                  <Link href={l.href} className={linkClass}>
+                <li key={l.href} className="nb-item">
+                  <Link href={l.href} className="nb-link">
                     {l.label}
                   </Link>
                 </li>
@@ -172,62 +136,39 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        <div className="flex items-center justify-end gap-2 justify-self-end xl:gap-3">
-          <ThemeToggle />
-          <a
-            href={APP_URL}
-            className="glass-link hidden whitespace-nowrap rounded-full px-4 py-3 text-[16px] font-medium text-white/85 transition hover:text-white min-[1180px]:inline-block xl:text-[17px]"
-          >
+        <div className="nb-right">
+          <a href={LOGIN_URL} className="nb-login">
             Log in
           </a>
-          <Link
-            href="/demo"
-            className="glass glass-lime glass-interactive hidden whitespace-nowrap rounded-full px-6 py-3.5 text-[16px] font-semibold text-white min-[1180px]:inline-block xl:px-7 xl:text-[17px]"
-          >
+          <Link href="/demo" className="nb-ghost">
             Book a demo
           </Link>
-          <button
-            type="button"
-            aria-label="Toggle menu"
-            aria-expanded={open}
-            onClick={() => (open ? close() : setOpen(true))}
-            className="glass glass-interactive flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full min-[1180px]:hidden"
-          >
-            <span className={`h-0.5 w-5 bg-white transition ${open ? "translate-y-2 rotate-45" : ""}`} />
-            <span className={`h-0.5 w-5 bg-white transition ${open ? "opacity-0" : ""}`} />
-            <span className={`h-0.5 w-5 bg-white transition ${open ? "-translate-y-2 -rotate-45" : ""}`} />
+          <a href={APP_URL} className="nb-cta">
+            Get started
+          </a>
+          <button type="button" aria-label="Toggle menu" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))} className="nb-burger">
+            <span className={open ? "is-x1" : undefined} />
+            <span className={open ? "is-x2" : undefined} />
+            <span className={open ? "is-x3" : undefined} />
           </button>
         </div>
       </div>
 
       {open && (
-        <nav aria-label="Mobile" data-lenis-prevent className="glass mx-4 mt-[-24px] max-h-[calc(100vh-110px)] overflow-y-auto rounded-3xl p-4 sm:mx-6 min-[1180px]:hidden">
-          <ul className="flex flex-col">
+        <nav aria-label="Mobile" data-lenis-prevent className="nb-mobile">
+          <ul>
             {links.map((l) =>
               l.children ? (
                 <li key={l.label}>
-                  <button
-                    type="button"
-                    aria-expanded={expanded === l.label}
-                    onClick={() => setExpanded((v) => (v === l.label ? null : l.label))}
-                    className="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-lg text-white/90 hover:bg-white/15"
-                  >
+                  <button type="button" aria-expanded={expanded === l.label} onClick={() => setExpanded((v) => (v === l.label ? null : l.label))} className="nb-m-row">
                     {l.label}
-                    <ChevronDown
-                      size={18}
-                      aria-hidden="true"
-                      className={`transition-transform duration-300 ${expanded === l.label ? "rotate-180" : ""}`}
-                    />
+                    <ChevronDown size={18} aria-hidden="true" className={expanded === l.label ? "is-open" : undefined} />
                   </button>
                   {expanded === l.label && (
-                    <ul className="mb-1 ml-4 border-l border-white/15 pl-2">
+                    <ul className="nb-m-sub">
                       {l.children.map((c) => (
                         <li key={c.href}>
-                          <Link
-                            href={c.href}
-                            onClick={close}
-                            className="block rounded-2xl px-4 py-2.5 text-base text-white/80 hover:bg-white/15"
-                          >
+                          <Link href={c.href} onClick={close}>
                             {c.label}
                           </Link>
                         </li>
@@ -237,23 +178,22 @@ export default function Navbar() {
                 </li>
               ) : (
                 <li key={l.href}>
-                  <Link href={l.href} onClick={close} className="block rounded-2xl px-4 py-3 text-lg text-white/90 hover:bg-white/15">
+                  <Link href={l.href} onClick={close} className="nb-m-row">
                     {l.label}
                   </Link>
                 </li>
               ),
             )}
-            <li className="mt-3 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
-              <a
-                href={APP_URL}
-                onClick={close}
-                className="rounded-full border border-white/25 px-4 py-3 text-center font-semibold text-white hover:bg-white/10"
-              >
+            <li className="nb-m-actions">
+              <a href={LOGIN_URL} onClick={close} className="nb-ghost">
                 Log in
               </a>
-              <Link href="/demo" onClick={close} className="glass glass-lime rounded-full px-4 py-3 text-center font-semibold text-white">
+              <Link href="/demo" onClick={close} className="nb-ghost">
                 Book a demo
               </Link>
+              <a href={APP_URL} onClick={close} className="nb-cta">
+                Get started
+              </a>
             </li>
           </ul>
         </nav>

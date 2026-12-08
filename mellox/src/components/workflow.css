@@ -150,7 +150,7 @@
   grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.12fr);
   overflow: hidden;
   isolation: isolate;
-  border-radius: 34px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.1);
   background: #07090c;
   transition:
@@ -221,7 +221,7 @@
   align-items: center;
   gap: 14px;
   padding: 15px 20px;
-  border-radius: 16px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.1);
   background: rgb(var(--mx-w) / 0.03);
   font-size: clamp(14px, 1.2vw, 18px);
@@ -265,7 +265,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 20px 0 0 0;
+  border-radius: 0 0 0 0;
   border: 1px solid rgb(var(--mx-w) / 0.13);
   border-right: 0;
   border-bottom: 0;
@@ -353,7 +353,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.14);
   background: rgb(var(--mx-w) / 0.05);
 }
@@ -380,7 +380,7 @@
 .go {
   margin-left: auto;
   padding: 6px 14px;
-  border-radius: 9px;
+  border-radius: 0;
   background: var(--brand-lime);
   font-weight: 600;
   color: #12170a;
@@ -401,7 +401,7 @@
 }
 .dna-card {
   padding: 14px;
-  border-radius: 14px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.12);
   background: rgb(var(--mx-w) / 0.05);
 }
@@ -485,14 +485,14 @@
 .cell {
   position: relative;
   aspect-ratio: 1.15;
-  border-radius: 9px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.09);
   background: rgb(var(--mx-w) / 0.03);
 }
 .post {
   position: absolute;
   inset: 5px;
-  border-radius: 6px;
+  border-radius: 0;
   opacity: 0;
   animation: postin 9s ease-in-out infinite;
 }
@@ -508,7 +508,7 @@
 }
 .msg {
   padding: 10px 13px;
-  border-radius: 14px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.13);
   background: rgb(var(--mx-w) / 0.07);
 }
@@ -524,7 +524,7 @@
 }
 .draft-card {
   padding: 13px;
-  border-radius: 14px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.15);
   background: rgb(var(--mx-w) / 0.07);
 }
@@ -534,7 +534,7 @@
   gap: 6px;
   margin-top: 12px;
   padding: 6px 13px;
-  border-radius: 9px;
+  border-radius: 0;
   background: var(--brand-lime);
   font-weight: 600;
   color: #12170a;
@@ -552,7 +552,7 @@
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.15);
   background: rgb(var(--mx-w) / 0.06);
   font-size: 13px;
@@ -581,7 +581,7 @@
   align-items: center;
   gap: 12px;
   padding: 9px 12px;
-  border-radius: 13px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.1);
   background: rgb(var(--mx-w) / 0.04);
 }
@@ -614,7 +614,7 @@
   width: 34px;
   height: 34px;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 0;
   background: rgb(var(--mx-w) / 0.1);
 }
 .tile img { width: 18px; height: 18px; }
@@ -728,7 +728,7 @@
 .metric {
   position: relative;
   padding: 12px;
-  border-radius: 13px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.12);
   background: rgb(var(--mx-w) / 0.05);
 }
@@ -766,12 +766,12 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.08);
   background: rgb(var(--mx-w) / 0.03);
   animation: clientactive 8s ease-in-out infinite;
 }
-.client i { width: 22px; height: 22px; border-radius: 9px; }
+.client i { width: 22px; height: 22px; border-radius: 0; }
 .client em {
   margin: 0 0 0 auto;
   padding: 2px 8px;
@@ -791,7 +791,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  border-radius: 14px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.12);
   background: rgb(var(--mx-w) / 0.04);
 }
@@ -802,7 +802,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 11px;
+  border-radius: 0;
   border: 1px solid rgb(var(--mx-w) / 0.1);
   background: rgb(var(--mx-w) / 0.05);
 }

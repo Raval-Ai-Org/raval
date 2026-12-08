@@ -3,7 +3,7 @@
 import { PackageOpen } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import { ADDONS, CREDIT_PACKS, VIDEO_PACKS } from "@/lib/pricing";
-import SectionHead from "./SectionHead";
+import ZenHead from "./ZenHead";
 
 const APP_URL = "https://app.mellox.ai";
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -14,14 +14,13 @@ export default function PricingTopups() {
   const pct = (k / (CREDIT_PACKS.length - 1)) * 100;
 
   return (
-    <section id="topups" className="px-section">
+    <section id="topups" className="px-section pz-sec">
       <div className="px-inner">
-        <SectionHead
-          icon={<PackageOpen size={32} strokeWidth={1.4} aria-hidden="true" />}
+        <ZenHead
+          icon={<PackageOpen size={15} strokeWidth={1.8} aria-hidden="true" />}
           label="Top ups and add-ons"
           title="Need more? Buy it once, keep it forever."
           blurb="Credit packs and video packs never expire. Add-ons bill monthly and scale one thing at a time."
-          wide
         />
 
         <div className="px-packs">

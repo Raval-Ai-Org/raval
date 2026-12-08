@@ -75,7 +75,7 @@ export const AUDIENCES = [
   {
     title: "Startups and founders",
     body: "A full marketing function without hiring one. Strategy, content and distribution from day one.",
-    cta: { label: "Start free", href: "https://app.mellox.ai" },
+    cta: { label: "Get started", href: "https://app.mellox.ai" },
   },
   {
     title: "Marketing agencies",
@@ -83,28 +83,85 @@ export const AUDIENCES = [
     cta: { label: "See agency plan", href: "/pricing" },
   },
   {
-    title: "In-house marketing teams",
+    title: "Businesses",
     body: "A shared workspace that keeps strategy, drafts and approvals in one place for the whole team.",
     cta: { label: "Compare tools", href: "/compare" },
   },
   {
     title: "Personal brands and creators",
     body: "Content and visibility tools sized for one consistent voice, not a corporate content calendar.",
-    cta: { label: "Start free", href: "https://app.mellox.ai" },
+    cta: { label: "Get started", href: "https://app.mellox.ai" },
   },
 ];
 
-export const FOUNDERS = [
+/** A piece of bio text: plain, or a link. */
+export type BioPart = string | { text: string; href: string };
+
+export type Award = { title: string; sub: string; href?: string; /** shows the Claude mark and the Claude Partner Badge label */ claude?: boolean };
+
+export type SocialKind = "linkedin" | "x" | "instagram" | "youtube" | "tiktok" | "facebook" | "github" | "web";
+/** A social icon. An icon with no address yet is left out of the page until one is added. */
+export type Social = { kind: SocialKind; href?: string };
+
+export type Founder = {
+  name: string;
+  /** their role at Mellox */
+  role: string;
+  photo: string;
+  /** width of the photo in px; the CEO's is a little larger */
+  photoSize: number;
+  accent: string;
+  bio: BioPart[];
+  socials: Social[];
+  awards: Award[];
+};
+
+export const FOUNDERS: Founder[] = [
   {
     name: "Zain Mudassar Iqbal",
     role: "Founder and CEO",
     photo: "/about/zain-new.webp",
+    photoSize: 400,
     accent: "#cbe960",
+    bio: [
+      "AI and machine learning engineer and product builder. Zain founded Mellox to build the marketing intelligence layer for the AI era, and leads the company's vision, product direction and partnerships.",
+    ],
+    // These point at the Mellox company accounts until Zain's own profile addresses are added. GitHub has no address yet.
+    socials: [
+      { kind: "linkedin", href: "https://www.linkedin.com/company/mellox/" },
+      { kind: "x", href: "https://x.com/mellox_ai" },
+      { kind: "instagram", href: "https://www.instagram.com/mellox.ai/" },
+      { kind: "youtube", href: "https://www.youtube.com/channel/UCUc41UqAxB9j4JZRqpqrETQ" },
+      { kind: "tiktok", href: "https://www.tiktok.com/@mellox.ai" },
+      { kind: "facebook", href: "https://www.facebook.com/melloxai" },
+      { kind: "web", href: "https://mellox.ai" },
+      { kind: "github" },
+    ],
+    awards: [
+      { title: "30 Under 30", sub: "Connected Pakistan, awardee" },
+      { title: "Spark Tank", sub: "Incubated" },
+      { title: "P@SHA ICT Awards", sub: "Finalist" },
+    ],
   },
   {
     name: "Muhammad Umar Riaz",
     role: "Co-Founder and CTO",
     photo: "/about/umar.webp",
+    photoSize: 350,
     accent: "#4f8bff",
+    bio: [
+      "A great AI engineer and designer who has worked with clients across the USA, Australia and Bahrain. Founder and CEO of ",
+      { text: "AntroSys", href: "https://www.antrosys.com" },
+      ", and co-founder and CTO of Mellox, where he leads product and platform engineering.",
+    ],
+    socials: [
+      { kind: "linkedin", href: "https://www.linkedin.com/in/uncodedumar/" },
+      { kind: "instagram", href: "https://www.instagram.com/umar.dominus/" },
+      { kind: "web", href: "https://www.antrosys.com" },
+    ],
+    awards: [
+      { title: "Claude Partner Network", sub: "AntroSys, Anthropic partner", claude: true },
+      { title: "P@SHA ICT Awards", sub: "Finalist" },
+    ],
   },
 ];

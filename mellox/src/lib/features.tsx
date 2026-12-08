@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { MATRIX, MATRIX_COLUMNS, type Cell } from "./pricing-matrix";
 
-// Content for the product pages at /features/<slug>.
+// The detailed features shown on /features (each one has the anchor /features#<slug>).
 // Everything here is grounded in what the site already says (pricing, docs, about). Plan tables read from the pricing
 // matrix, so limits stay in sync with /pricing automatically.
 
@@ -88,7 +88,7 @@ export const FEATURES: Feature[] = [
     ],
     table: {
       title: "Included on every plan",
-      intro: "The Brand DNA scan and Brand Kit come with every plan, including Free. Each brand workspace is its own brand.",
+      intro: "The Brand DNA scan and Brand Kit come with every plan. Each brand workspace is its own brand.",
       rows: ["Brand workspaces", "Seats"],
     },
     faqs: [
@@ -154,7 +154,7 @@ export const FEATURES: Feature[] = [
       },
       {
         q: "Which AI engines do you check?",
-        a: "ChatGPT, Gemini and Perplexity. The Free plan covers ChatGPT and Gemini, Starter adds Perplexity, and Growth and above include all three.",
+        a: "ChatGPT, Gemini and Perplexity. Starter covers ChatGPT and Gemini, Growth and above add Perplexity.",
       },
     ],
   },
@@ -189,7 +189,7 @@ export const FEATURES: Feature[] = [
     faqs: [
       {
         q: "Are the four brains included on every plan?",
-        a: "Yes. All four marketing brains come with every plan, including Free.",
+        a: "Yes. All four marketing brains come with every plan.",
       },
       {
         q: "Do I have to manage the brains myself?",
@@ -395,7 +395,7 @@ export const FEATURES: Feature[] = [
 
 export const FEATURE_BY_SLUG = Object.fromEntries(FEATURES.map((f) => [f.slug, f])) as Record<FeatureSlug, Feature>;
 
-/** Plan names, in matrix order (Free, Starter, Growth, Agency, Scale). */
+/** Plan names, in matrix order (Starter, Growth, Agency, Scale). */
 export const PLAN_COLUMNS = MATRIX_COLUMNS;
 
 /** Looks up a row of the pricing matrix by its exact label. Throws in dev if the label drifts. */

@@ -468,15 +468,15 @@ Open **Plan & billing** (type **/billing**) to see your plan, credits, Video Cre
 
 ### 20.2 Plans (guide only; confirm current prices in Plan & billing)
 
-|  | **Free** | **Starter** | **Growth** | **Agency** | **Scale** |
-| --- | --- | --- | --- | --- | --- |
-| Price per month (USD) | $0 | $49 | $149 | $449 | $1,199 |
-| Brands / seats | 1 / 1 | 1 / 2 | 3 / 5 | 10 / unlimited | 30 / unlimited |
-| Credits per month | 100 (one time) | 2,000 | 6,000 | 18,000 | 50,000 |
-| Video Credits per month | 0 | 4 | 12 | 40 | 100 |
-| Pro / Flash chat messages | 0 / 30 | 30 / 800 | 150 / 2,000 | 400 / 5,000 | 1,200 / 12,000 |
-| Social posts | Unlimited (fair use) | Unlimited (fair use) | Unlimited (fair use) | Unlimited (fair use) | Unlimited (fair use) |
-| Tracked prompts (weekly) | 5 | 25 | 100 | 300 | 1,000 |
+|  | **Starter** | **Growth** | **Agency** | **Scale** |
+| --- | --- | --- | --- | --- |
+| Price per month (USD) | $49 | $149 | $449 | $1,199 |
+| Brands / seats | 1 / 2 | 3 / 5 | 10 / unlimited | 30 / unlimited |
+| Credits per month | 2,000 | 6,000 | 18,000 | 50,000 |
+| Video Credits per month | 4 | 12 | 40 | 100 |
+| Pro / Flash chat messages | 30 / 800 | 150 / 2,000 | 400 / 5,000 | 1,200 / 12,000 |
+| Social posts | Unlimited (fair use) | Unlimited (fair use) | Unlimited (fair use) | Unlimited (fair use) |
+| Tracked prompts (weekly) | 25 | 100 | 300 | 1,000 |
 
 Annual billing gives two months free.
 

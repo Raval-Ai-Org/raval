@@ -5,7 +5,6 @@ export type MatrixRow = { label: string; values: Cell[] };
 export type MatrixGroup = { title: string; rows: MatrixRow[] };
 
 export const MATRIX_COLUMNS = [
-  { name: "Free", price: "$0" },
   { name: "Starter", price: "$49 /mo" },
   { name: "Growth", price: "$149 /mo", highlight: true },
   { name: "Agency", price: "$449 /mo" },
@@ -20,7 +19,6 @@ export const MATRIX: MatrixGroup[] = [
         "label": "Brand workspaces",
         "values": [
           "1",
-          "1",
           "3",
           "10",
           "30+"
@@ -29,7 +27,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Seats",
         "values": [
-          "1",
           "2",
           "5",
           "Unlimited",
@@ -39,7 +36,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Mellox credits per month",
         "values": [
-          "100 one time",
           "2,000",
           "6,000",
           "18,000",
@@ -49,7 +45,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Video credits per month",
         "values": [
-          "None",
           "4",
           "12",
           "40 pooled",
@@ -59,7 +54,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Pooled credits across brands",
         "values": [
-          false,
           false,
           true,
           true,
@@ -74,7 +68,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Mellox Flash chat, fair use",
         "values": [
-          "30 messages",
           "800",
           "2,000",
           "5,000",
@@ -84,7 +77,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Mellox Pro chat messages",
         "values": [
-          false,
           "30",
           "150",
           "400 pooled",
@@ -94,7 +86,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Live web research in chat",
         "values": [
-          false,
           true,
           true,
           true,
@@ -109,7 +100,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Posts, images, carousels, ads, scripts",
         "values": [
-          false,
           true,
           true,
           true,
@@ -119,7 +109,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Premium GEO grounded articles",
         "values": [
-          false,
           true,
           true,
           true,
@@ -130,7 +119,6 @@ export const MATRIX: MatrixGroup[] = [
         "label": "Campaign plans",
         "values": [
           false,
-          false,
           true,
           true,
           true
@@ -140,7 +128,6 @@ export const MATRIX: MatrixGroup[] = [
         "label": "Approval workflows",
         "values": [
           false,
-          false,
           true,
           true,
           true
@@ -149,7 +136,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Social posts published per month",
         "values": [
-          false,
           "100",
           "500",
           "3,000",
@@ -164,7 +150,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Draft and Standard video, 720p",
         "values": [
-          false,
           true,
           true,
           true,
@@ -174,7 +159,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "1080p, Premium and Long take",
         "values": [
-          false,
           false,
           true,
           true,
@@ -186,7 +170,6 @@ export const MATRIX: MatrixGroup[] = [
         "values": [
           false,
           false,
-          false,
           true,
           true
         ]
@@ -194,7 +177,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Renders at the same time",
         "values": [
-          false,
           "1",
           "2",
           "4",
@@ -209,7 +191,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Tracked prompts, checked weekly",
         "values": [
-          "5",
           "25",
           "100",
           "300 pooled",
@@ -219,7 +200,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Answer engines",
         "values": [
-          "ChatGPT, Gemini",
           "+ Perplexity",
           "3 engines",
           "3 engines",
@@ -229,7 +209,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Site scans per month (max pages)",
         "values": [
-          "1 (25)",
           "4 (50)",
           "10 (150)",
           "30 (300)",
@@ -239,7 +218,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "GEO fix proposals",
         "values": [
-          "View findings",
           true,
           true,
           true,
@@ -250,7 +228,6 @@ export const MATRIX: MatrixGroup[] = [
         "label": "CMS fixes, WordPress and Webflow",
         "values": [
           false,
-          false,
           true,
           true,
           true
@@ -259,7 +236,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "GitHub PR fixes and GEO Engineer agent",
         "values": [
-          false,
           false,
           false,
           true,
@@ -274,7 +250,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Competitors tracked",
         "values": [
-          false,
           "3",
           "10",
           "30",
@@ -284,7 +259,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Market Brain updates",
         "values": [
-          false,
           "Weekly, 1 brand",
           "Weekly, 3 brands",
           "Weekly, 10 brands",
@@ -294,7 +268,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Weekly Marketing Coach briefing",
         "values": [
-          false,
           "1 brand",
           "1 brand",
           "3 brands",
@@ -304,7 +277,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "GA4 and Search Console insights",
         "values": [
-          false,
           true,
           true,
           true,
@@ -320,7 +292,6 @@ export const MATRIX: MatrixGroup[] = [
         "label": "Client portal and share links",
         "values": [
           false,
-          false,
           true,
           true,
           true
@@ -329,7 +300,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Agency command center, white label",
         "values": [
-          false,
           false,
           false,
           true,
@@ -342,14 +312,12 @@ export const MATRIX: MatrixGroup[] = [
           false,
           false,
           false,
-          false,
           true
         ]
       },
       {
         "label": "Credit rollover on annual plans",
         "values": [
-          false,
           false,
           "Up to 1 month",
           "Up to 1 month",
@@ -361,10 +329,30 @@ export const MATRIX: MatrixGroup[] = [
   {
     "title": "Connections and automation",
     "rows": [
-      { "label": "Autopilot mode", "values": [false, true, true, true, true] },
-      { "label": "MCP connection (Claude and ChatGPT)", "values": [false, true, true, true, true] },
-      { "label": "Slack and Notion", "values": [false, true, true, true, true] },
-      { "label": "Edit generated images in Canva", "values": [false, true, true, true, true] }
+      { "label": "Autopilot mode", "values": [
+          true,
+          true,
+          true,
+          true
+        ] },
+      { "label": "MCP connection (Claude and ChatGPT)", "values": [
+          true,
+          true,
+          true,
+          true
+        ] },
+      { "label": "Slack and Notion", "values": [
+          true,
+          true,
+          true,
+          true
+        ] },
+      { "label": "Edit generated images in Canva", "values": [
+          true,
+          true,
+          true,
+          true
+        ] }
     ]
   },
   {
@@ -373,7 +361,6 @@ export const MATRIX: MatrixGroup[] = [
       {
         "label": "Support level",
         "values": [
-          "Community",
           "Email",
           "Email, 24 h",
           "Priority and onboarding call",

@@ -1,12 +1,10 @@
+import PageHero, { type Scene } from "@/components/page/PageHero";
 import type { Metadata } from "next";
 import { ArrowUpRight, Check } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FeatureVisual from "@/components/features/FeatureVisual";
 import Footer from "@/components/Footer";
-import GlassFilter from "@/components/GlassFilter";
-import Navbar from "@/components/Navbar";
-import PricingHeroBackground from "@/components/pricing/PricingHeroBackground";
 import PricingReveal from "@/components/pricing/PricingReveal";
 import UseCaseStory from "@/components/use-cases/UseCaseStory";
 import { FEATURE_BY_SLUG } from "@/lib/features";
@@ -15,7 +13,8 @@ import { USE_CASES, USE_CASE_BY_SLUG, type UseCaseSlug } from "@/lib/use-cases";
 import "@/components/pricing/pricing.css";
 import "@/components/features/features.css";
 import "@/components/use-cases/use-cases.css";
-import CtaBand from "@/components/cta/CtaBand";
+
+const SCENE: Record<UseCaseSlug, Scene> = { agencies: "agency", startups: "path", businesses: "blooms" };
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -56,43 +55,33 @@ export default async function UseCasePage({ params }: Props) {
   };
 
   return (
-    <div className="px ft relative flex min-h-screen flex-col overflow-x-clip" style={{ ["--accent" as string]: u.accent }}>
+    <div className="px mx ft relative flex min-h-screen flex-col overflow-x-clip" style={{ ["--accent" as string]: u.accent }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
       />
       <PricingReveal />
 
-      <header className="px-hero relative flex flex-col items-center px-5 pb-10 pt-36 sm:pt-40">
-        <PricingHeroBackground />
-        <GlassFilter />
-        <Navbar />
-
-        <div className="relative z-10 flex flex-col items-center">
-          <p className="px-hero-pill">
-            <Icon size={26} strokeWidth={1.4} aria-hidden="true" />
-            For {u.name.toLowerCase()}
-          </p>
-          <h1 className="ft-h1">
-            {u.headline[0]}
-            <br />
-            {u.headline[1]}
-          </h1>
-          <p className="lede">{u.lede}</p>
-          <div className="ft-actions">
-            <a href="https://app.mellox.ai" className="px-cta px-cta-lime">
-              Start free
-            </a>
-            <Link href="/pricing" className="ft-ghost">
-              See pricing
-            </Link>
-          </div>
-          <p className="ft-note">No credit card required.</p>
+      <PageHero
+        icon={<Icon aria-hidden="true" />}
+        pill={`For ${u.name.toLowerCase()}`}
+        title={`${u.headline[0]} ${u.headline[1]}`}
+        lede={u.lede}
+        scene={SCENE[u.slug]}
+      >
+        <div className="ft-actions">
+          <a href="https://app.mellox.ai" className="px-cta px-cta-lime">
+            Get started
+          </a>
+          <Link href="/pricing" className="ft-ghost">
+            See pricing
+          </Link>
         </div>
-      </header>
+      </PageHero>
+
 
       <main>
-        <section className="px-section" style={{ paddingTop: 0 }}>
+        <section className="px-section mx-lifted">
           <div className="px-inner">
             <div className="ft-stage" data-reveal>
               <FeatureVisual slug={u.visual} />
@@ -103,8 +92,9 @@ export default async function UseCasePage({ params }: Props) {
         {/* the problem */}
         <section className="px-section">
           <div className="px-inner">
-            <p className="px-label">Sound familiar?</p>
-            <div className="px-rule" />
+            <p className="mx-label">
+              <span className="pz-sec-pill">Sound familiar?</span>
+            </p>
             <ol className="ft-steps">
               {u.pains.map((p, i) => (
                 <li key={p.title} className="px-card ft-step" data-reveal>
@@ -120,8 +110,9 @@ export default async function UseCasePage({ params }: Props) {
         {/* how Mellox helps (links to the product pages) */}
         <section className="px-section">
           <div className="px-inner">
-            <p className="px-label">How Mellox helps</p>
-            <div className="px-rule" />
+            <p className="mx-label">
+              <span className="pz-sec-pill">How Mellox helps</span>
+            </p>
             <div className="ft-head" data-reveal>
               <h2>Built for {u.name.toLowerCase()}.</h2>
               <p>{u.hint}.</p>
@@ -131,7 +122,7 @@ export default async function UseCasePage({ params }: Props) {
                 const f = FEATURE_BY_SLUG[h.feature];
                 const FIcon = f.icon;
                 return (
-                  <Link key={h.feature} href={`/features/${h.feature}`} className="uc-help-card" style={{ ["--accent" as string]: f.accent }} data-reveal>
+                  <Link key={h.feature} href={`/features#${h.feature}`} className="uc-help-card" style={{ ["--accent" as string]: f.accent }} data-reveal>
                     <span className="ft-icon">
                       <FIcon size={22} strokeWidth={1.7} aria-hidden="true" />
                     </span>
@@ -152,8 +143,9 @@ export default async function UseCasePage({ params }: Props) {
         {/* plan fit */}
         <section className="px-section">
           <div className="px-inner">
-            <p className="px-label">The right plan</p>
-            <div className="px-rule" />
+            <p className="mx-label">
+              <span className="pz-sec-pill">The right plan</span>
+            </p>
             <div className="uc-plans" data-reveal>
               {plans.map((p) => (
                 <div key={p.id} className="px-card uc-plan">
@@ -194,8 +186,9 @@ export default async function UseCasePage({ params }: Props) {
 
         <section className="px-section">
           <div className="px-inner">
-            <p className="px-label">Questions</p>
-            <div className="px-rule" />
+            <p className="mx-label">
+              <span className="pz-sec-pill">Questions</span>
+            </p>
             <div className="ft-faq">
               {u.faqs.map((q) => (
                 <details key={q.q} className="ft-q" data-reveal>
@@ -209,8 +202,9 @@ export default async function UseCasePage({ params }: Props) {
 
         <section className="px-section">
           <div className="px-inner">
-            <p className="px-label">Other teams</p>
-            <div className="px-rule" />
+            <p className="mx-label">
+              <span className="pz-sec-pill">Other teams</span>
+            </p>
             <div className="ft-more uc-others">
               {others.map((o) => {
                 const OIcon = o.icon;
@@ -228,11 +222,6 @@ export default async function UseCasePage({ params }: Props) {
           </div>
         </section>
 
-        <CtaBand
-          title={<>See Mellox working for {u.name.toLowerCase()}.</>}
-          text="Start free. No credit card required."
-          primary={{ label: "Get started", href: "https://app.mellox.ai" }}
-        />
       </main>
 
       <Footer />

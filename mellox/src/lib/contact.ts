@@ -186,7 +186,7 @@ export const PARTNER_FORM: FormConfig = {
 export const DEMO_INTERESTS = [
   "Agency (multiple client brands)",
   "Startup or growing team",
-  "In-house marketing team",
+  "Business marketing team",
   "Scale plan and volume pricing",
   "Not sure yet",
 ];

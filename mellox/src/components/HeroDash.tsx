@@ -1,16 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef } from "react";
+import AppMock from "@/components/hero/AppMock";
 import { prefersStaticMotion } from "@/lib/motion";
+import "./hero-background.css"; // the headline lines, caret and the app window live here
 
 /**
- * Dashboard shot as a translucent glass panel.
- *  - Scroll reveal: it starts tilted back and dim, then flattens, scales up and
- *    becomes more opaque as it scrolls into view (--rv, 0..1, eased).
- *  - Hover: a soft circle of full opacity follows the cursor (--dx/--dy/--dk).
- * All values are eased with time-based smoothing in a single rAF loop that
- * sleeps when nothing is moving.
+ * The Mellox app home, coded (see hero/AppMock). It is drawn at 1540 x 1040 and scaled to the panel width.
+ *  - Scroll reveal: it fades from dim to full strength as it scrolls into view (--rv, 0..1, eased) by a time-smoothed rAF
+ *    loop that sleeps when nothing is moving. There is no tilt.
  */
 export default function HeroDash() {
   const ref = useRef<HTMLDivElement>(null);
@@ -22,8 +20,8 @@ export default function HeroDash() {
 
     const reduce = prefersStaticMotion();
 
-    const t = { x: 0, y: 0, k: 0, p: 0 };
-    const c = { x: 0, y: 0, k: 0, p: 0 };
+    const t = { p: 0 };
+    const c = { p: 0 };
     let raf = 0;
     let last = 0;
 
@@ -37,21 +35,13 @@ export default function HeroDash() {
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
-      const follow = 1 - Math.exp(-dt / 0.08);
-      const fade = 1 - Math.exp(-dt / 0.18);
       const reveal = 1 - Math.exp(-dt / 0.14);
 
-      c.x += (t.x - c.x) * follow;
-      c.y += (t.y - c.y) * follow;
-      c.k += (t.k - c.k) * fade;
       c.p += (t.p - c.p) * reveal;
 
-      el.style.setProperty("--dx", `${c.x.toFixed(1)}px`);
-      el.style.setProperty("--dy", `${c.y.toFixed(1)}px`);
-      el.style.setProperty("--dk", c.k.toFixed(3));
       el.style.setProperty("--rv", c.p.toFixed(4));
 
-      const resting = t.k === 0 && c.k < 0.004 && Math.abs(t.p - c.p) < 0.0005;
+      const resting = Math.abs(t.p - c.p) < 0.0005;
       raf = resting ? 0 : requestAnimationFrame(frame);
     };
     const kick = () => {
@@ -66,62 +56,31 @@ export default function HeroDash() {
       kick();
     };
 
-    // offsetX/Y are in the panel's own (untilted) coordinates, so the circle stays under the cursor mid-tilt
-    const onMove = (e: PointerEvent) => {
-      const x = e.offsetX;
-      const y = e.offsetY;
-      if (t.k === 0 && c.k < 0.01) {
-        c.x = x;
-        c.y = y;
-      }
-      t.x = x;
-      t.y = y;
-      t.k = 1;
-      kick();
-    };
-    const onLeave = () => {
-      t.k = 0;
-      kick();
-    };
-
     measure();
     c.p = t.p;
     el.style.setProperty("--rv", c.p.toFixed(4));
 
+    // scale the 1540px-wide app to whatever width the panel has
+    const fit = () => el.style.setProperty("--ui-s", String(el.clientWidth / 1540));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    el.addEventListener("pointermove", onMove, { passive: true });
-    el.addEventListener("pointerleave", onLeave);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerleave", onLeave);
+      ro.disconnect();
       cancelAnimationFrame(raf);
     };
   }, []);
 
   return (
-    <div ref={ref} className="hero-dash relative">
-      <Image
-        src="/Home/Hero.webp"
-        alt="Mellox AI workspace: Good afternoon, what should we work on today?"
-        width={1917}
-        height={1078}
-        priority
-        sizes="(min-width: 1100px) 1040px, 92vw"
-        className="hero-dash-base"
-      />
-      {/* same shot at full strength, revealed only inside the cursor circle */}
-      <Image
-        src="/Home/Hero.webp"
-        alt=""
-        aria-hidden
-        width={1917}
-        height={1078}
-        sizes="(min-width: 1100px) 1040px, 92vw"
-        className="hero-dash-lit"
-      />
+    <div ref={ref} className="hero-dash relative" role="img" aria-label="The Mellox workspace: your brand, your content pipeline and Autopilot in one app">
+      <div className="hero-dash-ui">
+        <AppMock />
+      </div>
     </div>
   );
 }

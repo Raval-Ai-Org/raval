@@ -3,10 +3,12 @@ import { Michroma, Google_Sans_Flex, Micro_5 } from "next/font/google";
 import "./globals.css";
 import "@/components/light-sections.css";
 import Analytics from "@/components/Analytics";
+import ButtonMotion from "@/components/ButtonMotion";
 import MotionGate from "@/components/MotionGate";
 import Preloader from "@/components/Preloader";
 import SkipLink from "@/components/SkipLink";
 import SmoothScroll from "@/components/SmoothScroll";
+import VisitorCursor from "@/components/VisitorCursor";
 import CookieBanner from "@/components/legal/CookieBanner";
 import JsonLd from "@/components/JsonLd";
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_URL, siteGraph } from "@/lib/seo";
@@ -56,16 +58,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f7f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d1114" },
-  ],
-  colorScheme: "light dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
-
-// Pick the theme before first paint: a saved choice wins, otherwise the system setting. No flash.
-const THEME_SCRIPT =
-  "try{var t=localStorage.getItem('mx-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)}catch(e){}";
 
 // Skip the intro for returning visitors (same session) and for touch-first devices, which get a static site.
 const PRELOADER_SKIP_SCRIPT =
@@ -75,11 +70,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-theme="light"
       suppressHydrationWarning
       className={cn("h-full", "antialiased", michroma.variable, googleSansFlex.variable, micro5.variable, "font-sans")}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {/* Returning visitors (same session) skip the intro. Runs before first paint, so there is no flash. */}
         <script dangerouslySetInnerHTML={{ __html: PRELOADER_SKIP_SCRIPT }} />
         <noscript>
@@ -92,9 +87,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <MotionGate />
         <SmoothScroll />
         <JsonLd data={siteGraph} />
+        <ButtonMotion />
         {children}
         <CookieBanner />
         <Analytics />
+        <VisitorCursor />
       </body>
     </html>
   );

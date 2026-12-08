@@ -9,7 +9,8 @@ export default function PlatformReveal() {
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
-          if (e.isIntersecting) {
+          // also reveal anything already scrolled past (anchor jumps, reloads mid-page), so it is never left blank
+          if (e.isIntersecting || e.boundingClientRect.top < 0) {
             e.target.classList.add("is-in");
             io.unobserve(e.target);
           }

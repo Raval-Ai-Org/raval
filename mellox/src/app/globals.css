@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Theme tokens: dark is the default; light follows the visitor's system (or their choice, see ThemeToggle) */
+  /* Theme tokens: the site is light only (<html data-theme="light">); the dark values below are just the unthemed fallback */
   color-scheme: dark;
   --mx-bg: #030405;
   --mx-bg0: #05070a;
@@ -340,11 +340,11 @@ html:not(.mx-live) .hero-bg *::after,
 /* ---------- Light theme ---------- */
 :root[data-theme="light"] {
   color-scheme: light;
-  --mx-bg: #f6f7f2;
+  --mx-bg: #ffffff;
   --mx-bg0: #ffffff;
   --mx-bg2: #ffffff;
-  --mx-bg3: #eef0e8;
-  --mx-bg-rgb: 246 247 242;
+  --mx-bg3: #eef3f0;
+  --mx-bg-rgb: 255 255 255;
   --mx-panel: #ffffff;
   --mx-w: 13 17 20;
   --mx-fg: #0d1114;
@@ -358,17 +358,14 @@ html:not(.mx-live) .hero-bg *::after,
   --mx-t8: #4a5578;
   --mx-lime-text: #566f00;
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-}
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     color-scheme: light;
-    --mx-bg: #f6f7f2;
+    --mx-bg: #ffffff;
     --mx-bg0: #ffffff;
     --mx-bg2: #ffffff;
-    --mx-bg3: #eef0e8;
-    --mx-bg-rgb: 246 247 242;
+    --mx-bg3: #eef3f0;
+    --mx-bg-rgb: 255 255 255;
     --mx-panel: #ffffff;
     --mx-w: 13 17 20;
     --mx-fg: #0d1114;
@@ -410,3 +407,257 @@ html:not(.mx-live) .hero-bg *::after,
     0 10px 28px -8px rgb(150 185 30 / 0.55);
 }
 :root[data-theme="light"] .glass-link:hover { background: rgb(13 17 20 / 0.06); box-shadow: none; }
+
+/* ---- Glossy glass green buttons: every primary call to action shares one skin ---------------------------------------
+   A pill with a soft glass halo, a green gradient, a bright top edge, a gloss over the top half and a slow sheen that
+   sweeps across. The white round arrow chips inside the buttons keep their own styling. */
+:root:root:root :is(.hero-cta, .px-cta, .nb-cta, .tm-cta, .ft-go, .ft-mail, .fq-cta, .fc-btn, .pt-cta, .tr-cta, .m2-cta, .hero-start button) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 999px !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgb(4 70 30 / 0.4);
+  background: linear-gradient(180deg, #46df8c 0%, #1bb95c 50%, #0c8f40 100%) !important;
+  border: 1px solid rgb(255 255 255 / 0.5) !important;
+  box-shadow:
+    0 0 0 5px rgb(255 255 255 / 0.34),
+    0 0 0 6px rgb(52 211 120 / 0.18),
+    0 16px 30px -12px rgb(12 143 64 / 0.7),
+    inset 0 2px 1px rgb(255 255 255 / 0.65),
+    inset 0 -10px 16px rgb(4 80 36 / 0.32) !important;
+  transition: transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+}
+/* gloss on the top half */
+:root:root:root :is(.hero-cta, .px-cta, .nb-cta, .tm-cta, .ft-go, .ft-mail, .fq-cta, .fc-btn, .pt-cta, .tr-cta, .m2-cta, .hero-start button)::before {
+  content: "";
+  position: absolute;
+  inset: 1px 6px auto;
+  height: 48%;
+  z-index: -1;
+  border-radius: 999px 999px 60% 60% / 999px 999px 40% 40%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.04));
+  pointer-events: none;
+}
+/* the sheen: a soft bright band that passes over every few seconds */
+:root:root:root :is(.hero-cta, .px-cta, .nb-cta, .tm-cta, .ft-go, .ft-mail, .fq-cta, .fc-btn, .pt-cta, .tr-cta, .m2-cta, .hero-start button)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.55) 50%, transparent 62%) 130% 0 / 260% 100% no-repeat;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  animation: mx-sheen 4s ease-in-out infinite;
+}
+@keyframes mx-sheen {
+  0% { background-position: 130% 0; }
+  45%, 100% { background-position: -40% 0; }
+}
+:root:root:root :is(.hero-cta, .px-cta, .nb-cta, .tm-cta, .ft-go, .ft-mail, .fq-cta, .fc-btn, .pt-cta, .tr-cta, .m2-cta, .hero-start button):hover {
+  transform: translateY(-2px);
+  filter: brightness(1.07) saturate(1.1);
+}
+:root:root:root :is(.hero-cta, .px-cta, .nb-cta, .tm-cta, .ft-go, .ft-mail, .fq-cta, .fc-btn, .pt-cta, .tr-cta, .m2-cta, .hero-start button):active {
+  transform: translateY(0) scale(0.98);
+}
+/* the arrow chip stays a white disc with a green arrow */
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i,
+:root:root:root .fc-btn span {
+  color: #0c8f40;
+  text-shadow: none;
+  box-shadow: 0 2px 6px rgb(4 70 30 / 0.3), inset 0 -2px 3px rgb(12 143 64 / 0.15);
+}
+/* the hero's website box becomes a glass pill to match its button */
+.hero-start { border-radius: 999px !important; padding: 7px !important; backdrop-filter: blur(10px); }
+.hero-start input { padding-left: 20px !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root :is(.hero-cta, .px-cta, .nb-cta, .tm-cta, .ft-go, .ft-mail, .fq-cta, .fc-btn, .pt-cta, .tr-cta, .m2-cta, .hero-start button)::after { animation: none; }
+}
+
+/* ---- Arrow chips: on hover the arrow slides out to the right while a fresh one slides in from the left ---------------
+   The arrow is drawn twice (as masks on the chip's two pseudo-elements), so the real glyph in the markup is hidden. */
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i,
+:root:root:root .fc-btn span,
+:root:root:root .hero-start button span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0;
+  color: transparent;
+  transition: none;
+  transform: none;
+}
+:root:root:root .hero-start button span { width: 34px; height: 34px; }
+:root:root:root .hero-start button { gap: 12px; padding: 8px 8px 8px 24px; }
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i::before,
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i::after,
+:root:root:root .fc-btn span::before,
+:root:root:root .fc-btn span::after,
+:root:root:root .hero-start button span::before,
+:root:root:root .hero-start button span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0c8f40;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 46% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 46% no-repeat;
+  mix-blend-mode: normal;
+  animation: none;
+  z-index: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transition: transform 0.5s linear;
+}
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i::after,
+:root:root:root .fc-btn span::after,
+:root:root:root .hero-start button span::after { transform: translateX(-100%); }
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i::before,
+  :root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i::after { transition: none; }
+}
+
+/* ---- Arrow chip: on hover the circle slides out to the right and a fresh one comes in from behind, on the left --------
+   The label slides across to make room; moving away glides the circle back to the right. The arrow stays inside the circle. */
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta, .fc-btn, .hero-start button) {
+  --chip: 38px;
+  --edge: 7px;
+  --gap: 14px;
+  padding-left: 26px !important;
+  padding-right: calc(var(--edge) + var(--chip) + var(--gap)) !important;
+  transition: padding 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+}
+:root:root:root :is(.ft-mail, .fc-btn, .hero-start button) { --chip: 36px; }
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta, .fc-btn, .hero-start button):is(:hover, :focus-visible) {
+  padding-left: calc(var(--edge) + var(--chip) + var(--gap)) !important;
+  padding-right: 26px !important;
+}
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i,
+:root:root:root .fc-btn span,
+:root:root:root .hero-start button span {
+  position: absolute;
+  top: 50%;
+  left: calc(100% - var(--edge) - var(--chip));
+  right: auto;
+  width: var(--chip);
+  height: var(--chip);
+  margin: 0;
+  transform: translateY(-50%);
+  transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta):is(:hover, :focus-visible) i,
+:root:root:root .fc-btn:is(:hover, :focus-visible) span,
+:root:root:root .hero-start button:is(:hover, :focus-visible) span {
+  left: var(--edge);
+  animation: mx-chip-hop 0.7s linear both;
+}
+@keyframes mx-chip-hop {
+  0% { left: calc(100% - var(--edge) - var(--chip)); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.5); }
+  44% { left: calc(100% + 6px); }
+  44.01% { left: calc(-1 * var(--chip) - 6px); animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
+  100% { left: var(--edge); }
+}
+/* one arrow, static */
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i::after,
+:root:root:root .fc-btn span::after,
+:root:root:root .hero-start button span::after { display: none; }
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i::before,
+:root:root:root .fc-btn span::before,
+:root:root:root .hero-start button span::before { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i,
+  :root:root:root .fc-btn span,
+  :root:root:root .hero-start button span { animation: none !important; transition: none; }
+}
+
+/* ---- Arrow chip polish: a slightly larger, bolder arrow, perfectly centred, in a glassy white disc ---------------------- */
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i,
+:root:root:root .fc-btn span,
+:root:root:root .hero-start button span {
+  background: linear-gradient(180deg, #ffffff 0%, #eafff2 100%);
+  box-shadow: 0 3px 8px rgb(4 70 30 / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.95), inset 0 -3px 5px rgb(12 143 64 / 0.14);
+}
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta) i::before,
+:root:root:root .fc-btn span::before,
+:root:root:root .hero-start button span::before {
+  -webkit-mask-size: 52%;
+  mask-size: 52%;
+  background: linear-gradient(180deg, #14a850, #0a7a37);
+}
+/* the label is centred on the line, with a hair of letter-spacing so it reads cleanly on the gradient */
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta, .fc-btn, .hero-start button) {
+  line-height: 1;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+}
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta, .fc-btn, .hero-start button) {
+  min-height: calc(var(--chip) + 2 * var(--edge));
+  display: inline-flex;
+  align-items: center;
+}
+
+/* moving away: the same hop in reverse. The circle leaves to the left and comes back in from the right (class set by ButtonMotion) */
+:root:root:root :is(.ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta).mx-out i,
+:root:root:root .fc-btn.mx-out span,
+:root:root:root .hero-start button.mx-out span {
+  animation: mx-chip-back 0.7s linear both;
+}
+@keyframes mx-chip-back {
+  0% { left: var(--edge); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.5); }
+  44% { left: calc(-1 * var(--chip) - 6px); }
+  44.01% { left: calc(100% + 6px); animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
+  100% { left: calc(100% - var(--edge) - var(--chip)); }
+}
+
+/* ---- Section badges: one white glass pill everywhere, glossed like the buttons (bright top edge, gloss, slow sheen) ---- */
+:root:root:root :is(.wi-pill, .fc-pill, .ih-pill, .tr-pill, .pt-pill, .cc-pill, .fb-pill, .st-pill, .pz-pill, .pz-sec-pill, .px-hero-pill, .mv-pill, .m2-pill, .hero-ann) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px !important;
+  border-radius: 999px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.25;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: #0d1114 !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdfc 50%, #e9f0ec 100%) !important;
+  border: 1px solid #ffffff !important;
+  box-shadow:
+    0 0 0 4px rgb(255 255 255 / 0.42),
+    0 0 0 5px rgb(13 17 20 / 0.07),
+    0 14px 24px -12px rgb(13 60 35 / 0.35),
+    inset 0 2px 1px #ffffff,
+    inset 0 -7px 12px rgb(20 83 45 / 0.1) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+:root:root:root :is(.wi-pill, .fc-pill, .ih-pill, .tr-pill, .pt-pill, .cc-pill, .fb-pill, .st-pill, .pz-pill, .pz-sec-pill, .px-hero-pill, .mv-pill, .m2-pill, .hero-ann)::before {
+  content: "";
+  position: absolute;
+  inset: 1px 6px auto;
+  height: 46%;
+  z-index: -1;
+  border-radius: 999px 999px 60% 60% / 999px 999px 40% 40%;
+  background: linear-gradient(180deg, #ffffff, rgb(255 255 255 / 0.2));
+  pointer-events: none;
+}
+:root:root:root :is(.wi-pill, .fc-pill, .ih-pill, .tr-pill, .pt-pill, .cc-pill, .fb-pill, .st-pill, .pz-pill, .pz-sec-pill, .px-hero-pill, .mv-pill, .m2-pill, .hero-ann)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 38%, rgb(52 211 120 / 0.16) 50%, transparent 62%) 130% 0 / 260% 100% no-repeat;
+  pointer-events: none;
+  animation: mx-sheen 4s ease-in-out infinite;
+}
+:root:root:root :is(.wi-pill, .fc-pill, .ih-pill, .tr-pill, .pt-pill, .cc-pill, .fb-pill, .st-pill, .pz-pill, .pz-sec-pill, .px-hero-pill, .mv-pill, .m2-pill, .hero-ann) svg { color: #14532d !important; }
+@media (prefers-reduced-motion: reduce) { :root:root:root :is(.wi-pill, .fc-pill, .ih-pill, .tr-pill, .pt-pill, .cc-pill, .fb-pill, .st-pill, .pz-pill, .pz-sec-pill, .px-hero-pill, .mv-pill, .m2-pill, .hero-ann)::after { animation: none; } }

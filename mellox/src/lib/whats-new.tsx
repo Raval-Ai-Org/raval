@@ -28,7 +28,7 @@ export const WHATS_NEW: NewItem[] = [
     text: "Turn on Autopilot and Mellox runs the workflow for you, from planning to creating to publishing, while you sit back and watch it happen.",
     accent: "var(--brand-lime)",
     icon: Bot,
-    href: "/features/autopilot",
+    href: "/features#autopilot",
     cta: "See Autopilot",
   },
   {
@@ -42,7 +42,7 @@ export const WHATS_NEW: NewItem[] = [
       { src: "/llms/claude.svg", alt: "Claude" },
       { src: "/llms/openai.svg", alt: "ChatGPT" },
     ],
-    href: "/features/connections",
+    href: "/features#connections",
     cta: "See MCP",
   },
   {
@@ -67,7 +67,7 @@ export const WHATS_NEW: NewItem[] = [
     accent: "var(--brain-blue)",
     icon: PenTool,
     logos: [{ src: "/logos/canva.webp", alt: "Canva", bare: true }],
-    href: "/features/connections",
+    href: "/features#connections",
     cta: "See Canva editing",
   },
 ];

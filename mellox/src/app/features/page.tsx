@@ -1,72 +1,81 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CtaBand from "@/components/cta/CtaBand";
+import FeatureGroups, { GROUPS } from "@/components/features/FeatureGroups";
+import HashScroll from "@/components/features/HashScroll";
 import Footer from "@/components/Footer";
-import GlassFilter from "@/components/GlassFilter";
-import MoxJourney from "@/components/journey/MoxJourney";
-import Mox from "@/components/mox/Mox";
-import Navbar from "@/components/Navbar";
-import { PlatformSections } from "@/components/platform/Platform";
-import PricingHeroBackground from "@/components/pricing/PricingHeroBackground";
+import PageHero from "@/components/page/PageHero";
 import PricingReveal from "@/components/pricing/PricingReveal";
-import { PILLARS } from "@/lib/platform";
+import ZenHead from "@/components/pricing/ZenHead";
+import { FEATURES } from "@/lib/features";
 import "@/components/pricing/pricing.css";
+import "@/components/pricing/pricing-zen.css";
 import "@/components/features/features.css";
-import "@/components/integrations/integrations.css";
+import "@/components/features/all-features.css";
 import "@/components/mellox2/mellox2.css";
 
 export const metadata: Metadata = {
   title: "Features: everything Mellox does for your marketing",
   description:
-    "Brand Brain, Studio, Autopilot, Campaigns, chat assistant, AI Visibility, Experiments, analytics, publishing to eight networks, and team and client sharing. Everything Mellox does, explained.",
+    "Brand DNA, the four brains, Studio, Autopilot, Campaigns, chat assistant, AI Visibility, Experiments, analytics, publishing, connections and Agency Mode. Everything Mellox does, explained on one page.",
   alternates: { canonical: "/features" },
+};
+
+/** One question per feature, six in all, shown at the foot of the page and described to search engines. */
+const QUESTIONS = FEATURES.filter((f) => f.slug !== "four-brains").map((f) => f.faqs[0]);
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: QUESTIONS.map((q) => ({
+    "@type": "Question",
+    name: q.q,
+    acceptedAnswer: { "@type": "Answer", text: q.a },
+  })),
 };
 
 export default function FeaturesPage() {
   return (
-    <div className="px ft relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="px mx ft af relative flex min-h-screen flex-col overflow-x-clip">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
       <PricingReveal />
-
-      <header className="px-hero relative flex flex-col items-center px-5 pb-12 pt-36 sm:pt-40">
-        <PricingHeroBackground />
-        <GlassFilter />
-        <Navbar />
-
-        <div className="relative z-10 flex flex-col items-center text-center">
-          <Mox pose="wave" height={230} float />
-          <p className="m2 m2-pill mb-3 mt-4">Features</p>
-          <h1 className="ft-h1">Everything Mellox does for your marketing.</h1>
-          <p className="lede">
-            Understand your brand, make the content, publish it, and see what worked. Follow Mox through the whole flow, then explore each area.
-          </p>
-          <div className="ft-actions">
-            <a href="https://app.mellox.ai" className="px-cta px-cta-lime">
-              Start free
-            </a>
-            <Link href="/features/mellox-2" className="ft-ghost">
-              What&apos;s new in 2.0
-            </Link>
-          </div>
-          <nav className="ig-jump" aria-label="Jump to a feature area">
-            <a href="#journey">The flow</a>
-            {PILLARS.map((p) => (
-              <a key={p.id} href={`#${p.id}`}>
-                {p.title}
-              </a>
-            ))}
-          </nav>
+      <HashScroll />
+      <PageHero
+        pill="Features"
+        title="Everything Mellox does for your marketing."
+        lede="Understand your brand, make the content, publish it, and see what worked. Mox does the work; you stay in charge."
+        scene="valley"
+      >
+        <div className="ft-actions">
+          <a href="https://app.mellox.ai" className="px-cta px-cta-lime">
+            Get started
+          </a>
+          <Link href="/pricing" className="ft-ghost">
+            See pricing
+          </Link>
         </div>
-      </header>
+        <nav className="ig-jump" aria-label="Jump to a feature">
+          {GROUPS.map((g) => (
+            <a key={g.id} href={`#${g.id}`}>
+              {g.label}
+            </a>
+          ))}
+          <a href="#questions">Questions</a>
+        </nav>
+      </PageHero>
 
       <main>
-        <MoxJourney title="Follow Mox from website to results." blurb="Seven steps, one connected product. Scroll to see how each one works." />
-        <PlatformSections />
-
-        <CtaBand
-          title="Try Mellox on your own brand."
-          text="Start free. No credit card required."
-          primary={{ label: "Get started", href: "https://app.mellox.ai" }}
-        />
+        <FeatureGroups />
+        <section id="questions" className="af-group">
+          <ZenHead label="Questions" title="Good to know." blurb="Short answers about how these features work." />
+          <div className="af-faqs" data-reveal>
+            {QUESTIONS.map((q) => (
+              <details key={q.q} className="ft-q">
+                <summary>{q.q}</summary>
+                <p>{q.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </main>
 
       <Footer />

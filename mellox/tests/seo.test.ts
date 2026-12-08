@@ -16,7 +16,7 @@ describe("structured data", () => {
   it("SoftwareApplication offers match the priced plans and never invent ratings", () => {
     const priced = PLANS.filter((p) => p.monthly !== null).map((p) => p.name);
     const names = softwareApplicationJsonLd.offers.map((o) => o.name);
-    expect(names).toEqual(["Free", ...priced]);
+    expect(names).toEqual(priced);
     expect(softwareApplicationJsonLd).not.toHaveProperty("aggregateRating");
   });
 

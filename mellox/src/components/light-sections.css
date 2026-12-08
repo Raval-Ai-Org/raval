@@ -31,9 +31,7 @@
   box-shadow: 0 0 10px rgb(120 160 0 / 0.25);
 }
 :root[data-theme="light"] .intro-outro h2 span {
-  background: linear-gradient(100deg, var(--mx-fg) 0%, #6f9500 75%);
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: #566f00;
 }
 :root[data-theme="light"] .color-field .grain { mix-blend-mode: normal; opacity: 0.05; }
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {

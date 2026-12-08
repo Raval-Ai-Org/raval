@@ -32,8 +32,8 @@ export default function SmoothScroll() {
       if (disposed) return;
 
       const lenis = new Lenis({
-        lerp: 0.075, // inertia: how quickly the page catches up with the wheel. Lower = heavier, longer glide
-        wheelMultiplier: 0.9, // each wheel notch moves a little less, so momentum (not distance) does the work
+        lerp: 0.06, // inertia: how quickly the page catches up with the wheel. Lower = heavier, longer glide
+        wheelMultiplier: 1, // each wheel notch moves a little less, so momentum (not distance) does the work
         smoothWheel: true,
         syncTouch: false, // keep native touch scrolling
         anchors: true, // #links glide instead of jumping

@@ -2,7 +2,7 @@ import { Check, Link2, Sparkles } from "lucide-react";
 import type { FeatureSlug } from "@/lib/features";
 import "./visual-motion.css";
 
-/** Product illustration for each feature page. Static, decorative UI cards built from the brand palette. */
+/** Product illustration for each feature. Static, decorative UI cards built from the brand palette. */
 
 const ENGINES = [
   { name: "ChatGPT", icon: "openai" },
@@ -19,7 +19,7 @@ function Icon({ name, size = 22 }: { name: string; size?: number }) {
 function BrandDna() {
   return (
     <div className="ft-vis ft-vis-3">
-      <div className="ft-card">
+      <div className="ft-vcard">
         <h4>Brand voice</h4>
         {[
           ["Bold", 78],
@@ -39,7 +39,7 @@ function BrandDna() {
           <span>Audience</span>
         </div>
       </div>
-      <div className="ft-card">
+      <div className="ft-vcard">
         <h4>Hard rules</h4>
         {["Tone: confident", "No jargon", "Positioning intact"].map((r) => (
           <div className="ft-rule" key={r}>
@@ -48,7 +48,7 @@ function BrandDna() {
           </div>
         ))}
       </div>
-      <div className="ft-card ft-swap">
+      <div className="ft-vcard ft-swap">
         <h4>Same request, on brand</h4>
         <p className="ft-before">Unlock synergy across every channel.</p>
         <p className="ft-after">Unlock clarity across every channel.</p>
@@ -63,7 +63,7 @@ function BrandDna() {
 function AiVisibility() {
   return (
     <div className="ft-vis ft-vis-1">
-      <div className="ft-card ft-wide">
+      <div className="ft-vcard ft-wide">
         <h4>Prompt tracked weekly</h4>
         <p className="ft-prompt">&ldquo;Best marketing platform for agencies?&rdquo;</p>
         <div className="ft-engines">
@@ -95,7 +95,7 @@ function FourBrains() {
   return (
     <div className="ft-vis ft-vis-brains">
       {brains.map(([k, n, t, c]) => (
-        <div key={k} className="ft-card ft-brain" style={{ ["--c" as string]: c }}>
+        <div key={k} className="ft-vcard ft-brain" style={{ ["--c" as string]: c }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/brains/${k}.svg`} alt="" width={44} height={44} />
           <div>
@@ -120,7 +120,7 @@ function Distribution() {
   ];
   return (
     <div className="ft-vis ft-vis-1">
-      <div className="ft-card ft-wide">
+      <div className="ft-vcard ft-wide">
         <h4>Content queue</h4>
         {rows.map(([ic, t, s, tone]) => (
           <div className="ft-row" key={t}>
@@ -148,7 +148,7 @@ function AgencyMode() {
   ];
   return (
     <div className="ft-vis ft-vis-2">
-      <div className="ft-card">
+      <div className="ft-vcard">
         <h4>Client brands</h4>
         {clients.map(([i, n, on]) => (
           <div key={n as string} className={`ft-client${on ? " on" : ""}`}>
@@ -157,7 +157,7 @@ function AgencyMode() {
           </div>
         ))}
       </div>
-      <div className="ft-card">
+      <div className="ft-vcard">
         <h4>Pooled credits</h4>
         <div className="ft-pool">
           <i>
@@ -192,7 +192,7 @@ function Autopilot() {
   ];
   return (
     <div className="ft-vis ft-vis-1">
-      <div className="ft-card ft-wide ap">
+      <div className="ft-vcard ft-wide ap">
         <div className="ap-head">
           <h4>Autopilot</h4>
           <span className="ap-on">
@@ -232,8 +232,8 @@ function Autopilot() {
 function Connections() {
   const hub = { x: 50, y: 50 };
   const nodes = [
-    { name: "Claude", note: "MCP", x: 13, y: 24, img: "/llms/claude.svg", invert: true },
-    { name: "ChatGPT", note: "MCP", x: 13, y: 76, img: "/llms/openai.svg", invert: true },
+    { name: "Claude", note: "MCP", x: 13, y: 24, img: "/llms/claude.svg" },
+    { name: "ChatGPT", note: "MCP", x: 13, y: 76, img: "/llms/openai.svg" },
     { name: "Slack", note: "Team chat", x: 87, y: 17, img: "/logos/slack.webp" },
     { name: "Notion", note: "Docs", x: 87, y: 50, img: "/logos/notion.webp" },
     { name: "Canva", note: "Edit images", x: 87, y: 83, img: "/logos/canva.webp" },
@@ -269,7 +269,7 @@ function Connections() {
           <div key={n.name} className="cn-node" style={{ left: `${n.x}%`, top: `${n.y}%`, ["--i" as string]: i }}>
             <span className="cn-logo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={n.img} alt="" width={30} height={30} className={n.invert ? "inv" : undefined} />
+              <img src={n.img} alt="" width={30} height={30} />
             </span>
             <b>{n.name}</b>
             <em>{n.note}</em>

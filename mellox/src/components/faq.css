@@ -84,7 +84,7 @@
 }
 
 .faq-item {
-  border-radius: 30px; /* constant: a radius that changes on open makes the corners jump */
+  border-radius: 0; /* constant: a radius that changes on open makes the corners jump */
   border: 1px solid rgb(var(--mx-w) / 0.09);
   background: var(--mx-panel);
   transition: border-color 0.4s ease, background-color 0.4s ease;

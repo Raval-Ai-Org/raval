@@ -1,0 +1,177 @@
+/* ---------- Inner pages, in the home page's style ----------
+   Everything is scoped to `.mx`, the wrapper of those pages, so home, pricing and About are never touched.
+   `:root .mx` outranks the older per-page rules without depending on which stylesheet loads last. */
+
+/* ===== Hero ===== */
+:root .mx .ph { padding-bottom: clamp(40px, 5vw, 70px); }
+:root .mx .ph-scenic { padding-bottom: 0; }
+:root .mx .ph .ph-pill { display: inline-flex; align-items: center; gap: 8px; }
+:root .mx .ph-pill svg { width: 15px; height: 15px; }
+:root .mx .ph h1 { max-width: 18ch; margin-inline: auto; }
+:root .mx .ph-scene { position: relative; z-index: -1; height: clamp(230px, 28vw, 470px); margin: clamp(6px, 1.4vw, 20px) -20px 0; pointer-events: none; }
+:root .mx .ph-scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 72%; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 46%, #000 76%, transparent calc(100% - 2px)); mask-image: linear-gradient(180deg, transparent 0, #000 46%, #000 76%, transparent calc(100% - 2px)); }
+:root .mx .ph-scene::after { content: ""; position: absolute; inset: 52% 0 -1px; background: linear-gradient(180deg, rgb(244 251 232 / 0), rgb(244 251 232 / 0.78) 58%, #fff); }
+:root .mx .ph-path img { object-position: center 78%; }
+:root .mx .ph-agency img { object-position: center 62%; }
+:root .mx .ph-brains img { object-position: center 70%; }
+/* a repeating sky bleeds its blue top into the hero's last pixel row and draws a line */
+:root .mx .pz-sky.ph { background-color: #fff; background-repeat: no-repeat; }
+:root .mx .ph-cut { height: max(230px, 33vw); }
+:root .mx .ph-cut img { object-position: center bottom; -webkit-mask-image: linear-gradient(180deg, #000 76%, transparent calc(100% - 2px)); mask-image: linear-gradient(180deg, #000 76%, transparent calc(100% - 2px)); }
+
+/* ===== Buttons and chips ===== */
+:root .mx .ft-actions, :root .mx .ph-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+:root .mx .ft-actions .px-cta, :root .mx .ph-actions .px-cta { margin-top: 0; padding-inline: 36px; }
+:root .mx .ft-ghost { display: inline-flex; align-items: center; padding: 15px 30px; color: #0d1114; background: #fff; border: 0; border-radius: 99px; box-shadow: 0 0 0 1px rgb(13 17 20 / 0.09), 0 14px 28px -18px rgb(13 17 20 / 0.45); transition: color 0.25s, transform 0.25s; }
+:root .mx .ft-ghost:hover { color: #14532d; background: #fff; transform: translateY(-2px); }
+:root .mx .ig-jump { max-width: 60rem; gap: 8px; margin: 28px auto 0; }
+:root .mx .ig-jump a { font-size: 14px; font-weight: 500; color: #0d1114; background: rgb(255 255 255 / 0.78); border: 0; box-shadow: 0 0 0 1px rgb(13 17 20 / 0.07); }
+:root .mx .ig-jump a:hover { color: #14532d; background: #fff; }
+
+/* ===== Sections and headings ===== */
+:root .mx .px-section { padding-block: clamp(44px, 5.4vw, 84px) 0; scroll-margin-top: 90px; }
+:root .mx main > :last-child { padding-bottom: clamp(20px, 3vw, 40px); }
+:root .mx .px-section::before, :root .mx .px-rule { display: none; }
+:root .mx .px-inner { max-width: 1320px; }
+:root .mx .pz-sec-pill svg { width: 15px; height: 15px; flex: none; }
+:root .mx .faq { padding-block: clamp(50px, 6vw, 90px) clamp(30px, 4vw, 60px); background: none; }
+:root .mx .faq-standalone { min-height: 0; padding-top: clamp(20px, 3vw, 40px); }
+:root .mx .faq-inner { max-width: 1320px; }
+:root .mx .mx-label { display: flex; justify-content: center; margin: 0 0 22px; }
+:root .mx .px-label { justify-content: center; width: max-content; max-width: 100%; margin: 0 auto 22px; padding: 9px 18px; }
+:root .mx .ft-head, :root .mx .px-head { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; margin: 0 auto clamp(28px, 3.6vw, 48px); max-width: 52rem; text-align: center; }
+:root .mx .ft-head h2, :root .mx .px-head h2 { max-width: none; margin: 0; font-size: clamp(2rem, 4.4vw, 3.5rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; color: #0d1114; }
+:root .mx .ft-head p, :root .mx .px-head p { max-width: 36rem; margin: 0; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.55; color: rgb(13 17 20 / 0.6); text-wrap: balance; }
+
+/* ===== Cards: white, curved, softly lifted ===== */
+:root .mx :is(.px-card, .ft-item, .ft-more-card, .ft-q, .ig-card, .uc-help-card, .bl-card, .dx-card, .wn-card, .m2-tile, .faq-item, .lg-toc, .ft-table-wrap) {
+  border: 0;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(13 17 20 / 0.06), 0 40px 70px -46px rgb(13 17 20 / 0.34);
+}
+:root .mx .px-card::before, :root .mx .px-card::after { display: none; }
+:root .mx :is(a.ft-more-card, .ft-item, .ig-card, a.uc-help-card, a.bl-card, .dx-card, .wn-card, a.nf-link):hover { box-shadow: 0 0 0 1px rgb(20 83 45 / 0.22), 0 46px 70px -42px rgb(13 17 20 / 0.42); }
+:root .mx :is(.ft-q, .faq-item) { border-radius: 24px; box-shadow: 0 0 0 1px rgb(13 17 20 / 0.07), 0 22px 40px -34px rgb(13 17 20 / 0.34); }
+:root .mx .ft-q summary::after, :root .mx .faq-item .plus { color: #14532d; }
+
+/* glossy icon discs in place of flat squares */
+:root .mx .ct-ico { --accent: #16a34a; } /* the page's own accent is near white here, which hid the icon */
+:root .mx :is(.ft-icon, .m2-icon, .ct-ico, .dx-icn) {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--accent, #22c55e) 62%, #fff), var(--accent, #16a34a) 52%, color-mix(in srgb, var(--accent, #16a34a) 78%, #000));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -3px 6px rgb(0 0 0 / 0.14), 0 12px 20px -10px color-mix(in srgb, var(--accent, #16a34a) 80%, transparent);
+}
+:root .mx .ft-icon img { padding: 7px; width: 40px; height: 40px; border-radius: 12px; background: #fff; }
+:root .mx :is(.ig-logo, .wn-visual > img:not(.wn-bare), .wn-visual > svg, .wn-app) { border: 0; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgb(13 17 20 / 0.07), 0 12px 22px -12px rgb(13 17 20 / 0.35); }
+:root .mx :is(.m2-logo, .m2-chip .m2-logo) { border-radius: 16px; }
+
+/* small labels are soft green pills */
+:root .mx :is(.ig-plan, .bl-tags li, .cl-when span, .wn-badge, .m2-badge) { color: #14532d; background: #dcf6e3; border: 0; border-radius: 99px; box-shadow: none; }
+:root .mx :is(.cx-chips span, .ft-chips span) { color: #0d1114; background: rgb(13 17 20 / 0.05); border: 0; }
+
+/* ===== Numbered steps ===== */
+:root .mx .ft-num { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 15px; letter-spacing: 0; color: #0d1114; background: color-mix(in srgb, var(--accent, #22c55e) 34%, #fff); }
+:root .mx .ft-step h3 { font-weight: 600; }
+
+/* ===== Type on cards ===== */
+:root .mx :is(.ft-item h3, .ig-card h3, .uc-help-card h3, .bl-card h3, .dx-card h3, .cx-land h3, .cx-wins h3, .ft-more-card h3, .cl-card h2) { font-weight: 600; color: #0d1114; }
+:root .mx :is(.uc-link, .uc-more, .uc-plan-side a, .sc-note a, .dm-alt a, .ct-ch a, .lg-doc a, .bl-prose a, .cx-card-n, .m2x-more) { color: #14532d; }
+:root .mx :is(.uc-price, .uc-results b, .cx-s-total, .cx-stat b) { color: #14532d; }
+:root .mx :is(.uc-feats svg, .sc-ent li svg, .dm-see li svg, .ct-done svg, .ft-yes) { color: #16a34a; }
+
+/* ===== Product pictures stand on the page ===== */
+:root .mx .ft-stage { max-width: 1240px; }
+:root .mx .mx-lifted { position: relative; z-index: 1; margin-top: clamp(-120px, -7vw, -40px); padding-top: 0; }
+:root .mx .mx-lifted .ft-stage { background: rgb(255 255 255 / 0.5); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.8), 0 50px 80px -48px rgb(13 17 20 / 0.45); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+
+/* ===== Forms and search ===== */
+:root .mx :is(.ct-field input, .ct-field select, .ct-field textarea) { border: 1px solid rgb(13 17 20 / 0.12); border-radius: 16px; background: #fff; }
+:root .mx :is(.ct-field input, .ct-field select, .ct-field textarea):focus { border-color: #16a34a; box-shadow: 0 0 0 4px rgb(22 163 74 / 0.16); }
+:root .mx :is(.bl-search, .dx-search) { background: #fff; border: 0; box-shadow: 0 0 0 1px rgb(13 17 20 / 0.08), 0 24px 40px -28px rgb(13 17 20 / 0.4); }
+:root .mx :is(.bl-search, .dx-search):focus-within { box-shadow: 0 0 0 2px #16a34a, 0 24px 40px -28px rgb(13 17 20 / 0.4); }
+:root .mx .ph :is(.bl-search, .dx-search) { width: min(100%, 640px); margin: 28px 0 0; text-align: left; }
+:root .mx .bl-chips button { background: #fff; border: 0; box-shadow: 0 0 0 1px rgb(13 17 20 / 0.08); }
+:root .mx .bl-chips button[aria-pressed="true"] { color: #fff; background: #14532d; }
+
+/* ===== Bands that ask for something (kept only where it is not the footer's own ask) ===== */
+:root .mx .px .px-card.cta-band, :root .mx .px-card.cta-band, :root .mx .px-card.bl-cta { border-radius: 44px; background: linear-gradient(120deg, #eef7ff, #f1fbe6); box-shadow: 0 0 0 1px rgb(13 17 20 / 0.05); }
+
+/* ===== Tables ===== */
+:root .mx .ft-table-wrap { border-radius: 28px; overflow: auto; }
+:root .mx .ft-table .hl { background: rgb(22 163 74 / 0.07); }
+
+/* ===== Page by page ===== */
+/* timeline */
+:root .mx .cl-item::before { background: #16a34a; box-shadow: 0 0 0 6px #fff; }
+:root .mx .cl-image { border-radius: 22px; }
+/* blog and article */
+:root .mx .bl-card { overflow: hidden; }
+:root .mx .bl-card:hover { transform: translateY(-4px); }
+:root .mx :is(.bl-cover-hero, .bl-prose img, .bl-prose pre, .bl-prose .bl-callout, .bl-prose .bl-embed, .bl-prose .bl-col) { border-radius: 28px; }
+:root .mx .bl-cover-hero { border: 0; box-shadow: 0 40px 70px -46px rgb(13 17 20 / 0.5); }
+:root .mx .bl-prose code { border-radius: 6px; }
+:root .mx .bl-back { color: #0d1114; }
+:root .mx .ph .bl-byline { margin-top: 24px; }
+/* compare */
+:root .mx .cx-stats { margin-top: 28px; }
+:root .mx .cx-stat { background: #fff; border: 0; box-shadow: 0 0 0 1px rgb(13 17 20 / 0.07); }
+:root .mx .cx-stat span { color: rgb(13 17 20 / 0.66); }
+:root .mx :is(.cx-bar-row, .cx-move) { border-radius: 18px; }
+:root .mx .px-card.cx-bridge { box-shadow: 0 0 0 2px rgb(22 163 74 / 0.35), 0 40px 70px -46px rgb(13 17 20 / 0.34); }
+:root .mx .px-card.cx-honest { border-left: 0; }
+:root .mx .cx-verdict p b { color: #14532d; }
+:root .mx .px-mx-scroll { border-radius: 28px; }
+/* contact and demo */
+:root .mx .ct-hello { border-radius: 24px; background: url("/Home/command-sunset.webp") center / cover; }
+:root .mx .ct-type, :root .mx .ct-hello span { color: #0d1114; text-shadow: 0 2px 22px rgb(255 255 255 / 0.9); }
+:root .mx .dm-steps span { color: #fff; background: linear-gradient(155deg, #4ade80, #16a34a 55%, #14532d); border: 0; }
+/* legal: quiet and easy to read */
+:root .mx .lg-toc { border-radius: 28px; }
+:root .mx .lg-toc a { border-radius: 12px; }
+:root .mx .lg-toc p, :root .mx .lg-sec h2 span { color: #14532d; }
+:root .mx .lg-sec li::before { background: #16a34a; box-shadow: none; }
+:root .mx .lg-sec ol li::before { color: #fff; }
+:root .mx .lg-btn { color: #fff; background: #14532d; box-shadow: none; }
+/* 404 */
+:root .mx a.nf-link { border-radius: 28px; }
+/* Mox page */
+:root .mx .m2-hero { border-radius: 44px; }
+:root .mx :is(.m2x-panel, .m2-row-art img, .m2-hero-art img:not(.m2-hero-mox)) { border-radius: 36px; }
+:root .mx .m2-bubble { border-radius: 99px; }
+/* use cases */
+:root .mx .uc-photo { border: 0; border-radius: 28px; }
+:root .mx .uc-company { color: #14532d; }
+
+@media (max-width: 640px) {
+  :root .mx .ph-scene { height: 220px; }
+  :root .mx .mx-lifted { margin-top: -30px; }
+  :root .mx :is(.px-card, .ft-item, .ft-more-card, .ig-card, .uc-help-card, .bl-card, .dx-card, .wn-card, .ft-table-wrap) { border-radius: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .mx .ft-ghost { transition: none; }
+}
+
+/* Mox page: updates with no picture become a balanced white card (words left, points right), not a half-empty row */
+:root .mx .m2-row:not(:has(.m2-row-art)) { display: block; padding: clamp(24px, 3.6vw, 52px); border-radius: clamp(28px, 3vw, 40px); background: #fff; box-shadow: 0 24px 60px -34px rgb(13 17 20 / 0.28), 0 2px 10px rgb(13 17 20 / 0.05); }
+:root .mx .m2-row:not(:has(.m2-row-art)) .m2-row-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(3, auto); align-content: center; column-gap: clamp(32px, 5vw, 80px); max-width: none; }
+:root .mx .m2-row:not(:has(.m2-row-art)) .m2-row-copy > :not(ul) { grid-column: 1; }
+:root .mx .m2-row:not(:has(.m2-row-art)) .m2-row-copy > ul { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0; }
+:root .mx .m2:not(:has(.m2-row-art)) { padding-block: clamp(10px, 1.4vw, 18px); }
+@media (max-width: 820px) {
+  :root .mx .m2-row:not(:has(.m2-row-art)) .m2-row-copy { display: block; }
+  :root .mx .m2-row:not(:has(.m2-row-art)) .m2-row-copy > ul { margin-top: 18px; }
+}
+
+/* Compare: the Mellox card uses its full width, words left and the button right */
+@media (min-width: 821px) {
+  :root .mx .px-card.cx-bridge { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(32px, 5vw, 80px); align-items: center; align-content: center; }
+  :root .mx .cx-bridge > * { grid-column: 1; }
+  :root .mx .cx-bridge > .cx-chips { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+}

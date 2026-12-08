@@ -1,11 +1,9 @@
+import PageHero from "@/components/page/PageHero";
 import type { Metadata } from "next";
 import { CalendarCheck, Check } from "lucide-react";
 import Link from "next/link";
 import ContactForm from "@/components/contact/ContactForm";
 import Footer from "@/components/Footer";
-import GlassFilter from "@/components/GlassFilter";
-import Navbar from "@/components/Navbar";
-import PricingHeroBackground from "@/components/pricing/PricingHeroBackground";
 import PricingReveal from "@/components/pricing/PricingReveal";
 import { DEMO_FORM, DEMO_INTERESTS } from "@/lib/contact";
 import "@/components/pricing/pricing.css";
@@ -36,12 +34,12 @@ const SEE = [
   "Pricing and the plan that fits your roster",
 ];
 
-// ?interest=scale (or agency, startup, in-house) preselects the form
+// ?interest=scale (or agency, startup, business) preselects the form
 const INTEREST_MAP: Record<string, string> = {
   scale: DEMO_INTERESTS[3],
   agency: DEMO_INTERESTS[0],
   startup: DEMO_INTERESTS[1],
-  "in-house": DEMO_INTERESTS[2],
+  business: DEMO_INTERESTS[2],
 };
 
 export default async function DemoPage({ searchParams }: { searchParams: Promise<{ interest?: string }> }) {
@@ -49,39 +47,34 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
   const defaults = { interest: INTEREST_MAP[(interest ?? "").toLowerCase()] ?? "" };
 
   return (
-    <div className="px relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="px mx relative flex min-h-screen flex-col overflow-x-clip">
       <PricingReveal />
 
-      <header className="px-hero relative flex flex-col items-center px-5 pb-14 pt-36 sm:pt-40">
-        <PricingHeroBackground />
-        <GlassFilter />
-        <Navbar />
-
-        <div className="relative z-10 flex flex-col items-center">
-          <p className="px-hero-pill">
-            <CalendarCheck size={26} strokeWidth={1.4} aria-hidden="true" />
-            Book a demo
-          </p>
-          <h1 className="dm-h1">See Mellox working on your brand.</h1>
-          <p className="lede">
-            Talk to the team, see it run on your own website, and find out which plan fits. Built for agencies and
-            teams with more than one brand to look after.
-          </p>
-          {BOOKING_URL && (
-            <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="px-cta px-cta-lime dm-book">
+      <PageHero
+        icon={<CalendarCheck aria-hidden="true" />}
+        pill="Book a demo"
+        title="See Mellox working on your brand."
+        lede="Talk to the team, see it run on your own website, and find out which plan fits. Built for agencies and teams with more than one brand to look after."
+        scene="agency"
+      >
+        {BOOKING_URL && (
+          <div className="ph-actions">
+            <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="px-cta px-cta-lime">
               Pick a time now
             </a>
-          )}
-        </div>
-      </header>
+          </div>
+        )}
+      </PageHero>
+
 
       <main>
-        <section className="px-section" style={{ paddingTop: 0 }}>
+        <section className="px-section mx-lifted">
           <div className="px-inner dm-grid">
             <div className="dm-left">
               <div data-reveal>
-                <p className="px-label">What happens next</p>
-                <div className="px-rule" />
+                <p className="mx-label">
+              <span className="pz-sec-pill">What happens next</span>
+            </p>
                 <ol className="dm-steps">
                   {STEPS.map((s, i) => (
                     <li key={s.title}>
@@ -108,7 +101,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
               </div>
 
               <p className="dm-alt" data-reveal>
-                Prefer to look around first? <a href="https://app.mellox.ai">Start free</a>, no credit card required, or
+                Prefer to look around first? <a href="https://app.mellox.ai">Get started</a>, or
                 read the <Link href="/docs">docs</Link> and <Link href="/pricing">pricing</Link>.
               </p>
             </div>
