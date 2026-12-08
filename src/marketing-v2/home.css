@@ -1,0 +1,26 @@
+.marketing-v2 {
+  --mx-bg: #030405;
+  --mx-bg0: #05070a;
+  --mx-bg2: #0a0d12;
+  --mx-bg3: #0d1118;
+  --mx-bg-rgb: 3 4 5;
+  --mx-panel: #0b0d0e;
+  --mx-w: 255 255 255;
+  --mx-fg: #ffffff;
+  --mx-t1: #8b97c2;
+  --mx-t2: #9aa7cf;
+  --mx-t3: #6f7aa3;
+  --mx-t4: #8e98b8;
+  --mx-t5: #7f8ab3;
+  --mx-t6: #dfe6ff;
+  --mx-t7: #cfd7f5;
+  --mx-t8: #aab4dc;
+  --mx-lime-text: #cbe960;
+  --brand-lime: #cbe960;
+  --brand-slate: #39444a;
+  --brand-white: #ffffff;
+  --brain-purple: #b489d1;
+  --brain-orange: #fe7032;
+  --brain-blue: #0756e7;
+  --brain-red: #ee3445;
+}

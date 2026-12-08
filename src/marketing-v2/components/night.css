@@ -1,0 +1,328 @@
+/* "After Mellox": once the Before / After dial turns over, .marketing-v2[data-night] switches the page from there down to dark.
+   Scrolling back up to "Before Mellox" takes the attribute off again (see BeforeAfter.tsx).
+   The autopilot line ends the night: .marketing-v2[data-dawn] (AudienceToggle.tsx) keeps everything below it light.
+   Product screens and art cards keep their own colours; only the page around them goes dark. */
+
+/* only these two are on screen at the moment of the switch, so only they need to ease */
+.marketing-v2 .ba,
+.marketing-v2 .ba-title,
+.marketing-v2 .ba-title span,
+.marketing-v2 .ba-tab {
+  transition:
+    background-color 0.7s var(--ba-ease),
+    color 0.7s var(--ba-ease),
+    border-color 0.7s var(--ba-ease);
+}
+.marketing-v2 {
+  transition: background-color 0.7s ease;
+}
+
+.marketing-v2[data-theme="light"][data-night]:not([data-dawn]) {
+  --night: #050706;
+  --night-card: #0e1311;
+  --night-ink: #f2f5f3;
+  --night-mut: rgb(242 245 243 / 0.64);
+  --night-line: rgb(255 255 255 / 0.1);
+  --mx-bg: #050706;
+  --mx-bg2: #0a0e0c;
+  --mx-bg-rgb: 5 7 6;
+  --mx-w: 255 255 255;
+  --mx-fg: 255 255 255;
+  color-scheme: dark;
+  background: #050706;
+}
+
+/* before / after */
+.marketing-v2[data-night]:not([data-dawn]) .ba {
+  --ba-pale: rgb(255 255 255 / 0.06);
+}
+.marketing-v2[data-night]:not([data-dawn]) .ba .ba-card {
+  box-shadow:
+    0 0 0 1px var(--night-line),
+    0 40px 90px -40px rgb(34 197 94 / 0.35);
+}
+.marketing-v2[data-night]:not([data-dawn]) .ba.is-after .ba-tab-after {
+  background: #131a16;
+  border-color: rgb(34 197 94 / 0.45);
+}
+
+/* what is */
+.marketing-v2[data-night]:not([data-dawn]) .wi {
+  --wi-ink: var(--night-ink);
+  --wi-mut: var(--night-mut);
+  --wi-green: #4ade80;
+  background: linear-gradient(180deg, var(--night) 0, #0a140e 40%, var(--night) 100%);
+}
+
+/* feature cards */
+.marketing-v2[data-night]:not([data-dawn]) .fc {
+  background: var(--night);
+  color: var(--night-ink);
+}
+.marketing-v2[data-night]:not([data-dawn]) :is(.fc-head h2, .fc-bar h2) {
+  color: var(--night-ink);
+}
+.marketing-v2[data-night]:not([data-dawn]) :is(.fc-head p, .fc-bar-r p) {
+  color: var(--night-mut);
+}
+.marketing-v2[data-night]:not([data-dawn]) .at:not(.is-pinned) .at-pill {
+  background: #151b18;
+  box-shadow: inset 0 0 0 1px var(--night-line);
+}
+.marketing-v2[data-night]:not([data-dawn])
+  .bn:not(.bn-create, .bn-publish, .bn-recommend, .bn-night, .bn-reply) {
+  background: var(--night-card);
+  box-shadow: inset 0 0 0 1px var(--night-line);
+}
+.marketing-v2[data-night]:not([data-dawn])
+  .bn:not(.bn-create, .bn-publish, .bn-recommend, .bn-night, .bn-reply)
+  > :is(h3, p) {
+  color: var(--night-ink);
+}
+.marketing-v2[data-night]:not([data-dawn])
+  .bn:not(.bn-create, .bn-publish, .bn-recommend, .bn-night, .bn-reply)
+  > p {
+  color: var(--night-mut);
+}
+
+/* the light art cards keep dark ink for anything that only inherits its colour */
+.marketing-v2[data-night]:not([data-dawn]) :is(.bn-create, .bn-publish, .bn-recommend) {
+  color: #0d1114;
+}
+
+/* integrations: logo tiles stay white so the marks keep their colours */
+.marketing-v2[data-night]:not([data-dawn]) .ih {
+  --ih-ink: var(--night-ink);
+  --ih-mut: var(--night-mut);
+  background: var(--night);
+}
+.marketing-v2[data-night]:not([data-dawn]) .ih-line {
+  stroke: rgb(203 233 96 / 0.22);
+}
+.marketing-v2[data-night]:not([data-dawn]) .ih-rings i {
+  border-color: rgb(203 233 96 / 0.14);
+}
+
+/* tools over the hills: a night sky */
+.marketing-v2[data-night]:not([data-dawn]) .tr {
+  background: var(--night);
+  color: var(--night-ink);
+}
+.marketing-v2[data-night]:not([data-dawn]) .tr-sky {
+  background: linear-gradient(180deg, var(--night) 0%, #0a1a33 38%, #123056 70%, #1d4468 100%);
+}
+.marketing-v2[data-night]:not([data-dawn]) .tr-sky::before {
+  filter: brightness(0.35) saturate(0.8);
+}
+.marketing-v2[data-night]:not([data-dawn]) .tr-hills {
+  filter: brightness(0.42) saturate(0.85);
+}
+.marketing-v2[data-night]:not([data-dawn]) .tr-head p {
+  color: var(--night-mut);
+}
+
+/* product tabs */
+.marketing-v2[data-night]:not([data-dawn]) .pt {
+  --ink: var(--night-ink);
+  --mut: var(--night-mut);
+  background: linear-gradient(180deg, var(--night) 0, #0b150c 40%, var(--night) 100%);
+}
+.marketing-v2[data-night]:not([data-dawn]) .pt-head p {
+  color: var(--night-mut);
+}
+.marketing-v2[data-night]:not([data-dawn]) .pt-panel {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--from) 17%, #0b0f0d),
+    color-mix(in srgb, var(--to) 13%, #0b0f0d)
+  );
+  box-shadow: 0 0 0 1px var(--night-line);
+}
+.marketing-v2[data-night]:not([data-dawn]) .pt-copy p {
+  color: var(--night-mut);
+}
+.marketing-v2[data-night]:not([data-dawn]) .pt-ghost {
+  color: var(--night-ink);
+  background: var(--night-card);
+}
+.marketing-v2[data-night]:not([data-dawn]) .pt-ghost::after {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.12));
+}
+/* the app screen inside keeps its light UI */
+.marketing-v2[data-night]:not([data-dawn]) .pt-stage {
+  --ink: #0d1114;
+  --mut: rgb(13 17 20 / 0.62);
+  color: #0d1114;
+}
+
+/* command center */
+.marketing-v2[data-night]:not([data-dawn]) .cc {
+  --ink: var(--night-ink);
+  --mut: var(--night-mut);
+  background:
+    linear-gradient(
+      180deg,
+      var(--night) 0,
+      rgb(5 7 6 / 0.72) 30%,
+      rgb(5 7 6 / 0.55) 75%,
+      var(--night) 100%
+    ),
+    url("/Home/agency-hills.webp") center bottom / cover no-repeat,
+    var(--night);
+}
+.marketing-v2[data-night]:not([data-dawn]) .cc-frame {
+  background: rgb(255 255 255 / 0.1);
+}
+.marketing-v2[data-night]:not([data-dawn]) .cc-perks li {
+  background: var(--night-card);
+  box-shadow: inset 0 0 0 1px var(--night-line);
+}
+.marketing-v2[data-night]:not([data-dawn]) .cc-perks p {
+  color: var(--night-mut);
+}
+
+/* four brains */
+.marketing-v2[data-night]:not([data-dawn]) .fb {
+  --fb-ink: var(--night-ink);
+  --fb-mut: var(--night-mut);
+  background: var(--night);
+}
+.marketing-v2[data-night]:not([data-dawn]) .fb-points li {
+  color: var(--night-ink);
+  border-color: var(--night-line);
+}
+.marketing-v2[data-night]:not([data-dawn]) .fb-ico {
+  background: color-mix(in srgb, var(--c) 22%, #0e1311);
+}
+
+/* stats */
+.marketing-v2[data-night]:not([data-dawn]) .st {
+  --ink: var(--night-ink);
+  --mut: var(--night-mut);
+  background: var(--night);
+}
+.marketing-v2[data-night]:not([data-dawn]) .st-card.is-light {
+  --st-bg: #0e1311;
+  background: #0e1311;
+  box-shadow: inset 0 0 0 1px var(--night-line);
+}
+.marketing-v2[data-night]:not([data-dawn]) .st-card.is-mint {
+  --st-bg: #11291b;
+  background: linear-gradient(150deg, #153322, #0d2216);
+}
+.marketing-v2[data-night]:not([data-dawn]) .st-card.is-sky {
+  --st-bg: #11233b;
+  background: linear-gradient(150deg, #152b47, #0e1d31);
+}
+.marketing-v2[data-night]:not([data-dawn]) .st-card.is-lime {
+  color: #0d1114;
+}
+
+/* world map */
+.marketing-v2[data-night]:not([data-dawn]) .gm::after {
+  background: linear-gradient(180deg, rgb(5 7 6 / 0), var(--night));
+}
+
+/* testimonials: the meadow at night */
+.marketing-v2[data-night]:not([data-dawn]) .tm {
+  color: var(--night-ink);
+  background-color: var(--night);
+  background-image:
+    linear-gradient(rgb(4 12 24 / 0.62), rgb(4 12 24 / 0.62)),
+    var(--tm-bg, url("/Home/testi-meadow.jpg"));
+}
+.marketing-v2[data-night]:not([data-dawn]) .tm::before {
+  background: linear-gradient(180deg, var(--night) 0, rgb(5 7 6 / 0.82) 45%, rgb(5 7 6 / 0.55));
+}
+.marketing-v2[data-night]:not([data-dawn]) .tm::after {
+  background: linear-gradient(180deg, rgb(5 7 6 / 0), var(--night));
+}
+.marketing-v2[data-night]:not([data-dawn]) .tm-stats {
+  color: var(--night-mut);
+}
+.marketing-v2[data-night]:not([data-dawn]) .tm-stats span:first-child svg {
+  color: #4ade80;
+}
+.marketing-v2[data-night]:not([data-dawn]) .tm-card {
+  background: var(--night-card);
+  box-shadow: 0 0 0 1px var(--night-line);
+}
+.marketing-v2[data-night]:not([data-dawn]) .tm-card :is(blockquote, figcaption, figcaption b) {
+  color: var(--night-ink);
+}
+.marketing-v2[data-night]:not([data-dawn]) .tm-card figcaption small {
+  color: var(--night-mut);
+}
+
+/* FAQ */
+.marketing-v2[data-night]:not([data-dawn]) .fq {
+  --ink: var(--night-ink);
+  --mut: var(--night-mut);
+  background: var(--night);
+}
+.marketing-v2[data-night]:not([data-dawn]) .fq-card {
+  background: linear-gradient(135deg, #102017 0%, #0c1811 100%);
+}
+.marketing-v2[data-night]:not([data-dawn]) .fq-faces img {
+  border-color: #102017;
+}
+.marketing-v2[data-night]:not([data-dawn]) .fq-points {
+  border-color: var(--night-line);
+}
+.marketing-v2[data-night]:not([data-dawn]) .fq-points li {
+  color: var(--night-ink);
+}
+.marketing-v2[data-night]:not([data-dawn]) .fq-item {
+  background: var(--night-card);
+  border-color: var(--night-line);
+}
+.marketing-v2[data-night]:not([data-dawn]) .fq-item:hover {
+  border-color: rgb(255 255 255 / 0.22);
+}
+.marketing-v2[data-night]:not([data-dawn]) .fq-item.is-open {
+  border-color: rgb(34 197 94 / 0.4);
+}
+.marketing-v2[data-night]:not([data-dawn]) .fq-item button {
+  color: var(--night-ink);
+}
+.marketing-v2[data-night]:not([data-dawn]) .fq-item button i {
+  background: rgb(255 255 255 / 0.09);
+}
+.marketing-v2[data-night]:not([data-dawn]) .fq-item.is-open button i {
+  color: #14532d;
+  background: #cbe960;
+}
+
+/* footer */
+.marketing-v2[data-night]:not([data-dawn]) footer.ft {
+  color: var(--night-ink);
+  background-color: var(--night);
+  background-image:
+    linear-gradient(rgb(4 12 24 / 0.62), rgb(4 12 24 / 0.62)), url("/Home/footer-meadow.webp");
+}
+.marketing-v2[data-night]:not([data-dawn]) footer.ft::before {
+  background: linear-gradient(180deg, var(--night) 0, rgb(5 7 6 / 0.8) 45%, rgb(5 7 6 / 0.45));
+}
+.marketing-v2[data-night]:not([data-dawn]) .ft-cta p {
+  color: var(--night-mut);
+}
+.marketing-v2[data-night]:not([data-dawn]) .ft-card {
+  background: var(--night-card);
+  box-shadow: 0 0 0 1px var(--night-line);
+}
+.marketing-v2[data-night]:not([data-dawn]) .ft-brand,
+.marketing-v2[data-night]:not([data-dawn]) .ft-card h3,
+.marketing-v2[data-night]:not([data-dawn]) .ft-cols h3,
+.marketing-v2[data-night]:not([data-dawn]) .ft-credit a {
+  color: var(--night-ink);
+}
+.marketing-v2[data-night]:not([data-dawn]) :is(.ft-brand p, .ft-cols a, .ft-bottom) {
+  color: var(--night-mut);
+}
+.marketing-v2[data-night]:not([data-dawn])
+  :is(.ft-cols a:hover, .ft-cols a:focus-visible, .ft-cookie:hover) {
+  color: var(--night-ink);
+}
+.marketing-v2[data-night]:not([data-dawn]) .ft-bottom {
+  border-color: var(--night-line);
+}

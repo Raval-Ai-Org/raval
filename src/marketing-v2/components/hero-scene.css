@@ -1,0 +1,557 @@
+/* ==========================================================================================================
+   Home hero scene: one scroll-driven shot.
+   A tall section (.sky-scene) holds a sticky full-screen stage (.sky-stage). HeroSceneMotion writes 0..1 progress
+   values per layer; everything below turns them into transforms, so nothing re-lays out while you scroll.
+
+     --p-copy    the headline block lifts, shrinks, blurs and fades away
+     --p-cloud   the clouds part to the sides and drift up
+     --p-hills   the foreground hills sink all the way out of frame
+     --p-meadow  the meadow with its path rises into view behind them
+     --p-dash    the app window grows from peeking-in to centre stage
+
+   Static visitors (reduced motion, touch-first; same list as lib/motion) get a flat, readable layout instead.
+   ========================================================================================================== */
+
+.marketing-v2 .sky-scene {
+  --p-copy: 0;
+  --p-cloud: 0;
+  --p-hills: 0;
+  --p-meadow: 0;
+  --p-dash: 0;
+  /* the page colour, resolved here before .hero-sky swaps the colour tokens for the bright sky */
+  --page-bg: var(--mx-bg);
+  position: relative;
+  height: 260vh;
+  height: 260svh;
+}
+
+.marketing-v2 .sky-stage {
+  /* app window geometry: final resting place, and where it starts (peeking in below the copy) */
+  --dash-top: clamp(96px, 12.5vh, 132px);
+  --dash-w: min(80vw, 1180px, calc((100svh - var(--dash-top) - 20vh) * 1540 / 1040));
+  --dash-y0: calc(max(64svh, 680px) - var(--dash-top));
+  --dash-s0: 0.8;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  /* matches the top row of the meadow artwork, so the seam where it meets the sky is invisible */
+  background: linear-gradient(to bottom, #82b1e2, #90bbe6 60%);
+}
+
+/* ---------- meadow: the far landscape, rising into frame ---------- */
+.marketing-v2 .sky-meadow {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  /* tall enough to show the whole picture (1920 x 1600), so its top row is the plain sky colour */
+  height: max(100%, calc(100vw * 1600 / 1920));
+  z-index: 1;
+  pointer-events: none;
+  background: url("/Home/scene/meadow.jpg") center bottom / cover no-repeat;
+  transform-origin: 50% 100%;
+  /* at rest it is pushed down by half its own height: the horizon sits 42% up the picture (x1.14 scale), so the
+     flowers and the path stay fully out of frame until you scroll, at any window shape */
+  transform: translate3d(0, calc((1 - var(--p-meadow)) * 52%), 0)
+    scale(calc(1.14 - 0.14 * var(--p-meadow)));
+  will-change: transform;
+}
+
+/* ---------- light: a soft sun glow, and a wash that keeps the copy readable ---------- */
+.marketing-v2 .sky-sun {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 34% at 78% -4%, rgb(255 251 235 / 0.75), transparent 70%),
+    radial-gradient(55% 32% at 50% 26%, rgb(255 255 255 / 0.42), transparent 75%);
+  opacity: calc(1 - 0.55 * var(--p-copy));
+}
+
+/* ---------- clouds: part to the sides as you scroll, and drift gently on their own ---------- */
+.marketing-v2 .sky-cloud {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.marketing-v2 .sky-cloud img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: sky-drift var(--drift, 16s) ease-in-out infinite;
+}
+.marketing-v2 .sky-cloud-1 {
+  left: -7vw;
+  top: 5vh;
+  width: 38vw;
+  --drift: 17s;
+  transform: translate3d(calc(var(--p-cloud) * -30vw), calc(var(--p-cloud) * -12vh), 0)
+    scale(calc(1 + 0.3 * var(--p-cloud)));
+  opacity: calc(0.96 - 0.6 * var(--p-cloud));
+}
+.marketing-v2 .sky-cloud-2 {
+  right: -6vw;
+  top: 17vh;
+  width: 33vw;
+  --drift: 14s;
+  transform: translate3d(calc(var(--p-cloud) * 30vw), calc(var(--p-cloud) * -8vh), 0)
+    scale(calc(1 + 0.3 * var(--p-cloud)));
+  opacity: calc(0.92 - 0.6 * var(--p-cloud));
+}
+.marketing-v2 .sky-cloud-3 {
+  right: 19vw;
+  top: -2vh;
+  width: 17vw;
+  --drift: 21s;
+  transform: translate3d(calc(var(--p-cloud) * 14vw), calc(var(--p-cloud) * -16vh), 0);
+  opacity: calc(0.55 - 0.55 * var(--p-cloud));
+}
+.marketing-v2 .sky-cloud-3 img {
+  transform: scaleX(-1);
+  animation-direction: reverse;
+}
+.marketing-v2 .sky-cloud-2 img,
+.marketing-v2 .sky-cloud-4 img {
+  animation-direction: reverse;
+}
+.marketing-v2 .sky-cloud-4 {
+  left: 14vw;
+  top: 38vh;
+  width: 15vw;
+  --drift: 12s;
+  transform: translate3d(calc(var(--p-cloud) * -22vw), calc(var(--p-cloud) * -6vh), 0);
+  opacity: calc(0.42 - 0.42 * var(--p-cloud));
+}
+/* a slow lazy loop: sideways sway with a soft bob and a breath of scale */
+@keyframes sky-drift {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+  25% {
+    translate: 2.6vw -1.2vh;
+    scale: 1.02;
+  }
+  50% {
+    translate: 4.2vw 0.4vh;
+    scale: 1;
+  }
+  75% {
+    translate: 1.6vw 1.3vh;
+    scale: 0.985;
+  }
+}
+
+/* ---------- copy: lifts away first ---------- */
+.marketing-v2 .sky-copy {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(118px, 15vh, 160px) 20px 0;
+  transform-origin: 50% 0;
+  transform: translate3d(0, calc(var(--p-copy) * -20vh), 0) scale(calc(1 - 0.07 * var(--p-copy)));
+  opacity: calc(1 - var(--p-copy));
+  filter: blur(calc(var(--p-copy) * 10px));
+  will-change: transform, opacity, filter;
+}
+.marketing-v2 .sky-scene.is-copy-gone .sky-copy {
+  visibility: hidden;
+}
+
+/* ---------- dissolve: the meadow fades into the page colour inside the scene itself, below the app window, so
+   there is no edge or join when the hero hands over to the next section. It rises in with the meadow. ---------- */
+.marketing-v2 .sky-mist {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 34%;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--page-bg) 0%, transparent) 0%,
+    color-mix(in srgb, var(--page-bg) 12%, transparent) 22%,
+    color-mix(in srgb, var(--page-bg) 45%, transparent) 46%,
+    color-mix(in srgb, var(--page-bg) 82%, transparent) 70%,
+    var(--page-bg) 90%
+  );
+  opacity: var(--p-meadow);
+}
+
+/* ---------- app window: grows from peeking-in to centre stage ---------- */
+.marketing-v2 .sky-dash {
+  position: absolute;
+  left: 50%;
+  top: var(--dash-top);
+  z-index: 6;
+  width: var(--dash-w);
+  transform-origin: 50% 0;
+  transform: translate3d(-50%, calc((1 - var(--p-dash)) * var(--dash-y0)), 0)
+    scale(calc(var(--dash-s0) + (1 - var(--dash-s0)) * var(--p-dash)));
+  will-change: transform;
+}
+.marketing-v2 .sky-dash .hero-dash {
+  width: 100%;
+  border: 1px solid rgb(255 255 255 / 0.75);
+  border-radius: 14px;
+  background: #fafcfb;
+  box-shadow:
+    0 0 0 6px rgb(255 255 255 / 0.28),
+    0 calc(30px + 30px * var(--p-dash)) calc(80px + 60px * var(--p-dash)) -30px
+      rgb(13 30 60 / calc(0.32 + 0.14 * var(--p-dash)));
+}
+.marketing-v2:not([data-theme="light"]) .sky-dash .hero-dash {
+  background: #080c0b;
+}
+/* the app is fully solid here; the old scroll fade-in is replaced by the scene */
+.marketing-v2 .sky-dash .hero-dash-ui {
+  opacity: 1;
+}
+
+/* ---------- foreground hills: the camera flies through the gap between them ---------- */
+.marketing-v2 .sky-hills {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 7;
+  width: max(150vw, 1500px);
+  aspect-ratio: 1960 / 767;
+  pointer-events: none;
+  background: url("/Home/scene/hills.webp") center / 100% 100% no-repeat;
+  transform-origin: 50% 100%;
+  /* at rest only the top 36% of the screen height shows, so the hilltops start two thirds of the way down */
+  --hills-y0: calc(100% - 36vh);
+  /* from resting low in the frame to completely below it (past 100% of its own, slightly grown, height) */
+  transform: translate3d(-50%, calc(var(--hills-y0) + var(--p-hills) * (122% - var(--hills-y0))), 0)
+    scale(calc(1 + 0.15 * var(--p-hills)));
+  will-change: transform;
+}
+
+/* ---------- arrival: the scene assembles itself on load (animated visitors only) ---------- */
+@keyframes sky-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    filter: blur(8px);
+  }
+}
+@keyframes sky-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sky-up {
+  from {
+    translate: 0 18vh;
+  }
+}
+@media not all and (prefers-reduced-motion: reduce) {
+  @media (pointer: fine) and (hover: hover) {
+    .marketing-v2 .sky-copy > * {
+      animation: sky-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .marketing-v2 .sky-copy > :nth-child(2) {
+      animation-delay: 0.08s;
+    }
+    .marketing-v2 .sky-copy > :nth-child(3) {
+      animation-delay: 0.18s;
+    }
+    .marketing-v2 .sky-copy > :nth-child(4) {
+      animation-delay: 0.26s;
+    }
+    .marketing-v2 .sky-copy > :nth-child(5) {
+      animation-delay: 0.32s;
+    }
+    .marketing-v2 .sky-copy > :nth-child(6) {
+      animation-delay: 0.4s;
+    }
+    .marketing-v2 .sky-dash-in {
+      animation:
+        sky-up 1.3s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both,
+        sky-fade-in 0.6s 0.25s both;
+    }
+    .marketing-v2 .sky-hills-in {
+      animation: sky-up 1.5s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .marketing-v2 .sky-cloud {
+      animation: sky-fade-in 1.6s both;
+    }
+  }
+}
+.marketing-v2 .sky-hills-in {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+/* ---------- small screens with a mouse (narrow desktop windows) ---------- */
+@media (max-width: 760px) {
+  .marketing-v2 .sky-stage {
+    --dash-w: 92vw;
+    --dash-s0: 0.9;
+    --dash-y0: calc(max(70svh, 560px) - var(--dash-top));
+  }
+  .marketing-v2 .sky-cloud-1 {
+    width: 60vw;
+  }
+  .marketing-v2 .sky-cloud-2 {
+    width: 55vw;
+    top: 26vh;
+  }
+  .marketing-v2 .sky-cloud-3,
+  .marketing-v2 .sky-cloud-4 {
+    display: none;
+  }
+  .marketing-v2 .sky-hills {
+    width: 240vw;
+    --hills-y0: calc(100% - 30vh);
+  }
+}
+
+/* ---------- static: reduced motion and touch-first devices get a flat, complete layout ---------- */
+@media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
+  .marketing-v2 .sky-scene {
+    height: auto;
+  }
+  .marketing-v2 .sky-stage {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: clamp(56px, 12vw, 120px);
+  }
+  .marketing-v2 .sky-copy {
+    position: relative;
+    inset: auto;
+    transform: none;
+    opacity: 1;
+    filter: none;
+  }
+  .marketing-v2 .sky-dash {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(92vw, 1100px);
+    margin-top: clamp(36px, 7vw, 64px);
+  }
+  .marketing-v2 .sky-meadow {
+    transform: none;
+  }
+  .marketing-v2 .sky-mist {
+    opacity: 1;
+    height: 22%;
+  }
+  .marketing-v2 .sky-hills,
+  .marketing-v2 .sky-hills-in {
+    display: none;
+  }
+  .marketing-v2 .sky-cloud,
+  .marketing-v2 .sky-cloud img {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* ---------- live cursors: Mox and the team wandering the sky and the clouds, either side of the headline ---------- */
+.marketing-v2 .sky-curs {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  transform: translate3d(0, calc(var(--p-cloud) * -12vh), 0);
+  opacity: calc(1 - 1.6 * var(--p-cloud));
+}
+.marketing-v2 .sky-cur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.marketing-v2 .sky-cur svg {
+  display: block;
+  width: 13px;
+  height: 14px;
+  filter: drop-shadow(0 2px 3px rgb(13 30 60 / 0.25));
+}
+.marketing-v2 .sky-cur em {
+  position: absolute;
+  left: 11px;
+  top: 13px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--c) 70%, #111);
+  background: color-mix(in srgb, var(--c) 17%, #fff);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent),
+    0 4px 10px -5px rgb(13 30 60 / 0.35);
+}
+/* click ripple */
+.marketing-v2 .sky-cur i {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+  opacity: 0;
+  animation: sky-click var(--dur) infinite;
+}
+
+/* Mox: loops over the left cloud */
+.marketing-v2 .sky-cur-a {
+  --c: #8a929b;
+  --dur: 19s;
+  animation: sky-path-a var(--dur) infinite;
+}
+@keyframes sky-path-a {
+  0%,
+  100% {
+    transform: translate(9vw, 24vh);
+  }
+  18% {
+    transform: translate(19vw, 15vh);
+  }
+  30% {
+    transform: translate(19vw, 15vh);
+  }
+  48% {
+    transform: translate(23vw, 36vh);
+  }
+  66% {
+    transform: translate(11vw, 47vh);
+  }
+  78% {
+    transform: translate(11vw, 47vh);
+  }
+  90% {
+    transform: translate(4vw, 34vh);
+  }
+}
+/* Maya: drifts around the right cloud */
+.marketing-v2 .sky-cur-b {
+  --c: #8a929b;
+  --dur: 23s;
+  animation: sky-path-b var(--dur) infinite;
+}
+.marketing-v2 .sky-cur-b i {
+  animation-delay: -6s;
+}
+@keyframes sky-path-b {
+  0%,
+  100% {
+    transform: translate(81vw, 27vh);
+  }
+  20% {
+    transform: translate(91vw, 33vh);
+  }
+  34% {
+    transform: translate(91vw, 33vh);
+  }
+  52% {
+    transform: translate(86vw, 52vh);
+  }
+  70% {
+    transform: translate(77vw, 42vh);
+  }
+  82% {
+    transform: translate(77vw, 42vh);
+  }
+}
+/* Sam: skims the high sky on the right, then dips down past the cloud */
+.marketing-v2 .sky-cur-c {
+  --c: #8a929b;
+  --dur: 27s;
+  animation: sky-path-c var(--dur) infinite;
+}
+.marketing-v2 .sky-cur-c i {
+  animation-delay: -12s;
+}
+@keyframes sky-path-c {
+  0%,
+  100% {
+    transform: translate(66vw, 12vh);
+  }
+  22% {
+    transform: translate(84vw, 10vh);
+  }
+  34% {
+    transform: translate(84vw, 10vh);
+  }
+  56% {
+    transform: translate(93vw, 20vh);
+  }
+  76% {
+    transform: translate(88vw, 62vh);
+  }
+  88% {
+    transform: translate(74vw, 16vh);
+  }
+}
+.marketing-v2 .sky-cur-a,
+.marketing-v2 .sky-cur-b,
+.marketing-v2 .sky-cur-c {
+  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+}
+/* a click at each pause */
+@keyframes sky-click {
+  0%,
+  20% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  21% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  25% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  68% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  69% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  73% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+
+/* the sides are too narrow for them on small windows; static visitors get no wandering cursors */
+@media (max-width: 900px) {
+  .marketing-v2 .sky-curs {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
+  .marketing-v2 .sky-curs {
+    display: none;
+  }
+}

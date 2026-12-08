@@ -1,0 +1,1244 @@
+/* Product tabs. Mellox palette: ink #0d1114, deep green #14532d, lime #cbe960. Always a light section. */
+.marketing-v2 .pt {
+  --ink: #0d1114;
+  --mut: rgb(13 17 20 / 0.62);
+  padding: clamp(56px, 8vw, 110px) 20px clamp(64px, 9vw, 120px);
+  background: linear-gradient(180deg, #f1f7f3 0, #ffffff 100%);
+  color: var(--ink);
+}
+.marketing-v2 .pt-head {
+  max-width: 46rem;
+  margin: 0 auto;
+  text-align: center;
+}
+.marketing-v2 .pt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: 0 0 0 1px rgb(20 83 45 / 0.12);
+}
+.marketing-v2 .pt-pill svg {
+  color: #14532d;
+}
+.marketing-v2 .pt h2 {
+  margin: 24px 0 0;
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.marketing-v2 .pt-head p {
+  max-width: 30rem;
+  margin: 18px auto 0;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.55;
+  color: var(--mut);
+  text-wrap: balance;
+}
+
+/* one pinned stage: the cards are stacked inside it and moved by ProductTabs; the track gives the scrolling distance */
+/* wider on big screens, but never so wide that a whole card no longer fits the window height */
+.marketing-v2 .pt-track {
+  max-width: max(1240px, min(1680px, calc((100svh - 130px) * 2.05)));
+  margin: clamp(32px, 5vw, 60px) auto 0;
+}
+.marketing-v2 .pt-sticky {
+  position: relative;
+  aspect-ratio: 2.05;
+}
+.marketing-v2 .pt-track.is-live .pt-sticky {
+  position: sticky;
+  top: 90px;
+}
+.marketing-v2 .pt-panel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 36px;
+  background: linear-gradient(135deg, var(--from), var(--to));
+  transform-origin: 50% 0;
+  will-change: transform;
+  backface-visibility: hidden;
+  box-shadow:
+    0 -18px 40px -26px rgb(13 17 20 / 0.35),
+    0 30px 60px -36px rgb(13 17 20 / 0.4),
+    0 0 0 1px rgb(255 255 255 / 0.6);
+}
+.marketing-v2 .pt-track.is-live .pt-panel:not(:first-child) {
+  transform: translate3d(0, 100vh, 0);
+} /* until the script takes over */
+@media (max-width: 900px) {
+  .marketing-v2 .pt-sticky {
+    aspect-ratio: auto;
+    display: grid;
+    gap: 20px;
+  }
+  .marketing-v2 .pt-panel {
+    position: relative;
+    inset: auto;
+    min-height: 600px;
+  }
+}
+.marketing-v2 .pt-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  background: #0d1114;
+}
+.marketing-v2 .pt-copy {
+  position: absolute;
+  left: clamp(28px, 4.6vw, 64px);
+  top: 50%;
+  width: min(32%, 380px);
+  translate: 0 -50%;
+  z-index: 3;
+}
+.marketing-v2 .pt-copy h3 {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.7vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.marketing-v2 .pt-copy p {
+  margin: 16px 0 0;
+  font-size: clamp(14px, 1.3vw, 17px);
+  line-height: 1.55;
+  color: var(--mut);
+}
+.marketing-v2 .pt-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28px;
+  height: 50px;
+  padding: 0 30px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: #0d1114;
+  box-shadow: 0 16px 30px -16px rgb(13 17 20 / 0.7);
+  transition: transform 0.2s;
+}
+.marketing-v2 .pt-cta:hover {
+  transform: translateY(-2px);
+}
+
+/* a second screen peeking out behind the main one, like a stack: the next tab's screen, softened */
+.marketing-v2 .pt-ghost {
+  position: absolute;
+  left: 41%;
+  top: 18%;
+  width: 22%;
+  bottom: -10%;
+  overflow: hidden;
+  border-radius: 28px 0 0 0;
+  z-index: 1;
+  background: #fff;
+  opacity: 0.8;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.7),
+    0 20px 50px -24px rgb(13 17 20 / 0.3);
+}
+.marketing-v2 .pt-ghost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.5));
+}
+.marketing-v2 .pt-ghost-scale {
+  width: 760px;
+  transform: scale(var(--s, 0.85));
+  transform-origin: 0 0;
+  filter: saturate(0.85);
+}
+.marketing-v2 .pt-ghost-scale .ps {
+  min-height: 100%;
+}
+
+.marketing-v2 .pt-stage {
+  position: absolute;
+  left: 47%;
+  top: 15%;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 28px 0 0 0;
+  background: #fff;
+  box-shadow:
+    0 30px 60px -20px rgb(13 17 20 / 0.4),
+    0 0 0 1px rgb(13 17 20 / 0.06);
+}
+.marketing-v2 .pt-scale .ps {
+  min-height: 100%;
+}
+.marketing-v2 .pt-scale {
+  width: 760px;
+  transform: scale(var(--s, 0.85));
+  transform-origin: 0 0;
+}
+
+@media (max-width: 900px) {
+  .marketing-v2 .pt-panel {
+    position: relative;
+    min-height: 600px;
+  }
+  .marketing-v2 .pt-copy {
+    position: relative;
+    left: auto;
+    top: auto;
+    translate: none;
+    width: auto;
+    padding: 32px 24px 0;
+  }
+  .marketing-v2 .pt-ghost {
+    display: none;
+  }
+  .marketing-v2 .pt-stage {
+    position: relative;
+    left: auto;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    margin: 28px 0 0 24px;
+    height: 380px;
+    border-radius: 22px 0 0 0;
+  }
+}
+
+/* ============================ the screens (760 px wide) ============================ */
+.marketing-v2 .ps {
+  --ink: #0f1417;
+  --mut: #6b7480;
+  --line: rgb(13 17 20 / 0.08);
+  --soft: rgb(13 17 20 / 0.05);
+  --shadow: 0 1px 2px rgb(13 17 20 / 0.04), 0 10px 24px -16px rgb(13 17 20 / 0.25);
+  --grad: linear-gradient(90deg, #cdee5c, #34d6b4);
+  width: 760px;
+  padding: 18px 20px 26px;
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: left;
+  font-family: inherit;
+  background:
+    radial-gradient(40% 24% at 100% 0%, rgb(214 240 110 / 0.5), transparent 70%),
+    radial-gradient(40% 24% at 0% 100%, rgb(160 235 200 / 0.35), transparent 70%), #fafcfb;
+}
+.marketing-v2 .ps * {
+  box-sizing: border-box;
+}
+.marketing-v2 .ps h3,
+.marketing-v2 .ps h4,
+.marketing-v2 .ps h5,
+.marketing-v2 .ps p {
+  margin: 0;
+}
+.marketing-v2 .ps-title {
+  font-size: 12.5px;
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: var(--soft);
+}
+.marketing-v2 .ps-card {
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.marketing-v2 .ps-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: none;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #fff;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.marketing-v2 .ps-btn.go {
+  color: #052e16;
+  border: 0;
+  background: var(--grad);
+  box-shadow: 0 10px 20px -10px rgb(52 214 180 / 0.8);
+}
+.marketing-v2 .ps-btn.wide {
+  width: 100%;
+}
+.marketing-v2 .ps-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--soft);
+}
+.marketing-v2 .ps-seg i {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 99px;
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #596460;
+}
+.marketing-v2 .ps-seg i.on {
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.marketing-v2 .ps-seg i.on.lime {
+  background: var(--grad);
+}
+.marketing-v2 .ps-seg.pill {
+  padding: 4px;
+  background: rgb(13 17 20 / 0.07);
+}
+.marketing-v2 .ps-seg.center {
+  display: flex;
+  width: max-content;
+  margin: 0 auto 14px;
+}
+.marketing-v2 .ps-seg.wide {
+  display: flex;
+}
+.marketing-v2 .ps-seg.wide i {
+  flex: 1;
+  justify-content: center;
+  padding: 0 4px;
+}
+.marketing-v2 .ps-seg.tiny i {
+  height: 24px;
+  font-size: 11px;
+}
+.marketing-v2 .ps-h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 14px;
+}
+
+/* ---- calendar ---- */
+.marketing-v2 .ps-cal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.marketing-v2 .ps-cal-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 232px;
+  gap: 16px;
+}
+.marketing-v2 .ps-cal-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.marketing-v2 .ps-cal-bar b {
+  font-size: 14px;
+  margin-right: 4px;
+}
+.marketing-v2 .ps-cal-bar .ml {
+  margin-left: auto;
+}
+.marketing-v2 .ps-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.marketing-v2 .ps-cal-grid h5 {
+  padding: 2px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.marketing-v2 .ps-day {
+  min-height: 70px;
+  padding: 5px 4px;
+  border-radius: 9px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.marketing-v2 .ps-day.out {
+  background: transparent;
+  border-color: transparent;
+  color: #9aa19c;
+}
+.marketing-v2 .ps-day.hot {
+  border-color: #4ade80;
+  box-shadow: 0 0 0 1px #4ade80;
+}
+.marketing-v2 .ps-day > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 600;
+}
+.marketing-v2 .ps-day em {
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 7.5px;
+  font-weight: 500;
+  color: #15803d;
+}
+.marketing-v2 .ps-day u {
+  display: block;
+  margin-top: 3px;
+  padding: 2px 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 8.5px;
+  border: 1px solid #f3a7c0;
+  background: #fff;
+}
+.marketing-v2 .pt-panel.is-on .ps-day u {
+  animation: ps-pop 0.45s cubic-bezier(0.34, 1.4, 0.5, 1) var(--d) both;
+}
+@keyframes ps-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+.marketing-v2 .ps-cal-plan {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.marketing-v2 .ps-cal-plan h5 {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.marketing-v2 .ps-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+}
+.marketing-v2 .ps-step span {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--soft);
+  font-weight: 600;
+}
+.marketing-v2 .ps-step span i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-style: normal;
+  background: #fff;
+}
+.marketing-v2 .ps-where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.marketing-v2 .ps-where u {
+  padding: 5px 10px;
+  border-radius: 99px;
+  text-decoration: none;
+  font-size: 10.5px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.marketing-v2 .ps-where u.ig {
+  color: #fff;
+  border: 0;
+  background: #e1306c;
+}
+.marketing-v2 .ps-where u.li {
+  color: #fff;
+  border: 0;
+  background: #0a66c2;
+}
+.marketing-v2 .ps-area {
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  color: #7e8782;
+  background: rgb(214 240 220 / 0.6);
+  min-height: 54px;
+}
+.marketing-v2 .ps-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #052e16;
+  background: var(--grad);
+}
+.marketing-v2 .pt-panel.is-on .ps-go {
+  animation: ps-pulse 1.8s ease-in-out 1.6s 2;
+}
+@keyframes ps-pulse {
+  50% {
+    box-shadow: 0 0 0 8px rgb(52 214 180 / 0.25);
+  }
+}
+.marketing-v2 .ps-cal-plan small {
+  font-size: 10px;
+  text-align: center;
+  color: var(--mut);
+}
+
+/* ---- campaigns ---- */
+.marketing-v2 .ps-camp-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.marketing-v2 .ps-camp-head > div {
+  flex: 1;
+}
+.marketing-v2 .ps-camp-head h3 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.marketing-v2 .ps-camp-head p {
+  margin-top: 2px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-tl {
+  margin-top: 8px;
+  padding: 12px 16px 14px;
+}
+.marketing-v2 .ps-tl-head {
+  display: grid;
+  grid-template-columns: 120px repeat(8, 1fr);
+  font-size: 9.5px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-tl-head small:first-child {
+  grid-column: 2;
+}
+.marketing-v2 .ps-tl-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  margin-top: 8px;
+}
+.marketing-v2 .ps-tl-row > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.marketing-v2 .ps-tl-row > span i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-style: normal;
+  background: var(--soft);
+}
+.marketing-v2 .ps-tl-bar {
+  position: relative;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  color: var(--mut);
+  background: rgb(13 17 20 / 0.05);
+}
+.marketing-v2 .ps-tl-bar b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: #22c55e;
+}
+.marketing-v2 .ps-ideas-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.marketing-v2 .ps-ideas-h small {
+  font-size: 10.5px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-ideas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.marketing-v2 .ps-idea {
+  padding: 8px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.marketing-v2 .pt-panel.is-on .ps-idea {
+  animation: ps-rise 0.5s ease var(--d) both;
+}
+@keyframes ps-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.marketing-v2 .ps-idea-img {
+  position: relative;
+  height: 64px;
+  border-radius: 10px;
+}
+.marketing-v2 .ps-idea-img em {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 600;
+  background: rgb(255 255 255 / 0.92);
+}
+.marketing-v2 .ps-idea-img i {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  color: #fff;
+}
+.marketing-v2 .ps-idea b {
+  display: block;
+  margin: 8px 2px 0;
+  font-size: 12px;
+}
+.marketing-v2 .ps-idea p {
+  margin: 2px 2px 0;
+  font-size: 10.5px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-idea .ps-btn {
+  margin: 8px 2px 2px;
+  height: 26px;
+  font-size: 10.5px;
+}
+
+/* ---- analytics ---- */
+.marketing-v2 .ps-ana-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.marketing-v2 .ps-ana-head h3 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.marketing-v2 .ps-ana-top {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.marketing-v2 .ps-connect {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 14px 10px;
+  text-align: center;
+  border-style: dashed;
+}
+.marketing-v2 .ps-connect i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #15803d;
+  background: rgb(214 245 224 / 0.8);
+}
+.marketing-v2 .ps-connect b {
+  font-size: 12px;
+}
+.marketing-v2 .ps-connect p {
+  font-size: 10px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-big {
+  position: relative;
+  padding: 12px 14px;
+}
+.marketing-v2 .ps-big small {
+  font-size: 10.5px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-big strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 26px;
+  font-weight: 700;
+}
+.marketing-v2 .ps-big em {
+  font-style: normal;
+  font-size: 10px;
+  color: #15803d;
+}
+.marketing-v2 .ps-big svg {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin-top: 8px;
+}
+.marketing-v2 .ps svg .ln {
+  fill: none;
+  stroke: #16a34a;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 0;
+  vector-effect: non-scaling-stroke;
+}
+.marketing-v2 .pt-panel.is-on .ps svg .ln {
+  animation: ps-draw 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+@keyframes ps-draw {
+  from {
+    stroke-dashoffset: 1200;
+  }
+}
+.marketing-v2 .ps-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.marketing-v2 .ps-kpi {
+  padding: 10px 12px;
+}
+.marketing-v2 .ps-kpi small {
+  font-size: 10px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-kpi strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.marketing-v2 .ps-kpi em {
+  font-style: normal;
+  font-size: 10px;
+  color: #15803d;
+}
+.marketing-v2 .pt-panel.is-on .ps-kpi {
+  animation: ps-rise 0.5s ease var(--d) both;
+}
+.marketing-v2 .ps-chart {
+  position: relative;
+  margin-top: 10px;
+  padding: 12px 14px 8px;
+}
+.marketing-v2 .ps-chart > b {
+  font-size: 12px;
+}
+.marketing-v2 .ps-chart .ps-seg {
+  display: flex;
+  width: max-content;
+  margin-top: 6px;
+}
+.marketing-v2 .ps-chart svg {
+  display: block;
+  width: 100%;
+  height: 120px;
+  margin-top: 8px;
+}
+.marketing-v2 .ps-chart line {
+  stroke: rgb(13 17 20 / 0.07);
+}
+
+/* ---- inspo ---- */
+.marketing-v2 .ps-str {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.marketing-v2 .ps-str b {
+  display: block;
+  font-size: 12px;
+}
+.marketing-v2 .ps-str small {
+  color: #b45309;
+  font-size: 10.5px;
+}
+.marketing-v2 .ring {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: conic-gradient(#15803d calc(var(--v, 44) * 1%), rgb(13 17 20 / 0.1) 0);
+}
+.marketing-v2 .ring b {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 10px;
+  background: #fff;
+}
+.marketing-v2 .ps-vh {
+  margin: 12px 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.marketing-v2 .ps-ins-grid {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 12px;
+}
+.marketing-v2 .ps-styles {
+  padding: 12px 14px 14px;
+}
+.marketing-v2 .ps-styles-h {
+  display: flex;
+  justify-content: space-between;
+}
+.marketing-v2 .ps-styles-h b {
+  font-size: 12.5px;
+}
+.marketing-v2 .ps-styles-h small {
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  background: rgb(134 239 172 / 0.6);
+}
+.marketing-v2 .ps-styles p {
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.marketing-v2 .ps-tile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 0.8;
+  padding: 6px;
+  border-radius: 10px;
+  color: #fff;
+  overflow: hidden;
+}
+.marketing-v2 .ps-tile i {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.4);
+}
+.marketing-v2 .ps-tile b {
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+.marketing-v2 .ps-tile.picked {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #22c55e;
+}
+.marketing-v2 .pt-panel.is-on .ps-tile {
+  animation: ps-pop 0.45s cubic-bezier(0.34, 1.4, 0.5, 1) var(--d) both;
+}
+.marketing-v2 .ps-phone {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #14439a, #3b9cf0);
+  box-shadow: 0 0 0 8px rgb(214 235 220 / 0.7);
+}
+.marketing-v2 .ps-phone span {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #fff;
+  background: rgb(0 0 0 / 0.35);
+}
+.marketing-v2 .ps-ins-row {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.marketing-v2 .ps-pace,
+.marketing-v2 .ps-caps {
+  padding: 12px 14px;
+}
+.marketing-v2 .ps-pace > b,
+.marketing-v2 .ps-caps b {
+  font-size: 12.5px;
+}
+.marketing-v2 .bars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.marketing-v2 .bars div {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border-radius: 12px;
+  font-size: 11px;
+  background: var(--soft);
+}
+.marketing-v2 .bars span {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 24px;
+}
+.marketing-v2 .bars u {
+  width: 4px;
+  border-radius: 2px;
+  background: #8a928d;
+}
+.marketing-v2 .ps-caps-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.marketing-v2 .tog {
+  position: relative;
+  width: 30px;
+  height: 17px;
+  border-radius: 99px;
+  background: #22c55e;
+}
+.marketing-v2 .tog::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+}
+.marketing-v2 .opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.marketing-v2 .opts u {
+  padding: 7px 11px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 10.5px;
+  background: var(--soft);
+}
+
+/* ---- ai search ---- */
+.marketing-v2 .ps-vis-url {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.marketing-v2 .ps-vis-url b {
+  flex: 1;
+  font-size: 12px;
+}
+.marketing-v2 .ps-vis-two {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.marketing-v2 .ps-score {
+  padding: 16px;
+  background: radial-gradient(60% 50% at 20% 0%, rgb(34 197 94 / 0.07), transparent 70%), #fff;
+}
+.marketing-v2 .ps-score-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.marketing-v2 .big {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: conic-gradient(#15803d 0 95%, rgb(13 17 20 / 0.1) 0);
+  position: relative;
+}
+.marketing-v2 .big::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: #fff;
+}
+.marketing-v2 .big b,
+.marketing-v2 .big small {
+  position: relative;
+}
+.marketing-v2 .big {
+  gap: 2px;
+}
+.marketing-v2 .big small {
+  align-self: flex-end;
+  margin-bottom: 30px;
+}
+.marketing-v2 .big b {
+  font-size: 26px;
+}
+.marketing-v2 .big small {
+  font-size: 9px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-score-top small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-score-top strong {
+  font-size: 22px;
+  font-weight: 700;
+  color: #15803d;
+}
+.marketing-v2 .pt-panel.is-on .big {
+  animation: ps-pop 0.8s cubic-bezier(0.34, 1.4, 0.5, 1) 0.2s both;
+}
+.marketing-v2 .ps-score-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 14px 0;
+}
+.marketing-v2 .ps-score-stats div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--soft);
+}
+.marketing-v2 .ps-score-stats b {
+  display: block;
+  font-size: 17px;
+}
+.marketing-v2 .ps-score-stats .g {
+  color: #15803d;
+}
+.marketing-v2 .ps-score-stats .o {
+  color: #b45309;
+}
+.marketing-v2 .ps-score-stats .r {
+  color: #b91c1c;
+}
+.marketing-v2 .ps-score-stats small {
+  font-size: 10px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-eng {
+  padding: 12px 14px;
+}
+.marketing-v2 .ps-eng-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+.marketing-v2 .ps-eng-h b {
+  font-size: 12.5px;
+}
+.marketing-v2 .ps-eng-h small {
+  font-size: 10px;
+  color: var(--mut);
+}
+.marketing-v2 .ps-eng-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+}
+.marketing-v2 .ps-eng-row img {
+  width: 16px;
+  height: 16px;
+}
+.marketing-v2 .ps-eng-row span {
+  flex: 1;
+}
+.marketing-v2 .ps-eng-row em {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-style: normal;
+  font-size: 10px;
+  color: #15803d;
+}
+.marketing-v2 .pt-panel.is-on .ps-eng-row {
+  animation: ps-rise 0.45s ease var(--d) both;
+}
+.marketing-v2 .ps-areas {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.marketing-v2 .ps-area {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 4px 10px;
+}
+.marketing-v2 .ps-area .ring {
+  width: 46px;
+  height: 46px;
+  background: conic-gradient(#15803d calc(var(--v) * 1%), rgb(13 17 20 / 0.1) 0);
+}
+.marketing-v2 .ps-area .ring b {
+  width: 36px;
+  height: 36px;
+  font-size: 12px;
+}
+.marketing-v2 .ps-area small {
+  font-size: 10px;
+  color: var(--mut);
+}
+.marketing-v2 .pt-panel.is-on .ps-area {
+  animation: ps-pop 0.5s cubic-bezier(0.34, 1.4, 0.5, 1) var(--d) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .pt-panel {
+    transform: none !important;
+  }
+  .marketing-v2 .pt-shade {
+    display: none;
+  }
+  .marketing-v2 .ps *,
+  .marketing-v2 .ps {
+    animation: none !important;
+  }
+}
+
+/* ---------- brighter colour pass ---------- */
+.marketing-v2 .pt {
+  --mut: rgb(13 17 20 / 0.72);
+  background: linear-gradient(180deg, #ffffff 0, #effbd6 22%, #def8e9 62%, #ffffff 100%);
+}
+.marketing-v2 .pt-hi {
+  background: linear-gradient(90deg, #16a34a, #06b6d4 60%, #2563eb);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.marketing-v2 .pt-head p {
+  color: rgb(13 17 20 / 0.7);
+}
+.marketing-v2 .pt-panel {
+  box-shadow:
+    0 -18px 40px -26px rgb(13 17 20 / 0.3),
+    0 30px 60px -30px rgb(13 17 20 / 0.4),
+    0 0 0 2px rgb(255 255 255 / 0.85);
+}
+.marketing-v2 .pt-copy p {
+  color: rgb(13 17 20 / 0.75);
+}
+.marketing-v2 .pt-cta {
+  background: linear-gradient(180deg, #1d2328, #050607);
+  box-shadow:
+    0 16px 30px -14px rgb(13 17 20 / 0.75),
+    0 0 0 4px rgb(255 255 255 / 0.55);
+}
+/* the app screens inside the cards: fresher whites with livelier glows */
+.marketing-v2 .ps {
+  background:
+    radial-gradient(46% 28% at 100% 0%, rgb(190 240 70 / 0.65), transparent 72%),
+    radial-gradient(46% 28% at 0% 100%, rgb(90 230 190 / 0.5), transparent 72%), #fbfffd;
+}
+.marketing-v2 .ps-area {
+  background: rgb(190 245 210 / 0.8);
+}
+.marketing-v2 .ps-ghost-scale,
+.marketing-v2 .pt-ghost-scale {
+  filter: saturate(1.05);
+}
+
+@media (min-width: 1600px) {
+  .marketing-v2 .pt-copy {
+    width: min(32%, 460px);
+  }
+  .marketing-v2 .pt-copy h3 {
+    font-size: 3rem;
+  }
+  .marketing-v2 .pt-copy p {
+    font-size: 19px;
+  }
+}

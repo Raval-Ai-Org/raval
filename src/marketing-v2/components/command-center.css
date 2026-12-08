@@ -1,0 +1,659 @@
+/* Agency mode: the Command Center over a painted backdrop. Mellox palette. Always a light section. */
+.marketing-v2 .cc {
+  position: relative;
+  overflow-x: clip;
+  --ink: #0d1114;
+  --mut: rgb(13 17 20 / 0.66);
+  padding: clamp(64px, 9vw, 120px) 20px 0;
+  color: var(--ink);
+  /* white at the top (from the section above); at the bottom a long, eased fade into the exact grey the Four Brains section starts with */
+  background:
+    linear-gradient(180deg, #fff 0, rgb(255 255 255 / 0) 22%),
+    linear-gradient(
+      0deg,
+      #eff1f3 0,
+      rgb(239 241 243 / 0.96) 36px,
+      rgb(239 241 243 / 0.84) 84px,
+      rgb(239 241 243 / 0.62) 140px,
+      rgb(239 241 243 / 0.38) 200px,
+      rgb(239 241 243 / 0.18) 262px,
+      rgb(239 241 243 / 0.05) 320px,
+      rgb(239 241 243 / 0) 370px
+    ),
+    url("/Home/agency-hills.webp") center bottom / cover no-repeat,
+    #bcd3e6;
+}
+.marketing-v2 .cc-head {
+  max-width: 46rem;
+  margin: 0 auto;
+  text-align: center;
+}
+.marketing-v2 .cc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: 0 0 0 1px rgb(20 83 45 / 0.12);
+}
+.marketing-v2 .cc-pill svg {
+  color: #14532d;
+}
+.marketing-v2 .cc h2 {
+  margin: 24px 0 0;
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.marketing-v2 .cc-head p {
+  max-width: 30rem;
+  margin: 18px auto 0;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.55;
+  color: var(--mut);
+  text-wrap: balance;
+}
+
+.marketing-v2 .cc-screen {
+  position: relative;
+  width: 1180px;
+  transform: scale(var(--s, 0.9));
+  transform-origin: 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #0f1417;
+  background: none;
+}
+.marketing-v2 .cc-screen * {
+  box-sizing: border-box;
+}
+.marketing-v2 .cc-screen h3 {
+  margin: 0;
+}
+
+.marketing-v2 .cc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 28px 0;
+}
+.marketing-v2 .cc-back {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid rgb(13 17 20 / 0.1);
+}
+.marketing-v2 .cc-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  margin-left: 12px;
+  font-size: 15px;
+}
+.marketing-v2 .cc-brand b {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.marketing-v2 .cc-brand i {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: rgb(13 17 20 / 0.2);
+}
+.marketing-v2 .cc-brand span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.marketing-v2 .cc-right {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.marketing-v2 .cc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  background: #fff;
+  border: 1px solid rgb(13 17 20 / 0.1);
+}
+.marketing-v2 .cc-btn kbd {
+  font: inherit;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgb(13 17 20 / 0.06);
+  color: #6b7480;
+}
+.marketing-v2 .cc-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  color: #6b7480;
+  background: rgb(13 17 20 / 0.06);
+}
+.marketing-v2 .cc-live b {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: cc-blink 1.6s ease-in-out infinite;
+}
+@keyframes cc-blink {
+  50% {
+    box-shadow: 0 0 0 5px rgb(34 197 94 / 0.2);
+  }
+}
+
+.marketing-v2 .cc-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  width: max-content;
+  margin: 14px auto 0;
+  padding: 5px;
+  border-radius: 99px;
+  background: rgb(13 17 20 / 0.06);
+}
+.marketing-v2 .cc-tabs span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  color: #4b544f;
+}
+.marketing-v2 .cc-tabs span.is-on {
+  color: #0f1417;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  font-weight: 500;
+}
+.marketing-v2 .cc-tabs em {
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.marketing-v2 .cc-tabs em.lime {
+  background: linear-gradient(90deg, #cdee5c, #34d6b4);
+}
+.marketing-v2 .cc-tabs em.red {
+  color: #fff;
+  background: #d11a2a;
+}
+
+.marketing-v2 .cc-body {
+  padding: 18px 28px 26px;
+}
+.marketing-v2 .cc-body h3 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.marketing-v2 .cc-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+.marketing-v2 .cc-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 380px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 99px;
+  color: #6b7480;
+  background: #fff;
+  border: 1px solid rgb(13 17 20 / 0.1);
+}
+.marketing-v2 .cc-f {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 99px;
+  font-size: 12px;
+  background: #fff;
+  border: 1px solid rgb(13 17 20 / 0.1);
+  white-space: nowrap;
+}
+.marketing-v2 .cc-f.on {
+  color: #fff;
+  background: #0d1114;
+  border-color: #0d1114;
+  font-weight: 600;
+}
+.marketing-v2 .cc-f.on b {
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 11px;
+  background: rgb(255 255 255 / 0.2);
+}
+.marketing-v2 .cc-sort {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  margin-left: auto;
+  padding: 0 16px;
+  border-radius: 99px;
+  font-size: 12px;
+  background: #fff;
+  border: 1px solid rgb(13 17 20 / 0.1);
+}
+.marketing-v2 .cc-view {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 99px;
+  background: rgb(13 17 20 / 0.06);
+}
+.marketing-v2 .cc-view i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  border-radius: 99px;
+  font-style: normal;
+  color: #6b7480;
+}
+.marketing-v2 .cc-view i.on {
+  color: #0f1417;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.marketing-v2 .cc-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #052e16;
+  background: linear-gradient(90deg, #cdee5c, #34d6b4);
+  box-shadow: 0 10px 20px -10px rgb(52 214 180 / 0.8);
+}
+
+.marketing-v2 .cc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding-bottom: 6px;
+}
+.marketing-v2 .cc-card {
+  padding: 16px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid rgb(13 17 20 / 0.08);
+  box-shadow:
+    0 1px 2px rgb(13 17 20 / 0.04),
+    0 12px 26px -18px rgb(13 17 20 / 0.3);
+  animation: cc-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both;
+}
+@keyframes cc-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.marketing-v2 .cc-ctop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.marketing-v2 .cc-ctop > div {
+  flex: 1;
+  min-width: 0;
+}
+.marketing-v2 .cc-ctop b {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+}
+.marketing-v2 .cc-ctop small {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  color: #6b7480;
+}
+.marketing-v2 .cc-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 44px;
+  padding: 5px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid rgb(13 17 20 / 0.08);
+}
+.marketing-v2 .cc-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.marketing-v2 .cc-ring {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  --c: #15803d;
+  background: conic-gradient(var(--c) calc(var(--v, 0) * 1%), rgb(13 17 20 / 0.09) 0);
+  animation: cc-ring 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both;
+}
+.marketing-v2 .cc-ring.risk {
+  --c: #d11a2a;
+}
+.marketing-v2 .cc-ring.setup {
+  --c: #a85d00;
+}
+@property --v {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes cc-ring {
+  from {
+    --v: 0;
+  }
+}
+.marketing-v2 .cc-ring b {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  background: #fff;
+}
+.marketing-v2 .cc-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 11.5px;
+}
+.marketing-v2 .cc-status strong {
+  font-weight: 600;
+}
+.marketing-v2 .cc-status .setup {
+  color: #a85d00;
+}
+.marketing-v2 .cc-status .risk {
+  color: #d11a2a;
+}
+.marketing-v2 .cc-status .ok {
+  color: #15803d;
+}
+.marketing-v2 .cc-status u {
+  padding: 4px 10px;
+  border-radius: 99px;
+  text-decoration: none;
+  font-size: 11px;
+  color: #4b544f;
+  background: rgb(13 17 20 / 0.06);
+}
+.marketing-v2 .cc-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-top: 12px;
+}
+.marketing-v2 .cc-stats div {
+  padding: 10px 10px 8px;
+  border-radius: 13px;
+  background: rgb(13 17 20 / 0.05);
+}
+.marketing-v2 .cc-stats div.hot {
+  background: rgb(214 245 224 / 0.8);
+}
+.marketing-v2 .cc-stats b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+}
+.marketing-v2 .cc-stats small {
+  font-size: 10.5px;
+  color: #6b7480;
+}
+.marketing-v2 .cc-acts {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(13 17 20 / 0.08);
+  color: #4b544f;
+}
+.marketing-v2 .cc-acts .more {
+  margin-left: auto;
+}
+.marketing-v2 .cc-zap {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .cc-card,
+  .marketing-v2 .cc-ring,
+  .marketing-v2 .cc-live b {
+    animation: none;
+  }
+  .marketing-v2 .cc-ring {
+    background: conic-gradient(var(--c) calc(var(--v) * 1%), rgb(13 17 20 / 0.09) 0);
+  }
+}
+@media (max-width: 700px) {
+  .marketing-v2 .cc-frame {
+    border-radius: 18px;
+    padding: 4px;
+  }
+  .marketing-v2 .cc-window {
+    border-radius: 14px;
+    aspect-ratio: 1180 / 900;
+  }
+}
+
+.marketing-v2 .cc-logo.mono {
+  width: 44px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* the list is clipped to the window: header, two full rows and the top of the third */
+.marketing-v2 .cc-gridwrap {
+  overflow: hidden;
+  margin-top: 16px;
+}
+.marketing-v2 .cc-gridwrap .cc-grid {
+  margin-top: 0;
+}
+
+/* Zenvix-style: a light frame around the window, then three white perk cards, all over the hills */
+.marketing-v2 .cc-frame {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: clamp(32px, 5vw, 56px) auto 0;
+  padding: 6px;
+  border-radius: 28px;
+  background: rgb(255 255 255 / 0.62);
+  box-shadow:
+    0 40px 80px -36px rgb(13 17 20 / 0.5),
+    0 0 0 1px rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(6px);
+}
+.marketing-v2 .cc-window {
+  position: relative;
+  aspect-ratio: 1180 / 640;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #eef1f4;
+  box-shadow: 0 0 0 1px rgb(13 17 20 / 0.05);
+}
+.marketing-v2 .cc-perks {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 1200px;
+  margin: 26px auto 0;
+  padding: 0 0 clamp(90px, 12vw, 190px);
+  list-style: none;
+}
+.marketing-v2 .cc-perks li {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 26px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 24px 44px -28px rgb(13 17 20 / 0.5);
+}
+.marketing-v2 .cc-perks h3 {
+  margin: 20px 14px 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.marketing-v2 .cc-perks p {
+  margin: 8px 14px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgb(13 17 20 / 0.62);
+}
+.marketing-v2 .cc-pv {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  height: 176px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  font-size: 12.5px;
+}
+.marketing-v2 .cc-pv-logos {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #e6f9a8, #bff0dc);
+}
+.marketing-v2 .cc-pv-logos img {
+  width: 44px;
+  height: 44px;
+  padding: 7px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 14px -8px rgb(13 17 20 / 0.4);
+}
+.marketing-v2 .cc-pv-logos span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: #0d1114;
+}
+.marketing-v2 .cc-pv-team {
+  gap: 6px;
+  background: linear-gradient(135deg, #ffe7c2, #ffd0e0);
+}
+.marketing-v2 .cc-pv-team > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 5px;
+  border-radius: 99px;
+  background: #fff;
+}
+.marketing-v2 .cc-pv-team img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.marketing-v2 .cc-pv-team b {
+  font-weight: 600;
+}
+.marketing-v2 .cc-pv-team em {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-style: normal;
+  font-size: 11px;
+  color: #14532d;
+  background: #d9f56b;
+}
+.marketing-v2 .cc-pv-team .cc-invite {
+  justify-content: center;
+  margin-top: 2px;
+  padding: 6px 10px;
+  color: #fff;
+  font-weight: 600;
+  background: #0d1114;
+}
+.marketing-v2 .cc-pv-share {
+  background: linear-gradient(135deg, #cfe8ff, #d8dcff);
+}
+.marketing-v2 .cc-pv-share > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+}
+.marketing-v2 .cc-pv-share .cc-link {
+  font-weight: 600;
+}
+.marketing-v2 .cc-pv-share em {
+  margin-left: auto;
+  font-style: normal;
+  color: #6b7480;
+}
+.marketing-v2 .cc-pv-share .good {
+  color: #15803d;
+  font-weight: 600;
+  background: #e7fbd8;
+}
+@media (max-width: 900px) {
+  .marketing-v2 .cc-perks {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
