@@ -87,3 +87,26 @@
 
 /* the accent words match the rest of the headline */
 .hero-sky .hero-headline-accent { color: inherit; }
+
+/* Phones: the website box and the button stay on one line; the button shrinks to its round arrow on the right. */
+@media (max-width: 520px) {
+  .hero-start {
+    flex-direction: row;
+    align-items: center;
+  }
+  .hero-start input {
+    padding: 0 6px 0 16px !important;
+    font-size: 16px;
+  }
+  :root:root:root:root .hero-start button {
+    width: calc(var(--chip) + 2 * var(--edge));
+    min-width: calc(var(--chip) + 2 * var(--edge));
+    padding: 0 !important;
+    font-size: 0;
+    gap: 0;
+  }
+  :root:root:root:root .hero-start button span {
+    left: var(--edge) !important;
+    animation: none !important;
+  }
+}

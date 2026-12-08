@@ -382,3 +382,26 @@
 .marketing-v2 .hero-sky .hero-headline-accent {
   color: inherit;
 }
+
+/* Phones: the website box and the button stay on one line; the button shrinks to its round arrow on the right. */
+@media (max-width: 520px) {
+  .marketing-v2 .hero-start {
+    flex-direction: row;
+    align-items: center;
+  }
+  .marketing-v2 .hero-start input {
+    padding: 0 6px 0 16px !important;
+    font-size: 16px;
+  }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-start button {
+    width: calc(var(--chip) + 2 * var(--edge));
+    min-width: calc(var(--chip) + 2 * var(--edge));
+    padding: 0 !important;
+    font-size: 0;
+    gap: 0;
+  }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-start button span {
+    left: var(--edge) !important;
+    animation: none !important;
+  }
+}
