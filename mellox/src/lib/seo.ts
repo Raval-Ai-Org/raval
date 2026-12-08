@@ -76,7 +76,7 @@ export const webSiteJsonLd = {
   publisher: { "@id": `${SITE_URL}/#organization` },
 };
 
-/** SoftwareApplication with one Offer per priced plan (Scale is quoted, so it is left out). Prices come from /pricing data. */
+/** SoftwareApplication with one Offer per priced plan (Enterprise is quoted, so it is left out). Prices come from /pricing data. */
 export const softwareApplicationJsonLd = {
   "@type": "SoftwareApplication",
   "@id": `${SITE_URL}/#software`,

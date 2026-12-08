@@ -30,7 +30,7 @@ export const TOPICS = [
   "AI social media post generator (image posts, carousels, short video)",
   "AI image generation for marketing, editable in Canva",
   "AI content calendar, scheduling and native publishing to LinkedIn, X, Instagram, TikTok, Facebook, YouTube, Pinterest and Threads",
-  "Brand voice and brand kit extracted from a website (Brand DNA)",
+  "Brand voice and brand look extracted from a website (Brand DNA)",
   "Generative Engine Optimization (GEO) and Answer Engine Optimization (AEO)",
   "AI search visibility tracking: how ChatGPT, Gemini and Perplexity describe a brand",
   "Competitor tracking and weekly marketing briefings",
@@ -119,7 +119,7 @@ export function buildLlmsTxt(posts: PostIndexEntry[]): string {
   add();
 
   add("## Pricing and comparison");
-  add(`- [Pricing](${abs("/pricing")}): Plans, credits, limits and a full feature matrix for Starter, Growth, Agency and Scale.`);
+  add(`- [Pricing](${abs("/pricing")}): Plans, credits, limits and a full feature matrix for Starter, Growth, Agency and Enterprise.`);
   add(`- [Compare](${abs("/compare")}): An honest comparison of Mellox with other AI marketing and AI visibility platforms, including where it does not win.`);
   add(`- [Book a demo](${abs("/demo")}): Talk to the team and see Mellox on your own brand.`);
   add();

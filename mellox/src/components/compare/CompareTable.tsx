@@ -78,7 +78,7 @@ export default function CompareTable() {
             </tbody>
           </table>
         </div>
-        <p className="cx-foot">Based on public product pages and pricing. Public API on Mellox is on the Scale plan only, so it is marked partial.</p>
+        <p className="cx-foot">Based on public product pages and pricing. Mellox does not offer a public API yet, so it is marked as missing.</p>
       </div>
 
       <SkyHeader />

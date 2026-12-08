@@ -106,7 +106,7 @@ export const DOC_FAQS: DocFaq[] = [
   },
   {
     q: "How do I add a second or third client brand?",
-    a: "From your workspace switcher, create a new brand workspace. Growth includes 3 and Agency includes 10. Extra brands can be added on Growth, Agency and Scale for $39 a month each.",
+    a: "From your workspace switcher, create a new brand workspace. Growth includes 3 and Agency includes 10. Extra brands can be added on Growth, Agency and Enterprise for $39 a month each.",
     topic: "agency",
   },
   ...NEW_FAQS.map((f, i) => ({ ...f, topic: i === 0 ? "autopilot" : "connections" })),
@@ -114,7 +114,7 @@ export const DOC_FAQS: DocFaq[] = [
   { ...pricingFaq("Do unused credits roll over?"), topic: "billing" },
   {
     q: "Where do I go for billing or account issues?",
-    a: "Email support@mellox.ai or use the contact form on our Contact / Support page. Starter gets email support, Growth gets 24 hour email replies, Agency gets priority support with an onboarding call, and Scale gets a dedicated manager.",
+    a: "Email support@mellox.ai or use the contact form on our Contact / Support page. Starter gets email support, Growth gets priority email support, Agency gets priority support with an onboarding call, and Enterprise gets a dedicated manager.",
     topic: "billing",
   },
 ];

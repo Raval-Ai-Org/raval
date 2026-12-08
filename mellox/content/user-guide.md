@@ -48,7 +48,6 @@ With Mellox you can:
 | Calendar | What is planned and scheduled, by date. |
 | Approval | Content must be approved before it can be scheduled or published. |
 | Credits | The currency for AI work, such as generating posts, images and articles. Credits belong to the owner's billing account and are shared across all their brands. |
-| Video Credits | A separate balance used only for video. One Video Credit makes one 8-second standard video. |
 | AI Visibility | Mellox's website scanner for GEO (Generative Engine Optimization), AEO (Answer Engine Optimization) and SEO. |
 | Finding | A problem AI Visibility found on your website. |
 | Autopilot | A mode where Mellox plans, creates and schedules your marketing, with the level of approval you choose. |
@@ -238,7 +237,7 @@ Video ads creates short user-generated-content style ads for a product.
 5. Rendering takes several minutes. You can leave the page; it keeps going.
 6. Download the video or turn it into a draft social post.
 
-Video uses **Video Credits**, not regular credits. If you have none, buy a video pack or upgrade (Section 20).
+Video uses the same **credits** as everything else, priced per second. If you do not have enough, buy a credit pack or upgrade (Section 20).
 
 ## 11. Library and approvals
 
@@ -455,12 +454,13 @@ If you manage several brands, open the **Command Center** (the agency view) to s
 
 ## 20. Plans, credits and billing
 
-Open **Plan & billing** (type **/billing**) to see your plan, credits, Video Credits and usage.
+Open **Plan & billing** (type **/billing**) to see your plan, credits and usage.
 
 ### 20.1 How credits work
 
-- **Credits** pay for AI work: generating posts, images, articles, Brand DNA scans, strategy rebuilds, "Check now" on tracked prompts and similar.
-- **Video Credits** pay only for video. Regular credits cannot buy video.
+- **Credits** pay for AI work. One credit makes one image post. Text posts, captions, scripts and standard articles are included in your plan.
+- **Video** is priced in the same credits, per second.
+- Unused plan credits roll over for one month. Credit packs stay valid for 12 months.
 - **Chat messages** use a monthly allowance of **Flash** (fast) and **Pro** (advanced) messages.
 - **Social publishing never costs credits.**
 - Credits belong to the owner's billing account and are shared across all their brands.
@@ -468,29 +468,28 @@ Open **Plan & billing** (type **/billing**) to see your plan, credits, Video Cre
 
 ### 20.2 Plans (guide only; confirm current prices in Plan & billing)
 
-|  | **Starter** | **Growth** | **Agency** | **Scale** |
+|  | **Starter** | **Growth** | **Agency** | **Enterprise** |
 | --- | --- | --- | --- | --- |
-| Price per month (USD) | $49 | $149 | $449 | $1,199 |
+| Price per month (USD) | $49 | $149 | $399 | Contact us |
 | Brands / seats | 1 / 2 | 3 / 5 | 10 / unlimited | 30 / unlimited |
-| Credits per month | 2,000 | 6,000 | 18,000 | 50,000 |
-| Video Credits per month | 4 | 12 | 40 | 100 |
-| Pro / Flash chat messages | 30 / 800 | 150 / 2,000 | 400 / 5,000 | 1,200 / 12,000 |
+| Credits per month | 150 | 500 | 1,500 | 4,500+ |
+| Pro chat messages (Flash is unlimited, fair use) | 50 | 200 | 600 | 1,800 |
 | Social posts | Unlimited (fair use) | Unlimited (fair use) | Unlimited (fair use) | Unlimited (fair use) |
-| Tracked prompts (weekly) | 25 | 100 | 300 | 1,000 |
+| Tracked prompts (weekly) | 25 | 100 | 250 | 1,000 |
 
-Annual billing gives two months free.
+Annual billing costs about 20% less: $39, $119 and $319 a month for Starter, Growth and Agency.
 
 ### 20.3 Upgrade or buy more
 
 1. Open **Plan & billing**.
-2. Click **Upgrade now** for a plan, or buy a credit or Video Credit pack.
+2. Click **Upgrade now** for a plan, or buy a credit pack.
 3. Depending on your region and payment setup, you either pay at checkout or your request is sent to the Mellox team, who activate it for you.
 
 ### 20.4 Billing messages
 
 | **Message or code** | **Meaning** | **What to do** |
 | --- | --- | --- |
-| Insufficient balance | Not enough credits or Video Credits | Buy a pack or wait for your monthly refill |
+| Insufficient balance | Not enough credits | Buy a pack or wait for your monthly refill |
 | Upgrade required | Feature not in your plan | Upgrade in Plan & billing |
 | Limit reached | You hit a monthly or weekly limit | Wait for reset, raise the limit (Autopilot) or upgrade |
 | Budget exceeded | A daily or monthly AI spending limit was reached | Try again later or upgrade |
@@ -551,7 +550,7 @@ For safety, AI assistants **cannot**: delete a workspace, approve website fixes,
 | "Insufficient balance" or "Upgrade required" | See Section 20.4. |
 | Generation is slow | Images and especially videos take time. Leave the page open or come back later; the job keeps running. |
 | Generation failed | Click retry. Held credits are returned when a job fails. If it fails again, contact support with the time and what you were making. |
-| Video feature unavailable | You may have no Video Credits, or video may be temporarily unavailable. Check Plan & billing. |
+| Video feature unavailable | You may not have enough credits, or video may be temporarily unavailable. Check Plan & billing. |
 
 ### 22.4 Publishing
 
@@ -611,7 +610,6 @@ Email **support@mellox.ai** with:
 | Brain | Brand, Audience, Competitors, Market and Strategy in one place. |
 | Coach | The daily briefing in Brain → Home with suggested next steps. |
 | Credits | Currency for AI work. |
-| Video Credits | Currency for video only. |
 | Flash / Pro messages | Chat message allowances: Flash is fast, Pro is the advanced model. |
 | Finding | A website issue found by AI Visibility. |
 | Verification scan | The scan that confirms a fix is live. |
