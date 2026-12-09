@@ -56,7 +56,7 @@ export default function HeroSceneMotion() {
       const step = (now - last) / 1000;
       const dt = step > 0 ? Math.min(0.05, step) : 0.016;
       last = Math.max(last, now);
-      current = clamp(current + (target - current) * (1 - Math.exp(-dt / 0.09)));
+      current = clamp(current + (target - current) * (1 - Math.exp(-dt / 0.05)));
       if (Math.abs(target - current) < 0.0004) {
         current = target;
         raf = 0;

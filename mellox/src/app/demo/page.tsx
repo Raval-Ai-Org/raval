@@ -11,7 +11,7 @@ import "@/components/contact/contact.css";
 import "@/components/demo/demo.css";
 
 export const metadata: Metadata = {
-  title: "Book a demo",
+  title: "Book a demo of Mellox on your own brand",
   description:
     "See Mellox on your own brand. Book a demo with the team to learn how Brand DNA, AI visibility and publishing work for your agency or company.",
   alternates: { canonical: "/demo" },
@@ -68,6 +68,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
 
 
       <main>
+        <h2 className="sr-only">Book your Mellox demo</h2>
         <section className="px-section mx-lifted">
           <div className="px-inner dm-grid">
             <div className="dm-left">

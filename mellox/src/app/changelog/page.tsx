@@ -10,8 +10,8 @@ import "@/components/changelog/changelog.css";
 import CtaBand from "@/components/cta/CtaBand";
 
 export const metadata: Metadata = {
-  title: "Changelog",
-  description: "Everything new in Mellox: product updates, improvements and fixes, newest first.",
+  title: "Changelog: new features and product updates",
+  description: "Everything new in Mellox AI: product updates, new features, improvements and fixes from the team, newest first.",
   alternates: { canonical: "/changelog" },
 };
 

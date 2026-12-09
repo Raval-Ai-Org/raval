@@ -76,7 +76,7 @@ export default function Integrations() {
         <div className="ih-hub" aria-hidden="true">
           <div className="ih-hub-in">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/mark-lime.svg" alt="" width={46} height={24} />
+            <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={46} height={24} />
           </div>
         </div>
 

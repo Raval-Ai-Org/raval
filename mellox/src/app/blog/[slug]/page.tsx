@@ -76,9 +76,16 @@ export default async function BlogPostPage({ params }: Props) {
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    author: { "@type": "Person", name: post.author ?? "Mellox Team" },
-    publisher: { "@type": "Organization", name: "Mellox AI" },
-    mainEntityOfPage: url,
+    dateModified: post.date,
+    inLanguage: "en",
+    ...(post.tags?.length ? { keywords: post.tags.join(", "), articleSection: post.tags[0] } : {}),
+    ...(post.minutes ? { timeRequired: `PT${post.minutes}M` } : {}),
+    author: post.author
+      ? { "@type": "Person", name: post.author }
+      : { "@type": "Organization", name: "Mellox Team", "@id": `${SITE}/#organization` },
+    publisher: { "@type": "Organization", "@id": `${SITE}/#organization`, name: "Mellox AI", logo: { "@type": "ImageObject", url: `${SITE}/icon-512.png` } },
+    isPartOf: { "@id": `${SITE}/#website` },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
     ...(post.cover ? { image: post.cover.startsWith("http") ? post.cover : `${SITE}${post.cover}` } : {}),
   };
 

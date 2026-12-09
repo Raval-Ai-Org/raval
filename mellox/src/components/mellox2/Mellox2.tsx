@@ -122,10 +122,10 @@ function Logo({ name, logo, image }: { name: string; logo?: string; image?: stri
     <span className="m2-logo">
       {image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={image} alt="" width={34} height={34} />
+        <img loading="lazy" decoding="async" src={image} alt="" width={34} height={34} />
       ) : logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/llms/${logo}.svg`} alt="" width={28} height={28} />
+        <img loading="lazy" decoding="async" src={`/llms/${logo}.svg`} alt="" width={28} height={28} />
       ) : (
         <span className="m2-mono" aria-hidden="true">
           {initials(name)}

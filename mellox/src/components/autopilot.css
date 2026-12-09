@@ -2,7 +2,7 @@
 /* --d runs 0 (night) to 1 (day) and --pill fades the pill in; both are set from the scroll. Defaults are the static pill. */
 .at { --d: 1; --pill: 1; position: relative; z-index: 1; }
 .at-stick { display: flex; align-items: center; justify-content: center; padding: clamp(40px, 6vw, 84px) 16px; }
-.at.is-pinned { height: 300svh; background: color-mix(in srgb, #f1f7f3 calc(var(--d) * 100%), #050706); }
+.at.is-pinned { height: 210svh; background: color-mix(in srgb, #f1f7f3 calc(var(--d) * 100%), #050706); }
 .at.is-pinned .at-stick { position: sticky; top: 0; height: 100svh; padding-block: 0; overflow: hidden; }
 .at-pill { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.55em 1.3em; border-radius: 99px; font-size: clamp(1.1rem, 2.5vw, 2.1rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap; color: #ffffff; background: rgb(13 17 20 / var(--pill)); box-shadow: 0 24px 50px -26px rgb(13 17 20 / calc(var(--pill) * 0.6)); max-width: 100%; min-height: 2.25em; }
 .at.is-pinned .at-pill { font-size: clamp(1.3rem, 4.3vw, 4.4rem); padding-inline: 1em; }

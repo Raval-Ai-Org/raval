@@ -56,7 +56,7 @@ export default function BlogCover({
   return (
     <div className={`bl-cover-fallback bl-fb-${h % 4}`} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/mark-lime.svg" alt="" width={72} height={38} />
+      <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={72} height={38} />
     </div>
   );
 }

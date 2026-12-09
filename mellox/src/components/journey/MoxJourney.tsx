@@ -424,7 +424,7 @@ export default function MoxJourney({ title = "From your website to real results.
                 <span ref={fillRef} className="jn-fill" />
                 <span ref={markRef} className="jn-mark">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/mox/cut/face.webp" alt="" width={30} height={33} />
+                  <img loading="lazy" decoding="async" src="/mox/cut/face.webp" alt="" width={30} height={33} />
                 </span>
               </div>
             </div>

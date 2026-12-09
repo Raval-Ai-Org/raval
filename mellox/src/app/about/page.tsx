@@ -15,7 +15,7 @@ import "@/components/pricing/pricing-zen.css";
 import "@/components/about/about.css";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "About Mellox: the AI marketing team for your brand",
   description:
     "Mellox is the AI marketing team that learns your brand, creates and publishes on-brand content, and gets you recommended by ChatGPT, Gemini and Perplexity.",
   alternates: { canonical: "/about" },

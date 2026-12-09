@@ -59,7 +59,7 @@ export default function Founders() {
                   <li key={a.title}>
                     {a.claude && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src="/llms/claude.svg" alt="" width={16} height={16} />
+                      <img loading="lazy" decoding="async" src="/llms/claude.svg" alt="" width={16} height={16} />
                     )}
                     <b>{a.title}</b>
                     <span>{a.sub}</span>
@@ -80,7 +80,7 @@ export default function Founders() {
                               <Globe size={18} strokeWidth={1.8} aria-hidden="true" />
                             ) : (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={ICON[x.kind].src} alt="" width={18} height={18} />
+                              <img loading="lazy" decoding="async" src={ICON[x.kind].src} alt="" width={18} height={18} />
                             )}
                           </a>
                         </li>

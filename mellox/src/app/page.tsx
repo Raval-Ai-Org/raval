@@ -46,7 +46,7 @@ export default function Home() {
             <div className="sky-meadow" aria-hidden="true" />
             <div className="sky-sun" aria-hidden="true" />
             <div className="sky-cloud sky-cloud-1" aria-hidden="true">
-              <img src="/Home/scene/cloud-1.webp" alt="" width={1185} height={689} />
+              <img src="/Home/scene/cloud-1.webp" alt="" width={1185} height={689} fetchPriority="high" decoding="async" />
             </div>
             <div className="sky-cloud sky-cloud-2" aria-hidden="true">
               <img src="/Home/scene/cloud-3.webp" alt="" width={1192} height={714} />

@@ -10,7 +10,7 @@ import "@/components/features/features.css";
 import "@/components/security/security.css";
 
 export const metadata: Metadata = {
-  title: "Security and trust",
+  title: "Security and trust: how Mellox protects your data",
   description:
     "How Mellox keeps your brand data private, what you control, how approvals work, and where to ask your security questions.",
   alternates: { canonical: "/security" },

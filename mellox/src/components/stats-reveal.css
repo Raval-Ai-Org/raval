@@ -31,7 +31,7 @@
 .st-card.is-sky .st-top i { background: #fff; color: #1d4f9c; }
 
 /* desktop: one pinned screen, the cards placed around the heading, the scroll drives them in */
-.st-track.is-live { height: 260vh; }
+.st-track.is-live { height: 190vh; }
 .st-track.is-live .st-pin { position: sticky; top: 0; display: block; max-width: 1240px; height: 100svh; margin: 0 auto; }
 .st-track.is-live .st-head { position: absolute; left: 50%; top: 46%; translate: -50% -50%; width: min(46rem, 54%); margin: 0; z-index: 2; }
 .st-track.is-live .st-card { position: absolute; width: min(21vw, 29svh, 280px); will-change: transform, opacity; z-index: 1; transform-origin: 50% 50%; }

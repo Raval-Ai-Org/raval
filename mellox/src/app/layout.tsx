@@ -2,12 +2,17 @@ import type { Metadata, Viewport } from "next";
 import { Michroma, Google_Sans_Flex, Micro_5 } from "next/font/google";
 import "./globals.css";
 import "@/components/light-sections.css";
+import "@/components/responsive-polish.css";
 import Analytics from "@/components/Analytics";
 import ButtonMotion from "@/components/ButtonMotion";
 import MotionGate from "@/components/MotionGate";
 import Preloader from "@/components/Preloader";
 import SkipLink from "@/components/SkipLink";
 import SmoothScroll from "@/components/SmoothScroll";
+import FitScale from "@/components/FitScale";
+import PageSchema from "@/components/PageSchema";
+import PerfGuard from "@/components/PerfGuard";
+import Reveal from "@/components/Reveal";
 import VisitorCursor from "@/components/VisitorCursor";
 import CookieBanner from "@/components/legal/CookieBanner";
 import JsonLd from "@/components/JsonLd";
@@ -86,6 +91,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SkipLink />
         <MotionGate />
         <SmoothScroll />
+        <FitScale />
+        <Reveal />
+        <PerfGuard />
+        <PageSchema siteUrl={SITE_URL} />
         <JsonLd data={siteGraph} />
         <ButtonMotion />
         {children}

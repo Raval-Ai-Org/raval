@@ -76,9 +76,9 @@ function CitedIllustration() {
         <div className="bubble ai" style={{ animationDelay: "1.1s" }}>
           <div className="ai-head">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/llms/openai.svg" alt="" />
+            <img loading="lazy" decoding="async" src="/llms/openai.svg" alt="" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/llms/gemini.svg" alt="" />
+            <img loading="lazy" decoding="async" src="/llms/gemini.svg" alt="" />
             <span className="typing">
               <i />
               <i />
@@ -113,7 +113,7 @@ function LoginsIllustration() {
         {socials.map((s, i) => (
           <span key={s} className="tile" style={{ animationDelay: `${-i * 0.37}s` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/llms/${s}.svg`} alt="" />
+            <img loading="lazy" decoding="async" src={`/llms/${s}.svg`} alt="" />
             <span className="lock" style={{ animationDelay: `${-i * 0.5}s` }}>
               <Lock size={10} strokeWidth={2.6} />
             </span>

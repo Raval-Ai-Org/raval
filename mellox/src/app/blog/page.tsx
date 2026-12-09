@@ -9,8 +9,8 @@ import "@/components/pricing/pricing.css";
 import "@/components/blog/blog.css";
 
 export const metadata: Metadata = {
-  title: "Blog",
-  description: "Guides, product news and ideas on AI search, GEO and marketing from the Mellox team.",
+  title: "Blog: AI search, GEO and social media guides",
+  description: "Guides, product news and practical ideas on AI search, GEO, AEO and social media marketing from the Mellox AI team.",
   alternates: { canonical: "/blog" },
 };
 
@@ -41,6 +41,7 @@ export default async function BlogPage() {
 
 
       <main>
+        <h2 className="sr-only">Latest articles from Mellox</h2>
         <section className="px-section" style={{ paddingTop: 0 }}>
           <div className="px-inner">
             <BlogList posts={posts} />

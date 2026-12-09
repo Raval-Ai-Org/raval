@@ -9,7 +9,7 @@ import "@/components/pricing/pricing.css";
 import CtaBand from "@/components/cta/CtaBand";
 
 export const metadata: Metadata = {
-  title: "Docs and FAQ",
+  title: "Docs: set up Brand DNA, GEO audits and publishing",
   description:
     "Guides and answers for setting up Brand DNA, running GEO and AEO audits, publishing content and managing agency clients in Mellox.",
   alternates: { canonical: "/docs" },
@@ -44,6 +44,7 @@ export default function DocsPage() {
 
 
       <main>
+        <h2 className="sr-only">Mellox guides and documentation</h2>
         <DocsExplorer />
 
         <CtaBand

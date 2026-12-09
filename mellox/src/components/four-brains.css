@@ -8,7 +8,7 @@
 .fb-head p { max-width: 30rem; margin: 18px auto 0; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.55; color: var(--fb-mut); text-wrap: balance; }
 
 /* the split, pinned while the five brains pass through it. The track gives each one its share of scrolling. */
-.fb-track { height: calc(var(--n) * 90vh + 100vh); height: calc(var(--n) * 90svh + 100svh); margin-top: clamp(28px, 4vw, 56px); }
+.fb-track { height: calc(var(--n) * 62vh + 100vh); height: calc(var(--n) * 62svh + 100svh); margin-top: clamp(28px, 4vw, 56px); }
 .fb-split { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); height: 100vh; height: 100svh; overflow: hidden; }
 .fb-media { position: relative; margin-block: 16px; overflow: hidden; border-radius: 0 36px 36px 0; background: #7fb2e0 url("/Home/brains-hills.webp") center bottom / cover no-repeat; }
 .fb-stage { position: absolute; inset: 0; overflow: hidden; }

@@ -17,8 +17,8 @@
   /* the page colour, resolved here before .hero-sky swaps the colour tokens for the bright sky */
   --page-bg: var(--mx-bg);
   position: relative;
-  height: 260vh;
-  height: 260svh;
+  height: 190vh;
+  height: 190svh;
 }
 
 .sky-stage {
@@ -46,7 +46,7 @@
   height: max(100%, calc(100vw * 1600 / 1920));
   z-index: 1;
   pointer-events: none;
-  background: url("/Home/scene/meadow.jpg") center bottom / cover no-repeat;
+  background: url("/Home/scene/meadow.webp") center bottom / cover no-repeat;
   transform-origin: 50% 100%;
   /* at rest it is pushed down by half its own height: the horizon sits 42% up the picture (x1.14 scale), so the
      flowers and the path stay fully out of frame until you scroll, at any window shape */

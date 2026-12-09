@@ -25,11 +25,11 @@ export default function FaqSplit({
           <div className="fq-card">
             <div className="fq-faces" aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/Home/avatar-1.webp" alt="" width={40} height={40} />
+              <img loading="lazy" decoding="async" src="/Home/avatar-1.webp" alt="" width={40} height={40} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/Home/avatar-2.webp" alt="" width={40} height={40} />
+              <img loading="lazy" decoding="async" src="/Home/avatar-2.webp" alt="" width={40} height={40} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/Home/avatar-3.webp" alt="" width={40} height={40} />
+              <img loading="lazy" decoding="async" src="/Home/avatar-3.webp" alt="" width={40} height={40} />
               <span>+</span>
               <b>You</b>
             </div>

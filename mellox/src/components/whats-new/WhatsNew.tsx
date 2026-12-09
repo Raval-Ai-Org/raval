@@ -45,7 +45,7 @@ export default function WhatsNew({
                     {n.logos ? (
                       n.logos.map((l) => (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img key={l.alt} src={l.src} alt={l.alt} width={60} height={60} className={l.bare ? "wn-bare" : undefined} />
+                        <img loading="lazy" decoding="async" key={l.alt} src={l.src} alt={l.alt} width={60} height={60} className={l.bare ? "wn-bare" : undefined} />
                       ))
                     ) : n.apps ? (
                       n.apps.map((a) => (

@@ -230,7 +230,7 @@ export default function FooterPile({ socials }: { socials: Social[] }) {
         it.kind === "s" ? (
           <a key={`${it.s.label}-${it.extra ? 2 : 1}`} data-b data-r="58" className="ft-ball ft-soc" href={it.s.href} target="_blank" rel="noopener noreferrer" {...(it.extra ? { "aria-hidden": true, tabIndex: -1 } : { "aria-label": `${it.s.label} (opens in a new tab)` })} draggable={false} style={{ "--r": "58px", "--c": COLORS[it.s.icon] ?? "#0d1114" } as React.CSSProperties}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/llms/${it.s.icon}.svg`} alt="" width={52} height={52} draggable={false} />
+            <img loading="lazy" decoding="async" src={`/llms/${it.s.icon}.svg`} alt="" width={52} height={52} draggable={false} />
           </a>
         ) : (
           <span key={it.f.k} data-b data-r={it.f.r} aria-hidden="true" className={`ft-ball ft-fill c${it.f.c}`} style={{ "--r": `${it.f.r}px`, fontSize: Math.round(it.f.r * 0.36) } as React.CSSProperties}>

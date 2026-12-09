@@ -1,0 +1,201 @@
+/* ==========================================================================================================
+   Responsive polish (all screens). Loaded last, so it only tunes what the page sections already define.
+
+   - Short screens (small laptops, 125-150% display scaling, windows with a lot of browser chrome): the hero and the
+     pinned full-screen scenes scale with the viewport HEIGHT as well as its width, so nothing is pushed below the fold.
+   - Smoother feel: softer easing on hover/press, no layout jumps, calmer text wrapping.
+   - Very large screens: content stops stretching and the hero artwork keeps its shape.
+   ========================================================================================================== */
+
+/* ---------- hero: sized by the smaller of width and height ---------- */
+.sky-stage .sky-copy { padding-top: clamp(84px, 14svh, 160px); }
+.sky-stage .hero-h1 {
+  margin-top: clamp(14px, 3svh, 28px);
+  font-size: clamp(2.3rem, min(5.4vw, 8.6svh), 4.6rem);
+  text-wrap: balance;
+}
+.sky-stage .hero-sky .hero-sub, .hero-sky .sky-copy .hero-sub { margin-top: clamp(10px, 2.2svh, 22px); font-size: clamp(16px, min(1.55vw, 2.9svh), 21px); text-wrap: balance; }
+.hero-sky .sky-copy .hero-start { margin-top: clamp(16px, 3.4svh, 32px); }
+.hero-sky .sky-copy .hero-note { margin-top: clamp(8px, 1.6svh, 16px); }
+.sky-stage .hero-proof { margin-top: clamp(12px, 2.6svh, 26px); }
+
+/* a laptop-height window: the proof row and the pill give way a little more */
+@media (max-height: 680px) and (min-width: 761px) {
+  .hero-proof-faces img { width: 36px; height: 36px; }
+  .hero-proof-faces img + img { margin-left: -12px; }
+  .hero-proof-text { font-size: 15px; }
+  .hero-sky .sky-copy .hero-ann { padding: 5px 14px; }
+  .hero-sky .sky-copy .hero-start button { padding: 11px 22px; }
+}
+/* a very short window (landscape tablet, split screen): drop the extras instead of cutting the form off */
+@media (max-height: 540px) and (min-width: 761px) {
+  .hero-proof { display: none; }
+  .sky-stage .sky-copy { padding-top: 76px; }
+}
+
+/* very large screens: the copy and the app window keep a comfortable size */
+@media (min-width: 1900px) and (min-height: 1000px) {
+  .sky-stage .hero-h1 { font-size: clamp(4.2rem, min(4.4vw, 8.6svh), 6rem); max-width: 70rem; }
+  .hero-sky .sky-copy .hero-sub { font-size: clamp(20px, 1.2vw, 26px); max-width: 46rem; }
+}
+
+/* ---------- pinned scenes: scale their content to the screen height ----------
+   FitScale.tsx writes --fit (1 on a tall screen, down to 0.6 on a short one). `zoom` re-lays the content out, so the text
+   stays sharp, and the pinned stage keeps its full-height box. Desktop-style pinned layouts only. */
+@media (min-width: 821px) and (hover: hover) and (pointer: fine) {
+  .ba.is-pinned .ba-stick > * { zoom: var(--fit, 1); }
+}
+
+/* ---------- smoother interaction ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+img, video { max-width: 100%; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :where(a, button, [role="button"]) {
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero-btn, .hero-start button, .hero-ann { transition-duration: 0.35s; }
+  .hero-btn:active, .hero-start button:active { transform: translateY(0) scale(0.97); }
+}
+
+/* ---------- touch and narrow screens: nothing may push the page sideways ---------- */
+@media (max-width: 900px) {
+  html, body { overflow-x: clip; }
+  main { min-width: 0; }
+}
+
+/* ---------- badges: one calm size on phones (the glossy pill rule in globals.css forces 14px / 20px padding) ---------- */
+@media (max-width: 640px) {
+  :root:root:root:root :is(.wi-pill, .fc-pill, .ih-pill, .tr-pill, .pt-pill, .cc-pill, .fb-pill, .st-pill, .pz-pill, .pz-sec-pill, .px-hero-pill, .mv-pill, .m2-pill, .hero-ann) {
+    padding: 7px 14px !important;
+    gap: 6px;
+    font-size: 12.5px !important;
+    max-width: 100%;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  :root:root:root:root :is(.hero-ann) { font-size: 11.5px !important; padding: 6px 11px !important; }
+}
+
+/* ---------- phone hero: everything down to the proof row fits the first screen ---------- */
+@media (max-width: 640px) {
+  .sky-stage .sky-copy { padding-top: clamp(84px, 13svh, 104px); }
+  .sky-stage .hero-h1 { font-size: clamp(1.9rem, 9.6vw, 2.5rem); margin-top: 18px; line-height: 1.06; }
+  .hero-sky .sky-copy .hero-sub { font-size: 15.5px; margin-top: 12px; line-height: 1.45; }
+  .hero-sky .sky-copy .hero-start { margin-top: 20px; }
+  .hero-sky .sky-copy .hero-note { margin-top: 12px; }
+  .sky-stage .hero-proof { margin-top: 16px; gap: 10px; padding: 5px 16px 5px 5px; }
+  .hero-proof-faces img { width: 34px; height: 34px; border-width: 2px; }
+  .hero-proof-faces img + img { margin-left: -11px; }
+  .hero-proof-text { font-size: 14px; }
+}
+
+/* ---------- feature cards: smaller, calmer ---------- */
+@media (min-width: 981px) {
+  .fc .fc-bento { gap: 16px; zoom: 0.86; }
+}
+@media (min-width: 1440px) { .fc .fc-bento { zoom: 0.94; } }
+@media (min-width: 1700px) { .fc .fc-bento { zoom: 1.04; } }
+@media (min-width: 2200px) { .fc .fc-bento { zoom: 1.28; } }
+@media (max-width: 980px) {
+  .fc .fc-bento { grid-auto-rows: minmax(350px, auto); gap: 16px; }
+  .fc .bn { padding: 24px 22px; border-radius: 26px; }
+  .fc .bn-night { min-height: 500px; }
+}
+@media (max-width: 640px) {
+  .fc .fc-bento { grid-auto-rows: auto; gap: 14px; }
+  .fc .bn { min-height: 360px; padding: 22px 18px; border-radius: 24px; }
+  .fc .bn-night { min-height: 500px; }
+  .fc .bn-publish { min-height: 400px; }
+  .fc .bn-recommend { min-height: 440px; }
+  .fc .bn-reply { min-height: 420px; }
+}
+
+/* ---------- one rhythm across the home sections ---------- */
+/* Section headings share one size on phones; the big outliers (testimonials spacing, feature heading) come into line. */
+@media (max-width: 640px) {
+  main :is(.ba, .wi, .fc, .ih, .tr, .pt, .cc, .fb, .st, .gm, .tm, .fq) h2 {
+    font-size: clamp(1.75rem, 8.4vw, 2rem);
+    line-height: 1.1;
+  }
+  main .tm { padding-top: 84px; padding-bottom: 120px; }
+}
+/* Testimonials: less empty meadow above and below on laptops */
+@media (min-width: 641px) {
+  main .tm { padding-top: clamp(96px, 11vw, 190px); padding-bottom: clamp(130px, 14vw, 240px); }
+}
+
+/* ---------- scroll reveals (Reveal.tsx adds .rv only to things that start below the fold) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rv.rv {
+    opacity: 0;
+    translate: 0 26px;
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--rv-d, 0ms), translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--rv-d, 0ms);
+  }
+  .rv.rv.rv-in { opacity: 1; translate: 0 0; }
+}
+
+/* very large screens: the hero app window grows with the screen instead of staying laptop-sized */
+@media (min-width: 1900px) and (min-height: 900px) and (hover: hover) and (pointer: fine) {
+  .sky-scene .sky-stage { --dash-w: min(66vw, 1560px, calc((100svh - var(--dash-top) - 20vh) * 1540 / 1040)); }
+}
+
+/* phones: the spinning seal sits beside the reply chips, never over the card title */
+@media (max-width: 640px) {
+  .fc .bn-reply .bn-seal { top: auto; bottom: 18px; right: 16px; width: 58px; height: 58px; }
+}
+
+/* phones: the number cards breathe (height follows content), the odd fifth card spans the row */
+@media (max-width: 640px) {
+  .st .st-pin { gap: 12px; }
+  .st .st-pin .st-card { aspect-ratio: auto; min-height: 196px; gap: 14px; padding: 16px; }
+  .st .st-pin .st-card:last-child:nth-child(even) { grid-column: 1 / -1; min-height: 150px; }
+}
+
+/* ---------- performance: nothing animates off screen; weak devices drop the costliest effects ---------- */
+[data-off], [data-off] *, [data-off] *::before, [data-off] *::after { animation-play-state: paused !important; }
+html[data-lite] :where(main, nav, header, footer) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-lite] .rv.rv { transition-duration: 0.4s; translate: 0 14px; }
+html[data-lite] .fc .bn { box-shadow: 0 6px 18px rgb(13 17 20 / 0.08); }
+
+/* ---------- professional polish (pointer devices only, never reduced motion) ---------- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  main :is([class*="-card"], .bn):not(.st-card):not(.tm-card) { transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1); }
+  main :is(.ft-vcard, .ft-more-card, .uc-help-card, .px-card:not(.ct-form):not(.cta-band)):hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgb(13 17 20 / 0.28); }
+  main a:not([class*="btn"]):not([class*="pill"]) { text-underline-offset: 3px; transition: color .25s ease, text-decoration-color .25s ease; }
+  img { image-rendering: auto; }
+}
+
+/* thin reading-progress line on browsers with scroll timelines (progressive enhancement) */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html::after { content: ""; position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 90; pointer-events: none; transform-origin: 0 50%;
+      background: linear-gradient(90deg, #14532d, #7fbf3a 60%, #cbe960); animation: mx-progress linear both; animation-timeline: scroll(root); }
+    @keyframes mx-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
+}
+
+/* images and media never jump the layout while loading */
+main img, main video { max-width: 100%; height: auto; }
+main video { background: #0d1114; }
+
+/* proof row: the avatar stack keeps its full width, the text wraps beside it and never underneath */
+.hero-proof .hero-proof-faces { flex: none; }
+.hero-proof .hero-proof-faces img { flex: none; }
+.hero-proof .hero-proof-text { min-width: 0; }
+
+/* very narrow phones: the "Marketing on autopilot ... for agencies" pill scales with the screen so it never runs off the edge */
+@media (max-width: 520px) {
+  .at .at-pill { font-size: clamp(0.72rem, 4.1vw, 1rem); padding: 0.6em 0.9em; gap: 0.35em; max-width: calc(100vw - 24px); }
+}
+
+/* product tabs: on short laptop screens the pinned box shrinks with the screen height instead of keeping a 1240px floor */
+@media (min-width: 821px) and (hover: hover) and (pointer: fine) {
+  .pt .pt-track.is-live { max-width: clamp(900px, calc((100svh - 130px) * 2.05), 1680px); }
+}
+@media (min-width: 821px) and (hover: hover) and (pointer: fine) {
+  .pt .pt-track.is-live .pt-sticky { top: clamp(60px, 9svh, 90px); }
+}

@@ -13,9 +13,9 @@ import PricingTopups from "@/components/pricing/PricingTopups";
 import "@/components/pricing/pricing.css";
 
 export const metadata: Metadata = {
-  title: "Pricing",
+  title: "Pricing and plans for AI marketing",
   description:
-    "Simple plans, credits you control. Every Mellox plan includes all four marketing brains. Pick a plan and get started.",
+    "Simple Mellox plans with credits you control. Every plan includes all four marketing brains: brand, audience, competitors and market. Compare plans and get started.",
   alternates: { canonical: "/pricing" },
 };
 

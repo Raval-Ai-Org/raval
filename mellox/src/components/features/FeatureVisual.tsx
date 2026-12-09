@@ -13,7 +13,7 @@ const CHANNELS = ["linkedin", "x", "instagram", "tiktok", "facebook", "youtube",
 
 function Icon({ name, size = 22 }: { name: string; size?: number }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/llms/${name}.svg`} alt="" width={size} height={size} />;
+  return <img loading="lazy" decoding="async" src={`/llms/${name}.svg`} alt="" width={size} height={size} />;
 }
 
 function BrandDna() {
@@ -97,7 +97,7 @@ function FourBrains() {
       {brains.map(([k, n, t, c]) => (
         <div key={k} className="ft-vcard ft-brain" style={{ ["--c" as string]: c }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/brains/${k}.svg`} alt="" width={44} height={44} />
+          <img loading="lazy" decoding="async" src={`/brains/${k}.svg`} alt="" width={44} height={44} />
           <div>
             <h4>{n}</h4>
             <p>{t}</p>
@@ -262,14 +262,14 @@ function Connections() {
           <span className="cn-ring r1" />
           <span className="cn-ring r2" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/mark-lime.svg" alt="" width={54} height={28} />
+          <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={54} height={28} />
         </div>
 
         {nodes.map((n, i) => (
           <div key={n.name} className="cn-node" style={{ left: `${n.x}%`, top: `${n.y}%`, ["--i" as string]: i }}>
             <span className="cn-logo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={n.img} alt="" width={30} height={30} />
+              <img loading="lazy" decoding="async" src={n.img} alt="" width={30} height={30} />
             </span>
             <b>{n.name}</b>
             <em>{n.note}</em>

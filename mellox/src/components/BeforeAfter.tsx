@@ -209,7 +209,7 @@ export default function BeforeAfter() {
               <span className="ba-knob" aria-hidden="true">
                 <span className="ba-core ba-core-before" />
                 <span className="ba-core ba-core-after">
-                  <img src="/brand/mark-white.svg" alt="" width={44} height={23} />
+                  <img loading="lazy" decoding="async" src="/brand/mark-white.svg" alt="" width={44} height={23} />
                 </span>
               </span>
               <span className="ba-pointer" aria-hidden="true" />

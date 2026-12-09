@@ -11,7 +11,7 @@ import "@/components/features/features.css";
 import "@/components/integrations/hub.css";
 
 export const metadata: Metadata = {
-  title: "Integrations",
+  title: "Integrations for Claude, ChatGPT, Slack and Canva",
   description:
     "Connect Google Analytics and Search Console, Meta, LinkedIn, X, TikTok, YouTube, Pinterest, WordPress, Webflow and GitHub to Mellox.",
   alternates: { canonical: "/integrations" },

@@ -313,7 +313,7 @@ export default function Brains() {
                   aria-current={i === active}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/brains/${b.key}.svg`} alt="" />
+                  <img loading="lazy" decoding="async" src={`/brains/${b.key}.svg`} alt="" />
                   <span>{b.name}</span>
                 </button>
               ))}
@@ -335,7 +335,7 @@ export default function Brains() {
                     <p>{b.text}</p>
                     <span className="bcard-tag">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/brains/${b.key}.svg`} alt="" />
+                      <img loading="lazy" decoding="async" src={`/brains/${b.key}.svg`} alt="" />
                       {b.tag}
                     </span>
                   </div>

@@ -445,7 +445,7 @@ export function VisibilityScreen() {
           {ENGINES.map(([n, icon], i) => (
             <div key={n} className="ps-eng-row" style={{ "--d": `${0.3 + i * 0.15}s` } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={icon} alt="" width={16} height={16} />
+              <img loading="lazy" decoding="async" src={icon} alt="" width={16} height={16} />
               <span>{n}</span>
               <em>
                 <Check size={9} /> Allowed

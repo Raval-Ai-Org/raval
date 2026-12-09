@@ -59,8 +59,8 @@ const OFFSET = 18; // px each card sits lower than the one beneath it, so the ed
 const SCALE_DROP = 0.035; // how far a card steps back for every card that has slid over it
 const DIM = 0.07; // and how much it darkens
 const STICKY_TOP = 90; // px from the top of the screen where the deck pins
-const PER_CARD = 0.85; // screens of scrolling it takes one card to slide into place
-const HOLD = 0.35; // screens of scrolling the finished deck stays pinned before the section moves on
+const PER_CARD = 0.6; // screens of scrolling it takes one card to slide into place
+const HOLD = 0.2; // screens of scrolling the finished deck stays pinned before the section moves on
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => t * t * (3 - 2 * t);

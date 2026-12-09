@@ -102,7 +102,7 @@ export default function IntegrationSections() {
           <Ring marks={INNER} className="io-inner" />
           <span className="io-core">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/mark-green.svg" alt="" width={76} height={40} />
+            <img loading="lazy" decoding="async" src="/brand/mark-green.svg" alt="" width={76} height={40} />
           </span>
         </div>
       </section>
@@ -145,7 +145,7 @@ export default function IntegrationSections() {
           <figure className="io-me">
             <span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/mark-green.svg" alt="" width={62} height={33} />
+              <img loading="lazy" decoding="async" src="/brand/mark-green.svg" alt="" width={62} height={33} />
             </span>
             <figcaption>Mellox</figcaption>
           </figure>

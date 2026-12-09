@@ -267,7 +267,7 @@ export default function IntroSection() {
                   <span className="timeline-seg" aria-hidden="true" />
                   <span className="timeline-dot glass">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="timeline-icon" src={`/llms/${l.icon}.svg`} alt="" />
+                    <img loading="lazy" decoding="async" className="timeline-icon" src={`/llms/${l.icon}.svg`} alt="" />
                   </span>
                   <span className="sr-only">{l.name}</span>
                 </li>
@@ -296,7 +296,7 @@ export default function IntroSection() {
                   <span className="timeline-seg" aria-hidden="true" />
                   <span className="timeline-dot glass">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="timeline-icon" src={`/llms/${l.icon}.svg`} alt="" />
+                    <img loading="lazy" decoding="async" className="timeline-icon" src={`/llms/${l.icon}.svg`} alt="" />
                   </span>
                   <span className="sr-only">{l.name}</span>
                 </li>

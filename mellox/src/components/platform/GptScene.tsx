@@ -115,7 +115,7 @@ export default function GptScene() {
                       <span className="gpt-tile" data-tile>
                         {it.us ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src="/brand/mark-lime.svg" alt="" width={34} height={18} />
+                          <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={34} height={18} />
                         ) : (
                           <b>{it.name.slice(-1)}</b>
                         )}

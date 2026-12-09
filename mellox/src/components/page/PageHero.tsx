@@ -10,7 +10,7 @@ const SCENES = {
   agency: "agency-hills.webp",
   brains: "brains-hills.webp",
   path: "path-meadow.webp",
-  blooms: "testi-meadow.jpg",
+  blooms: "testi-meadow.webp",
   sunset: "command-sunset.webp",
   soft: "hills-sky-clean.webp",
   valley: "integrations-hills.webp",
@@ -62,7 +62,7 @@ export default function PageHero({
         {scene && (
           <div className={`ph-scene ph-${scene}`} aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/Home/${SCENES[scene]}`} alt="" fetchPriority="high" />
+            <img loading="lazy" decoding="async" src={`/Home/${SCENES[scene]}`} alt="" fetchPriority="high" />
           </div>
         )}
       </section>

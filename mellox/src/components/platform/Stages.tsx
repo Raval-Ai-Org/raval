@@ -24,7 +24,7 @@ function Win({ path, children, center }: { path: string; children: ReactNode; ce
 
 const Logo = ({ n, s = 18 }: { n: string; s?: number }) => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img src={`/llms/${n}.svg`} alt="" width={s} height={s} />
+  <img loading="lazy" decoding="async" src={`/llms/${n}.svg`} alt="" width={s} height={s} />
 );
 
 /* 01 Brand Brain: paste a site, Mellox reads it */
@@ -284,7 +284,7 @@ function Publishing() {
         </svg>
         <span className="sg-core">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/mark-lime.svg" alt="" width={34} height={18} />
+          <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={34} height={18} />
         </span>
         {NETS.map((n, i) => {
           const a = (i / NETS.length) * Math.PI * 2 - Math.PI / 2;

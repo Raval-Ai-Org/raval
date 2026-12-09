@@ -11,7 +11,7 @@ import "@/components/contact/contact.css";
 
 export const metadata: Metadata = {
   title: "Press and media inquiries",
-  description: "Interview, article and media requests for the Mellox team.",
+  description: "Press and media inquiries for Mellox AI: interview, article and speaking requests for the founders and the team, answered by the Mellox communications contact.",
   alternates: { canonical: "/contact/press" },
 };
 
@@ -28,6 +28,7 @@ export default function PressPage() {
       />
 
       <main>
+        <h2 className="sr-only">Press and media contact</h2>
         <section className="px-section" style={{ paddingTop: 0 }}>
           <div className="px-inner ct-single">
             <p className="ct-back">

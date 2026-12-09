@@ -109,7 +109,7 @@ export default function CommandCenter() {
               </span>
               <div className="cc-brand">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/mark-green.svg" alt="" width={28} height={15} />
+                <img loading="lazy" decoding="async" src="/brand/mark-green.svg" alt="" width={28} height={15} />
                 <b>Mellox</b>
                 <i />
                 <span>Command Center</span>
@@ -172,7 +172,7 @@ export default function CommandCenter() {
                       {"src" in c.logo ? (
                         <span className="cc-logo" style={{ background: c.logo.bg, width: Math.round(Math.min(112, Math.max(44, (c.logo.w / c.logo.h) * 36 + 12))) }}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={c.logo.src} alt="" width={c.logo.w} height={c.logo.h} />
+                          <img loading="lazy" decoding="async" src={c.logo.src} alt="" width={c.logo.w} height={c.logo.h} />
                         </span>
                       ) : (
                         <span className="cc-logo mono" style={{ background: c.logo.bg, color: c.logo.fg, fontFamily: c.logo.serif ? "Georgia, 'Times New Roman', serif" : undefined }}>
@@ -237,7 +237,7 @@ export default function CommandCenter() {
           <div className="cc-pv cc-pv-logos" aria-hidden="true">
             {LOGOS.map((n) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={n} src={`/Home/clients/${n}.webp`} alt="" width={40} height={40} />
+              <img loading="lazy" decoding="async" key={n} src={`/Home/clients/${n}.webp`} alt="" width={40} height={40} />
             ))}
             <span>+27</span>
           </div>
@@ -249,7 +249,7 @@ export default function CommandCenter() {
             {TEAM.map(([src, name, role]) => (
               <span key={name}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" width={28} height={28} />
+                <img loading="lazy" decoding="async" src={src} alt="" width={28} height={28} />
                 <b>{name}</b>
                 <em>{role}</em>
               </span>

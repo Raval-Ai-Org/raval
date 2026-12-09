@@ -53,7 +53,7 @@ export function BrandScreen() {
           <div className="bs-card bs-logo">
             <div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/mark-lime.svg" alt="" width={64} height={34} />
+              <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={64} height={34} />
             </div>
           </div>
           <div className="bs-card bs-fonts">
@@ -350,7 +350,7 @@ export function StrategyScreen() {
               <div key={name} className="bs-chan">
                 <b>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={icon} alt="" width={14} height={14} /> {name}
+                  <img loading="lazy" decoding="async" src={icon} alt="" width={14} height={14} /> {name}
                 </b>
                 <span className="dots">
                   <i />
