@@ -5,7 +5,6 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
 import { useEffect, useSyncExternalStore } from "react";
 import {
-  CLARITY_ID,
   GA_ID,
   LINKEDIN_PARTNER_ID,
   META_PIXEL_ID,
@@ -16,6 +15,11 @@ import {
   trackEvent,
 } from "@/marketing/lib/analytics";
 import { getServerSnapshot, getSnapshot, subscribe } from "@/marketing/lib/consent";
+
+// Read here, not from lib/analytics: Next inlines NEXT_PUBLIC_* where it is read, so the Clarity id and its loader
+// URL below always land in the same client chunk, whatever the bundler splits. scripts/verify-clarity-build.mjs
+// (run by the Dockerfile after `next build`) fails the deploy when they don't.
+const CLARITY_ID = (process.env.NEXT_PUBLIC_CLARITY_ID ?? "").trim();
 
 /**
  * Loads the analytics and marketing tools, each only when (a) its id is configured in the environment and (b) the
