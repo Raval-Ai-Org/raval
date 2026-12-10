@@ -33,6 +33,8 @@ export type Plan = {
   tagline: string;
   /** Monthly price in USD. `null` shows "Custom" (Enterprise). */
   monthly: number | null;
+  /** Yearly price in USD (the catalog's annual price), `null` for Enterprise. */
+  annual: number | null;
   credits: string;
   imagePosts: string;
   articles: string;
@@ -58,6 +60,7 @@ export const PLANS: Plan[] = PAID_PLANS.map((id, i) => {
     badge: def.badge,
     tagline: def.fit,
     monthly: def.priceMonthlyUsd,
+    annual: def.priceAnnualUsd,
     credits: `${n(made.credits)} credits a month`,
     imagePosts: `≈ ${n(made.imagePosts)} image posts`,
     articles: "Text posts, captions, scripts and articles included",
@@ -230,3 +233,8 @@ export const PRICING_FAQS: Faq[] = [
   },
   ...NEW_FAQS,
 ];
+
+/** Whole-percent saving of yearly over monthly billing, from the catalog (the cheapest plan's rate). */
+export const ANNUAL_SAVING_PCT = Math.round(
+  (1 - CATALOG_PLANS[PAID_PLANS[0]].priceAnnualUsd / (CATALOG_PLANS[PAID_PLANS[0]].priceMonthlyUsd * 12)) * 100,
+);

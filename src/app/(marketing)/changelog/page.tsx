@@ -1,9 +1,7 @@
+import PageHero from "@/marketing/components/page/PageHero";
 import type { Metadata } from "next";
 import { History } from "lucide-react";
 import Footer from "@/marketing/components/Footer";
-import GlassFilter from "@/marketing/components/GlassFilter";
-import Navbar from "@/marketing/components/Navbar";
-import PricingHeroBackground from "@/marketing/components/pricing/PricingHeroBackground";
 import PricingReveal from "@/marketing/components/pricing/PricingReveal";
 import { formatDate } from "@/marketing/lib/blog";
 import { CHANGE_LABEL, RELEASES, type ChangeType } from "@/marketing/lib/changelog";
@@ -12,8 +10,8 @@ import "@/marketing/components/changelog/changelog.css";
 import CtaBand from "@/marketing/components/cta/CtaBand";
 
 export const metadata: Metadata = {
-  title: "Changelog",
-  description: "Everything new in Mellox: product updates, improvements and fixes, newest first.",
+  title: "Changelog: new features and product updates",
+  description: "Everything new in Mellox AI: product updates, new features, improvements and fixes from the team, newest first.",
   alternates: { canonical: "/changelog" },
 };
 
@@ -23,23 +21,17 @@ export default function ChangelogPage() {
   const releases = [...RELEASES].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <div className="px relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="px mx relative flex min-h-screen flex-col overflow-x-clip">
       <PricingReveal />
 
-      <header className="px-hero relative flex flex-col items-center px-5 pb-16 pt-36 sm:pt-40">
-        <PricingHeroBackground />
-        <GlassFilter />
-        <Navbar />
+      <PageHero
+        icon={<History aria-hidden="true" />}
+        pill="Changelog"
+        title="What's new in Mellox"
+        lede="Product updates, improvements and fixes, newest first."
+        scene="sunset"
+      />
 
-        <div className="relative z-10 flex flex-col items-center">
-          <p className="px-hero-pill">
-            <History size={26} strokeWidth={1.4} aria-hidden="true" />
-            Changelog
-          </p>
-          <h1 className="cl-h1">What&apos;s new in Mellox</h1>
-          <p className="lede">Product updates, improvements and fixes, newest first.</p>
-        </div>
-      </header>
 
       <main>
         <section className="px-section" style={{ paddingTop: 0 }}>

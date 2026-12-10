@@ -11,6 +11,7 @@ import { setSmoothScroll } from "@/marketing/lib/smooth-scroll";
  * - It keeps the browser's real scroll position, so every scroll-driven section (pinned intro, brains, workflow,
  *   dashboard tilt) keeps working unchanged, just fed with smoother values.
  * - Touch devices keep their native, momentum-based scrolling (it is already smooth and feels right under the finger).
+ * - Off for visitors who prefer reduced motion.
  * - Paused while the intro preloader holds the page (`html.mx-lock`).
  * - Scrollable panels (mobile menu, cookie dialog, contents list) opt out with `data-lenis-prevent`.
  * - Performance: the library is not part of the initial JavaScript. It is fetched and started when the browser is idle,
@@ -18,6 +19,8 @@ import { setSmoothScroll } from "@/marketing/lib/smooth-scroll";
  */
 export default function SmoothScroll() {
   useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduce.matches) return;
     // touch / coarse pointers keep native scrolling, so do not even download the library
     if (isTouchFirst()) return;
 
@@ -29,8 +32,8 @@ export default function SmoothScroll() {
       if (disposed) return;
 
       const lenis = new Lenis({
-        lerp: 0.075, // inertia: how quickly the page catches up with the wheel. Lower = heavier, longer glide
-        wheelMultiplier: 0.9, // each wheel notch moves a little less, so momentum (not distance) does the work
+        lerp: 0.16, // how quickly the page catches up with the wheel: quick and soft, never laggy or stuck
+        wheelMultiplier: 1.2, // each wheel notch travels a little further, so long pages take less scrolling
         smoothWheel: true,
         syncTouch: false, // keep native touch scrolling
         anchors: true, // #links glide instead of jumping
@@ -39,21 +42,10 @@ export default function SmoothScroll() {
 
       let raf = 0;
       const tick = (time: number) => {
-        if (document.hidden) {
-          raf = 0;
-          return;
-        }
         lenis.raf(time);
         raf = requestAnimationFrame(tick);
       };
-      if (!document.hidden) raf = requestAnimationFrame(tick);
-      const syncVisibility = () => {
-        if (document.hidden) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-        } else if (!raf) raf = requestAnimationFrame(tick);
-      };
-      document.addEventListener("visibilitychange", syncVisibility);
+      raf = requestAnimationFrame(tick);
 
       // the preloader (and any future modal) locks scrolling by adding `mx-lock` to <html>
       const root = document.documentElement;
@@ -62,9 +54,15 @@ export default function SmoothScroll() {
       observer.observe(root, { attributes: true, attributeFilter: ["class"] });
       syncLock();
 
+      // if the visitor turns on reduced motion while the page is open, hand scrolling back to the browser
+      const onReduce = () => {
+        if (reduce.matches) lenis.destroy();
+      };
+      reduce.addEventListener("change", onReduce);
+
       teardown = () => {
+        reduce.removeEventListener("change", onReduce);
         observer.disconnect();
-        document.removeEventListener("visibilitychange", syncVisibility);
         cancelAnimationFrame(raf);
         setSmoothScroll(null);
         lenis.destroy();

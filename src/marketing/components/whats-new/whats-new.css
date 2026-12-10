@@ -1,44 +1,44 @@
 /* ---------- "New in Mellox" cards (builds on pricing.css) ---------- */
-.wn-grid {
+.marketing-v2 .wn-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
 }
-@media (max-width: 1180px) { .wn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .wn-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1180px) { .marketing-v2 .wn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .marketing-v2 .wn-grid { grid-template-columns: 1fr; } }
 
-.wn-card {
+.marketing-v2 .wn-card {
   --accent: var(--brand-lime);
   padding: 26px;
   transition: border-color 0.3s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.wn-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-.wn-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.wn-visual {
+.marketing-v2 .wn-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.marketing-v2 .wn-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.marketing-v2 .wn-visual {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 60px;
 }
-.wn-visual > img,
-.wn-visual > svg,
-.wn-app {
+.marketing-v2 .wn-visual > img,
+.marketing-v2 .wn-visual > svg,
+.marketing-v2 .wn-app {
   display: grid;
   width: 60px;
   height: 60px;
   place-items: center;
   padding: 14px;
-  border-radius: 18px;
+  border-radius: 0;
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, #0a0d12);
+  background: color-mix(in srgb, var(--accent) 14%, var(--mx-bg2));
   border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
 }
-.wn-visual > svg { padding: 15px; }
+.marketing-v2 .wn-visual > svg { padding: 15px; }
 /* app icons that already carry their own shape and colour */
-.wn-visual > img.wn-bare { padding: 4px; background: none; border: 0; box-shadow: none; object-fit: contain; }
-.wn-app svg { width: 100%; height: 100%; }
-.wn-mcp .wn-visual > img { background: #0d1118; border-color: rgb(255 255 255 / 0.14); padding: 13px; }
-.wn-badge {
+.marketing-v2 .wn-visual > img.wn-bare { padding: 4px; background: none; border: 0; box-shadow: none; object-fit: contain; }
+.marketing-v2 .wn-app svg { width: 100%; height: 100%; }
+.marketing-v2 .wn-mcp .wn-visual > img { background: var(--mx-bg3); border-color: rgb(var(--mx-w) / 0.14); padding: 13px; }
+.marketing-v2 .wn-badge {
   align-self: flex-start;
   padding: 4px 11px;
   border-radius: 999px;
@@ -49,15 +49,15 @@
   color: #11170a;
   background: var(--brand-lime);
 }
-.wn-card h3 {
+.marketing-v2 .wn-card h3 {
   margin-top: 22px;
   font-size: 23px;
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
-.wn-card p { margin-top: 10px; font-size: 15.5px; line-height: 1.6; color: #8b97c2; }
-.wn-link {
+.marketing-v2 .wn-card p { margin-top: 10px; font-size: 15.5px; line-height: 1.6; color: var(--mx-t1); }
+.marketing-v2 .wn-link {
   margin-top: auto;
   padding-top: 22px;
   font-size: 15px;
@@ -65,5 +65,37 @@
   color: var(--accent);
   transition: gap 0.3s;
 }
-.wn-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.wn-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.marketing-v2 .wn-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.marketing-v2 .wn-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 0; }
+
+/* ---------- connector logo grid (Connectors.tsx) ---------- */
+.marketing-v2 .wc { margin-top: clamp(48px, 6vw, 84px); }
+.marketing-v2 .wc-head { max-width: 40rem; }
+.marketing-v2 .wc-head h3 { font-size: clamp(26px, 3vw, 40px); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; }
+.marketing-v2 .wc-head p { margin-top: 10px; font-size: 16px; color: var(--mx-t1); }
+.marketing-v2 .wc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 28px; border-top: 1px solid rgb(var(--mx-w) / 0.1); border-left: 1px solid rgb(var(--mx-w) / 0.1); }
+.marketing-v2 .wc-tile { display: flex; align-items: center; gap: 16px; padding: 20px 22px; border-right: 1px solid rgb(var(--mx-w) / 0.1); border-bottom: 1px solid rgb(var(--mx-w) / 0.1); transition: background 0.25s; }
+.marketing-v2 .wc-tile:hover { background: rgb(var(--mx-w) / 0.035); }
+.marketing-v2 .wc-tile h4 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.marketing-v2 .wc-tile p { margin-top: 3px; font-size: 14px; line-height: 1.45; color: var(--mx-t1); }
+.marketing-v2 .wc-wide { flex-direction: column; align-items: flex-start; }
+.marketing-v2 .wc-marks { display: flex; flex-wrap: wrap; gap: 6px; }
+.marketing-v2 .wc-mark { display: grid; flex: none; place-items: center; border-radius: 0; background: rgb(var(--mx-w) / 0.06); border: 1px solid rgb(var(--mx-w) / 0.1); }
+.marketing-v2[data-theme="light"] .wc-mark { background: #fff; }
+.marketing-v2 .wc-mark img { object-fit: contain; }
+.marketing-v2 .wc-mark b { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--mx-t1); }
+@media (max-width: 1000px) { .marketing-v2 .wc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .marketing-v2 .wc-grid { grid-template-columns: 1fr; } }
+
+.marketing-v2 .wc-row { display: flex; align-items: flex-start; gap: 18px; margin-top: 26px; }
+.marketing-v2 .wc-label { flex: none; width: 7.5em; padding-top: 9px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mx-t3, var(--mx-t1)); }
+.marketing-v2 .wc-row ul { display: flex; flex-wrap: wrap; gap: 10px; }
+.marketing-v2 .wc-chip, .marketing-v2 .wc-soon { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border-radius: 99px; font-size: 14px; color: var(--mx-fg); border: 1px solid rgb(var(--mx-w) / 0.12); background: rgb(var(--mx-w) / 0.03); }
+.marketing-v2 .wc-chip .wc-mark, .marketing-v2 .wc-soon .wc-mark { border-radius: 99px; border: 0; }
+.marketing-v2 .wc-soon { border-style: dashed; color: var(--mx-t1); }
+.marketing-v2 .wc-soon small { font-size: 12px; opacity: 0.7; }
+@media (max-width: 620px) { .marketing-v2 .wc-row { flex-direction: column; gap: 10px; } .marketing-v2 .wc-label { width: auto; padding-top: 0; } }
+
+/* full-colour brand artwork (some of it black on white, or black on transparent) always sits on a white tile */
+.marketing-v2 .wc-mark.wc-art { background: #fff; border-color: rgb(13 17 20 / 0.12); overflow: hidden; }
+.marketing-v2 .wc-mark.wc-art img { border-radius: 4px; }

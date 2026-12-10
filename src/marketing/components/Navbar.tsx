@@ -3,46 +3,23 @@
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import "./navbar.css";
 
-const APP_URL = "/login";
+const APP_URL = "/signup";
+const LOGIN_URL = "/login";
 
 type Child = { label: string; hint: string; href: string; group?: string };
 type NavLink = { label: string; href: string; children?: Child[] };
 
-// Five items in the pill: three menus and two plain links. Everything else lives inside the menus.
+// Five items in the bar: three menus and two plain links. Everything else lives inside the menus.
 const links: NavLink[] = [
   {
     label: "Product",
-    href: "/features/brand-dna",
+    href: "/features",
     children: [
-      { label: "Brand DNA", hint: "AI that sounds like you", href: "/features/brand-dna" },
-      {
-        label: "AI Visibility (GEO)",
-        hint: "See how AI talks about you",
-        href: "/features/ai-visibility",
-      },
-      {
-        label: "The Four Brains",
-        hint: "Four specialists, one answer",
-        href: "/features/four-brains",
-      },
-      {
-        label: "Distribution",
-        hint: "Publish natively everywhere",
-        href: "/features/distribution",
-      },
-      {
-        label: "Agency Mode",
-        hint: "Every client, one command deck",
-        href: "/features/agency-mode",
-      },
-      { label: "Autopilot", hint: "Sit back and watch it work", href: "/features/autopilot" },
-      {
-        label: "Integrations",
-        hint: "Claude, ChatGPT, Slack, Notion, Canva",
-        href: "/integrations",
-      },
+      { label: "Features", hint: "Meet Mox and everything Mellox does", href: "/features" },
+      { label: "Integrations", hint: "Claude, ChatGPT, Slack, Notion, Canva", href: "/integrations" },
     ],
   },
   {
@@ -50,12 +27,8 @@ const links: NavLink[] = [
     href: "/use-cases/agencies",
     children: [
       { label: "Agencies", hint: "Every client, one command deck", href: "/use-cases/agencies" },
-      {
-        label: "Startups",
-        hint: "A marketing team without hiring one",
-        href: "/use-cases/startups",
-      },
-      { label: "In-house teams", hint: "One shared workspace", href: "/use-cases/in-house-teams" },
+      { label: "Startups", hint: "A marketing team without hiring one", href: "/use-cases/startups" },
+      { label: "Businesses", hint: "One shared workspace", href: "/use-cases/in-house-teams" },
     ],
   },
   { label: "Pricing", href: "/pricing" },
@@ -67,38 +40,23 @@ const links: NavLink[] = [
       { group: "Learn", label: "Blog", hint: "Guides and ideas", href: "/blog" },
       { group: "Learn", label: "Changelog", hint: "What's new", href: "/changelog" },
       { group: "Learn", label: "Compare", hint: "Mellox next to other tools", href: "/compare" },
-      {
-        group: "More",
-        label: "Security and trust",
-        hint: "How we protect your data",
-        href: "/security",
-      },
+      { group: "More", label: "Security and trust", hint: "How we protect your data", href: "/security" },
       { group: "More", label: "Contact", hint: "Message the team", href: "/contact" },
     ],
   },
   { label: "About", href: "/about" },
 ];
 
-const linkClass =
-  "glass-link block whitespace-nowrap rounded-full px-4 py-2 text-[16px] font-medium text-white/90 transition hover:bg-white/15 hover:text-white xl:px-5 xl:text-[17px]";
-
 function Menu({ link }: { link: NavLink }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const panelId = useId();
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        trigger.current?.focus();
-      }
-    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -110,58 +68,30 @@ function Menu({ link }: { link: NavLink }) {
   return (
     <li
       ref={ref}
-      className="relative"
+      className="nb-item"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onBlur={(e) => {
         if (!ref.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
       }}
     >
-      <button
-        type="button"
-        ref={trigger}
-        aria-controls={panelId}
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className={`${linkClass} flex items-center gap-1.5`}
-      >
+      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="nb-link">
         {link.label}
-        <ChevronDown
-          size={16}
-          strokeWidth={2}
-          aria-hidden="true"
-          className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}
-        />
+        <ChevronDown size={14} strokeWidth={2} aria-hidden="true" className={open ? "is-open" : undefined} />
       </button>
 
-      {/* pt-3 keeps the hover bridge between the trigger and the panel */}
-      <div
-        className={`absolute left-1/2 top-full z-50 w-[19rem] -translate-x-1/2 pt-3 transition duration-200 ${
-          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"
-        }`}
-      >
-        <ul
-          id={panelId}
-          className="rounded-3xl border border-white/10 bg-[#0b0e14]/95 p-2 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl"
-        >
+      {/* the padding on top keeps the hover bridge between the trigger and the panel */}
+      <div className={`nb-drop${open ? " is-open" : ""}`}>
+        <ul role="menu" className="nb-panel">
           {link.children!.map((c, i, all) => {
             // show a group heading only where the group changes from the previous item
             const heading = c.group && c.group !== all[i - 1]?.group ? c.group : null;
             return (
-              <li key={c.href}>
-                {heading && (
-                  <p className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40 first:pt-2">
-                    {heading}
-                  </p>
-                )}
-                <Link
-                  prefetch={false}
-                  href={c.href}
-                  onClick={() => setOpen(false)}
-                  className="block rounded-2xl px-4 py-2.5 transition hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none"
-                >
-                  <span className="block text-[16px] font-medium text-white">{c.label}</span>
-                  <span className="block text-[13px] text-white/50">{c.hint}</span>
+              <li key={c.href} role="none">
+                {heading && <p className="nb-group">{heading}</p>}
+                <Link role="menuitem" href={c.href} onClick={() => setOpen(false)} className="nb-sub">
+                  <span>{c.label}</span>
+                  <small>{c.hint}</small>
                 </Link>
               </li>
             );
@@ -175,32 +105,6 @@ function Menu({ link }: { link: NavLink }) {
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const mobileTrigger = useRef<HTMLButtonElement>(null);
-  const headerRef = useRef<HTMLElement>(null);
-  const mobileId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        setExpanded(null);
-        mobileTrigger.current?.focus();
-      }
-    };
-    const onOutside = (event: PointerEvent) => {
-      if (!headerRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-        setExpanded(null);
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onOutside);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onOutside);
-    };
-  }, [open]);
 
   const close = () => {
     setOpen(false);
@@ -208,29 +112,22 @@ export default function Navbar() {
   };
 
   return (
-    <header ref={headerRef} className="absolute inset-x-0 top-0 z-50">
-      <div className="grid h-[96px] w-full grid-cols-[1fr_auto] items-center px-4 sm:px-6 min-[1180px]:grid-cols-[1fr_auto_1fr] min-[1180px]:px-8">
-        <Link
-          prefetch={false}
-          href="/"
-          aria-label="Mellox AI home"
-          className="flex items-center gap-3 justify-self-start py-2.5"
-        >
-          <Image src="/brand/mark-lime.svg" alt="" width={44} height={23} priority />
-          <span className="font-display text-xl tracking-wide text-white">MELLOX</span>
+    <header className="nb">
+      <div className="nb-bar">
+        <Link href="/" aria-label="Mellox AI home" className="nb-brand">
+          <Image src="/brand/mark-lime.svg" alt="" width={38} height={20} priority className="nb-mark nb-mark-lime" />
+          <Image src="/brand/mark-green.svg" alt="" width={38} height={20} priority className="nb-mark nb-mark-green" />
+          <span>Mellox AI</span>
         </Link>
 
-        <nav
-          aria-label="Primary"
-          className="glass hidden rounded-full px-2 py-3 min-[1180px]:block"
-        >
-          <ul className="flex items-center">
+        <nav aria-label="Primary" className="nb-nav">
+          <ul>
             {links.map((l) =>
               l.children ? (
                 <Menu key={l.label} link={l} />
               ) : (
-                <li key={l.href}>
-                  <Link prefetch={false} href={l.href} className={linkClass}>
+                <li key={l.href} className="nb-item">
+                  <Link href={l.href} className="nb-link">
                     {l.label}
                   </Link>
                 </li>
@@ -239,78 +136,39 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        <div className="flex items-center justify-end gap-2 justify-self-end xl:gap-3">
-          <a
-            href={APP_URL}
-            className="glass-link hidden whitespace-nowrap rounded-full px-4 py-3 text-[16px] font-medium text-white/85 transition hover:text-white min-[1180px]:inline-block xl:text-[17px]"
-          >
+        <div className="nb-right">
+          <a href={LOGIN_URL} className="nb-login">
             Log in
           </a>
-          <Link
-            prefetch={false}
-            href="/demo"
-            className="glass glass-lime glass-interactive hidden whitespace-nowrap rounded-full px-6 py-3.5 text-[16px] font-semibold text-white min-[1180px]:inline-block xl:px-7 xl:text-[17px]"
-          >
+          <Link href="/demo" className="nb-ghost">
             Book a demo
           </Link>
-          <button
-            type="button"
-            ref={mobileTrigger}
-            aria-controls={mobileId}
-            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={open}
-            onClick={() => (open ? close() : setOpen(true))}
-            className="glass glass-interactive flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full min-[1180px]:hidden"
-          >
-            <span
-              className={`h-0.5 w-5 bg-white transition ${open ? "translate-y-2 rotate-45" : ""}`}
-            />
-            <span className={`h-0.5 w-5 bg-white transition ${open ? "opacity-0" : ""}`} />
-            <span
-              className={`h-0.5 w-5 bg-white transition ${open ? "-translate-y-2 -rotate-45" : ""}`}
-            />
+          <a href={APP_URL} className="nb-cta">
+            Get started
+          </a>
+          <button type="button" aria-label="Toggle menu" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))} className="nb-burger">
+            <span className={open ? "is-x1" : undefined} />
+            <span className={open ? "is-x2" : undefined} />
+            <span className={open ? "is-x3" : undefined} />
           </button>
         </div>
       </div>
 
       {open && (
-        <nav
-          id={mobileId}
-          aria-label="Mobile"
-          data-lenis-prevent
-          className="glass mx-4 mt-[-24px] max-h-[calc(100vh-110px)] overflow-y-auto rounded-3xl p-4 sm:mx-6 min-[1180px]:hidden"
-        >
-          <ul className="flex flex-col">
+        <nav aria-label="Mobile" data-lenis-prevent className="nb-mobile">
+          <ul>
             {links.map((l) =>
               l.children ? (
                 <li key={l.label}>
-                  <button
-                    type="button"
-                    aria-controls={`${mobileId}-${l.label.replace(/\s/g, "-")}`}
-                    aria-expanded={expanded === l.label}
-                    onClick={() => setExpanded((v) => (v === l.label ? null : l.label))}
-                    className="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-lg text-white/90 hover:bg-white/15"
-                  >
+                  <button type="button" aria-expanded={expanded === l.label} onClick={() => setExpanded((v) => (v === l.label ? null : l.label))} className="nb-m-row">
                     {l.label}
-                    <ChevronDown
-                      size={18}
-                      aria-hidden="true"
-                      className={`transition-transform duration-300 ${expanded === l.label ? "rotate-180" : ""}`}
-                    />
+                    <ChevronDown size={18} aria-hidden="true" className={expanded === l.label ? "is-open" : undefined} />
                   </button>
                   {expanded === l.label && (
-                    <ul
-                      id={`${mobileId}-${l.label.replace(/\s/g, "-")}`}
-                      className="mb-1 ml-4 border-l border-white/15 pl-2"
-                    >
+                    <ul className="nb-m-sub">
                       {l.children.map((c) => (
                         <li key={c.href}>
-                          <Link
-                            prefetch={false}
-                            href={c.href}
-                            onClick={close}
-                            className="block rounded-2xl px-4 py-2.5 text-base text-white/80 hover:bg-white/15"
-                          >
+                          <Link href={c.href} onClick={close}>
                             {c.label}
                           </Link>
                         </li>
@@ -320,33 +178,22 @@ export default function Navbar() {
                 </li>
               ) : (
                 <li key={l.href}>
-                  <Link
-                    prefetch={false}
-                    href={l.href}
-                    onClick={close}
-                    className="block rounded-2xl px-4 py-3 text-lg text-white/90 hover:bg-white/15"
-                  >
+                  <Link href={l.href} onClick={close} className="nb-m-row">
                     {l.label}
                   </Link>
                 </li>
               ),
             )}
-            <li className="mt-3 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
-              <a
-                href={APP_URL}
-                onClick={close}
-                className="rounded-full border border-white/25 px-4 py-3 text-center font-semibold text-white hover:bg-white/10"
-              >
+            <li className="nb-m-actions">
+              <a href={LOGIN_URL} onClick={close} className="nb-ghost">
                 Log in
               </a>
-              <Link
-                prefetch={false}
-                href="/demo"
-                onClick={close}
-                className="glass glass-lime rounded-full px-4 py-3 text-center font-semibold text-white"
-              >
+              <Link href="/demo" onClick={close} className="nb-ghost">
                 Book a demo
               </Link>
+              <a href={APP_URL} onClick={close} className="nb-cta">
+                Get started
+              </a>
             </li>
           </ul>
         </nav>

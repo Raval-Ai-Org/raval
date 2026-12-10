@@ -1,39 +1,59 @@
-/* Grey logo marquee */
-/* same width as the dashboard (.hero-dash), so the logos melt into the dark exactly where its sides end */
-.logo-marquee {
-  width: min(100% - 2.5rem, 1040px);
-  margin-inline: auto;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
-}
-.logo-track {
-  display: flex;
-  width: max-content;
-  animation: logo-scroll 48s linear infinite;
-  will-change: transform;
-}
-.logo-row {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: clamp(56px, 8vw, 120px);
-  padding-right: clamp(56px, 8vw, 120px); /* equals the gap so the loop is seamless */
-  margin: 0;
-  list-style: none;
-}
-.logo-item img {
-  display: block;
-  max-width: none;
-  opacity: 0.55;
-  transition: opacity 0.3s ease;
-}
-.logo-item img:hover { opacity: 0.9; }
-.logo-marquee:hover .logo-track { animation-play-state: paused; }
+/* "Trusted by": a pill label sitting on a hairline, one row of quiet grey logos that fades out at both edges,
+   and a closing hairline. All monochrome, so no logo shouts louder than another. */
+.marketing-v2 .cl { --cl-w: min(92vw, 1080px); padding: 0 0 clamp(48px, 6vw, 80px); text-align: center; }
 
-@keyframes logo-scroll {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-50%, 0, 0); }
+/* the label: a pill centred on a hairline that fades out towards both ends */
+.marketing-v2 .cl-head { position: relative; width: var(--cl-w); margin-inline: auto; }
+.marketing-v2 .cl-head::before, .marketing-v2 .cl-rows::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgb(var(--mx-w) / 0.12) 18%, rgb(var(--mx-w) / 0.12) 82%, transparent);
+}
+.marketing-v2 .cl-head::before { top: 50%; }
+.marketing-v2 .cl-label {
+  position: relative;
+  display: inline-block;
+  padding: 9px 20px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  color: rgb(var(--mx-w) / 0.82);
+  border: 1px solid rgb(var(--mx-w) / 0.1);
+  background: color-mix(in srgb, var(--mx-bg) 80%, rgb(var(--mx-w)) 4%);
+  box-shadow: 0 1px 2px rgb(13 17 20 / 0.04);
 }
 
+/* the strip */
+.marketing-v2 .cl-rows { position: relative; width: var(--cl-w); margin: 22px auto 0; padding-bottom: 22px; }
+.marketing-v2 .cl-rows::after { bottom: 0; }
+.marketing-v2 .cl-marquee { overflow: hidden; width: 100%; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%); }
+.marketing-v2 .cl-track { display: flex; width: max-content; animation: cl-left 55s linear infinite; will-change: transform; }
+.marketing-v2 .cl-marquee:hover .cl-track { animation-play-state: paused; }
+.marketing-v2 .cl-row { display: flex; flex-shrink: 0; margin: 0; padding: 0; list-style: none; }
 
+.marketing-v2 .cl-cell { display: grid; place-items: center; flex: none; width: 160px; height: 64px; }
+/* every logo in the same soft grey */
+.marketing-v2 .cl-cell img { display: block; max-width: 54px; max-height: 46px !important; width: auto; height: auto; object-fit: contain; filter: grayscale(1) brightness(0.42) contrast(1.1); opacity: 0.85; transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s ease; }
+/* hover brings a logo to full strength (and its own colours, where it has them) */
+.marketing-v2 .cl-cell:hover img { filter: none; opacity: 1; transform: scale(1.06); }
+
+@keyframes cl-left { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+
+/* Dark theme: light grey logos on the dark page */
+.marketing-v2:not([data-theme="light"]) .cl-cell img { filter: grayscale(1) brightness(1.6) contrast(0.9); opacity: 0.6; }
+.marketing-v2:not([data-theme="light"]) .cl-cell:hover img { filter: none; opacity: 1; }
+.marketing-v2:not([data-theme="light"]) .cl-label { box-shadow: none; }
+
+/* Touch devices and reduced motion: no marquee, a centred wrapped row (mirrors STATIC_MOTION_QUERY in lib/motion.ts) */
+@media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
+  .marketing-v2 .cl-marquee { -webkit-mask-image: none; mask-image: none; }
+  .marketing-v2 .cl-track { display: block; width: auto; animation: none; }
+  .marketing-v2 .cl-row[aria-hidden="true"]:not(:first-child) { display: none; }
+  .marketing-v2 .cl-row { flex-wrap: wrap; justify-content: center; gap: 8px 4px; padding-inline: 16px; }
+  .marketing-v2 .cl-cell { width: 96px; }
+}
+@media (max-width: 520px) { .marketing-v2 .cl-label { font-size: 13.5px; padding: 8px 16px; } }

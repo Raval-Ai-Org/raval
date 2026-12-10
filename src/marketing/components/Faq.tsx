@@ -2,17 +2,13 @@
 
 import { ArrowRight, Plus } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import ZenHead from "@/marketing/components/pricing/ZenHead";
 import { type Faq as FaqItem } from "@/marketing/lib/faqs";
 import "./faq.css";
 
-const subscribeHydration = () => () => {};
-const hydratedSnapshot = () => true;
-const serverSnapshot = () => false;
-
 function Column({ items, offset }: { items: FaqItem[]; offset: number }) {
   const base = useId();
-  const hydrated = useSyncExternalStore(subscribeHydration, hydratedSnapshot, serverSnapshot);
   const [open, setOpen] = useState<number | null>(null);
 
   return (
@@ -24,16 +20,10 @@ function Column({ items, offset }: { items: FaqItem[]; offset: number }) {
           // The scroll-reveal lives on this wrapper, whose className never changes. The reveal adds `is-in` straight to the
           // DOM node, so it must not share an element with the `is-open` class that React re-renders on every click:
           // React would overwrite the whole class attribute, drop `is-in`, and the card would fade out each time.
-          <div
-            key={f.q}
-            className="faq-reveal"
-            data-reveal
-            style={{ transitionDelay: `${(i * 2 + offset) * 60}ms` }}
-          >
+          <div key={f.q} className="faq-reveal" data-reveal style={{ transitionDelay: `${(i * 2 + offset) * 60}ms` }}>
             <div className={`faq-item ${isOpen ? "is-open" : ""}`}>
               <h3>
                 <button
-                  id={`${id}-trigger`}
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={id}
@@ -43,20 +33,13 @@ function Column({ items, offset }: { items: FaqItem[]; offset: number }) {
                   <Plus size={22} strokeWidth={1.6} className="plus" aria-hidden="true" />
                 </button>
               </h3>
-              <div
-                id={id}
-                role="region"
-                aria-labelledby={`${id}-trigger`}
-                aria-hidden={hydrated && !isOpen ? true : undefined}
-                inert={hydrated && !isOpen}
-                className="faq-panel"
-              >
+              <div id={id} role="region" className="faq-panel">
                 <div>
                   <p>{f.a}</p>
                 </div>
               </div>
             </div>
-          </div>
+            </div>
         );
       })}
     </div>
@@ -96,9 +79,6 @@ export default function Faq({
     return () => io.disconnect();
   }, []);
 
-  // the standalone /faq page has no other h1, so its title is the page heading
-  const Heading = standalone ? "h1" : "h2";
-
   // two independent columns so opening one answer never stretches its neighbour
   const left = items.filter((_, i) => i % 2 === 0);
   const right = items.filter((_, i) => i % 2 === 1);
@@ -106,22 +86,8 @@ export default function Faq({
   return (
     <section id="faq" ref={rootRef} className={`faq ${standalone ? "faq-standalone" : ""}`}>
       <div className="faq-inner">
-        <div className="faq-label" data-reveal>
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <circle cx="16" cy="16" r="13" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M16 14v8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            <circle cx="16" cy="10" r="1.1" fill="currentColor" />
-          </svg>
-          <span>FAQ</span>
-        </div>
-        <div className="faq-rule" data-reveal />
-
-        <div className="faq-head">
-          <Heading data-reveal>{title}</Heading>
-          <p data-reveal style={{ transitionDelay: "120ms" }}>
-            {blurb}
-          </p>
-        </div>
+        {/* the standalone /faq page has its own hero, so it needs no heading here */}
+        {!standalone && <ZenHead label="FAQ" title={title} blurb={blurb} />}
 
         <div className="faq-grid">
           <Column items={left} offset={0} />

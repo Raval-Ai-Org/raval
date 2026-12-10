@@ -1,37 +1,37 @@
 /* ---------- Hero background: lime aurora ----------
    Only transform / opacity are animated (compositor-only); blurs are static. */
 
-.hero-bg {
-  background-color: #030405;
+.marketing-v2 .hero-bg {
+  background-color: var(--mx-bg);
   background-image: radial-gradient(90% 50% at 50% 0%, rgb(57 68 74 / 0.28), transparent 75%); /* slate sky */
   -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 86%, transparent 100%);
 }
 
 /* how much of the dashboard peeks into the hero (also drives the arc position) */
-:root { --hero-dash-h: clamp(170px, 18vw, 310px); }
+.marketing-v2 { --hero-dash-h: clamp(150px, 15vw, 260px); }
 
 /* parallax wrappers are moved by HeroPointer (transform only) */
-.hero-bg [data-depth] { will-change: transform; }
+.marketing-v2 .hero-bg [data-depth] { will-change: transform; }
 
 /* --- colour layers: static gradients whose opacity cross-fades --- */
-.hero-tint { mix-blend-mode: screen; will-change: opacity; }
-.hero-tint-lime {
+.marketing-v2 .hero-tint { mix-blend-mode: screen; will-change: opacity; }
+.marketing-v2 .hero-tint-lime {
   background:
     radial-gradient(75% 60% at 50% 100%, rgb(203 233 96 / 0.3), transparent 70%),
     radial-gradient(40% 45% at 20% 95%, rgb(203 233 96 / 0.2), transparent 70%),
     radial-gradient(40% 45% at 80% 95%, rgb(203 233 96 / 0.2), transparent 70%);
   animation: tint-lime 12s ease-in-out infinite alternate;
 }
-.hero-tint-purple {
+.marketing-v2 .hero-tint-purple {
   background: radial-gradient(55% 45% at 38% 60%, rgb(180 137 209 / 0.4), transparent 70%);
   animation: tint-fade 14s ease-in-out infinite alternate;
 }
-.hero-tint-blue {
+.marketing-v2 .hero-tint-blue {
   background: radial-gradient(50% 45% at 78% 65%, rgb(7 86 231 / 0.45), transparent 70%);
   animation: tint-fade 17s ease-in-out -6s infinite alternate;
 }
-.hero-tint-orange {
+.marketing-v2 .hero-tint-orange {
   background: radial-gradient(45% 40% at 14% 75%, rgb(254 112 50 / 0.38), transparent 70%);
   animation: tint-fade 19s ease-in-out -11s infinite alternate;
 }
@@ -39,7 +39,7 @@
 @keyframes tint-fade { from { opacity: 0.1; } to { opacity: 1; } }
 
 /* --- big soft curtains --- */
-.hero-curtain {
+.marketing-v2 .hero-curtain {
   position: absolute;
   bottom: 0;
   transform-origin: 50% 100%;
@@ -61,8 +61,8 @@
 }
 
 /* --- fine rays --- */
-.hero-streaks { mix-blend-mode: screen; }
-.hero-streak {
+.marketing-v2 .hero-streaks { mix-blend-mode: screen; }
+.marketing-v2 .hero-streak {
   position: absolute;
   bottom: 0;
   transform-origin: 50% 100%;
@@ -84,9 +84,9 @@
 }
 
 /* --- floor glow --- */
-.hero-floor {
+.marketing-v2 .hero-floor {
   background:
-    radial-gradient(50% 70% at 50% 100%, rgb(255 255 255 / 0.28), rgb(203 233 96 / 0.2) 40%, transparent 75%),
+    radial-gradient(50% 70% at 50% 100%, rgb(var(--mx-w) / 0.28), rgb(203 233 96 / 0.2) 40%, transparent 75%),
     radial-gradient(40% 60% at 15% 100%, rgb(254 112 50 / 0.3), transparent 75%),
     radial-gradient(40% 60% at 85% 100%, rgb(7 86 231 / 0.35), transparent 75%);
   filter: blur(16px);
@@ -101,17 +101,17 @@
 }
 
 /* --- stars --- */
-.hero-star { animation: twinkle var(--d) ease-in-out var(--w) infinite alternate; }
+.marketing-v2 .hero-star { animation: twinkle var(--d) ease-in-out var(--w) infinite alternate; }
 @keyframes twinkle { from { opacity: 0.15; } to { opacity: 1; } }
 
 /* --- cursor light (moved with transform by HeroPointer, so it never repaints) --- */
-.hero-spot {
+.marketing-v2 .hero-spot {
   position: absolute;
   left: 0;
   top: 0;
   border-radius: 50%;
   background: radial-gradient(circle,
-    rgb(255 255 255 / 0.22) 0%,
+    rgb(var(--mx-w) / 0.22) 0%,
     rgb(203 233 96 / 0.34) 18%,
     rgb(203 233 96 / 0.12) 45%,
     transparent 70%);
@@ -121,71 +121,67 @@
   transform: translate3d(-9999px, -9999px, 0);
 }
 
-.hero-grain {
+.marketing-v2 .hero-grain {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size: 240px 240px;
   mix-blend-mode: overlay;
   opacity: 0.32;
 }
 
+@media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
+  .marketing-v2 .hero-tint,
+  .marketing-v2 .hero-curtain,
+  .marketing-v2 .hero-streak,
+  .marketing-v2 .hero-floor,
+  .marketing-v2 .hero-star { animation: none; }
+}
 
 /* --- premium shading: darkens the sky, keeps the glow near the horizon, frames the edges --- */
-.hero-shade {
+.marketing-v2 .hero-shade {
   background:
     radial-gradient(125% 85% at 50% 48%, transparent 38%, rgb(1 2 3 / 0.88) 100%), /* vignette */
     linear-gradient(180deg, rgb(2 3 4 / 0.62) 0%, rgb(2 3 4 / 0.38) 42%, rgb(2 3 4 / 0.12) 78%, transparent 100%),
     rgb(2 3 4 / 0.34);
 }
 
-/* --- light behind the dashboard ---
-   A soft pool of lime that the product sits in. It used to be a hard glowing circle whose rim cut across the top of
-   the dashboard and crowded it; now there is no edge at all, only light that slowly breathes. */
-.hero-arc {
+/* --- glowing horizon arc behind the dashboard (rim light only, transparent inside) --- */
+.marketing-v2 .hero-arc {
   position: absolute;
   left: 50%;
-  top: calc(100% - var(--hero-dash-h) - clamp(70px, 9vw, 150px));
-  width: min(1240px, 104vw);
-  height: clamp(260px, 30vw, 460px);
+  top: calc(100% - var(--hero-dash-h) - 2.2vw);
+  width: 170vw;
+  aspect-ratio: 1;
   translate: -50% 0;
   border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(203 233 96 / 0.34) 0%,
-    rgb(203 233 96 / 0.14) 46%,
-    rgb(203 233 96 / 0.04) 72%,
-    transparent 100%
-  );
-  filter: blur(26px);
-  transform-origin: 50% 60%;
-  will-change: transform, opacity;
-  animation: arc-breathe 9s ease-in-out infinite alternate;
+  box-shadow:
+    inset 0 2px 1px rgb(var(--mx-w) / 0.9),
+    inset 0 9px 22px -6px rgb(203 233 96 / 0.85),
+    inset 0 46px 110px -34px rgb(203 233 96 / 0.4),
+    0 -8px 70px rgb(203 233 96 / 0.28);
+  -webkit-mask-image: linear-gradient(90deg, transparent 22%, #000 40%, #000 60%, transparent 78%);
+  mask-image: linear-gradient(90deg, transparent 22%, #000 40%, #000 60%, transparent 78%);
+  animation: arc-breathe 8s ease-in-out infinite alternate;
 }
-@keyframes arc-breathe {
-  from { opacity: 0.6; transform: scale(0.94, 0.9); }
-  to   { opacity: 1;   transform: scale(1.04, 1.06); }
-}
+@keyframes arc-breathe { from { opacity: 0.7; } to { opacity: 1; } }
 
 /* --- hero copy --- */
-.hero-pill {
-  background: rgb(255 255 255 / 0.06);
-  border: 1px solid rgb(255 255 255 / 0.1);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+.marketing-v2 .hero-pill {
+  background: rgb(var(--mx-w) / 0.06);
+  border: 1px solid rgb(var(--mx-w) / 0.1);
+  box-shadow: inset 0 1px 0 rgb(var(--mx-w) / 0.1);
   backdrop-filter: blur(10px);
 }
-.hero-headline-accent {
-  background: linear-gradient(100deg, #fff 0%, #fff 30%, #cbe960 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.marketing-v2 .hero-headline-accent {
+  color: inherit; /* same colour as the rest of the headline (no gradient or accent colour) */
 }
 /* typewriter headline: every line keeps its height, so nothing below it moves while text appears and disappears */
-.hero-hl-line {
+.marketing-v2 .hero-hl-line {
   display: block;
   width: fit-content;
   margin-inline: auto;
   min-height: 1.03em;
 }
-.hero-caret {
+.marketing-v2 .hero-caret {
   display: inline-block;
   width: 0.055em;
   height: 0.82em;
@@ -198,64 +194,92 @@
   animation: hero-caret-blink 1s steps(1) infinite;
 }
 @keyframes hero-caret-blink { 50% { opacity: 0; } }
-.hero-cta {
+.marketing-v2 .hero-cta {
   position: relative;
   background:
     linear-gradient(#050607, #050607) padding-box,
-    linear-gradient(110deg, rgb(203 233 96 / 0.85), rgb(255 255 255 / 0.18) 45%, rgb(7 86 231 / 0.9)) border-box;
+    linear-gradient(110deg, rgb(203 233 96 / 0.85), rgb(var(--mx-w) / 0.18) 45%, rgb(7 86 231 / 0.9)) border-box;
   border: 1.5px solid transparent;
   box-shadow:
     -6px 0 24px -8px rgb(203 233 96 / 0.5),
     6px 0 26px -6px rgb(7 86 231 / 0.65);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-.hero-cta:hover {
+.marketing-v2 .hero-cta:hover {
   transform: translateY(-2px);
   box-shadow: -6px 0 32px -4px rgb(203 233 96 / 0.7), 6px 0 36px -4px rgb(7 86 231 / 0.85);
 }
 
-/* The hero's side of the hand-over: its copy eases up and back, and the light behind the product swells.
-   Movement only, no fade: an opacity here would cut the website bar's glass off from the sky behind it. */
-.hero-copy {
-  transform-origin: 50% 0;
-  transform: translate3d(0, calc(var(--hero-rv, 0) * -38px), 0) scale(calc(1 - var(--hero-rv, 0) * 0.05));
-  will-change: transform;
+/* the app window: the full coded UI, fading in as it scrolls into view (no tilt) */
+.marketing-v2 .hero-dash {
+  --rv: 0.27; /* scroll reveal 0..1, driven by HeroDash; only drives the fade now */
+  --ui-s: 0.76; /* app scale, set from the panel width */
+  width: min(78vw, 1240px); /* narrower and taller than before; the height follows from the aspect ratio */
+  aspect-ratio: 1540 / 1040;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--mx-w) / 0.16);
+  box-shadow: 0 50px 120px -40px rgb(0 0 0 / 0.55), 0 -30px 100px -30px rgb(203 233 96 / 0.2);
 }
-.hero-arc { scale: calc(1 + var(--hero-rv, 0) * 0.4); }
+.marketing-v2 .hero-dash-ui { position: absolute; left: 0; top: 0; width: 1540px; height: 1040px; transform-origin: 0 0; transform: scale(var(--ui-s)); opacity: calc(0.5 + 0.5 * var(--rv)); }
 /* chat input: soft gradient hairline, lime glow on focus */
-.hero-chat {
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.04) 45%, rgb(203 233 96 / 0.14) 100%);
+.marketing-v2 .hero-chat {
+  background: linear-gradient(135deg, rgb(var(--mx-w) / 0.2), rgb(var(--mx-w) / 0.04) 45%, rgb(203 233 96 / 0.14) 100%);
   box-shadow: 0 18px 50px -22px rgb(0 0 0 / 0.9), 0 0 0 0 rgb(203 233 96 / 0);
   transition: box-shadow 0.3s ease, background 0.3s ease;
 }
-.hero-chat:hover {
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.07) 45%, rgb(203 233 96 / 0.22) 100%);
+.marketing-v2 .hero-chat:hover {
+  background: linear-gradient(135deg, rgb(var(--mx-w) / 0.3), rgb(var(--mx-w) / 0.07) 45%, rgb(203 233 96 / 0.22) 100%);
 }
-.hero-chat:focus-within {
-  background: linear-gradient(135deg, rgb(203 233 96 / 0.7), rgb(255 255 255 / 0.1) 45%, rgb(203 233 96 / 0.4) 100%);
+.marketing-v2 .hero-chat:focus-within {
+  background: linear-gradient(135deg, rgb(203 233 96 / 0.7), rgb(var(--mx-w) / 0.1) 45%, rgb(203 233 96 / 0.4) 100%);
   box-shadow: 0 18px 50px -22px rgb(0 0 0 / 0.9), 0 0 34px -8px rgb(203 233 96 / 0.35);
 }
-/* the arrow nudges forward on hover */
-.hero-chat-go svg { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
-.hero-chat-go:hover svg { transform: translateX(3px); }
 
-/* ---------- Entrance: each part of the hero arrives in turn ----------
-   Held until the intro has cleared (`html[data-preloaded]`, set by the Preloader and, for a returning visitor,
-   by the script in the layout before first paint), so the sequence is never played behind the intro.
-   Without JavaScript the layout's <noscript> style switches it off and everything is simply there. */
-.hero-in {
-  animation: hero-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(0.1s + var(--d, 0) * 0.11s);
+@media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
+  .marketing-v2 .hero-dash { --rv: 1; }
 }
-html:not([data-preloaded]) .hero-in { animation-play-state: paused; }
-@keyframes hero-in {
-  from { opacity: 0; transform: translate3d(0, 22px, 0); filter: blur(8px); }
-  /* `none`, not blur(0): a leftover filter would cut the website bar's glass off from the sky behind it */
-  to   { opacity: 1; transform: none; filter: none; }
+
+/* ---------- Light theme: pastel aurora on a pale sky (screen blends and dark shading only suit the dark theme) ---------- */
+.marketing-v2[data-theme="light"] .hero-bg {
+  background-image: radial-gradient(90% 50% at 50% 0%, rgb(203 233 96 / 0.22), transparent 75%);
 }
-/* the dashboard comes up from further away, a beat later */
-.hero-in-rise { animation-name: hero-in-rise; animation-duration: 1.4s; }
-@keyframes hero-in-rise {
-  from { opacity: 0; transform: translate3d(0, 70px, 0); }
-  to   { opacity: 1; transform: none; }
+.marketing-v2[data-theme="light"] .hero-tint,
+.marketing-v2[data-theme="light"] .hero-curtain,
+.marketing-v2[data-theme="light"] .hero-streaks,
+.marketing-v2[data-theme="light"] .hero-floor,
+.marketing-v2[data-theme="light"] .hero-spot {
+  mix-blend-mode: normal;
 }
+.marketing-v2[data-theme="light"] .hero-streaks { opacity: 0.6; }
+.marketing-v2[data-theme="light"] .hero-floor {
+  background:
+    radial-gradient(50% 70% at 50% 100%, rgb(203 233 96 / 0.45), transparent 75%),
+    radial-gradient(40% 60% at 15% 100%, rgb(254 112 50 / 0.25), transparent 75%),
+    radial-gradient(40% 60% at 85% 100%, rgb(7 86 231 / 0.25), transparent 75%);
+}
+.marketing-v2[data-theme="light"] .hero-shade {
+  background:
+    radial-gradient(125% 85% at 50% 48%, transparent 45%, rgb(var(--mx-bg-rgb) / 0.7) 100%),
+    linear-gradient(180deg, rgb(var(--mx-bg-rgb) / 0.8) 0%, rgb(var(--mx-bg-rgb) / 0.5) 42%, rgb(var(--mx-bg-rgb) / 0.1) 78%, transparent 100%);
+}
+.marketing-v2[data-theme="light"] .hero-grain { display: none; }
+.marketing-v2[data-theme="light"] .hero-star { display: none; }
+.marketing-v2[data-theme="light"] .hero-arc {
+  box-shadow:
+    inset 0 2px 1px rgb(255 255 255 / 0.95),
+    inset 0 9px 22px -6px rgb(160 190 40 / 0.75),
+    inset 0 46px 110px -34px rgb(203 233 96 / 0.4),
+    0 -8px 70px rgb(203 233 96 / 0.35);
+}
+.marketing-v2[data-theme="light"] .hero-dash { border-color: rgb(13 17 20 / 0.1); box-shadow: 0 50px 110px -44px rgb(13 17 20 / 0.35), 0 -30px 80px -30px rgb(120 150 20 / 0.25); }
+
+/* Light theme: the glowing CTA stays a dark pill, so its text stays white */
+.marketing-v2[data-theme="light"] .hero-cta {
+  color: #ffffff;
+  background:
+    linear-gradient(#0d1114, #0d1114) padding-box,
+    linear-gradient(110deg, rgb(203 233 96 / 0.95), rgb(255 255 255 / 0.25) 45%, rgb(7 86 231 / 0.9)) border-box;
+}
+.marketing-v2[data-theme="light"] .px-cta-lime { color: #11170a; }

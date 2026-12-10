@@ -1,53 +1,55 @@
 /* ---------- Cookie banner and preferences ---------- */
-/* One slim pill at the bottom centre: a line of text and two small buttons. */
-.ck-banner {
+.marketing-v2 .ck-banner {
   position: fixed;
   left: 50%;
-  bottom: 16px;
+  bottom: 20px;
   z-index: 90;
   display: flex;
   align-items: center;
-  gap: 14px;
-  width: max-content;
-  max-width: calc(100vw - 24px);
+  gap: 18px 32px;
+  width: min(1040px, calc(100vw - 32px));
   transform: translateX(-50%);
-  padding: 5px 5px 5px 16px;
-  border-radius: 999px;
-  color: #fff;
-  background: rgb(18 20 22 / 0.92);
-  border: 1px solid rgb(255 255 255 / 0.1);
-  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.8);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  animation: ck-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  padding: 20px 24px;
+  border-radius: 0;
+  color: var(--mx-fg);
+  background: rgb(var(--mx-bg-rgb) / 0.94);
+  border: 1px solid rgb(var(--mx-w) / 0.14);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.9), 0 0 60px -30px rgb(203 233 96 / 0.5);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  animation: ck-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes ck-in {
-  from { opacity: 0; transform: translate(-50%, 10px); }
+  from { opacity: 0; transform: translate(-50%, 20px); }
 }
-.ck-text p { font-size: 12.5px; line-height: 1.4; color: rgb(255 255 255 / 0.7); }
-.ck-text a, .ck-lede a { color: #fff; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 0.35); text-underline-offset: 3px; }
-.ck-text a:hover { text-decoration-color: var(--brand-lime, #cbe960); }
+@media (max-width: 760px) {
+  .marketing-v2 .ck-banner { flex-direction: column; align-items: stretch; bottom: 12px; padding: 18px; }
+}
+.marketing-v2 .ck-text { flex: 1; }
+.marketing-v2 .ck-text b { font-size: 17px; font-weight: 600; }
+.marketing-v2 .ck-text p { margin-top: 6px; font-size: 14.5px; line-height: 1.55; color: var(--mx-t2); }
+.marketing-v2 .ck-text a, .marketing-v2 .ck-lede a { color: var(--brand-lime, #cbe960); text-decoration: underline; text-underline-offset: 3px; }
 
-.ck-actions { display: flex; flex-shrink: 0; gap: 4px; }
-.ck-btn {
-  height: 28px;
-  padding: 0 12px;
+.marketing-v2 .ck-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+@media (max-width: 760px) { .marketing-v2 .ck-actions { justify-content: stretch; } .marketing-v2 .ck-actions .ck-btn { flex: 1 1 auto; } }
+.marketing-v2 .ck-btn {
+  padding: 12px 20px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 14.5px;
   font-weight: 600;
-  color: rgb(255 255 255 / 0.75);
+  color: var(--mx-fg);
   white-space: nowrap;
   cursor: pointer;
-  background: transparent;
-  border: 0;
-  transition: background-color 0.2s, color 0.2s;
+  background: rgb(var(--mx-w) / 0.08);
+  border: 1px solid rgb(var(--mx-w) / 0.16);
+  transition: background-color 0.25s, transform 0.25s, box-shadow 0.25s;
 }
-.ck-btn:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
-.ck-btn.lime { color: #11170a; background: #cbe960; }
-.ck-btn.lime:hover { color: #11170a; background: #d8f074; }
-.ck-btn:focus-visible { outline: 2px solid #cbe960; outline-offset: 2px; }
+.marketing-v2 .ck-btn:hover { background: rgb(var(--mx-w) / 0.16); transform: translateY(-1px); }
+.marketing-v2 .ck-btn.lime { color: #11170a; background: #cbe960; border-color: transparent; box-shadow: 0 0 30px -8px rgb(203 233 96 / 0.7); }
+.marketing-v2 .ck-btn.lime:hover { background: #d8f074; }
+.marketing-v2 .ck-btn:focus-visible { outline: 2px solid #cbe960; outline-offset: 3px; }
 
-/* Too narrow for one row: text on top, buttons below, still centred. */
-@media (max-width: 420px) {
-  .ck-banner { flex-direction: column; gap: 8px; padding: 10px 12px 8px; border-radius: 18px; text-align: center; }
+@media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
+  .marketing-v2 .ck-banner { animation: none; }
+  .marketing-v2 .ck-btn { transition: none; }
 }

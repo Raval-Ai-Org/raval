@@ -1,0 +1,23 @@
+/* "What is Mellox": always a light section (soft sky blue fading to white), whatever the site theme. */
+.marketing-v2 .wi {
+  --wi-ink: #0d1114; --wi-mut: rgb(13 17 20 / 0.62); --wi-green: #14532d; --wi-lime: #cbe960;
+  padding: clamp(80px, 11vw, 150px) 20px clamp(32px, 4vw, 52px);
+  text-align: center;
+  background: linear-gradient(180deg, var(--mx-bg) 0, #e8f4ec 16%, #f1f7f3 55%, #ffffff 100%);
+  color: var(--wi-ink);
+}
+.marketing-v2 .wi-inner { max-width: 60rem; margin-inline: auto; }
+
+.marketing-v2 .wi-pill { display: inline-flex; align-items: center; gap: 9px; padding: 9px 18px; border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--wi-ink); background: rgb(255 255 255 / 0.75); box-shadow: 0 1px 0 rgb(13 17 20 / 0.04); }
+.marketing-v2 .wi-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--wi-green); box-shadow: 0 0 0 3px rgb(203 233 96 / 0.7); }
+
+.marketing-v2 .wi-title { margin: 28px auto 0; font-size: clamp(2rem, 4.4vw, 3.5rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; color: var(--wi-ink); text-wrap: balance; }
+.marketing-v2 .wi-title span { display: block; color: inherit; }
+
+.marketing-v2 .wi-text { max-width: 32rem; margin: 22px auto 0; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.6; color: var(--wi-mut); text-wrap: pretty; }
+
+.marketing-v2 .wi-sub { max-width: 40rem; margin: 18px auto 0; font-size: 15px; font-weight: 600; color: var(--wi-ink); }
+
+/* pill icon, same treatment as the Integrations pill */
+.marketing-v2 .wi-pill { gap: 8px; background: rgb(255 255 255 / 0.8); box-shadow: 0 0 0 1px rgb(20 83 45 / 0.12); }
+.marketing-v2 .wi-pill svg { color: #14532d; }

@@ -2,6 +2,7 @@ import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import SectionHead from "@/marketing/components/pricing/SectionHead";
 import { WHATS_NEW } from "@/marketing/lib/whats-new";
+import Connectors from "./Connectors";
 import "./whats-new.css";
 
 /**
@@ -12,10 +13,13 @@ export default function WhatsNew({
   id = "new",
   title = "New in Mellox",
   blurb = "Autopilot, assistants over MCP, Slack and Notion, and Canva editing.",
+  connectors = false,
 }: {
   id?: string;
   title?: string;
   blurb?: string;
+  /** also show every connector (logo grid) under the cards */
+  connectors?: boolean;
 }) {
   return (
     <section id={id} className="px-section">
@@ -25,7 +29,6 @@ export default function WhatsNew({
           label="What's new"
           title={title}
           blurb={blurb}
-          wide
         />
         <div className="wn-grid">
           {WHATS_NEW.map((n, i) => {
@@ -41,7 +44,7 @@ export default function WhatsNew({
                   <div className="wn-visual">
                     {n.logos ? (
                       n.logos.map((l) => (
-                        <img key={l.alt} src={l.src} alt={l.alt} width={60} height={60} className={l.bare ? "wn-bare" : undefined} />
+                        <img loading="lazy" decoding="async" key={l.alt} src={l.src} alt={l.alt} width={60} height={60} className={l.bare ? "wn-bare" : undefined} />
                       ))
                     ) : n.apps ? (
                       n.apps.map((a) => (
@@ -65,6 +68,7 @@ export default function WhatsNew({
             );
           })}
         </div>
+        {connectors && <Connectors />}
       </div>
     </section>
   );

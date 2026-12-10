@@ -54,7 +54,7 @@ export default function BlogCover({
   for (const c of slug) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return (
     <div className={`bl-cover-fallback bl-fb-${h % 4}`} aria-hidden="true">
-      <img src="/brand/mark-lime.svg" alt="" width={72} height={38} />
+      <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={72} height={38} />
     </div>
   );
 }

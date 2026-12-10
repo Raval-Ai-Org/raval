@@ -81,3 +81,16 @@ export const faqs: Faq[] = [
     a: "Yes. There is no lock-in, and you can export your Brand DNA and content whenever you like.",
   },
 ];
+
+const HOME_FAQ_ORDER = [
+  "What is Mellox?",
+  "How does Mellox learn my brand?",
+  "How does Mellox get my brand cited by AI?",
+  "Which platforms can Mellox publish to?",
+  "Do I stay in control of what gets published?",
+  "Is there a free trial?",
+];
+
+export const HOME_FAQS: Faq[] = HOME_FAQ_ORDER.map((q) => faqs.find((f) => f.q === q)).filter(
+  (f): f is Faq => Boolean(f),
+);

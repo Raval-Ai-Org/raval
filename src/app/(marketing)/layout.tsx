@@ -1,10 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import { Micro_5 } from "next/font/google";
 import "@/marketing/globals.css";
+import "@/marketing/theme-base.css";
+import "@/marketing/theme.css";
+import "@/marketing/components/responsive-polish.css";
 import Analytics from "@/marketing/components/Analytics";
+import ButtonMotion from "@/marketing/components/ButtonMotion";
+import FitScale from "@/marketing/components/FitScale";
 import MotionGate from "@/marketing/components/MotionGate";
+import PageSchema from "@/marketing/components/PageSchema";
+import PerfGuard from "@/marketing/components/PerfGuard";
 import Preloader from "@/marketing/components/Preloader";
+import Reveal from "@/marketing/components/Reveal";
 import SmoothScroll from "@/marketing/components/SmoothScroll";
+import VisitorCursor from "@/marketing/components/VisitorCursor";
 import CookieBanner from "@/marketing/components/legal/CookieBanner";
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_URL } from "@/marketing/lib/seo";
 
@@ -14,8 +23,9 @@ const micro5 = Micro_5({
   subsets: ["latin"],
   preload: false,
 });
+// Returning visitors (same session) and touch-first devices, which get a static site, skip the intro.
 const PRELOADER_SKIP_SCRIPT =
-  "try{if(sessionStorage.getItem('mx-preloaded'))document.documentElement.setAttribute('data-preloaded','1')}catch(e){}";
+  "try{if(sessionStorage.getItem('mx-preloaded')||matchMedia('(pointer: coarse), (hover: none)').matches)document.documentElement.setAttribute('data-preloaded','1')}catch(e){}";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -24,7 +34,11 @@ export const metadata: Metadata = {
   keywords: SITE_KEYWORDS,
   category: "technology",
   applicationName: "Mellox AI",
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
   icons: {
     icon: [
       { url: "/marketing/icon.svg", type: "image/svg+xml" },
@@ -42,11 +56,16 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#0d1114" };
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div id="marketing-root" className={`${micro5.variable} flex min-h-screen flex-col font-sans`}>
+    // .marketing-v2 is the website's style scope: every website stylesheet is limited to it (scripts/scope-marketing-css.mjs).
+    <div
+      id="marketing-root"
+      data-theme="light"
+      className={`marketing-v2 ${micro5.variable} relative flex min-h-screen flex-col bg-[var(--mx-bg)] font-sans text-white`}
+    >
       <script dangerouslySetInnerHTML={{ __html: PRELOADER_SKIP_SCRIPT }} />
       <noscript>
         <style>
@@ -58,9 +77,15 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <Preloader />
       <MotionGate />
       <SmoothScroll />
+      <FitScale />
+      <Reveal />
+      <PerfGuard />
+      <PageSchema siteUrl={SITE_URL} />
+      <ButtonMotion />
       {children}
       <CookieBanner />
       <Analytics />
+      <VisitorCursor />
     </div>
   );
 }

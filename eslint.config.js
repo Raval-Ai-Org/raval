@@ -12,7 +12,6 @@ export default tseslint.config(
       ".test-tmp",
       ".tmp-run",
       "**/.pytest_cache/**",
-      "mellox/**",
       "mellox-intro-video/**",
       "out",
       "output/**",

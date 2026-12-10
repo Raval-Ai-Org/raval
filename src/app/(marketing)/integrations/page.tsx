@@ -1,21 +1,19 @@
+import PageHero from "@/marketing/components/page/PageHero";
 import type { Metadata } from "next";
 import { Plug } from "lucide-react";
 import Link from "next/link";
 import Footer from "@/marketing/components/Footer";
-import GlassFilter from "@/marketing/components/GlassFilter";
-import Navbar from "@/marketing/components/Navbar";
-import PricingHeroBackground from "@/marketing/components/pricing/PricingHeroBackground";
 import PricingReveal from "@/marketing/components/pricing/PricingReveal";
-import { FAQS, GROUPS, STEPS } from "@/marketing/lib/integrations";
+import IntegrationSections from "@/marketing/components/integrations/IntegrationSections";
+import { FAQS } from "@/marketing/lib/integrations";
 import "@/marketing/components/pricing/pricing.css";
 import "@/marketing/components/features/features.css";
-import "@/marketing/components/integrations/integrations.css";
-import CtaBand from "@/marketing/components/cta/CtaBand";
+import "@/marketing/components/integrations/hub.css";
 
 export const metadata: Metadata = {
-  title: "Integrations",
+  title: "Integrations for Claude, ChatGPT, Slack and Canva",
   description:
-    "Connect Google Analytics and Search Console, Meta, LinkedIn, X, TikTok, YouTube, Pinterest, Reddit, WordPress, Webflow and GitHub to Mellox.",
+    "Connect Google Analytics and Search Console, Meta, LinkedIn, X, TikTok, YouTube, Pinterest, WordPress, Webflow and GitHub to Mellox.",
   alternates: { canonical: "/integrations" },
 };
 
@@ -31,98 +29,39 @@ const faqJsonLd = {
 
 export default function IntegrationsPage() {
   return (
-    <div className="px ft relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="px mx ft relative flex min-h-screen flex-col overflow-x-clip">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
       />
       <PricingReveal />
 
-      <header className="px-hero relative flex flex-col items-center px-5 pb-12 pt-36 sm:pt-40">
-        <PricingHeroBackground />
-        <GlassFilter />
-        <Navbar />
-
-        <div className="relative z-10 flex flex-col items-center">
-          <p className="px-hero-pill">
-            <Plug size={26} strokeWidth={1.4} aria-hidden="true" />
-            Integrations
-          </p>
-          <h1 className="ft-h1">Connect the channels that matter.</h1>
-          <p className="lede">Claude and ChatGPT over MCP, Slack, Notion and Canva, plus Google, Meta and every social platform your audience uses, working together in one workspace.</p>
-          <div className="ft-actions">
-            <a href="/signup" className="px-cta px-cta-lime">
-              Get started
-            </a>
-            <Link href="/pricing" className="ft-ghost">
-              See pricing
-            </Link>
-          </div>
-          <nav className="ig-jump" aria-label="Jump to a group">
-            {GROUPS.map((g) => (
-              <a key={g.id} href={`#${g.id}`}>
-                {g.title}
-              </a>
-            ))}
-          </nav>
+      <PageHero
+        icon={<Plug aria-hidden="true" />}
+        pill="Integrations"
+        title="Connect the channels that matter."
+        lede="Claude and ChatGPT over MCP, Slack, Notion and Canva, plus Google, Meta and every social platform your audience uses, working together in one workspace."
+        scene="valley"
+      >
+        <div className="ft-actions">
+          <a href="/signup" className="px-cta px-cta-lime">
+            Get started
+          </a>
+          <Link href="/pricing" className="ft-ghost">
+            See pricing
+          </Link>
         </div>
-      </header>
+      </PageHero>
+
 
       <main>
-        <section className="px-section" style={{ paddingTop: 0 }}>
-          <div className="px-inner">
-            <ol className="ft-steps" style={{ marginTop: 0 }}>
-              {STEPS.map((s, i) => (
-                <li key={s.title} className="px-card ft-step" data-reveal>
-                  <span className="ft-num">{String(i + 1).padStart(2, "0")}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {GROUPS.map((g) => (
-          <section key={g.id} id={g.id} className="px-section ig-group" style={{ ["--accent" as string]: g.accent }}>
-            <div className="px-inner">
-              <p className="px-label">{g.title}</p>
-              <div className="px-rule" />
-              <div className="ft-head" data-reveal>
-                <h2>{g.title}</h2>
-                <p>{g.intro}</p>
-              </div>
-              <div className="ig-grid">
-                {g.items.map((it) => {
-                  const Icon = it.icon;
-                  return (
-                    <div key={`${g.id}-${it.name}`} className="ig-card" data-reveal>
-                      <div className="ig-top">
-                        <span className="ig-logo">
-                          {it.image ? (
-                            <img className="ig-img" src={it.image} alt="" width={34} height={34} />
-                          ) : it.logo ? (
-                            <img src={`/llms/${it.logo}.svg`} alt="" width={28} height={28} />
-                          ) : Icon ? (
-                            <Icon size={24} strokeWidth={1.6} aria-hidden="true" />
-                          ) : null}
-                        </span>
-                        <span className="ig-plan">{it.plan}</span>
-                      </div>
-                      <h3>{it.name}</h3>
-                      <p>{it.text}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-        ))}
+        <IntegrationSections />
 
         <section className="px-section">
           <div className="px-inner">
-            <p className="px-label">Questions</p>
-            <div className="px-rule" />
+            <p className="mx-label">
+              <span className="pz-sec-pill">Questions</span>
+            </p>
             <div className="ft-faq">
               {FAQS.map((q) => (
                 <details key={q.q} className="ft-q" data-reveal>
@@ -134,11 +73,12 @@ export default function IntegrationsPage() {
           </div>
         </section>
 
-        <CtaBand
-          title="Missing a channel you need?"
-          text="Tell us what you would like to connect and we will take a look."
-          primary={{ label: "Contact us", href: "/contact" }}
-        />
+        <div className="io-end">
+          <span>Missing a channel you need? Tell us what you would like to connect.</span>
+          <Link href="/contact" className="ft-ghost">
+            Contact us
+          </Link>
+        </div>
       </main>
 
       <Footer />

@@ -1,0 +1,78 @@
+/* Logos arc over a painted hill and around a hub: they rise from behind the hills on the left and sink behind them on the right.
+   Mellox palette: ink #0d1114, deep green #14532d, lime #cbe960. Always a light section.
+   Everything is measured from the foot of the picture in cqw (1% of the section width) so it scales as one scene. */
+@property --a { syntax: "<angle>"; inherits: false; initial-value: -100deg; }
+
+.marketing-v2 .tr { padding: clamp(16px, 3vw, 48px) 0 clamp(24px, 4vw, 64px); background: #fff; color: #0d1114; }
+/* the scene is a rounded card with white space either side of it */
+.marketing-v2 .tr-card { --k: 1; container-type: inline-size; width: min(calc(100% - 2 * clamp(16px, 6vw, 110px)), 1240px); margin-inline: auto; border-radius: clamp(22px, 2.6vw, 34px); overflow: hidden; isolation: isolate; box-shadow: 0 30px 60px -40px rgb(13 17 20 / 0.35); }
+.marketing-v2 .tr-stage { position: relative; height: min(calc(var(--k) * 90cqw), calc(var(--k) * 1250px)); }
+
+/* the painted sky and, on top of the logos, the same picture cut out to just the hills; both sit at the same size and spot.
+   The sky is stretched upward with a matching gradient so the section can be taller than the picture. */
+.marketing-v2 .tr-sky, .marketing-v2 .tr-hills { position: absolute; inset: 0; background-repeat: no-repeat; }
+.marketing-v2 .tr-sky { background: linear-gradient(90deg, rgb(214 237 250), rgb(172 220 245)); }
+.marketing-v2 .tr-sky::before { content: ""; position: absolute; inset: auto 0 calc(var(--k) * -14.5cqw) 0; left: 50%; width: calc(var(--k) * 100cqw); translate: -50% 0; height: calc(var(--k) * 68.33cqw); background: url("/Home/hills-sky-clean.webp") center bottom / 100% 100% no-repeat; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26%); mask-image: linear-gradient(to bottom, transparent 0, #000 26%); }
+.marketing-v2 .tr-hills { z-index: 3; pointer-events: none; background-image: url("/Home/hills-cut.webp"); background-position: center calc(100% + var(--k) * 14.5cqw); background-size: calc(var(--k) * 100cqw) calc(var(--k) * 68.33cqw); }
+
+/* the heading, over the open sky */
+.marketing-v2 .tr-head { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; max-width: 46rem; margin: 0 auto; padding: clamp(40px, 5vw, 84px) 20px 0; text-align: center; }
+.marketing-v2 .tr-pill { padding: 9px 18px; border-radius: 99px; font-size: 14px; font-weight: 600; background: rgb(255 255 255 / 0.85); box-shadow: 0 0 0 1px rgb(20 83 45 / 0.12); }
+.marketing-v2 .tr h2 { margin: 22px 0 0; font-size: clamp(2rem, 4.2vw, 3.4rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+.marketing-v2 .tr-head p { max-width: 30rem; margin: 16px 0 0; font-size: clamp(15px, 1.35vw, 18px); line-height: 1.55; color: rgb(13 17 20 / 0.66); text-wrap: balance; }
+.marketing-v2 .tr-cta { display: inline-flex; align-items: center; gap: 14px; height: 52px; margin-top: 24px; padding: 0 8px 0 26px; border-radius: 99px; font-size: 15.5px; font-weight: 600; color: #fff; background: #0d1114; box-shadow: 0 0 0 5px rgb(255 255 255 / 0.6), 0 18px 34px -18px rgb(13 17 20 / 0.7); transition: transform 0.25s ease; }
+.marketing-v2 .tr-cta:hover { transform: translateY(-2px); }
+.marketing-v2 .tr-cta i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-style: normal; font-size: 16px; color: #0d1114; background: #fff; transition: transform 0.25s ease; }
+.marketing-v2 .tr-cta:hover i { transform: translateX(3px); }
+
+
+/* the logos: each one rides an ellipse whose centre sits low in the picture */
+.marketing-v2 .tr-logos { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0; list-style: none; }
+.marketing-v2 .tr-logo {
+  position: absolute; width: clamp(44px, calc(var(--k) * 6.2cqw), 88px); aspect-ratio: 1; translate: -50% -50%;
+  left: calc(50% + 34cqw * sin(var(--a)));
+  top: calc(100% - var(--k) * (6cqw + 29cqw * cos(var(--a))));
+  animation: tr-run linear infinite;
+}
+.marketing-v2 .tr-logo span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #fff; box-shadow: 0 14px 30px -14px rgb(13 17 20 / 0.4), 0 0 0 1px rgb(13 17 20 / 0.05); }
+.marketing-v2 .tr-logo img { display: block; width: 48%; height: 48%; object-fit: contain; }
+@keyframes tr-run { from { --a: -100deg; } to { --a: 100deg; } }
+
+@media (max-width: 700px) {
+  .marketing-v2 .tr-card { --k: 1.7; }
+  .marketing-v2 .tr-logo { width: clamp(38px, calc(var(--k) * 6.2cqw), 60px); }
+}
+
+/* the site switches animation off for reduced motion and on touch screens (see globals.css): then the logos rest in a fixed arc */
+@media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
+  .marketing-v2 .tr-logo { animation: none !important; --a: var(--a0, 0deg); }
+}
+@media (max-width: 700px) and (pointer: coarse) { .marketing-v2 .tr-logo:nth-child(even) { display: none; } }
+@media (max-width: 700px) and (hover: none) { .marketing-v2 .tr-logo:nth-child(even) { display: none; } }
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) { .marketing-v2 .tr-logo:nth-child(even) { display: none; } }
+
+/* ---------- new scene: a bright blue sky with soft clouds, and the grassy hills cut-out along the foot ---------- */
+.marketing-v2 .tr-sky { background: linear-gradient(180deg, #4aa9ee 0%, #6fbcf3 30%, #9bd3f8 62%, #cdeafc 100%); overflow: hidden; }
+.marketing-v2 .tr-sky::before { content: none; }
+/* clouds drifting slowly across the sky */
+.marketing-v2 .tr-sky::after { content: ""; position: absolute; inset: 0; background:
+  url("/Home/scene/cloud-1.webp") 8% 20% / 26cqw auto no-repeat,
+  url("/Home/scene/cloud-3.webp") 78% 12% / 22cqw auto no-repeat,
+  url("/Home/scene/cloud-3.webp") 60% 46% / 16cqw auto no-repeat,
+  url("/Home/scene/cloud-1.webp") 22% 52% / 18cqw auto no-repeat;
+  opacity: 0.9; animation: tr-clouds 60s ease-in-out infinite alternate; }
+@keyframes tr-clouds { from { transform: translateX(-2.5cqw); } to { transform: translateX(2.5cqw); } }
+.marketing-v2 .tr-hills { background-image: url("/Home/hills-grass.webp"); background-position: center bottom; background-size: 100% auto; }
+.marketing-v2 .tr-stage { height: min(calc(var(--k) * 78cqw), calc(var(--k) * 1100px)); }
+@media (prefers-reduced-motion: reduce) { .marketing-v2 .tr-sky::after { animation: none; } }
+
+
+/* Phones: the scene grows to fit the heading, so the logos' arc sits below the button instead of over the text. */
+@media (max-width: 700px) {
+  .marketing-v2 .tr-stage {
+    height: auto;
+  }
+  .marketing-v2 .tr-head {
+    padding-bottom: calc(var(--k) * 36cqw + 56px);
+  }
+}

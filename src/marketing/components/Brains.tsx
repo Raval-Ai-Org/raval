@@ -312,7 +312,7 @@ export default function Brains() {
                   aria-label={b.name}
                   aria-current={i === active}
                 >
-                  <img src={`/brains/${b.key}.svg`} alt="" />
+                  <img loading="lazy" decoding="async" src={`/brains/${b.key}.svg`} alt="" />
                   <span>{b.name}</span>
                 </button>
               ))}
@@ -333,7 +333,7 @@ export default function Brains() {
                     <h3>{b.name}</h3>
                     <p>{b.text}</p>
                     <span className="bcard-tag">
-                      <img src={`/brains/${b.key}.svg`} alt="" />
+                      <img loading="lazy" decoding="async" src={`/brains/${b.key}.svg`} alt="" />
                       {b.tag}
                     </span>
                   </div>

@@ -1,15 +1,13 @@
+import PageHero from "@/marketing/components/page/PageHero";
 import type { ReactNode } from "react";
 import Footer from "@/marketing/components/Footer";
-import GlassFilter from "@/marketing/components/GlassFilter";
-import Navbar from "@/marketing/components/Navbar";
-import PricingHeroBackground from "@/marketing/components/pricing/PricingHeroBackground";
 import PricingReveal from "@/marketing/components/pricing/PricingReveal";
 import Rich from "./Rich";
 import type { TermsSection } from "@/marketing/lib/terms";
 import "@/marketing/components/pricing/pricing.css";
 import "./legal.css";
 
-/** Shared layout for legal documents: aurora hero, sticky contents list, numbered sections. */
+/** Shared layout for legal documents: sky hero, sticky contents list, numbered sections. */
 export default function LegalPage({
   icon,
   pill,
@@ -26,25 +24,14 @@ export default function LegalPage({
   sections: TermsSection[];
 }) {
   return (
-    <div className="px relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="px mx relative flex min-h-screen flex-col overflow-x-clip">
       <PricingReveal />
 
-      <header className="px-hero lg-hero relative flex flex-col items-center px-5 pb-16 pt-36 sm:pt-40">
-        <PricingHeroBackground />
-        <GlassFilter />
-        <Navbar />
-        <div className="relative z-10 flex flex-col items-center">
-          <p className="px-hero-pill">
-            {icon}
-            {pill}
-          </p>
-          <h1 className="lg-h1">{title}</h1>
-          <p className="lede">Last updated {updated}.</p>
-        </div>
-      </header>
+      <PageHero icon={icon} pill={pill} title={title} lede={`Last updated ${updated}.`} />
+
 
       <main>
-        <section className="px-section" style={{ paddingTop: 0 }}>
+        <section className="px-section">
           <div className="px-inner lg-wrap">
             <aside className="lg-toc" data-lenis-prevent aria-label="On this page">
               <p>On this page</p>

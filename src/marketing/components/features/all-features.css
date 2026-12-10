@@ -1,0 +1,48 @@
+/* ---------- /features: four areas, one picture and four short cards each ---------- */
+.marketing-v2 .af-group { position: relative; max-width: 1320px; width: 100%; margin: 0 auto; padding: clamp(48px, 6vw, 96px) clamp(18px, 4vw, 48px) 0; color: #0d1114; scroll-margin-top: 40px; }
+.marketing-v2 .af-group:last-of-type { padding-bottom: clamp(56px, 7vw, 104px); }
+.marketing-v2 .af-anchor { position: absolute; top: 0; scroll-margin-top: 40px; }
+
+.marketing-v2 .af-stage { padding: clamp(16px, 3vw, 44px); border-radius: clamp(28px, 3vw, 44px); background: radial-gradient(80% 90% at 50% 110%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 72%), color-mix(in srgb, var(--accent) 8%, #fff); }
+
+.marketing-v2 .af-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); margin: clamp(14px, 1.6vw, 22px) 0 0; padding: 0; list-style: none; }
+.marketing-v2 .af-cards li { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(20px, 2vw, 30px); border-radius: clamp(24px, 2.2vw, 32px); background: #fff; box-shadow: 0 0 0 1px rgb(13 17 20 / 0.06), 0 26px 46px -34px rgb(13 17 20 / 0.36); }
+.marketing-v2 .af-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; color: #fff; background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 62%, #fff), var(--accent) 52%, color-mix(in srgb, var(--accent) 78%, #000)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 12px 20px -10px var(--accent); }
+.marketing-v2 .af-cards h3 { margin: 18px 0 0; font-size: clamp(1.1rem, 1.5vw, 1.35rem); font-weight: 600; letter-spacing: -0.02em; }
+.marketing-v2 .af-cards p { margin: 7px 0 0; font-size: 15px; line-height: 1.55; color: rgb(13 17 20 / 0.62); }
+.marketing-v2 .af-cards em { margin-top: 12px; padding: 3px 11px; border-radius: 99px; font-size: 11.5px; font-style: normal; font-weight: 700; color: #14532d; background: #e6f6dd; }
+
+.marketing-v2 .af-foot { margin: 22px 0 0; text-align: center; }
+.marketing-v2 .af-note { font-size: 14px; color: rgb(13 17 20 / 0.55); }
+
+.marketing-v2 .af-faqs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; max-width: 1100px; margin: 0 auto; }
+
+@media (max-width: 1020px) {
+  .marketing-v2 .af-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .marketing-v2 .af-faqs { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .marketing-v2 .af-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  /* the queue picture: status goes under the title instead of spilling out, and all eight logos stay on one line */
+  .marketing-v2 .af-stage .ft-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; }
+  .marketing-v2 .af-stage .ft-row em { grid-column: 2; justify-self: start; margin: 0; }
+  .marketing-v2 .af-stage .ft-channels { flex-wrap: nowrap; justify-content: space-between; gap: 4px; }
+  .marketing-v2 .af-stage .ft-channels img { width: 18px; height: 18px; }
+}
+
+/* Mox opens the page; the three-card row stays even */
+.marketing-v2 .af-stage-mox { display: grid; place-items: center; }
+@media (min-width: 761px) {
+  .marketing-v2 .af-cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .marketing-v2 .af-cards-3 { grid-template-columns: 1fr; }
+}
+
+/* jump chips under the heading (page.css restyles their colours) */
+.marketing-v2 .ig-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
+.marketing-v2 .ig-jump a { padding: 8px 18px; border-radius: 999px; font-size: 15px; transition: color 0.2s, background 0.2s; }

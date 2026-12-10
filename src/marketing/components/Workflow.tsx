@@ -160,7 +160,7 @@ function DistributionIll() {
             <div className="route" key={c.name}>
               <span className="wire" style={rv(i * 0.45)} />
               <span className="tile">
-                <img src={`/llms/${c.icon}.svg`} alt="" />
+                <img loading="lazy" decoding="async" src={`/llms/${c.icon}.svg`} alt="" />
               </span>
               <span className="variant">
                 <b>{c.name}</b>
@@ -214,7 +214,7 @@ function VisibilityIll() {
         <div className="cites">
           {["openai", "gemini", "perplexity", "claude"].map((m, i) => (
             <span className="cite rv" key={m} style={rv(1.8 + i * 0.5)}>
-              <img src={`/llms/${m}.svg`} alt="" />
+              <img loading="lazy" decoding="async" src={`/llms/${m}.svg`} alt="" />
               cited
             </span>
           ))}

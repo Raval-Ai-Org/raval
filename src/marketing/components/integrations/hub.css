@@ -1,0 +1,83 @@
+/* ---------- /integrations: orbit, dock, bridge, list and flow instead of card grids ---------- */
+.marketing-v2 .io-sec { max-width: 1240px; width: 100%; margin: 0 auto; padding: clamp(56px, 7vw, 110px) clamp(18px, 4vw, 40px) 0; color: #0d1114; scroll-margin-top: 40px; }
+.marketing-v2 .io-sec ul, .marketing-v2 .io-sec ol { margin: 0; padding: 0; list-style: none; }
+
+/* white discs that hold a logo, used by every representation */
+.marketing-v2 .io-ring span, .marketing-v2 .io-dock span, .marketing-v2 .io-bridge figure > span, .marketing-v2 .io-stack span { display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(13 17 20 / 0.07), 0 16px 28px -16px rgb(13 17 20 / 0.4); }
+.marketing-v2 .io-sec img { object-fit: contain; }
+
+/* 1. orbit: two slow rings around the Mellox mark */
+.marketing-v2 .io-orbit { --size: min(100%, 700px); position: relative; container-type: inline-size; width: var(--size); aspect-ratio: 1; margin: 0 auto; }
+.marketing-v2 .io-orbit::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(34 197 94 / 0.22), rgb(203 233 96 / 0.12) 55%, transparent 100%); }
+.marketing-v2 .io-ring { position: absolute; inset: 0; animation: io-spin 90s linear infinite; }
+.marketing-v2 .io-ring::before { content: ""; position: absolute; inset: calc(50% - var(--r)); border-radius: 50%; border: 1.5px dashed rgb(20 83 45 / 0.18); }
+.marketing-v2 .io-outer { --r: 44cqw; }
+.marketing-v2 .io-inner { --r: 26cqw; animation-direction: reverse; animation-duration: 70s; }
+.marketing-v2 .io-ring li { position: absolute; left: 50%; top: 50%; width: 9cqw; height: 9cqw; margin: -4.5cqw; transform: rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--a))); }
+.marketing-v2 .io-ring li span { width: 100%; height: 100%; animation: io-spin 90s linear infinite reverse; }
+.marketing-v2 .io-inner li span { animation-direction: normal; animation-duration: 70s; }
+.marketing-v2 .io-ring li img { width: 52%; height: 52%; }
+.marketing-v2 .io-core { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 22cqw; height: 22cqw; margin: -11cqw; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.4cqw rgb(255 255 255 / 0.6), 0 30px 50px -24px rgb(20 83 45 / 0.55); }
+.marketing-v2 .io-core img { width: 56%; height: auto; }
+@keyframes io-spin { to { transform: rotate(360deg); } }
+
+/* 2. publishing dock and the three-step line */
+.marketing-v2 .io-dock { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; text-align: center; font-size: 15px; font-weight: 500; }
+.marketing-v2 .io-dock li { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.marketing-v2 .io-dock span { width: clamp(64px, 6.4vw, 88px); aspect-ratio: 1; transition: transform 0.3s; }
+.marketing-v2 .io-dock li:hover span { transform: translateY(-8px); }
+.marketing-v2 .io-sec ol.io-line { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4vw, 60px); margin-top: clamp(48px, 6vw, 80px); text-align: center; }
+.marketing-v2 .io-line::before { content: ""; position: absolute; left: 16.6%; right: 16.6%; top: 22px; height: 2px; background: linear-gradient(90deg, #cbe960, #16a34a); }
+.marketing-v2 .io-line li { position: relative; }
+.marketing-v2 .io-line b { position: relative; display: grid; place-items: center; width: 46px; height: 46px; margin: 0 auto; border-radius: 50%; color: #fff; background: linear-gradient(180deg, #2cc866, #138a3e); box-shadow: 0 0 0 8px #fff, 0 12px 20px -8px rgb(22 163 74 / 0.8); }
+.marketing-v2 .io-line h3, .marketing-v2 .io-flow h3 { margin: 18px 0 0; font-size: clamp(1.15rem, 1.7vw, 1.5rem); font-weight: 600; letter-spacing: -0.02em; }
+.marketing-v2 .io-line p, .marketing-v2 .io-flow p { max-width: 22rem; margin: 8px auto 0; font-size: 15.5px; line-height: 1.55; color: rgb(13 17 20 / 0.62); }
+
+/* 3. bridge: Claude and ChatGPT flowing into Mellox */
+.marketing-v2 .io-bridge { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: start; max-width: 960px; margin: 0 auto; }
+.marketing-v2 .io-bridge figure { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; font-size: 16px; font-weight: 600; }
+.marketing-v2 .io-bridge figure > span { width: clamp(78px, 10vw, 128px); aspect-ratio: 1; }
+.marketing-v2 .io-bridge .io-me > span { box-shadow: 0 0 0 10px rgb(34 197 94 / 0.14), 0 24px 40px -18px rgb(20 83 45 / 0.6); }
+.marketing-v2 .io-bridge i { position: relative; height: 3px; margin-top: clamp(38px, 5vw, 63px); background: repeating-linear-gradient(90deg, #16a34a 0 9px, transparent 9px 18px); background-size: 18px 3px; animation: io-flow 1.4s linear infinite; }
+.marketing-v2 .io-bridge i.io-back { animation-direction: reverse; }
+.marketing-v2 .io-bridge em { position: absolute; left: 50%; top: 50%; padding: 5px 13px; transform: translate(-50%, -50%); border-radius: 99px; font-size: 12px; font-style: normal; font-weight: 700; color: #14532d; background: #fff; box-shadow: 0 0 0 1px rgb(20 83 45 / 0.16); }
+@keyframes io-flow { to { background-position-x: 18px; } }
+
+/* 4. a plain directory with hairlines */
+.marketing-v2 .io-sec ul.io-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 6vw, 90px); }
+.marketing-v2 .io-list li { display: grid; grid-template-columns: 34px 9.5em minmax(0, 1fr); align-items: center; gap: 18px; padding: 22px 0; border-bottom: 1px dashed rgb(13 17 20 / 0.16); }
+.marketing-v2 .io-list b { font-size: 17px; font-weight: 600; }
+.marketing-v2 .io-list p { margin: 0; font-size: 15px; line-height: 1.5; color: rgb(13 17 20 / 0.6); }
+
+/* 5. finding to fix, left to right */
+.marketing-v2 .io-sec ol.io-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 6vw, 96px); text-align: center; }
+.marketing-v2 .io-flow li { position: relative; }
+.marketing-v2 .io-stack { display: flex; justify-content: center; }
+.marketing-v2 .io-stack span { width: 74px; height: 74px; margin-inline: -7px; }
+.marketing-v2 .io-arrow { position: absolute; top: 24px; right: calc(-1 * clamp(28px, 6vw, 96px) / 2 - 13px); color: #16a34a; }
+.marketing-v2 .io-soon { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: clamp(48px, 6vw, 76px); font-size: 15px; color: rgb(13 17 20 / 0.6); }
+.marketing-v2 .io-soon b { font-weight: 600; color: #14532d; }
+.marketing-v2 .io-sec .io-soon ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; }
+.marketing-v2 .io-soon li { display: flex; align-items: center; gap: 9px; }
+
+.marketing-v2 .io-end { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: clamp(40px, 5vw, 70px) 20px 0; text-align: center; font-size: 17px; color: rgb(13 17 20 / 0.66); }
+
+@media (max-width: 960px) {
+  .marketing-v2 .io-dock { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 22px; }
+  .marketing-v2 .io-sec ul.io-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .marketing-v2 .io-sec ol.io-line, .marketing-v2 .io-sec ol.io-flow { grid-template-columns: 1fr; gap: 40px; }
+  .marketing-v2 .io-line::before, .marketing-v2 .io-arrow { display: none; }
+  .marketing-v2 .io-list li { grid-template-columns: 34px minmax(0, 1fr); row-gap: 4px; }
+  .marketing-v2 .io-list p { grid-column: 2; }
+  .marketing-v2 .io-ring li { width: 11cqw; height: 11cqw; margin: -5.5cqw; }
+}
+@media (max-width: 480px) {
+  .marketing-v2 .io-bridge figure > span { width: 66px; }
+  .marketing-v2 .io-bridge figure > span img { max-width: 56%; height: auto; }
+  .marketing-v2 .io-bridge i { margin-top: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .io-ring, .marketing-v2 .io-ring li span, .marketing-v2 .io-bridge i { animation: none; }
+}

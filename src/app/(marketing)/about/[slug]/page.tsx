@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
-import { NETWORKS } from "@/marketing/components/about/Founders";
+import { NETWORKS } from "@/marketing/components/about/networks";
 import Footer from "@/marketing/components/Footer";
 import GlassFilter from "@/marketing/components/GlassFilter";
 import JsonLd from "@/marketing/components/JsonLd";

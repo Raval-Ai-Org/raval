@@ -27,14 +27,16 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("public pricing and brand consistency", () => {
-  it("opens on yearly pricing with three plans and Enterprise as Talk to us", () => {
+  it("opens on yearly pricing with the three plans at the catalog's yearly prices", () => {
     const html = renderToStaticMarkup(React.createElement(PricingPlans));
-    expect(html).toContain('aria-pressed="true">Yearly');
-    for (const price of ["$39", "$119", "$319"]) expect(html).toContain(price);
+    expect(html).toContain('aria-checked="true" aria-label="Bill yearly"');
+    for (const plan of PLANS) {
+      const yearly = CATALOG[plan.id].priceAnnualUsd;
+      expect(html).toContain(`Billed annually, $${yearly.toLocaleString("en-US")} a year`);
+      expect(html).toContain(`<span class="pz-now">${Math.round(yearly / 12)}</span>`);
+    }
     expect(html).not.toContain(">Free<");
-    const enterprise = html.slice(html.indexOf('class="pp-strip"'));
-    expect(enterprise).toContain("Talk to us");
-    expect(enterprise).not.toContain("$1,199");
+    expect(html).not.toContain("$1,199");
   });
 
   it("keeps plan cards, comparison, FAQ and annual charges on the catalog's prices", () => {
@@ -88,10 +90,9 @@ describe("public pricing and brand consistency", () => {
     expect(entries.some((entry) => new URL(entry.url).pathname === "/about")).toBe(true);
   });
 
-  it("shows founder photos and profile links before the mission on About", () => {
+  it("shows founder photos and profile links on About", () => {
     const html = renderToStaticMarkup(React.createElement(AboutPage));
     expect(html.indexOf('id="founders"')).toBeGreaterThan(0);
-    expect(html.indexOf('id="founders"')).toBeLessThan(html.indexOf('id="mission"'));
     for (const founder of FOUNDERS) {
       expect(html).toContain(`alt="${founder.name}, ${founder.role} of Mellox"`);
       if (founder.profile) expect(html).toContain(`href="${founderPath(founder.profile.slug)}"`);

@@ -1,3 +1,4 @@
+import PageHero from "@/marketing/components/page/PageHero";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -5,9 +6,6 @@ import { notFound } from "next/navigation";
 import BlogCard from "@/marketing/components/blog/BlogCard";
 import BlogCover from "@/marketing/components/blog/BlogCover";
 import Footer from "@/marketing/components/Footer";
-import GlassFilter from "@/marketing/components/GlassFilter";
-import Navbar from "@/marketing/components/Navbar";
-import PricingHeroBackground from "@/marketing/components/pricing/PricingHeroBackground";
 import PricingReveal from "@/marketing/components/pricing/PricingReveal";
 import { formatDate, getPost, getPosts, getSlugs } from "@/marketing/lib/blog";
 import "@/marketing/components/pricing/pricing.css";
@@ -78,54 +76,53 @@ export default async function BlogPostPage({ params }: Props) {
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    author: { "@type": "Person", name: post.author ?? "Mellox Team" },
-    publisher: { "@type": "Organization", name: "Mellox AI" },
-    mainEntityOfPage: url,
+    dateModified: post.date,
+    inLanguage: "en",
+    ...(post.tags?.length ? { keywords: post.tags.join(", "), articleSection: post.tags[0] } : {}),
+    ...(post.minutes ? { timeRequired: `PT${post.minutes}M` } : {}),
+    author: post.author
+      ? { "@type": "Person", name: post.author }
+      : { "@type": "Organization", name: "Mellox Team", "@id": `${SITE}/#organization` },
+    publisher: { "@type": "Organization", "@id": `${SITE}/#organization`, name: "Mellox AI", logo: { "@type": "ImageObject", url: `${SITE}/icon-512.png` } },
+    isPartOf: { "@id": `${SITE}/#website` },
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
     ...(post.cover ? { image: post.cover.startsWith("http") ? post.cover : `${SITE}${post.cover}` } : {}),
   };
 
   return (
-    <div className="px relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="px mx relative flex min-h-screen flex-col overflow-x-clip">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <PricingReveal />
 
-      <header className="px-hero relative flex flex-col items-center px-5 pb-12 pt-36 sm:pt-40">
-        <PricingHeroBackground />
-        <GlassFilter />
-        <Navbar />
-
-        <div className="relative z-10 flex flex-col items-center">
-          <Link href="/blog" className="bl-back">
+      <PageHero
+        pill={post.tags?.[0] ?? "Blog"}
+        title={post.title}
+        lede={post.description}
+        lead={
+          <Link href="/blog" className="bl-back mb-5">
             <ArrowLeft size={18} aria-hidden="true" />
             All articles
           </Link>
-          {post.tags && post.tags.length > 0 && (
-            <ul className="bl-tags bl-tags-center" aria-label="Tags">
-              {post.tags.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          )}
-          <h1 className="bl-h1 bl-h1-post">{post.title}</h1>
-          <p className="lede">{post.description}</p>
-          <div className="bl-byline">
-            <span className="bl-avatar" aria-hidden="true">
-              {(post.author ?? "M").charAt(0)}
-            </span>
-            <span>
-              <b>{post.author ?? "Mellox Team"}</b>
-              {post.authorRole && <i>{post.authorRole}</i>}
-            </span>
-            <span className="bl-dot" aria-hidden="true" />
-            <time dateTime={post.date}>{formatDate(post.date)}</time>
-            <span className="bl-dot" aria-hidden="true" />
-            <span>{post.minutes} min read</span>
-          </div>
+        }
+      >
+        <div className="bl-byline">
+          <span className="bl-avatar" aria-hidden="true">
+            {(post.author ?? "M").charAt(0)}
+          </span>
+          <span>
+            <b>{post.author ?? "Mellox Team"}</b>
+            {post.authorRole && <i>{post.authorRole}</i>}
+          </span>
+          <span className="bl-dot" aria-hidden="true" />
+          <time dateTime={post.date}>{formatDate(post.date)}</time>
+          <span className="bl-dot" aria-hidden="true" />
+          <span>{post.minutes} min read</span>
         </div>
-      </header>
+      </PageHero>
+
 
       <main>
         {post.cover && (
@@ -170,8 +167,9 @@ export default async function BlogPostPage({ params }: Props) {
         {related.length > 0 && (
           <section className="px-section">
             <div className="px-inner">
-              <p className="px-label">Keep reading</p>
-              <div className="px-rule" />
+              <p className="mx-label">
+              <span className="pz-sec-pill">Keep reading</span>
+            </p>
               <div className="bl-grid bl-grid-2" style={{ marginTop: 40 }}>
                 {related.map((p) => (
                   <div key={p.slug} data-reveal>
@@ -183,19 +181,6 @@ export default async function BlogPostPage({ params }: Props) {
           </section>
         )}
 
-        <section className="px-section">
-          <div className="px-inner">
-            <div className="px-card bl-cta" data-reveal>
-              <div>
-                <h2>See how AI talks about your brand.</h2>
-                <p>Plans from $39 a month, or try Growth for 7 days.</p>
-              </div>
-              <a href="/signup" className="px-cta px-cta-lime">
-                Get started
-              </a>
-            </div>
-          </div>
-        </section>
       </main>
 
       <Footer />

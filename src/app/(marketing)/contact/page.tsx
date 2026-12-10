@@ -1,3 +1,4 @@
+import PageHero from "@/marketing/components/page/PageHero";
 import type { Metadata } from "next";
 import { MessageCircle } from "lucide-react";
 import ContactForm from "@/marketing/components/contact/ContactForm";
@@ -5,15 +6,12 @@ import Faq from "@/marketing/components/Faq";
 import ContactPaths from "@/marketing/components/contact/ContactPaths";
 import { CONTACT_FAQS, SUPPORT_FORM } from "@/marketing/lib/contact";
 import Footer from "@/marketing/components/Footer";
-import GlassFilter from "@/marketing/components/GlassFilter";
-import Navbar from "@/marketing/components/Navbar";
-import PricingHeroBackground from "@/marketing/components/pricing/PricingHeroBackground";
 import PricingReveal from "@/marketing/components/pricing/PricingReveal";
 import "@/marketing/components/pricing/pricing.css";
 import "@/marketing/components/contact/contact.css";
 
 export const metadata: Metadata = {
-  title: "Contact and support",
+  title: "Contact Mellox: support, billing and sales",
   description: "Talk to a human, or just send us a message. Reach the Mellox team for support, billing, agency onboarding and Scale plan pricing.",
   alternates: { canonical: "/contact" },
 };
@@ -26,22 +24,18 @@ const CHANNELS = [
 
 export default function ContactPage() {
   return (
-    <div className="px relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="px mx relative flex min-h-screen flex-col overflow-x-clip">
       <PricingReveal />
-      <header className="px-hero relative flex flex-col items-center px-5 pb-20 pt-36 sm:pt-40">
-        <PricingHeroBackground />
-        <GlassFilter />
-        <Navbar />
-        <div className="relative z-10 flex flex-col items-center">
-          <p className="px-hero-pill">
-            <MessageCircle size={26} strokeWidth={1.4} aria-hidden="true" />
-            Contact and support
-          </p>
-          <h1 className="ct-h1">Talk to a human, or just send us a message.</h1>
-          <p className="lede">Questions about plans, billing or getting set up? The Mellox team reads every message.</p>
-        </div>
-      </header>
+      <PageHero
+        icon={<MessageCircle aria-hidden="true" />}
+        pill="Contact and support"
+        title="Talk to a human, or just send us a message."
+        lede="Questions about plans, billing or getting set up? The Mellox team reads every message."
+        scene="valley"
+      />
+
       <main>
+        <h2 className="sr-only">Ways to contact Mellox</h2>
         <ContactPaths />
         <section id="contact" className="px-section">
           <div className="px-inner ct-grid">

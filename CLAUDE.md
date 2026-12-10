@@ -98,6 +98,22 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
 - **Background work:** no queue service — job rows with leases claimed via
   SKIP LOCKED RPCs, advanced by pg_cron → `/api/public/hooks/*` and `after()`.
 
+## Public website (mellox.ai)
+
+- **One copy, in this app.** The site is `src/app/(marketing)` (routes) and
+  `src/marketing` (components, data, blog), built by the same Dockerfile that
+  Railway deploys. Never add a second website app in its own folder: it is never
+  deployed (December 2026: a redesign sat in `mellox/` while the live site kept
+  the old pages). `tests/unit/marketing-site.test.ts` fails if one appears.
+- **Every website style sits inside `.marketing-v2`** (the wrapper in the
+  `(marketing)` layout), so it can't leak into the app. A new or updated
+  stylesheet from a design copy goes through `node scripts/scope-marketing-css.mjs <file>`;
+  the same test fails on an unscoped selector.
+- **Facts come from this app, never the design copy:** prices and plans from
+  the billing catalog (`src/marketing/lib/pricing.ts`), the use-case slugs
+  (`in-house-teams`), legal and data-deletion pages, founder profiles. Links
+  go to `/signup` and `/login`.
+
 ## Workspaces (one brand = one isolated workspace)
 
 Decision record [ADR-0014](docs/adr/0014-canonical-workspaces.md).

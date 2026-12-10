@@ -8,7 +8,7 @@ export default function DemoCta({
 }: {
   title?: string;
   text?: string;
-  /** preselects the demo form: scale | agency | startup | in-house */
+  /** preselects the demo form: scale | agency | startup | business */
   interest?: string;
 }) {
   return (

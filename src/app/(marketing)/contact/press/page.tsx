@@ -1,11 +1,9 @@
+import PageHero from "@/marketing/components/page/PageHero";
 import type { Metadata } from "next";
 import { Newspaper } from "lucide-react";
 import Link from "next/link";
 import ContactForm from "@/marketing/components/contact/ContactForm";
 import Footer from "@/marketing/components/Footer";
-import GlassFilter from "@/marketing/components/GlassFilter";
-import Navbar from "@/marketing/components/Navbar";
-import PricingHeroBackground from "@/marketing/components/pricing/PricingHeroBackground";
 import PricingReveal from "@/marketing/components/pricing/PricingReveal";
 import { PRESS_FORM } from "@/marketing/lib/contact";
 import "@/marketing/components/pricing/pricing.css";
@@ -13,28 +11,24 @@ import "@/marketing/components/contact/contact.css";
 
 export const metadata: Metadata = {
   title: "Press and media inquiries",
-  description: "Interview, article and media requests for the Mellox team.",
+  description: "Press and media inquiries for Mellox AI: interview, article and speaking requests for the founders and the team, answered by the Mellox communications contact.",
   alternates: { canonical: "/contact/press" },
 };
 
 export default function PressPage() {
   return (
-    <div className="px relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="px mx relative flex min-h-screen flex-col overflow-x-clip">
       <PricingReveal />
-      <header className="px-hero relative flex flex-col items-center px-5 pb-20 pt-36 sm:pt-40">
-        <PricingHeroBackground />
-        <GlassFilter />
-        <Navbar />
-        <div className="relative z-10 flex flex-col items-center">
-          <p className="px-hero-pill">
-            <Newspaper size={26} strokeWidth={1.4} aria-hidden="true" />
-            Press and media
-          </p>
-          <h1 className="ct-h1">Press and media inquiries</h1>
-          <p className="lede">For interviews, articles, and media requests. Tell us about your story and deadline.</p>
-        </div>
-      </header>
+      <PageHero
+        icon={<Newspaper aria-hidden="true" />}
+        pill="Press and media"
+        title="Press and media inquiries"
+        lede="For interviews, articles, and media requests. Tell us about your story and deadline."
+        scene="soft"
+      />
+
       <main>
+        <h2 className="sr-only">Press and media contact</h2>
         <section className="px-section" style={{ paddingTop: 0 }}>
           <div className="px-inner ct-single">
             <p className="ct-back">
