@@ -40,6 +40,7 @@ export const SOURCES = [
   "testimonials",
   "global/global-map",
   "footer",
+  "solutions/solutions",
   "features/visual-motion",
 ].map((n) => `${DIR}/${n}.css`);
 
@@ -49,7 +50,7 @@ const SCOPE = ".marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-s
 
 /** Drawn by hand in night-pages.base.css (the sky), or things that stay as they are: brand logos keep their white tile. */
 const SKIP =
-  /\.fc-social a|\.ft-socials a|\.pz-sky|\.pz-clouds|\.ph-scene|\.ig-logo|\.wn-app|\.m2-logo|\.ft-icon img|\.ct-hello|\.ct-type/;
+  /\.fd-social a|\.ft-socials a|\.pz-sky|\.pz-clouds|\.ph-scene|\.ig-logo|\.wn-app|\.m2-logo|\.ft-icon img|\.ct-hello|\.ct-type/;
 
 const PAGE = [5, 7, 6];
 const CARD = [14, 19, 17];

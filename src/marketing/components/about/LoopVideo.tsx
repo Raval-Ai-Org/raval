@@ -23,7 +23,13 @@ export default function LoopVideo({ src, poster }: { src: string; poster?: strin
     let timer = 0;
 
     const onTime = (e: Event) => {
-      if (e.target !== live || blending || !live.duration || live.duration - live.currentTime > FADE + 0.3) return;
+      if (
+        e.target !== live ||
+        blending ||
+        !live.duration ||
+        live.duration - live.currentTime > FADE + 0.3
+      )
+        return;
       blending = true;
       const from = live;
       const to = spare;
@@ -69,9 +75,32 @@ export default function LoopVideo({ src, poster }: { src: string; poster?: strin
   }, []);
 
   return (
-    <div className="pz-loop" style={poster ? { background: `url(${poster}) center / cover no-repeat` } : undefined}>
-      <video ref={first} src={src} poster={poster} autoPlay muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
-      <video ref={second} src={src} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} style={{ opacity: 0 }} />
+    <div
+      className="pz-loop"
+      style={poster ? { background: `url(${poster}) center / cover no-repeat` } : undefined}
+    >
+      <video
+        ref={first}
+        src={src}
+        poster={poster}
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+      {/* fetched only when the first is about to end, so the page doesn't download the film twice */}
+      <video
+        ref={second}
+        src={src}
+        muted
+        playsInline
+        preload="none"
+        aria-hidden="true"
+        tabIndex={-1}
+        style={{ opacity: 0 }}
+      />
     </div>
   );
 }

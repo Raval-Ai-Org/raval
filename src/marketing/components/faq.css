@@ -181,6 +181,11 @@
 }
 
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .faq [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .marketing-v2 .faq-panel, .marketing-v2 .plus, .marketing-v2 .faq-panel p { transition: none; }
+  .marketing-v2 .faq [data-reveal] { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .faq [data-reveal] { transition: none;
+  }
+  .marketing-v2 .faq-panel, .marketing-v2 .plus, .marketing-v2 .faq-panel p { transition: none;
+  }
 }

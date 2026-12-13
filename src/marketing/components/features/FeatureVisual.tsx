@@ -9,10 +9,19 @@ const ENGINES = [
   { name: "Gemini", icon: "gemini" },
   { name: "Perplexity", icon: "perplexity" },
 ];
-const CHANNELS = ["linkedin", "x", "instagram", "tiktok", "facebook", "youtube", "pinterest", "threads"];
+const CHANNELS = [
+  "linkedin",
+  "x",
+  "instagram",
+  "tiktok",
+  "facebook",
+  "youtube",
+  "pinterest",
+  "threads",
+];
 
 function Icon({ name, size = 22 }: { name: string; size?: number }) {
-  return <img loading="lazy" decoding="async" src={`/llms/${name}.svg`} alt="" width={size} height={size} />;
+  return <img decoding="async" src={`/llms/${name}.svg`} alt="" width={size} height={size} />;
 }
 
 function BrandDna() {
@@ -95,7 +104,7 @@ function FourBrains() {
     <div className="ft-vis ft-vis-brains">
       {brains.map(([k, n, t, c]) => (
         <div key={k} className="ft-vcard ft-brain" style={{ ["--c" as string]: c }}>
-          <img loading="lazy" decoding="async" src={`/brains/${k}.svg`} alt="" width={44} height={44} />
+          <img decoding="async" src={`/brains/${k}.svg`} alt="" width={44} height={44} />
           <div>
             <h4>{n}</h4>
             <p>{t}</p>
@@ -238,7 +247,11 @@ function Connections() {
   ];
   return (
     <div className="ft-vis ft-vis-1 cn-wrap">
-      <div className="cn" role="img" aria-label="Mellox connected to Claude, ChatGPT, Slack, Notion and Canva">
+      <div
+        className="cn"
+        role="img"
+        aria-label="Mellox connected to Claude, ChatGPT, Slack, Notion and Canva"
+      >
         <svg viewBox="0 0 200 100" aria-hidden="true">
           {nodes.map((n, i) => (
             <g key={n.name}>
@@ -259,13 +272,17 @@ function Connections() {
         <div className="cn-hub" style={{ left: `${hub.x}%`, top: `${hub.y}%` }}>
           <span className="cn-ring r1" />
           <span className="cn-ring r2" />
-          <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={54} height={28} />
+          <img decoding="async" src="/brand/mark-lime.svg" alt="" width={54} height={28} />
         </div>
 
         {nodes.map((n, i) => (
-          <div key={n.name} className="cn-node" style={{ left: `${n.x}%`, top: `${n.y}%`, ["--i" as string]: i }}>
+          <div
+            key={n.name}
+            className="cn-node"
+            style={{ left: `${n.x}%`, top: `${n.y}%`, ["--i" as string]: i }}
+          >
             <span className="cn-logo">
-              <img loading="lazy" decoding="async" src={n.img} alt="" width={30} height={30} />
+              <img decoding="async" src={n.img} alt="" width={30} height={30} />
             </span>
             <b>{n.name}</b>
             <em>{n.note}</em>

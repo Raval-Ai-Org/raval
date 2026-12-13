@@ -107,7 +107,7 @@ describe("public pricing and brand consistency", () => {
       const html = renderToStaticMarkup(
         await FounderProfilePage({ params: Promise.resolve(profile) }),
       );
-      expect(html).toContain(`<h1>${founder.name}</h1>`);
+      expect(html).toMatch(new RegExp(`<h1[^>]*>${founder.name}</h1>`));
       expect(html).toContain('"@type":"ProfilePage"');
       expect(html).toContain(`alt="${founder.name}, ${founder.role} of ${SITE_NAME}"`);
       const metadata = await generateMetadata({ params: Promise.resolve(profile) });

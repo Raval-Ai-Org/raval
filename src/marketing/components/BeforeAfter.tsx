@@ -10,11 +10,26 @@ type Side = "before" | "after";
 
 type Icon = { name: string; src: string };
 type Point = { text: string; icons?: Icon[] };
-type Panel = { title: string; points: Point[]; stats: { big: string; small: string; icons?: Icon[] }[]; note?: string };
+type Panel = {
+  title: string;
+  points: Point[];
+  stats: { big: string; small: string; icons?: Icon[] }[];
+  note?: string;
+};
 
 const ic = (name: string, file: string): Icon => ({ name, src: `/llms/${file}.svg` });
-const SOCIAL = [ic("Instagram", "instagram"), ic("TikTok", "tiktok"), ic("YouTube", "youtube"), ic("LinkedIn", "linkedin")];
-const PUBLISH = [ic("Facebook", "facebook"), ic("X", "x"), ic("Threads", "threads"), ic("Pinterest", "pinterest")];
+const SOCIAL = [
+  ic("Instagram", "instagram"),
+  ic("TikTok", "tiktok"),
+  ic("YouTube", "youtube"),
+  ic("LinkedIn", "linkedin"),
+];
+const PUBLISH = [
+  ic("Facebook", "facebook"),
+  ic("X", "x"),
+  ic("Threads", "threads"),
+  ic("Pinterest", "pinterest"),
+];
 const AI = [ic("ChatGPT", "openai"), ic("Gemini", "gemini"), ic("Perplexity", "perplexity")];
 
 const PANELS: Record<Side, Panel> = {
@@ -33,18 +48,22 @@ const PANELS: Record<Side, Panel> = {
     note: "And every day you skip, someone else shows up.",
   },
   after: {
-    title: "Meet Mox, your social media on Autopilot",
+    title: "Meet Mellox, your social media on Autopilot",
     points: [
-      { text: "Drop in your website. Mox learns your look, voice and customers" },
+      { text: "Drop in your website. Mellox learns your look, voice and customers" },
       { text: "Posts, carousels, stories, videos, campaigns", icons: SOCIAL },
       { text: "Published on Autopilot, all day, all night", icons: PUBLISH },
       { text: "Found in AI answers, not just feeds", icons: AI },
     ],
     stats: [
       { big: "24/7", small: "learning what your audience loves, making more of it" },
-      { big: "1 Mox", small: "your whole social team", icons: [...SOCIAL.slice(0, 3), PUBLISH[0]] },
+      {
+        big: "1 Mellox",
+        small: "your whole social team",
+        icons: [...SOCIAL.slice(0, 3), PUBLISH[0]],
+      },
     ],
-    note: "While you build the business, Mox grows it.",
+    note: "While you build the business, Mellox grows it.",
   },
 };
 
@@ -53,7 +72,7 @@ function Icons({ list }: { list: Icon[] }) {
     <span className="ba-icons">
       {list.map((i) => (
         <span key={i.name} className="ba-ico" title={i.name}>
-          <img src={i.src} alt={i.name} width={16} height={16} loading="lazy" />
+          <img src={i.src} alt={i.name} width={16} height={16} />
         </span>
       ))}
     </span>
@@ -69,10 +88,18 @@ const TICKS = Array.from({ length: 31 }, (_, i) => {
   const rad = (deg * Math.PI) / 180;
   const r1 = long ? 56 : 59.5;
   const r2 = 66;
-  const sx = Math.sin(rad), cy = -Math.cos(rad);
+  const sx = Math.sin(rad),
+    cy = -Math.cos(rad);
   // rounded, so the server and the browser print the same numbers
   const n = (v: number) => Math.round(v * 100) / 100;
-  return { deg, x1: n(70 + sx * r1), y1: n(70 + cy * r1), x2: n(70 + sx * r2), y2: n(70 + cy * r2), long };
+  return {
+    deg,
+    x1: n(70 + sx * r1),
+    y1: n(70 + cy * r1),
+    x2: n(70 + sx * r2),
+    y2: n(70 + cy * r2),
+    long,
+  };
 });
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -104,9 +131,14 @@ export default function BeforeAfter() {
 
   // "After Mellox" turns the whole page dark (night.css); scrolling back to "before" turns the light on again
   useEffect(() => {
-    document.querySelector<HTMLElement>(".marketing-v2")?.toggleAttribute("data-night", side === "after");
+    document
+      .querySelector<HTMLElement>(".marketing-v2")
+      ?.toggleAttribute("data-night", side === "after");
   }, [side]);
-  useEffect(() => () => document.querySelector<HTMLElement>(".marketing-v2")?.removeAttribute("data-night"), []);
+  useEffect(
+    () => () => document.querySelector<HTMLElement>(".marketing-v2")?.removeAttribute("data-night"),
+    [],
+  );
 
   // scroll-driven on desktop, plain toggle elsewhere
   useEffect(() => {
@@ -182,7 +214,11 @@ export default function BeforeAfter() {
   };
 
   return (
-    <section ref={root} aria-labelledby="ba-title" className={`ba is-${side}${pinned ? " is-pinned" : ""}`}>
+    <section
+      ref={root}
+      aria-labelledby="ba-title"
+      className={`ba is-${side}${pinned ? " is-pinned" : ""}`}
+    >
       <div className="ba-stick">
         <h2 id="ba-title" className="ba-title">
           Show up every day,
@@ -190,8 +226,22 @@ export default function BeforeAfter() {
         </h2>
 
         <div className="ba-frame">
-          <div className="ba-head" role="tablist" aria-label="Before and after Mellox" onKeyDown={onKey}>
-            <button type="button" role="tab" id="ba-tab-before" aria-controls="ba-panel" aria-selected={side === "before"} tabIndex={side === "before" ? 0 : -1} className="ba-tab ba-tab-before" onClick={() => pick("before")}>
+          <div
+            className="ba-head"
+            role="tablist"
+            aria-label="Before and after Mellox"
+            onKeyDown={onKey}
+          >
+            <button
+              type="button"
+              role="tab"
+              id="ba-tab-before"
+              aria-controls="ba-panel"
+              aria-selected={side === "before"}
+              tabIndex={side === "before" ? 0 : -1}
+              className="ba-tab ba-tab-before"
+              onClick={() => pick("before")}
+            >
               Before Mellox
             </button>
 
@@ -203,19 +253,35 @@ export default function BeforeAfter() {
             >
               <svg ref={gauge} className="ba-gauge" viewBox="0 0 140 72" aria-hidden="true">
                 {TICKS.map((t) => (
-                  <line key={t.deg} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} strokeWidth={t.long ? 2.2 : 1.4} />
+                  <line
+                    key={t.deg}
+                    x1={t.x1}
+                    y1={t.y1}
+                    x2={t.x2}
+                    y2={t.y2}
+                    strokeWidth={t.long ? 2.2 : 1.4}
+                  />
                 ))}
               </svg>
               <span className="ba-knob" aria-hidden="true">
                 <span className="ba-core ba-core-before" />
                 <span className="ba-core ba-core-after">
-                  <img loading="lazy" decoding="async" src="/brand/mark-white.svg" alt="" width={44} height={23} />
+                  <img decoding="async" src="/brand/mark-white.svg" alt="" width={44} height={23} />
                 </span>
               </span>
               <span className="ba-pointer" aria-hidden="true" />
             </button>
 
-            <button type="button" role="tab" id="ba-tab-after" aria-controls="ba-panel" aria-selected={side === "after"} tabIndex={side === "after" ? 0 : -1} className="ba-tab ba-tab-after" onClick={() => pick("after")}>
+            <button
+              type="button"
+              role="tab"
+              id="ba-tab-after"
+              aria-controls="ba-panel"
+              aria-selected={side === "after"}
+              tabIndex={side === "after" ? 0 : -1}
+              className="ba-tab ba-tab-after"
+              onClick={() => pick("after")}
+            >
               After Mellox
             </button>
           </div>
@@ -225,7 +291,12 @@ export default function BeforeAfter() {
             {(Object.keys(PANELS) as Side[]).map((s) => {
               const p = PANELS[s];
               return (
-                <div key={s} className={`ba-pane ba-pane-${s}`} aria-hidden={s !== side} inert={s !== side}>
+                <div
+                  key={s}
+                  className={`ba-pane ba-pane-${s}`}
+                  aria-hidden={s !== side}
+                  inert={s !== side}
+                >
                   <div className="ba-copy">
                     <h3>{p.title}</h3>
                     <ul>

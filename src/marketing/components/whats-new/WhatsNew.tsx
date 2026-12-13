@@ -38,13 +38,23 @@ export default function WhatsNew({
                 key={n.id}
                 className={`px-card wn-card wn-${n.id}`}
                 data-reveal
-                style={{ "--accent": n.accent, transitionDelay: `${i * 80}ms` } as React.CSSProperties}
+                style={
+                  { "--accent": n.accent, transitionDelay: `${i * 80}ms` } as React.CSSProperties
+                }
               >
                 <div className="wn-top">
                   <div className="wn-visual">
                     {n.logos ? (
                       n.logos.map((l) => (
-                        <img loading="lazy" decoding="async" key={l.alt} src={l.src} alt={l.alt} width={60} height={60} className={l.bare ? "wn-bare" : undefined} />
+                        <img
+                          decoding="async"
+                          key={l.alt}
+                          src={l.src}
+                          alt={l.alt}
+                          width={60}
+                          height={60}
+                          className={l.bare ? "wn-bare" : undefined}
+                        />
                       ))
                     ) : n.apps ? (
                       n.apps.map((a) => (

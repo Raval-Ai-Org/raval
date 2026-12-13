@@ -19,8 +19,12 @@ const links: NavLink[] = [
     label: "Product",
     href: "/features",
     children: [
-      { label: "Features", hint: "Meet Mox and everything Mellox does", href: "/features" },
-      { label: "Integrations", hint: "Claude, ChatGPT, Slack, Notion, Canva", href: "/integrations" },
+      { label: "Features", hint: "Everything Mellox does", href: "/features" },
+      {
+        label: "Integrations",
+        hint: "Claude, ChatGPT, Slack, Notion, Canva",
+        href: "/integrations",
+      },
     ],
   },
   {
@@ -28,7 +32,11 @@ const links: NavLink[] = [
     href: "/use-cases/agencies",
     children: [
       { label: "Agencies", hint: "Every client, one command deck", href: "/use-cases/agencies" },
-      { label: "Startups", hint: "A marketing team without hiring one", href: "/use-cases/startups" },
+      {
+        label: "Startups",
+        hint: "A marketing team without hiring one",
+        href: "/use-cases/startups",
+      },
       { label: "Businesses", hint: "One shared workspace", href: "/use-cases/in-house-teams" },
     ],
   },
@@ -41,7 +49,12 @@ const links: NavLink[] = [
       { group: "Learn", label: "Blog", hint: "Guides and ideas", href: "/blog" },
       { group: "Learn", label: "Changelog", hint: "What's new", href: "/changelog" },
       { group: "Learn", label: "Compare", hint: "Mellox next to other tools", href: "/compare" },
-      { group: "More", label: "Security and trust", hint: "How we protect your data", href: "/security" },
+      {
+        group: "More",
+        label: "Security and trust",
+        hint: "How we protect your data",
+        href: "/security",
+      },
       { group: "More", label: "Contact", hint: "Message the team", href: "/contact" },
     ],
   },
@@ -76,9 +89,20 @@ function Menu({ link }: { link: NavLink }) {
         if (!ref.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
       }}
     >
-      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="nb-link">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="nb-link"
+      >
         {link.label}
-        <ChevronDown size={14} strokeWidth={2} aria-hidden="true" className={open ? "is-open" : undefined} />
+        <ChevronDown
+          size={14}
+          strokeWidth={2}
+          aria-hidden="true"
+          className={open ? "is-open" : undefined}
+        />
       </button>
 
       {/* the padding on top keeps the hover bridge between the trigger and the panel */}
@@ -90,7 +114,12 @@ function Menu({ link }: { link: NavLink }) {
             return (
               <li key={c.href} role="none">
                 {heading && <p className="nb-group">{heading}</p>}
-                <Link role="menuitem" href={c.href} onClick={() => setOpen(false)} className="nb-sub">
+                <Link
+                  role="menuitem"
+                  href={c.href}
+                  onClick={() => setOpen(false)}
+                  className="nb-sub"
+                >
                   <span>{c.label}</span>
                   <small>{c.hint}</small>
                 </Link>
@@ -116,8 +145,22 @@ export default function Navbar() {
     <header className="nb">
       <div className="nb-bar">
         <Link href="/" aria-label="Mellox AI home" className="nb-brand">
-          <Image src="/brand/mark-lime.svg" alt="" width={38} height={20} priority className="nb-mark nb-mark-lime" />
-          <Image src="/brand/mark-green.svg" alt="" width={38} height={20} priority className="nb-mark nb-mark-green" />
+          <Image
+            src="/brand/mark-lime.svg"
+            alt=""
+            width={38}
+            height={20}
+            priority
+            className="nb-mark nb-mark-lime"
+          />
+          <Image
+            src="/brand/mark-green.svg"
+            alt=""
+            width={38}
+            height={20}
+            priority
+            className="nb-mark nb-mark-green"
+          />
           <span>Mellox AI</span>
         </Link>
 
@@ -148,7 +191,13 @@ export default function Navbar() {
           <a href={APP_URL} className="nb-cta">
             Get started
           </a>
-          <button type="button" aria-label="Toggle menu" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))} className="nb-burger">
+          <button
+            type="button"
+            aria-label="Toggle menu"
+            aria-expanded={open}
+            onClick={() => (open ? close() : setOpen(true))}
+            className="nb-burger"
+          >
             <span className={open ? "is-x1" : undefined} />
             <span className={open ? "is-x2" : undefined} />
             <span className={open ? "is-x3" : undefined} />
@@ -162,9 +211,18 @@ export default function Navbar() {
             {links.map((l) =>
               l.children ? (
                 <li key={l.label}>
-                  <button type="button" aria-expanded={expanded === l.label} onClick={() => setExpanded((v) => (v === l.label ? null : l.label))} className="nb-m-row">
+                  <button
+                    type="button"
+                    aria-expanded={expanded === l.label}
+                    onClick={() => setExpanded((v) => (v === l.label ? null : l.label))}
+                    className="nb-m-row"
+                  >
                     {l.label}
-                    <ChevronDown size={18} aria-hidden="true" className={expanded === l.label ? "is-open" : undefined} />
+                    <ChevronDown
+                      size={18}
+                      aria-hidden="true"
+                      className={expanded === l.label ? "is-open" : undefined}
+                    />
                   </button>
                   {expanded === l.label && (
                     <ul className="nb-m-sub">

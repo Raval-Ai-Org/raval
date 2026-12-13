@@ -49,6 +49,10 @@
   .marketing-v2 .px [data-reveal] {
     opacity: 1;
     transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .px [data-reveal] {
     transition: none;
   }
 }
@@ -884,7 +888,10 @@
   background-size: 220px 220px;
 }
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .pxh-streak { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .pxh-streak { animation: none;
+  }
 }
 
 /* dark outlined nav like the reference, instead of picking up the aurora colours */

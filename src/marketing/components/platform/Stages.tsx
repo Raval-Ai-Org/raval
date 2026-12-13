@@ -48,7 +48,11 @@ function Brain() {
             <h6>Palette</h6>
             <div className="sg-sw">
               {["#0756e7", "#cbe960", "#ee3445", "#111827", "#f5f5f0"].map((c, i) => (
-                <i key={c} style={{ background: c }} {...A("pop", 0.56 + i * 0.04, 0.66 + i * 0.04)} />
+                <i
+                  key={c}
+                  style={{ background: c }}
+                  {...A("pop", 0.56 + i * 0.04, 0.66 + i * 0.04)}
+                />
               ))}
             </div>
           </div>
@@ -184,7 +188,10 @@ function Campaigns() {
           <div className="sg-gr" key={n} {...A("fade", 0.12 + i * 0.07, 0.22 + i * 0.07)}>
             <span>{n}</span>
             <div className="sg-gtrack">
-              <i style={{ left: `${s}%`, width: `${w}%`, background: c }} {...A("sx", 0.18 + i * 0.07, 0.4 + i * 0.07)} />
+              <i
+                style={{ left: `${s}%`, width: `${w}%`, background: c }}
+                {...A("sx", 0.18 + i * 0.07, 0.4 + i * 0.07)}
+              />
             </div>
           </div>
         ))}
@@ -195,7 +202,11 @@ function Campaigns() {
         </h6>
         <div className="sg-dots">
           {Array.from({ length: 28 }, (_, i) => (
-            <i key={i} className={i % 5 === 2 ? "is-hot" : undefined} {...A("pop", 0.5 + i * 0.014, 0.58 + i * 0.014)} />
+            <i
+              key={i}
+              className={i % 5 === 2 ? "is-hot" : undefined}
+              {...A("pop", 0.5 + i * 0.014, 0.58 + i * 0.014)}
+            />
           ))}
         </div>
       </div>
@@ -225,7 +236,11 @@ function Autopilot() {
           <div key={d} className="sg-day">
             <h6>{d}</h6>
             {[0, 1].map((r) => (
-              <div className="sg-slot" key={r} {...A("pop", 0.22 + (i * 2 + r) * 0.038, 0.32 + (i * 2 + r) * 0.038)}>
+              <div
+                className="sg-slot"
+                key={r}
+                {...A("pop", 0.22 + (i * 2 + r) * 0.038, 0.32 + (i * 2 + r) * 0.038)}
+              >
                 <Logo n={nets[(i + r * 3) % nets.length]} s={14} />
                 <span />
                 <span />
@@ -270,7 +285,16 @@ function Chat() {
 }
 
 /* 06 Publishing: one click, every network */
-const NETS = ["instagram", "facebook", "linkedin", "youtube", "pinterest", "x", "threads", "tiktok"];
+const NETS = [
+  "instagram",
+  "facebook",
+  "linkedin",
+  "youtube",
+  "pinterest",
+  "x",
+  "threads",
+  "tiktok",
+];
 function Publishing() {
   return (
     <Win path="app.mellox.ai / publish" center>
@@ -278,16 +302,29 @@ function Publishing() {
         <svg viewBox="0 0 100 100" aria-hidden="true">
           {NETS.map((n, i) => {
             const a = (i / NETS.length) * Math.PI * 2 - Math.PI / 2;
-            return <path key={n} d={`M50 50L${(50 + 36 * Math.cos(a)).toFixed(1)} ${(50 + 36 * Math.sin(a)).toFixed(1)}`} pathLength={1} className="sg-ray" {...A("draw", 0.1 + i * 0.07, 0.3 + i * 0.07)} />;
+            return (
+              <path
+                key={n}
+                d={`M50 50L${(50 + 36 * Math.cos(a)).toFixed(1)} ${(50 + 36 * Math.sin(a)).toFixed(1)}`}
+                pathLength={1}
+                className="sg-ray"
+                {...A("draw", 0.1 + i * 0.07, 0.3 + i * 0.07)}
+              />
+            );
           })}
         </svg>
         <span className="sg-core">
-          <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={34} height={18} />
+          <img decoding="async" src="/brand/mark-lime.svg" alt="" width={34} height={18} />
         </span>
         {NETS.map((n, i) => {
           const a = (i / NETS.length) * Math.PI * 2 - Math.PI / 2;
           return (
-            <span key={n} className="sg-net" style={{ left: `${50 + 36 * Math.cos(a)}%`, top: `${50 + 36 * Math.sin(a)}%` }} {...A("pop", 0.2 + i * 0.07, 0.32 + i * 0.07)}>
+            <span
+              key={n}
+              className="sg-net"
+              style={{ left: `${50 + 36 * Math.cos(a)}%`, top: `${50 + 36 * Math.sin(a)}%` }}
+              {...A("pop", 0.2 + i * 0.07, 0.32 + i * 0.07)}
+            >
               <Logo n={n} s={24} />
               <b {...A("pop", 0.32 + i * 0.07, 0.42 + i * 0.07)}>✓</b>
             </span>
@@ -348,10 +385,18 @@ function Experiments() {
           ["Control", 46, false],
           ["Variant", 58, true],
         ].map(([n, v, win], i) => (
-          <div className="sg-meter sg-ab" key={n as string} {...A("fade", 0.06 + i * 0.08, 0.16 + i * 0.08)}>
+          <div
+            className="sg-meter sg-ab"
+            key={n as string}
+            {...A("fade", 0.06 + i * 0.08, 0.16 + i * 0.08)}
+          >
             <span>{n}</span>
             <span className="sg-track">
-              <i className={win ? "is-win" : "is-ctl"} style={{ width: `${(v as number) * 1.5}%` }} {...A("sx", 0.15 + i * 0.1, 0.62 + i * 0.1)} />
+              <i
+                className={win ? "is-win" : "is-ctl"}
+                style={{ width: `${(v as number) * 1.5}%` }}
+                {...A("sx", 0.15 + i * 0.1, 0.62 + i * 0.1)}
+              />
             </span>
             <b {...A("count", 0.15 + i * 0.1, 0.62 + i * 0.1, { to: v as number, suf: "%" })}>0%</b>
           </div>
@@ -378,19 +423,26 @@ function Visibility() {
           <div className="sg-gauge">
             <svg viewBox="0 0 100 60" aria-hidden="true">
               <path className="sg-g0" d="M10 54A40 40 0 0 1 90 54" pathLength={1} />
-              <path className="sg-g1" d="M10 54A40 40 0 0 1 90 54" pathLength={1} {...A("draw", 0.1, 0.8)} />
+              <path
+                className="sg-g1"
+                d="M10 54A40 40 0 0 1 90 54"
+                pathLength={1}
+                {...A("draw", 0.1, 0.8)}
+              />
             </svg>
             <strong {...A("count", 0.1, 0.8, { to: 87 })}>0</strong>
           </div>
         </div>
         <div className="sg-card">
           <h6>Fixes</h6>
-          {["Add FAQ schema", "Publish llms.txt", "Fix heading structure", "Add a blog"].map((t, i) => (
-            <div className="sg-fix" key={t} {...A("fade", 0.14 + i * 0.12, 0.24 + i * 0.12)}>
-              <b {...A("pop", 0.3 + i * 0.12, 0.4 + i * 0.12)}>✓</b>
-              {t}
-            </div>
-          ))}
+          {["Add FAQ schema", "Publish llms.txt", "Fix heading structure", "Add a blog"].map(
+            (t, i) => (
+              <div className="sg-fix" key={t} {...A("fade", 0.14 + i * 0.12, 0.24 + i * 0.12)}>
+                <b {...A("pop", 0.3 + i * 0.12, 0.4 + i * 0.12)}>✓</b>
+                {t}
+              </div>
+            ),
+          )}
           <div className="sg-chips sg-ais" {...A("fade", 0.72, 0.82)}>
             {["openai", "gemini", "perplexity", "claude"].map((n, i) => (
               <span key={n} {...A("pop", 0.74 + i * 0.05, 0.84 + i * 0.05)}>
@@ -418,7 +470,9 @@ function Analytics() {
         ).map(([l, v, pre, suf, dec], i) => (
           <div key={l} className="sg-card" {...A("fade", 0.04 + i * 0.07, 0.14 + i * 0.07)}>
             <span>{l}</span>
-            <strong {...A("count", 0.08 + i * 0.07, 0.6 + i * 0.07, { to: v, pre, suf, dec })}>0</strong>
+            <strong {...A("count", 0.08 + i * 0.07, 0.6 + i * 0.07, { to: v, pre, suf, dec })}>
+              0
+            </strong>
           </div>
         ))}
       </div>
@@ -427,8 +481,16 @@ function Analytics() {
           {[18, 36, 54].map((y) => (
             <line key={y} x1="0" x2="200" y1={y} y2={y} className="sg-grid" />
           ))}
-          <path d="M0 58C20 56 34 52 52 50S84 44 100 38S140 26 160 18S190 8 200 5" className="sg-l1" {...A("reveal", 0.3, 0.85)} />
-          <path d="M0 62C22 61 40 58 60 56S100 50 120 44S160 30 200 22" className="sg-l2" {...A("reveal", 0.34, 0.88)} />
+          <path
+            d="M0 58C20 56 34 52 52 50S84 44 100 38S140 26 160 18S190 8 200 5"
+            className="sg-l1"
+            {...A("reveal", 0.3, 0.85)}
+          />
+          <path
+            d="M0 62C22 61 40 58 60 56S100 50 120 44S160 30 200 22"
+            className="sg-l2"
+            {...A("reveal", 0.34, 0.88)}
+          />
         </svg>
       </div>
     </Win>

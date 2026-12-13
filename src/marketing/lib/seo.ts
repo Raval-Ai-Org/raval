@@ -1,4 +1,5 @@
 import { FOUNDERS, founderPath } from "./about";
+import { founderId } from "./founder-ld";
 import { PLANS } from "./pricing";
 
 export const PRODUCTION_URL = "https://mellox.ai";
@@ -70,14 +71,27 @@ export const organizationJsonLd = {
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
   name: SITE_NAME,
+  alternateName: ["Mellox", "mellox.ai"],
+  legalName: "Mellox (Private) Limited",
   url: SITE_URL,
   logo: `${SITE_URL}/icon-512.png`,
+  address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" },
   description:
-    "Mellox AI is the Marketing Intelligence Layer — an AI-native platform that helps brands and agencies get visible inside LLMs.",
+    "Mellox AI is an AI marketing platform that learns a brand from its website, creates and publishes its social media, and helps it get recommended by Google and AI assistants.",
+  knowsAbout: [
+    "Social media marketing",
+    "Search engine optimization",
+    "Generative engine optimization",
+    "Answer engine optimization",
+    "Content marketing",
+    "Advertising",
+  ],
   sameAs: SOCIAL_PROFILES,
   // Who founded the company. The same people, by the same names, as the About page (src/marketing/lib/about.ts).
   founder: FOUNDERS.map((f) => ({
     "@type": "Person",
+    // the same @id as the person's own structured data, so engines join them into one entity
+    "@id": founderId(f),
     name: f.name,
     jobTitle: f.role,
     url: `${SITE_URL}${f.profile ? founderPath(f.profile.slug) : "/about"}`,
@@ -116,7 +130,7 @@ export const softwareApplicationJsonLd = {
   featureList: [
     "Brand DNA: learns your voice, audience and rules from your website",
     "AI social media post, image and article generation",
-    "Content calendar, scheduling and native publishing to LinkedIn, X, Instagram, TikTok, Facebook, YouTube, Pinterest, Reddit and Threads",
+    "Content calendar, scheduling and native publishing to LinkedIn, X, Instagram, TikTok, Facebook, YouTube, Pinterest and Threads",
     "AI search visibility tracking and GEO / AEO fixes",
     "Competitor tracking and weekly briefings",
     "Agency Mode for managing many clients",
@@ -126,7 +140,6 @@ export const softwareApplicationJsonLd = {
   operatingSystem: "Web",
   publisher: { "@id": `${SITE_URL}/#organization` },
   offers: [
-    { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD", url: `${SITE_URL}/signup` },
     ...PLANS.filter((p) => p.monthly !== null).map((p) => ({
       "@type": "Offer",
       name: p.name,

@@ -778,11 +778,16 @@
 }
 
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .brains [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .marketing-v2 .bi *, .marketing-v2 .bglow .g { animation: none !important; }
+  .marketing-v2 .brains [data-reveal] { opacity: 1; transform: none; }
   .marketing-v2 .intent, .marketing-v2 .shift-tag, .marketing-v2 .pulse-dot { opacity: 1 !important; }
   .marketing-v2 .plot .line { stroke-dashoffset: 0; }
   .marketing-v2 .plot .area { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .brains [data-reveal] { transition: none;
+  }
+  .marketing-v2 .bi *, .marketing-v2 .bglow .g { animation: none !important;
+  }
 }
 
 /* ---------- short screens (landscape phones, small windows) ----------

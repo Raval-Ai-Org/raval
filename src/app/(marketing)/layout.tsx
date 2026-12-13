@@ -38,14 +38,23 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
+  // Mox, with smooth corners (public/marketing). The product app keeps the Mellox mark (app/layout.tsx).
   icons: {
     icon: [
-      { url: "/marketing/icon.svg", type: "image/svg+xml" },
-      { url: "/marketing/favicon.ico" },
+      { url: "/marketing/icon-96.png", type: "image/png", sizes: "96x96" },
+      { url: "/marketing/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/marketing/icon-512.png", type: "image/png", sizes: "512x512" },
     ],
-    apple: [{ url: "/marketing/apple-icon.png" }],
+    shortcut: [{ url: "/marketing/favicon.ico" }],
+    apple: [{ url: "/marketing/apple-icon.png", sizes: "180x180" }],
   },
   openGraph: { siteName: "Mellox AI", type: "website", images: ["/marketing/opengraph-image.png"] },
   twitter: { card: "summary_large_image", images: ["/marketing/twitter-image.png"] },

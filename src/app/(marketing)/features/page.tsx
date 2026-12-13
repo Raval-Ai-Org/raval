@@ -16,7 +16,7 @@ import "@/marketing/components/mellox2/mellox2.css";
 export const metadata: Metadata = {
   title: "Features: everything Mellox does for your marketing",
   description:
-    "Brand DNA, the four brains, Studio, Autopilot, Campaigns, chat assistant, AI Visibility, Experiments, analytics, publishing, connections and Agency Mode. Everything Mellox does, explained on one page.",
+    "Brand DNA, Studio, Autopilot, campaigns, AI visibility, analytics, publishing and Agency Mode: everything Mellox does for your marketing, on one page.",
   alternates: { canonical: "/features" },
 };
 
@@ -36,13 +36,16 @@ const faqJsonLd = {
 export default function FeaturesPage() {
   return (
     <div className="px mx ft af relative flex min-h-screen flex-col overflow-x-clip">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
+      />
       <PricingReveal />
       <HashScroll />
       <PageHero
         pill="Features"
         title="Everything Mellox does for your marketing."
-        lede="Understand your brand, make the content, publish it, and see what worked. Mox does the work; you stay in charge."
+        lede="Understand your brand, make the content, publish it, and see what worked. Mellox does the work; you stay in charge."
         scene="valley"
       >
         <div className="ft-actions">
@@ -66,7 +69,11 @@ export default function FeaturesPage() {
       <main>
         <FeatureGroups />
         <section id="questions" className="af-group">
-          <ZenHead label="Questions" title="Good to know." blurb="Short answers about how these features work." />
+          <ZenHead
+            label="Questions"
+            title="Good to know."
+            blurb="Short answers about how these features work."
+          />
           <div className="af-faqs" data-reveal>
             {QUESTIONS.map((q) => (
               <details key={q.q} className="ft-q">

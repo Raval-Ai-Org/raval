@@ -90,5 +90,9 @@
 .marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene.has-night img.ph-night { display: block; }
 
 /* the flowers and the footer's lake: the same pictures, by night */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-hill, .marketing-v2:is(html[data-sky] *) .px.min-h-screen .fc-hill { content: url("/Home/night/dandelions.webp"); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-hill, .marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-hill { content: url("/Home/night/dandelions.webp"); }
 .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-land-art img { content: url("/Home/night/mox-world.webp"); }
+
+/* the curves beside "Meet the founders", filled with the night card instead of white */
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-tab::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none'%3E%3Cpath d='M0 29.5A29.5 29.5 0 0 0 29.5 0H30V30H0Z' fill='%230e1311'/%3E%3Cpath d='M0 29.5A29.5 29.5 0 0 0 29.5 0' stroke='%23262b29'/%3E%3C/svg%3E"); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-tab::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none'%3E%3Cpath d='M30 29.5A29.5 29.5 0 0 1 .5 0H0V30H30Z' fill='%230e1311'/%3E%3Cpath d='M30 29.5A29.5 29.5 0 0 1 .5 0' stroke='%23262b29'/%3E%3C/svg%3E"); }

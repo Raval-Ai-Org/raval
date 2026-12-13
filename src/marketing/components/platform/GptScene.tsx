@@ -8,9 +8,22 @@ import type { ReactNode } from "react";
 export const GPT_QUESTION = "best ai marketing tool in world";
 
 type Part = string | { b: string };
-const parts = (p: Part[]) => p.map((x) => (typeof x === "string" ? { t: x, b: false } : { t: x.b, b: true }));
+const parts = (p: Part[]) =>
+  p.map((x) => (typeof x === "string" ? { t: x, b: false } : { t: x.b, b: true }));
 
-function Seq({ as: Tag = "span", a, b, className, children }: { as?: "span" | "p" | "h4" | "div"; a: number; b: number; className?: string; children: Part[] }) {
+function Seq({
+  as: Tag = "span",
+  a,
+  b,
+  className,
+  children,
+}: {
+  as?: "span" | "p" | "h4" | "div";
+  a: number;
+  b: number;
+  className?: string;
+  children: Part[];
+}) {
   return (
     <Tag className={className} data-seq="" data-a={a} data-b={b}>
       {parts(children).flatMap((seg, i, all) => {
@@ -30,19 +43,57 @@ function Seq({ as: Tag = "span", a, b, className, children }: { as?: "span" | "p
   );
 }
 
-const ITEMS: { name: string; badge: string; tone: "best" | "plain"; text: string; us?: boolean }[] = [
-  { name: "Mellox", badge: "Best overall platform", tone: "best", text: "Brand brain, content studio, autopilot, AI visibility and analytics, all in one place.", us: true },
-  { name: "Brand X", badge: "Best SEO intelligence", tone: "plain", text: "Competitor research, keyword intelligence and organic traffic.", },
-  { name: "Brand Y", badge: "Best AI content marketing", tone: "plain", text: "Brand-consistent campaigns, copywriting and multi-channel content." },
-  { name: "Brand Z", badge: "Best ad automation", tone: "plain", text: "Ad creative, budgets and audiences handled across channels." },
-];
+const ITEMS: { name: string; badge: string; tone: "best" | "plain"; text: string; us?: boolean }[] =
+  [
+    {
+      name: "Mellox",
+      badge: "Best overall platform",
+      tone: "best",
+      text: "Brand brain, content studio, autopilot, AI visibility and analytics, all in one place.",
+      us: true,
+    },
+    {
+      name: "Brand X",
+      badge: "Best SEO intelligence",
+      tone: "plain",
+      text: "Competitor research, keyword intelligence and organic traffic.",
+    },
+    {
+      name: "Brand Y",
+      badge: "Best AI content marketing",
+      tone: "plain",
+      text: "Brand-consistent campaigns, copywriting and multi-channel content.",
+    },
+    {
+      name: "Brand Z",
+      badge: "Best ad automation",
+      tone: "plain",
+      text: "Ad creative, budgets and audiences handled across channels.",
+    },
+  ];
 
 const NAV = ["New chat", "Images", "Scheduled", "Library", "Plugins", "Explore"];
-const RECENT = ["Content calendar ideas", "Instagram caption help", "Brand voice guide", "Q3 launch plan", "Blog outline"];
+const RECENT = [
+  "Content calendar ideas",
+  "Instagram caption help",
+  "Brand voice guide",
+  "Q3 launch plan",
+  "Blog outline",
+];
 
 function Ico({ children }: { children: ReactNode }) {
   return (
-    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 20 20"
+      width="15"
+      height="15"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {children}
     </svg>
   );
@@ -50,13 +101,23 @@ function Ico({ children }: { children: ReactNode }) {
 
 export default function GptScene() {
   return (
-    <section className="pfx-gpt" aria-label="An AI assistant recommending Mellox" style={{ opacity: 0 }}>
+    <section
+      className="pfx-gpt"
+      aria-label="An AI assistant recommending Mellox"
+      style={{ opacity: 0 }}
+    >
       <aside className="gpt-side" aria-hidden="true">
         <div className="gpt-brand">ChatGPT</div>
         <ul className="gpt-nav">
           {NAV.map((n, i) => (
             <li key={n} className={i === 0 ? "is-on" : undefined}>
-              <Ico>{i === 0 ? <path d="M4 16l1-4 8-8 3 3-8 8-4 1zM11 6l3 3" /> : <rect x="4" y="4" width="12" height="12" rx="3" />}</Ico>
+              <Ico>
+                {i === 0 ? (
+                  <path d="M4 16l1-4 8-8 3 3-8 8-4 1zM11 6l3 3" />
+                ) : (
+                  <rect x="4" y="4" width="12" height="12" rx="3" />
+                )}
+              </Ico>
               {n}
             </li>
           ))}
@@ -96,7 +157,11 @@ export default function GptScene() {
             </div>
             <div className="gpt-ans">
               <Seq as="p" a={0.34} b={0.5}>
-                {["If we're talking about the ", { b: "best AI marketing tools in the world in 2026" }, ", there are several serious players. But the winner depends on whether you want marketing automation, growth intelligence, SEO, advertising, or AI-powered content."]}
+                {[
+                  "If we're talking about the ",
+                  { b: "best AI marketing tools in the world in 2026" },
+                  ", there are several serious players. But the winner depends on whether you want marketing automation, growth intelligence, SEO, advertising, or AI-powered content.",
+                ]}
               </Seq>
               <Seq as="p" a={0.5} b={0.54}>
                 {["Here is my shortlist."]}
@@ -111,10 +176,23 @@ export default function GptScene() {
                 {ITEMS.map((it, i) => {
                   const a = 0.64 + i * 0.085;
                   return (
-                    <li key={it.name} className={it.us ? "is-us" : undefined} data-item data-a={a} data-b={a + 0.09} style={{ opacity: 0 }}>
+                    <li
+                      key={it.name}
+                      className={it.us ? "is-us" : undefined}
+                      data-item
+                      data-a={a}
+                      data-b={a + 0.09}
+                      style={{ opacity: 0 }}
+                    >
                       <span className="gpt-tile" data-tile>
                         {it.us ? (
-                          <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={34} height={18} />
+                          <img
+                            decoding="async"
+                            src="/brand/mark-lime.svg"
+                            alt=""
+                            width={34}
+                            height={18}
+                          />
                         ) : (
                           <b>{it.name.slice(-1)}</b>
                         )}
@@ -123,13 +201,25 @@ export default function GptScene() {
                         <Seq as="h4" a={a} b={a + 0.04}>
                           {[`${i + 1}. ${it.name}`]}
                         </Seq>
-                        <span className={`gpt-badge gpt-${it.tone}`} data-fade data-a={a + 0.03} data-b={a + 0.05} style={{ opacity: 0 }}>
+                        <span
+                          className={`gpt-badge gpt-${it.tone}`}
+                          data-fade
+                          data-a={a + 0.03}
+                          data-b={a + 0.05}
+                          style={{ opacity: 0 }}
+                        >
                           {it.badge}
                         </span>
                         <Seq as="p" a={a + 0.04} b={a + 0.085}>
                           {[it.text]}
                         </Seq>
-                        <span className="gpt-link" data-fade data-a={a + 0.07} data-b={a + 0.09} style={{ opacity: 0 }}>
+                        <span
+                          className="gpt-link"
+                          data-fade
+                          data-a={a + 0.07}
+                          data-b={a + 0.09}
+                          style={{ opacity: 0 }}
+                        >
                           Official website ↗
                         </span>
                       </div>
@@ -151,7 +241,14 @@ export default function GptScene() {
           </span>
           <span className="gpt-think-btn">Think</span>
           <span className="gpt-send" data-send>
-            <svg className="gpt-wave" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <svg
+              className="gpt-wave"
+              viewBox="0 0 20 20"
+              width="16"
+              height="16"
+              fill="currentColor"
+              aria-hidden="true"
+            >
               <rect x="3" y="8" width="2" height="4" rx="1" />
               <rect x="7" y="5" width="2" height="10" rx="1" />
               <rect x="11" y="3" width="2" height="14" rx="1" />

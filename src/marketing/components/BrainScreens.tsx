@@ -16,7 +16,10 @@ export function FourMark() {
   return (
     <span className="bs-four" aria-hidden="true">
       {m.map(([src, c]) => (
-        <i key={src} style={{ background: c, maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} />
+        <i
+          key={src}
+          style={{ background: c, maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }}
+        />
       ))}
     </span>
   );
@@ -52,7 +55,7 @@ export function BrandScreen() {
         <div className="bs-bgrid">
           <div className="bs-card bs-logo">
             <div>
-              <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={64} height={34} />
+              <img decoding="async" src="/brand/mark-lime.svg" alt="" width={64} height={34} />
             </div>
           </div>
           <div className="bs-card bs-fonts">
@@ -72,7 +75,11 @@ export function BrandScreen() {
               ["Warm", 62],
               ["Precise", 88],
             ].map(([l, v], i) => (
-              <div key={l as string} className="bs-slider" style={{ "--v": `${v}%`, "--d": `${i * 0.25}s` } as React.CSSProperties}>
+              <div
+                key={l as string}
+                className="bs-slider"
+                style={{ "--v": `${v}%`, "--d": `${i * 0.25}s` } as React.CSSProperties}
+              >
                 <span>{l}</span>
                 <i>
                   <b />
@@ -95,8 +102,17 @@ export function BrandScreen() {
 
 /* ---------------------------------------------------------------- Customer */
 const ROWS: [string, string[]][] = [
-  ["Wants", ["Get found in local searches and turn visitors into enquiries", "Answer every call and message, day and night"]],
-  ["Struggles with", ["Leads disappear when advertising stops", "Too many vendors, no one owning the result"]],
+  [
+    "Wants",
+    [
+      "Get found in local searches and turn visitors into enquiries",
+      "Answer every call and message, day and night",
+    ],
+  ],
+  [
+    "Struggles with",
+    ["Leads disappear when advertising stops", "Too many vendors, no one owning the result"],
+  ],
   ["Holds back because", ["Unclear costs and how long projects take"]],
   ["Acts when", ["The website is slow or no longer converting", "Search visibility drops"]],
 ];
@@ -109,7 +125,9 @@ export function CustomerScreen() {
         <div className="bs-card bs-top">
           <div>
             <h3 className="bs-h">Your audience</h3>
-            <p className="bs-sub">Mellox writes for these people and checks your posts against them.</p>
+            <p className="bs-sub">
+              Mellox writes for these people and checks your posts against them.
+            </p>
           </div>
           <span className="bs-btn">
             <RefreshCw size={12} /> Refresh from Brand DNA
@@ -117,12 +135,18 @@ export function CustomerScreen() {
         </div>
         <div className="bs-card bs-group">
           <h4>Small and local businesses</h4>
-          <p className="bs-meta">Teams of 1-50 · New brands · New market entrants · about 100% of your audience</p>
+          <p className="bs-meta">
+            Teams of 1-50 · New brands · New market entrants · about 100% of your audience
+          </p>
           {ROWS.map(([title, lines]) => (
             <div key={title} className="bs-row">
               <h5>{title}</h5>
               {lines.map((l) => (
-                <div key={l} className="bs-line" style={{ "--d": `${0.3 + n++ * 0.28}s` } as React.CSSProperties}>
+                <div
+                  key={l}
+                  className="bs-line"
+                  style={{ "--d": `${0.3 + n++ * 0.28}s` } as React.CSSProperties}
+                >
                   <span>{l}</span>
                   <em>From your Brand DNA</em>
                 </div>
@@ -152,7 +176,10 @@ export function MarketScreen() {
               <Zap size={11} /> MARKET BRAIN
             </p>
             <h3 className="bs-h">What is changing in your market?</h3>
-            <p className="bs-sub">Mellox reads recent web coverage of your market and turns it into your next marketing move.</p>
+            <p className="bs-sub">
+              Mellox reads recent web coverage of your market and turns it into your next marketing
+              move.
+            </p>
             <div className="bs-chips">
               <span className="live">
                 <b /> Updated just now
@@ -183,7 +210,11 @@ export function MarketScreen() {
 
         <div className="bs-trends">
           {TRENDS.map(([t, d, w, bars], i) => (
-            <div key={t} className="bs-trend" style={{ "--d": `${0.5 + i * 0.4}s` } as React.CSSProperties}>
+            <div
+              key={t}
+              className="bs-trend"
+              style={{ "--d": `${0.5 + i * 0.4}s` } as React.CSSProperties}
+            >
               <div>
                 <b>{t}</b>
                 <small>Found in {14 - i * 3} recent articles</small>
@@ -206,10 +237,36 @@ export function MarketScreen() {
 }
 
 /* ---------------------------------------------------------------- Competitor */
-const RIVALS: { name: string; tag: string; fresh?: boolean; text: string; fact: string; ago: string }[] = [
-  { name: "northwind.co", tag: "Direct", text: "Marketing studio for local service brands. Publishes four posts a week and runs paid search.", fact: "Pricing page changed", ago: "Changed 2d ago", fresh: true },
-  { name: "brightloop.io", tag: "Indirect", text: "Self-serve content tool for small teams, with templates and a scheduler.", fact: "Company fact · Founded 2021", ago: "Checked 3d ago" },
-  { name: "sparkline.ai", tag: "Indirect", text: "Analytics platform that reports on search and social performance.", fact: "Company fact · Raised a seed round", ago: "Checked 1w ago" },
+const RIVALS: {
+  name: string;
+  tag: string;
+  fresh?: boolean;
+  text: string;
+  fact: string;
+  ago: string;
+}[] = [
+  {
+    name: "northwind.co",
+    tag: "Direct",
+    text: "Marketing studio for local service brands. Publishes four posts a week and runs paid search.",
+    fact: "Pricing page changed",
+    ago: "Changed 2d ago",
+    fresh: true,
+  },
+  {
+    name: "brightloop.io",
+    tag: "Indirect",
+    text: "Self-serve content tool for small teams, with templates and a scheduler.",
+    fact: "Company fact · Founded 2021",
+    ago: "Checked 3d ago",
+  },
+  {
+    name: "sparkline.ai",
+    tag: "Indirect",
+    text: "Analytics platform that reports on search and social performance.",
+    fact: "Company fact · Raised a seed round",
+    ago: "Checked 1w ago",
+  },
 ];
 
 export function CompetitorScreen() {
@@ -240,7 +297,11 @@ export function CompetitorScreen() {
         </div>
         <div className="bs-rivals">
           {RIVALS.map((r, i) => (
-            <div key={r.name} className="bs-rival" style={{ "--d": `${0.3 + i * 0.35}s` } as React.CSSProperties}>
+            <div
+              key={r.name}
+              className="bs-rival"
+              style={{ "--d": `${0.3 + i * 0.35}s` } as React.CSSProperties}
+            >
               <div className="bs-rtop">
                 <span className="bs-fav">{r.name[0].toUpperCase()}</span>
                 <div>
@@ -268,22 +329,56 @@ export function CompetitorScreen() {
 
 /* ---------------------------------------------------------------- Strategy */
 const THEMES: [string, string, string, string][] = [
-  ["Missed Enquiries", "30%", "#22e55a", "Show where calls, forms and follow-up break down, and how connected systems close the gaps."],
-  ["Websites That Work", "30%", "#34d672", "Explain how local visibility, page speed and easy estimate requests help people find you."],
-  ["Less Manual Work", "25%", "#7be08e", "Use clear examples to show how automation reduces copying and disconnected records."],
-  ["Ownership And Proof", "15%", "#a8ecb4", "Share approved client work and clear explanations of ownership."],
+  [
+    "Missed Enquiries",
+    "30%",
+    "#22e55a",
+    "Show where calls, forms and follow-up break down, and how connected systems close the gaps.",
+  ],
+  [
+    "Websites That Work",
+    "30%",
+    "#34d672",
+    "Explain how local visibility, page speed and easy estimate requests help people find you.",
+  ],
+  [
+    "Less Manual Work",
+    "25%",
+    "#7be08e",
+    "Use clear examples to show how automation reduces copying and disconnected records.",
+  ],
+  [
+    "Ownership And Proof",
+    "15%",
+    "#a8ecb4",
+    "Share approved client work and clear explanations of ownership.",
+  ],
 ];
 
 const CHANNELS: [string, string, string, string[]][] = [
-  ["Instagram", "/llms/instagram.svg", "Help new people discover your brand through recognisable problems and visual explanations.", ["Video", "Carousel", "Image"]],
-  ["LinkedIn", "/llms/linkedin.svg", "Adapt one weekly topic for owners and growing teams, adding practical detail and proof.", ["Post", "Carousel", "Video"]],
-  ["Facebook", "/llms/facebook.svg", "Establish a presence and adapt the three weekly Instagram posts for local audiences.", ["Video", "Carousel", "Image"]],
+  [
+    "Instagram",
+    "/llms/instagram.svg",
+    "Help new people discover your brand through recognisable problems and visual explanations.",
+    ["Video", "Carousel", "Image"],
+  ],
+  [
+    "LinkedIn",
+    "/llms/linkedin.svg",
+    "Adapt one weekly topic for owners and growing teams, adding practical detail and proof.",
+    ["Post", "Carousel", "Video"],
+  ],
+  [
+    "Facebook",
+    "/llms/facebook.svg",
+    "Establish a presence and adapt the three weekly Instagram posts for local audiences.",
+    ["Video", "Carousel", "Image"],
+  ],
 ];
 
 export function StrategyScreen() {
   return (
     <div className="bs bs-strategy">
-
       <div className="bs-st-b">
         <div className="bs-st-scroll">
           <div className="bs-st-bar">
@@ -306,7 +401,10 @@ export function StrategyScreen() {
             <small>
               <i /> Positioning
             </small>
-            <h3>For local businesses, growing teams and new brands, your brand connects websites, marketing and AI automation through one accountable partner.</h3>
+            <h3>
+              For local businesses, growing teams and new brands, your brand connects websites,
+              marketing and AI automation through one accountable partner.
+            </h3>
             <p>Bring customers in. Handle the work.</p>
             <div className="bs-chips">
               <span>Assets clients own</span>
@@ -319,7 +417,10 @@ export function StrategyScreen() {
             <div className="bs-card bs-goal">
               <small>Goal</small>
               <b>Reach new people</b>
-              <p>Reach more people with three weekly posts on Instagram and Facebook, supported by LinkedIn.</p>
+              <p>
+                Reach more people with three weekly posts on Instagram and Facebook, supported by
+                LinkedIn.
+              </p>
               <div>
                 <small>Median views per post</small>
                 <strong>—</strong>
@@ -348,7 +449,7 @@ export function StrategyScreen() {
             {CHANNELS.map(([name, icon, text, fmt]) => (
               <div key={name} className="bs-chan">
                 <b>
-                  <img loading="lazy" decoding="async" src={icon} alt="" width={14} height={14} /> {name}
+                  <img decoding="async" src={icon} alt="" width={14} height={14} /> {name}
                 </b>
                 <span className="dots">
                   <i />

@@ -16,5 +16,8 @@
   50% { transform: translate3d(0, -10px, 0) rotate(1.2deg); }
 }
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .mox-float { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .mox-float { animation: none;
+  }
 }

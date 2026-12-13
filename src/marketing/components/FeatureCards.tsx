@@ -9,14 +9,36 @@ const POSTS = [
   { ...logo("youtube", "YouTube"), when: "Fri, 10:00", what: "Video" },
   { ...logo("x", "X"), when: "Fri, 15:20", what: "Thread" },
 ];
-const ANSWER_AIS = [logo("openai", "ChatGPT"), logo("gemini", "Gemini"), logo("claude", "Claude"), logo("perplexity", "Perplexity")];
-const BRAND_CHIPS = ["Brand voice", "Colours", "Fonts", "Tone", "Audience", "Offers", "Voice notes"];
+const ANSWER_AIS = [
+  logo("openai", "ChatGPT"),
+  logo("gemini", "Gemini"),
+  logo("claude", "Claude"),
+  logo("perplexity", "Perplexity"),
+];
+const BRAND_CHIPS = [
+  "Brand voice",
+  "Colours",
+  "Fonts",
+  "Tone",
+  "Audience",
+  "Offers",
+  "Voice notes",
+];
 /* DNA helix: blue backbone spheres joined by coloured base-pair rungs, depth-sorted so the near strand overlaps the far one.
    It is three periods tall and scrolls by one, which reads as the helix turning. Numbers are rounded (same markup on server and browser). */
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const HELIX_P = 80;
 const BASES = ["#ef4444", "#22c55e", "#facc15", "#38bdf8"];
-type HelixBit = { z: number; el: "rung" | "bead" | "link"; x1: number; y1: number; x2?: number; y2?: number; r?: number; c?: string };
+type HelixBit = {
+  z: number;
+  el: "rung" | "bead" | "link";
+  x1: number;
+  y1: number;
+  x2?: number;
+  y2?: number;
+  r?: number;
+  c?: string;
+};
 const HELIX: HelixBit[] = (() => {
   const bits: HelixBit[] = [];
   const step = 4;
@@ -28,13 +50,25 @@ const HELIX: HelixBit[] = (() => {
     const z = Math.cos(t);
     const A = { x: r2(30 + sx), z };
     const B = { x: r2(30 - sx), z: -z };
-    if (i % 2 === 0) bits.push({ z: 0, el: "rung", x1: A.x, y1: y, x2: B.x, y2: y, c: BASES[(i / 2) % 4] });
-    for (const [P, pz, prev] of [[A, A.z, i - 1], [B, B.z, i - 1]] as const) {
+    if (i % 2 === 0)
+      bits.push({ z: 0, el: "rung", x1: A.x, y1: y, x2: B.x, y2: y, c: BASES[(i / 2) % 4] });
+    for (const [P, pz, prev] of [
+      [A, A.z, i - 1],
+      [B, B.z, i - 1],
+    ] as const) {
       const strandA = P === A;
       if (prev >= 0) {
         const pt = (prev * step * Math.PI * 2) / HELIX_P;
         const px = r2(30 + (strandA ? 1 : -1) * Math.sin(pt) * 19);
-        bits.push({ z: pz - 0.001, el: "link", x1: px, y1: prev * step, x2: P.x, y2: y, r: r2(2 + pz * 0.9) });
+        bits.push({
+          z: pz - 0.001,
+          el: "link",
+          x1: px,
+          y1: prev * step,
+          x2: P.x,
+          y2: y,
+          r: r2(2 + pz * 0.9),
+        });
       }
       bits.push({ z: pz, el: "bead", x1: P.x, y1: y, r: r2(3.1 + pz * 1.5) });
     }
@@ -50,10 +84,19 @@ const CHAT = [
 ];
 
 function Mox({ n, w, h, className }: { n: string; w: number; h: number; className: string }) {
-  return <img className={`fc-mox ${className}`} src={`/Home/mox/${n}.webp`} alt="" width={w} height={h} loading="lazy" />;
+  return (
+    <img
+      className={`fc-mox ${className}`}
+      src={`/Home/mox/${n}.webp`}
+      alt=""
+      width={w}
+      height={h}
+      loading="lazy"
+    />
+  );
 }
 function Mark({ src, name }: { src: string; name: string }) {
-  return <img src={src} alt={name} width={18} height={18} loading="lazy" />;
+  return <img src={src} alt={name} width={18} height={18} />;
 }
 
 /**
@@ -69,7 +112,10 @@ export default function FeatureCards() {
           {/* 1: learns your brand */}
           <li className="bn bn-learn">
             <h3>Learns your brand</h3>
-            <p>Brand DNA reads your site and socials once, then writes in your voice, colours and style every time.</p>
+            <p>
+              Brand DNA reads your site and socials once, then writes in your voice, colours and
+              style every time.
+            </p>
             <svg className="bn-helix" viewBox="2 24 56 96" aria-hidden="true">
               <defs>
                 <radialGradient id="bn-bead" cx="35%" cy="30%" r="75%">
@@ -81,11 +127,38 @@ export default function FeatureCards() {
               <g className="bn-helix-run">
                 {HELIX.map((h, i) =>
                   h.el === "rung" ? (
-                    <line key={i} x1={h.x1} y1={h.y1} x2={h.x2} y2={h.y2} stroke={h.c} strokeWidth="2.4" strokeLinecap="round" opacity="0.9" />
+                    <line
+                      key={i}
+                      x1={h.x1}
+                      y1={h.y1}
+                      x2={h.x2}
+                      y2={h.y2}
+                      stroke={h.c}
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      opacity="0.9"
+                    />
                   ) : h.el === "link" ? (
-                    <line key={i} x1={h.x1} y1={h.y1} x2={h.x2} y2={h.y2} stroke="#2563eb" strokeWidth={h.r! * 1.7} strokeLinecap="round" opacity={0.65 + h.z * 0.3} />
+                    <line
+                      key={i}
+                      x1={h.x1}
+                      y1={h.y1}
+                      x2={h.x2}
+                      y2={h.y2}
+                      stroke="#2563eb"
+                      strokeWidth={h.r! * 1.7}
+                      strokeLinecap="round"
+                      opacity={0.65 + h.z * 0.3}
+                    />
                   ) : (
-                    <circle key={i} cx={h.x1} cy={h.y1} r={h.r} fill="url(#bn-bead)" opacity={0.7 + h.z * 0.3} />
+                    <circle
+                      key={i}
+                      cx={h.x1}
+                      cy={h.y1}
+                      r={h.r}
+                      fill="url(#bn-bead)"
+                      opacity={0.7 + h.z * 0.3}
+                    />
                   ),
                 )}
               </g>
@@ -104,28 +177,68 @@ export default function FeatureCards() {
           {/* 2: creates every post */}
           <li className="bn bn-create">
             <h3>Creates every post</h3>
-            <p>Drafted by Mox, ready for you to approve.</p>
+            <p>Drafted by Mellox, ready for you to approve.</p>
             <div className="bn-fan" aria-hidden="true">
               {/* real posts Mellox made (the old site's wall, /public/Home/wall) */}
               <div className="bn-tile t-pic">
-                <img className="bn-shot" src="/Home/wall/burger-1.webp" alt="" loading="lazy" decoding="async" />
+                <img
+                  className="bn-shot"
+                  src="/Home/wall/burger-1.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
                 <span>Picture</span>
               </div>
               <div className="bn-tile t-vid">
-                <img className="bn-shot" src="/Home/wall/skin-fix.webp" alt="" loading="lazy" decoding="async" />
+                <img
+                  className="bn-shot"
+                  src="/Home/wall/skin-fix.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
                 <i className="play" />
                 <i className="bar" />
                 <span>Video</span>
               </div>
               <div className="bn-tile t-car">
-                <img className="bn-shot c1" src="/Home/wall/sunscreen-1.webp" alt="" loading="lazy" decoding="async" />
-                <img className="bn-shot c2" src="/Home/wall/sunscreen-2.webp" alt="" loading="lazy" decoding="async" />
-                <img className="bn-shot c3" src="/Home/wall/sunscreen-3.webp" alt="" loading="lazy" decoding="async" />
-                <em><u /><u /><u /></em>
+                <img
+                  className="bn-shot c1"
+                  src="/Home/wall/sunscreen-1.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <img
+                  className="bn-shot c2"
+                  src="/Home/wall/sunscreen-2.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <img
+                  className="bn-shot c3"
+                  src="/Home/wall/sunscreen-3.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <em>
+                  <u />
+                  <u />
+                  <u />
+                </em>
                 <span>Carousel</span>
               </div>
               <div className="bn-tile t-blog">
-                <img className="bn-cover" src="/Home/wall/see-the-product.webp" alt="" loading="lazy" decoding="async" />
+                <img
+                  className="bn-cover"
+                  src="/Home/wall/see-the-product.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
                 <i className="ln l1" />
                 <i className="ln l2" />
                 <i className="ln l3" />
@@ -149,7 +262,14 @@ export default function FeatureCards() {
                 <i className="trail t1" />
                 <i className="trail t2" />
                 <i className="trail t3" />
-                <img className="bn-plane-img" src="/Home/scene/plane.webp" alt="" width={432} height={132} loading="lazy" />
+                <img
+                  className="bn-plane-img"
+                  src="/Home/scene/plane.webp"
+                  alt=""
+                  width={432}
+                  height={132}
+                  loading="lazy"
+                />
               </div>
               <img className="bn-cloud c1" src="/Home/scene/cloud-1.webp" alt="" loading="lazy" />
               <img className="bn-cloud c2" src="/Home/scene/cloud-3.webp" alt="" loading="lazy" />
@@ -173,12 +293,25 @@ export default function FeatureCards() {
           {/* 4: publishes natively (wide) */}
           <li className="bn bn-publish">
             <h3>Publishes natively</h3>
-            <p>Posts go straight to Instagram, LinkedIn, TikTok, YouTube and X, scheduled on one calendar.</p>
+            <p>
+              Posts go straight to Instagram, LinkedIn, TikTok, YouTube and X, scheduled on one
+              calendar.
+            </p>
             <div className="bn-queue">
               <div className="bn-ring">
                 <svg viewBox="0 0 120 120" aria-hidden="true">
                   <circle cx="60" cy="60" r="48" fill="none" stroke="#e6ece8" strokeWidth="14" />
-                  <circle cx="60" cy="60" r="48" fill="none" stroke="#16a34a" strokeWidth="14" strokeLinecap="round" strokeDasharray="236 302" transform="rotate(-90 60 60)" />
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="48"
+                    fill="none"
+                    stroke="#16a34a"
+                    strokeWidth="14"
+                    strokeLinecap="round"
+                    strokeDasharray="236 302"
+                    transform="rotate(-90 60 60)"
+                  />
                 </svg>
                 <b>14</b>
                 <span>posts this week</span>
@@ -207,7 +340,7 @@ export default function FeatureCards() {
             <div className="bn-thread">
               {CHAT.map((m, i) => (
                 <div key={i} className={`bn-msg bn-msg-${m.who}`}>
-                  {m.who === "out" && <small>Mox</small>}
+                  {m.who === "out" && <small>Mellox</small>}
                   {m.text}
                 </div>
               ))}
@@ -226,14 +359,24 @@ export default function FeatureCards() {
                   <textPath href="#bn-seal-path">NEVER MISS A MESSAGE · </textPath>
                 </text>
               </g>
-              <path d="M44 74L80 40M80 40H52M80 40V68" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              <path
+                d="M44 74L80 40M80 40H52M80 40V68"
+                stroke="#fff"
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
             </svg>
           </li>
 
           {/* 6: gets you recommended (wide) */}
           <li className="bn bn-recommend">
             <h3>Gets you recommended</h3>
-            <p>AI Visibility tracks how ChatGPT, Gemini, Claude and Perplexity talk about you, and what to fix.</p>
+            <p>
+              AI Visibility tracks how ChatGPT, Gemini, Claude and Perplexity talk about you, and
+              what to fix.
+            </p>
             <div className="bn-answer">
               <div className="bn-q">Best AI marketing assistant for a small brand?</div>
               <div className="bn-a">

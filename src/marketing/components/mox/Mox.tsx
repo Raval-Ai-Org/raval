@@ -22,21 +22,21 @@ const SIZE: Record<MoxPose, [number, number]> = {
 };
 
 const ALT: Record<MoxPose, string> = {
-  wave: "Mox waving hello",
-  stand: "Mox standing",
-  face: "Mox smiling",
-  visor: "Mox wearing a visor",
-  shop: "Mox carrying shopping bags",
-  chat: "Mox chatting",
-  search: "Mox looking through a magnifying glass",
-  calendar: "Mox with a calendar",
-  relax: "Mox relaxing on a beanbag",
-  jump: "Mox jumping for joy",
-  thumbs: "Mox giving a thumbs up",
-  think: "Mox thinking",
-  suit: "Mox in a suit with a briefcase",
-  coffee: "Mox with a coffee",
-  write: "Mox writing in a notebook",
+  wave: "The Mellox mascot waving hello",
+  stand: "The Mellox mascot standing",
+  face: "The Mellox mascot smiling",
+  visor: "The Mellox mascot wearing a visor",
+  shop: "The Mellox mascot carrying shopping bags",
+  chat: "The Mellox mascot chatting",
+  search: "The Mellox mascot looking through a magnifying glass",
+  calendar: "The Mellox mascot with a calendar",
+  relax: "The Mellox mascot relaxing on a beanbag",
+  jump: "The Mellox mascot jumping for joy",
+  thumbs: "The Mellox mascot giving a thumbs up",
+  think: "The Mellox mascot thinking",
+  suit: "The Mellox mascot in a suit with a briefcase",
+  coffee: "The Mellox mascot with a coffee",
+  write: "The Mellox mascot writing in a notebook",
 };
 
 /**

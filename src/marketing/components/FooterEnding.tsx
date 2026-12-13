@@ -70,7 +70,7 @@ export default function FooterEnding() {
           el.pause();
         }
       },
-      { rootMargin: "200px 0px" },
+      { rootMargin: "900px 0px" },
     );
     seen.observe(el);
     return () => {
@@ -99,7 +99,7 @@ export default function FooterEnding() {
       <div className="ft-cta">
         <h2>Ready to put your marketing on autopilot?</h2>
         <p>
-          Join 350+ brands letting Mox plan, create and publish for them, all from one workspace.
+          Join 350+ brands letting Mellox plan, create and publish for them, all from one workspace.
         </p>
       </div>
 
@@ -140,7 +140,8 @@ export default function FooterEnding() {
         muted
         loop
         playsInline
-        preload="none"
+        // played from script a screen before it is reached; "metadata" has its first frame ready
+        preload="metadata"
         aria-hidden="true"
       />
     </div>

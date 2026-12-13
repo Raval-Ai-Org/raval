@@ -62,7 +62,8 @@ export default function HeroRotator() {
       out = window.setTimeout(() => setPrev(null), SWAP_MS + 100);
     }, ROTATE_MS);
     // every pose up front (13 small images, about 130 KB), so the tile never swaps to an empty frame
-    for (const pose of new Set(HERO_LINES.map((l) => l.pose))) new Image().src = `/Home/mox-tile/${pose}.webp`;
+    for (const pose of new Set(HERO_LINES.map((l) => l.pose)))
+      new Image().src = `/Home/mox-tile/${pose}.webp`;
     return () => {
       window.clearInterval(timer);
       window.clearTimeout(out);
@@ -74,13 +75,23 @@ export default function HeroRotator() {
 
   return (
     <h1 className="hero-h1 hr">
-      <span className="sr-only">Mox, your AI marketing team, helps you make posts, reply to customers and get recommended by AI.</span>
+      <span className="sr-only">
+        Mellox, your AI marketing team, helps you make posts, reply to customers and get recommended
+        by AI.
+      </span>
 
       <span className="hr-l1" aria-hidden="true">
         Mox
         <span className="hr-tile">
           {old && old.pose !== line.pose && (
-            <img key={`o${prev}`} className="hr-pose is-out" src={`/Home/mox-tile/${old.pose}.webp`} alt="" width={256} height={256} />
+            <img
+              key={`o${prev}`}
+              className="hr-pose is-out"
+              src={`/Home/mox-tile/${old.pose}.webp`}
+              alt=""
+              width={256}
+              height={256}
+            />
           )}
           <img
             key={`p${i}`}
@@ -115,7 +126,10 @@ export default function HeroRotator() {
 /** The line, one letter per span, so each letter can roll into place a beat after the one before (hero-rotator.css). */
 function Letters({ text }: { text: string }) {
   return (
-    <span className="hr-words" style={{ "--len": Math.max(1, Array.from(text).length - 1) } as CSSProperties}>
+    <span
+      className="hr-words"
+      style={{ "--len": Math.max(1, Array.from(text).length - 1) } as CSSProperties}
+    >
       {Array.from(text).map((ch, n) => (
         <span key={n} className="hr-ch" style={{ "--n": n } as CSSProperties}>
           {ch === " " ? "\u00a0" : ch}

@@ -202,9 +202,16 @@ html.mx-lock {
 }
 
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .mx-pre-cloud, .marketing-v2 .mx-pre-cloud img, .marketing-v2 .mx-pre-foot, .marketing-v2 .mx-load-glow, .marketing-v2 .mx-load-mark, .marketing-v2 .mx-load-bar span { animation: none !important; }
   .marketing-v2 .mx-pre-cloud { opacity: 1; transform: none; }
   .marketing-v2 .mx-pre-foot { opacity: 1; transform: none; }
   .marketing-v2 .mx-pre.is-done .mx-pre-cloud, .marketing-v2 .mx-pre.is-done .mx-pre-center, .marketing-v2 .mx-pre.is-done .mx-pre-foot { transform: none; filter: none; }
-  .marketing-v2 .mx-pre *, .marketing-v2 .mx-pre-sky, .marketing-v2 .mx-pre-sun { transition-duration: 0.35s !important; transition-delay: 0s !important; }
+  .marketing-v2 .mx-pre *, .marketing-v2 .mx-pre-sky, .marketing-v2 .mx-pre-sun { transition-duration: 0.35s !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+
+  .marketing-v2 .mx-pre-cloud, .marketing-v2 .mx-pre-cloud img, .marketing-v2 .mx-pre-foot, .marketing-v2 .mx-load-glow, .marketing-v2 .mx-load-mark, .marketing-v2 .mx-load-bar span { animation: none !important;
+  }
+
+  .marketing-v2 .mx-pre *, .marketing-v2 .mx-pre-sky, .marketing-v2 .mx-pre-sun { transition-delay: 0s !important;
+  }
 }

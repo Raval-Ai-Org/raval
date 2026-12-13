@@ -13,7 +13,10 @@ export default function PerfGuard() {
   const path = usePathname();
 
   useEffect(() => {
-    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
+    const nav = navigator as Navigator & {
+      deviceMemory?: number;
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
     const weak =
       (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) ||
       (nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency <= 2) ||
@@ -26,11 +29,15 @@ export default function PerfGuard() {
     if (typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) (e.target as HTMLElement).toggleAttribute("data-off", !e.isIntersecting);
+        for (const e of entries)
+          (e.target as HTMLElement).toggleAttribute("data-off", !e.isIntersecting);
       },
-      { rootMargin: "300px 0px 300px 0px" },
+      { rootMargin: "800px 0px 800px 0px" },
     );
-    const watch = () => document.querySelectorAll<HTMLElement>("main > section, main > div > section, main section[class]").forEach((s) => io.observe(s));
+    const watch = () =>
+      document
+        .querySelectorAll<HTMLElement>("main > section, main > div > section, main section[class]")
+        .forEach((s) => io.observe(s));
     watch();
     const t = window.setTimeout(watch, 1200);
     return () => {

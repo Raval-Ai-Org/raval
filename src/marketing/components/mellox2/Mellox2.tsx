@@ -1,7 +1,12 @@
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import SectionHead from "@/marketing/components/pricing/SectionHead";
-import { EXISTING_CONNECTORS, MELLOX2, NEW_CONNECTORS, type Mellox2Section } from "@/marketing/lib/mellox2";
+import {
+  EXISTING_CONNECTORS,
+  MELLOX2,
+  NEW_CONNECTORS,
+  type Mellox2Section,
+} from "@/marketing/lib/mellox2";
 import Mox from "@/marketing/components/mox/Mox";
 import ShippedExplorer from "./ShippedExplorer";
 import "./mellox2.css";
@@ -26,10 +31,11 @@ export function Mellox2Home() {
           <div className="m2-hero-copy">
             <p className="m2-pill">Mellox 2.0</p>
             <h2>
-              Meet Mox, your guide <span>through Mellox.</span>
+              Meet Mellox, your guide <span>through Mellox.</span>
             </h2>
             <p>
-              A new look, a simpler app and a 3D character who greets you, chats, runs your onboarding and keeps you company while Mellox works.
+              A new look, a simpler app and a 3D character who greets you, chats, runs your
+              onboarding and keeps you company while Mellox works.
             </p>
             <ul className="m2-hero-list">
               <li>Greets you</li>
@@ -46,7 +52,7 @@ export function Mellox2Home() {
             <span className="m2-hero-ring m2-ring-b" aria-hidden="true" />
             <Mox pose="wave" height={430} float className="m2-hero-mox" />
             <span className="m2-bubble m2-b1" aria-hidden="true">
-              Hi, I am Mox!
+              Hi, I am Mellox!
             </span>
             <span className="m2-bubble m2-b2" aria-hidden="true">
               <i>✓</i> Site scanned
@@ -120,9 +126,9 @@ function Logo({ name, logo, image }: { name: string; logo?: string; image?: stri
   return (
     <span className="m2-logo">
       {image ? (
-        <img loading="lazy" decoding="async" src={image} alt="" width={34} height={34} />
+        <img decoding="async" src={image} alt="" width={34} height={34} />
       ) : logo ? (
-        <img loading="lazy" decoding="async" src={`/llms/${logo}.svg`} alt="" width={28} height={28} />
+        <img decoding="async" src={`/llms/${logo}.svg`} alt="" width={28} height={28} />
       ) : (
         <span className="m2-mono" aria-hidden="true">
           {initials(name)}
@@ -140,8 +146,8 @@ export function ConnectorGrid() {
     <section id="new-connectors" className="px-section m2">
       <div className="px-inner">
         <p className="mx-label">
-              <span className="pz-sec-pill">New connectors</span>
-            </p>
+          <span className="pz-sec-pill">New connectors</span>
+        </p>
         <div className="ft-head" data-reveal>
           <h2>New connectors in Mellox 2.0</h2>
           <p>Publish, edit, save and track with the apps your team already uses.</p>

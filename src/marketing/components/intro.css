@@ -52,7 +52,10 @@
 @keyframes orb-d { to { transform: translate(80%, -65%) scale(1.3); } }
 @keyframes orb-e { to { transform: translate(-60%, 75%) scale(0.9); } }
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .color-field .blob { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .color-field .blob { animation: none;
+  }
 }
 
 /* ---------- LLM timeline ---------- */

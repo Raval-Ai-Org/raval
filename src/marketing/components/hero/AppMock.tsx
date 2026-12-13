@@ -38,7 +38,13 @@ import "./app-mock.css";
 /* A coded recreation of the Mellox app home, drawn at 1904 x 903 px to match the real app and scaled to fit by HeroDash.
    Photos and small illustrations are crops of the real app (public/Home/app). Example content only. */
 
-type NavItem = { label: string; icon: LucideIcon; y: number; badge?: "New" | "Beta" | number; on?: boolean };
+type NavItem = {
+  label: string;
+  icon: LucideIcon;
+  y: number;
+  badge?: "New" | "Beta" | number;
+  on?: boolean;
+};
 
 // y is the vertical centre of each row, in design px
 const NAV: NavItem[] = [
@@ -81,8 +87,8 @@ const PIPE = [
 
 const FLOW: { label: string; icon: LucideIcon }[] = [
   { label: "Your idea", icon: Lightbulb },
-  { label: "Mox writes", icon: PencilLine },
-  { label: "Mox designs", icon: Palette },
+  { label: "Mellox writes", icon: PencilLine },
+  { label: "Mellox designs", icon: Palette },
   { label: "You approve", icon: Check },
   { label: "Posted", icon: Send },
 ];
@@ -107,11 +113,17 @@ export default function AppMock() {
         {NAV.map((n) => {
           const Icon = n.icon;
           return (
-            <div key={n.label} className={`am-nav${n.on ? " is-on" : ""}`} style={{ top: n.y - 15.5 }}>
+            <div
+              key={n.label}
+              className={`am-nav${n.on ? " is-on" : ""}`}
+              style={{ top: n.y - 15.5 }}
+            >
               <Icon size={15} strokeWidth={1.7} />
               <span>{n.label}</span>
               {typeof n.badge === "number" && <i className="am-count">{n.badge}</i>}
-              {typeof n.badge === "string" && <i className={`am-tag am-${n.badge.toLowerCase()}`}>{n.badge}</i>}
+              {typeof n.badge === "string" && (
+                <i className={`am-tag am-${n.badge.toLowerCase()}`}>{n.badge}</i>
+              )}
             </div>
           );
         })}
@@ -125,7 +137,13 @@ export default function AppMock() {
                 <stop offset="1" stopColor="#22c55e" />
               </linearGradient>
             </defs>
-            <path d="M12 68A35 35 0 0 1 82 68" fill="none" stroke="url(#am-gauge)" strokeWidth="7" strokeLinecap="round" />
+            <path
+              d="M12 68A35 35 0 0 1 82 68"
+              fill="none"
+              stroke="url(#am-gauge)"
+              strokeWidth="7"
+              strokeLinecap="round"
+            />
           </svg>
           <strong>1,000</strong>
           <span>credits</span>
@@ -157,14 +175,14 @@ export default function AppMock() {
         <section className="am-card am-answers">
           <img src="/Home/app/fbig.png" alt="" width={68} height={40} />
           <div>
-            <h3>Mox answers your comments</h3>
+            <h3>Mellox answers your comments</h3>
             <p>Instagram and Facebook, day and night.</p>
           </div>
           <span className="am-connect">Connect</span>
         </section>
 
         <section className="am-card am-know">
-          <h3>Mox knows your brand</h3>
+          <h3>Mellox knows your brand</h3>
           <p>Everything is set up.</p>
           <span className="am-round">
             <ArrowRight size={14} />
@@ -175,7 +193,7 @@ export default function AppMock() {
         <section className="am-card am-swipe">
           <em className="am-popular">Popular</em>
           <h3>Swipe ideas</h3>
-          <p>Keep the ones you like. Mox writes them.</p>
+          <p>Keep the ones you like. Mellox writes them.</p>
           <span className="am-link">Create swipes →</span>
           <img className="am-deck" src="/Home/app/deck.png" alt="" width={130} height={120} />
         </section>
@@ -194,7 +212,7 @@ export default function AppMock() {
             <h3>
               Put your posts on <em>Autopilot</em>
             </h3>
-            <p>Mox plans, makes and posts every week. You say yes.</p>
+            <p>Mellox plans, makes and posts every week. You say yes.</p>
           </div>
           <ol className="am-steps">
             {(
@@ -263,7 +281,7 @@ export default function AppMock() {
 
         <div className="am-composer">
           <div className="am-in">
-            <span className="am-ph">Ask Mox anything…</span>
+            <span className="am-ph">Ask Mellox anything…</span>
             <span className="am-typed">Plan my spring launch for Instagram</span>
           </div>
           <Plus size={16} className="am-c-plus" />

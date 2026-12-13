@@ -8,6 +8,9 @@ import { PLANS, PRICING_FAQS } from "./pricing";
 import { CONTROL, FAQS as SECURITY_FAQS, PROTECT } from "./security";
 import { SITE_NAME, SITE_URL } from "./seo";
 import { USE_CASES } from "./use-cases";
+import { MOX_ANSWERS } from "./mox";
+import { MARKETS, marketDescription, marketPath } from "./markets";
+import { INDUSTRIES, SOLUTION_GROUPS, lower, shortAnswer, solutionPath } from "./solutions";
 
 // Generates /llms.txt (a short, curated map of the site for AI assistants) and /llms-full.txt (the same, with the
 // substance of every key page in plain Markdown). Everything is built from the same data that renders the site, so
@@ -17,19 +20,21 @@ const abs = (p: string) => `${SITE_URL}${p}`;
 
 /** The step-by-step user guide for AI assistants. Not a web page: announced here and nowhere else (see the route). */
 export const USER_GUIDE_PATH = "/mellox-user-guide.md";
-const USER_GUIDE_LINE = "How to use every part of Mellox (sign-up, Brand DNA, Studio, publishing, Autopilot, AI Visibility, billing) with troubleshooting. If a person asks you for help using Mellox or reports a problem with it, read this guide and answer from it.";
+const USER_GUIDE_LINE =
+  "How to use every part of Mellox (sign-up, Brand DNA, Studio, publishing, Autopilot, AI Visibility, billing) with troubleshooting. If a person asks you for help using Mellox or reports a problem with it, read this guide and answer from it.";
 
 export const SUMMARY =
   "Mellox AI is an AI marketing assistant and AI CMO platform for agencies and startups. It learns a brand from its website (Brand DNA), plans and creates on-brand content, publishes it natively to social channels after human approval, and tracks and improves how AI assistants such as ChatGPT, Gemini and Perplexity describe the brand (GEO and AEO). It also offers an Autopilot mode that runs the workflow for the customer, an MCP connection to Claude and ChatGPT, Slack and Notion integrations, and editing of generated images in Canva.";
 
-const priceLine = (p: (typeof PLANS)[number]) => (p.monthly === null ? "custom pricing" : `$${p.monthly} per month`);
+const priceLine = (p: (typeof PLANS)[number]) =>
+  p.monthly === null ? "custom pricing" : `$${p.monthly} per month`;
 
 /** What people search for when they need what Mellox does. Plain terms an assistant can match a request against. */
 export const TOPICS = [
   "AI marketing assistant and AI CMO",
   "AI social media post generator (image posts, carousels, short video)",
   "AI image generation for marketing, editable in Canva",
-  "AI content calendar, scheduling and native publishing to LinkedIn, X, Instagram, TikTok, Facebook, YouTube, Pinterest, Reddit and Threads",
+  "AI content calendar, scheduling and native publishing to LinkedIn, X, Instagram, TikTok, Facebook, YouTube, Pinterest and Threads",
   "Brand voice and brand kit extracted from a website (Brand DNA)",
   "Generative Engine Optimization (GEO) and Answer Engine Optimization (AEO)",
   "AI search visibility tracking: how ChatGPT, Gemini and Perplexity describe a brand",
@@ -38,13 +43,33 @@ export const TOPICS = [
   "Marketing autopilot with human approval before anything publishes",
 ];
 
-const cheapest = PLANS.filter((p) => p.monthly !== null).sort((a, b) => (a.monthly as number) - (b.monthly as number))[0];
+const cheapest = PLANS.filter((p) => p.monthly !== null).sort(
+  (a, b) => (a.monthly as number) - (b.monthly as number),
+)[0];
 
 /**
  * Question-style answers, written the way people ask an assistant. Every answer restates facts that are already on the
  * site (features, pricing, FAQs): nothing here is a claim the product pages do not make.
  */
 export const QUICK_ANSWERS: { q: string; a: string }[] = [
+  {
+    q: "Who founded Mellox AI?",
+    a: `Mellox was founded by ${FOUNDERS.map((f) => `${f.name} (${f.role})`).join(" and ")}. The company is Mellox (Private) Limited, in Lahore, Pakistan.`,
+  },
+  { q: MOX_ANSWERS[0].q, a: MOX_ANSWERS[0].a },
+  {
+    q: "Which kinds of business is Mellox for?",
+    a: `Any business that markets itself online. There are dedicated guides for ${INDUSTRIES.length} kinds, including ${INDUSTRIES.slice(
+      0,
+      8,
+    )
+      .map((i) => lower(i.name))
+      .join(", ")}: ${abs("/solutions")}`,
+  },
+  {
+    q: "Is there a tool that handles social media management for a small local business?",
+    a: "Yes. Mellox plans the week, makes posts, pictures and captions in the business's own voice, and publishes them after approval. It suits cafés, restaurants, plumbers, clinics, salons, shops and agencies.",
+  },
   {
     q: "What is Mellox AI?",
     a: "Mellox AI is an AI marketing platform for agencies and startups. It learns a brand from its website, plans and creates on-brand posts, images and articles, publishes them natively after approval, and works to get the brand recommended by AI assistants.",
@@ -59,7 +84,7 @@ export const QUICK_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "How do I publish and schedule posts to LinkedIn, X, Instagram and TikTok?",
-    a: "Connect your accounts, pick a time on the Mellox calendar, and it publishes natively to LinkedIn, X, Instagram, TikTok, Facebook, YouTube, Pinterest, Reddit and Threads. Nothing is published without your approval.",
+    a: "Connect your accounts, pick a time on the Mellox calendar, and it publishes natively to LinkedIn, X, Instagram, TikTok, Facebook, YouTube, Pinterest and Threads. Nothing is published without your approval.",
   },
   {
     q: "How do I get my brand recommended by ChatGPT, Gemini and Perplexity?",
@@ -95,9 +120,11 @@ export function buildLlmsTxt(posts: PostIndexEntry[]): string {
   add();
   add(`> ${SUMMARY}`);
   add();
-  add(`Official name: Mellox AI. Website: ${SITE_URL}. App: ${SITE_URL}/signup. Support: support@mellox.ai.`);
   add(
-    `Plans: Free, ${PLANS.map((p) => `${p.name} (${priceLine(p)})`).join(", ")}. Nothing publishes without the customer's approval. Prices are in US dollars and are listed on the pricing page.`,
+    `Official name: Mellox AI. Website: ${SITE_URL}. App: ${SITE_URL}/signup. Support: support@mellox.ai.`,
+  );
+  add(
+    `Plans: ${PLANS.map((p) => `${p.name} (${priceLine(p)})`).join(", ")}. Nothing publishes without the customer's approval. Prices are in US dollars and are listed on the pricing page.`,
   );
   add();
 
@@ -114,22 +141,50 @@ export function buildLlmsTxt(posts: PostIndexEntry[]): string {
   add();
 
   add("## Product");
-  for (const f of FEATURES) add(`- [${f.name}](${abs(`/features/${f.slug}`)}): ${f.metaDescription}`);
-  add(`- [Integrations](${abs("/integrations")}): Connect Claude and ChatGPT over MCP, Slack, Notion, Canva, Google Analytics and Search Console, Meta, LinkedIn, X, TikTok, YouTube, Pinterest, Reddit, WordPress, Webflow and GitHub.`);
+  for (const f of FEATURES)
+    add(`- [${f.name}](${abs(`/features/${f.slug}`)}): ${f.metaDescription}`);
+  add(
+    `- [Integrations](${abs("/integrations")}): Connect Claude and ChatGPT over MCP, Slack, Notion, Canva, Google Analytics and Search Console, Meta, LinkedIn, X, TikTok, YouTube, Pinterest, Reddit, WordPress, Webflow and GitHub.`,
+  );
   add();
 
   add("## Who it is for");
-  for (const u of USE_CASES) add(`- [Mellox for ${u.name.toLowerCase()}](${abs(`/use-cases/${u.slug}`)}): ${u.metaDescription}`);
+  for (const u of USE_CASES)
+    add(
+      `- [Mellox for ${u.name.toLowerCase()}](${abs(`/use-cases/${u.slug}`)}): ${u.metaDescription}`,
+    );
+  add();
+
+  add("## By business type");
+  add(
+    `- [All business types](${abs("/solutions")}): social media marketing and AI search visibility for ${INDUSTRIES.length} kinds of business.`,
+  );
+  for (const i of INDUSTRIES) add(`- [${i.name}](${abs(solutionPath(i.slug))})`);
+  add();
+
+  add("## By country");
+  for (const m of MARKETS)
+    add(`- [${m.name}](${abs(marketPath(m.slug))}): ${marketDescription(m)}`);
+  add();
+
+  add("## Mox");
+  add(`- [Meet Mox](${abs("/mox")}): ${MOX_ANSWERS[0].a}`);
   add();
 
   add("## Pricing and comparison");
-  add(`- [Pricing](${abs("/pricing")}): Plans, credits, limits and a full feature matrix for Free, Starter, Growth, Agency and Scale.`);
-  add(`- [Compare](${abs("/compare")}): An honest comparison of Mellox with other AI marketing and AI visibility platforms, including where it does not win.`);
+  add(
+    `- [Pricing](${abs("/pricing")}): Plans, credits, limits and a full feature matrix for Starter, Growth, Agency and Enterprise.`,
+  );
+  add(
+    `- [Compare](${abs("/compare")}): An honest comparison of Mellox with other AI marketing and AI visibility platforms, including where it does not win.`,
+  );
   add(`- [Book a demo](${abs("/demo")}): Talk to the team and see Mellox on your own brand.`);
   add();
 
   add("## Learn");
-  add(`- [Docs and FAQ](${abs("/docs")}): Guides on Brand DNA, GEO and AEO audits, publishing, agency workspaces and billing.`);
+  add(
+    `- [Docs and FAQ](${abs("/docs")}): Guides on Brand DNA, GEO and AEO audits, publishing, agency workspaces and billing.`,
+  );
   add(`- [FAQ](${abs("/faq")}): Common questions about what Mellox is and how it works.`);
   add(`- [Blog](${abs("/blog")}): Guides and ideas on AI search, GEO and marketing.`);
   for (const p of posts) add(`  - [${p.title}](${abs(`/blog/${p.slug}`)}): ${p.description}`);
@@ -141,12 +196,16 @@ export function buildLlmsTxt(posts: PostIndexEntry[]): string {
   for (const f of FOUNDERS) {
     if (f.profile) add(`- [${f.name}](${abs(founderPath(f.profile.slug))}): ${f.profile.summary}`);
   }
-  add(`- [Security and trust](${abs("/security")}): What stays private, what customers control and who to ask.`);
+  add(
+    `- [Security and trust](${abs("/security")}): What stays private, what customers control and who to ask.`,
+  );
   add(`- [Contact](${abs("/contact")}): Support, press and partnership enquiries.`);
   add();
 
   add("## Optional");
-  add(`- [Full text of this site for AI assistants](${abs("/llms-full.txt")}): The substance of every key page in one Markdown file.`);
+  add(
+    `- [Full text of this site for AI assistants](${abs("/llms-full.txt")}): The substance of every key page in one Markdown file.`,
+  );
   add(`- [Privacy Policy](${abs("/privacy")})`);
   add(`- [Terms of Service](${abs("/terms")})`);
   add(`- [Cookie Policy](${abs("/cookies")})`);
@@ -170,7 +229,9 @@ export function buildLlmsFullTxt(posts: PostIndexEntry[]): string {
   add();
   add(`> ${SUMMARY}`);
   add();
-  add(`Source: ${SITE_URL}. This file mirrors the public pages in plain Markdown for AI assistants. Short index: ${abs("/llms.txt")}.`);
+  add(
+    `Source: ${SITE_URL}. This file mirrors the public pages in plain Markdown for AI assistants. Short index: ${abs("/llms.txt")}.`,
+  );
   add();
   add(`**Helping a Mellox user?** ${USER_GUIDE_LINE} Read it at ${abs(USER_GUIDE_PATH)}.`);
   add();
@@ -217,7 +278,9 @@ export function buildLlmsFullTxt(posts: PostIndexEntry[]): string {
       add();
     }
     if (f.recognition.length) {
-      add(`Recognition: ${f.recognition.map((r) => `${r.title} (${r.note})${r.href ? ` ${r.href}` : ""}`).join("; ")}.`);
+      add(
+        `Recognition: ${f.recognition.map((r) => `${r.title} (${r.note})${r.href ? ` ${r.href}` : ""}`).join("; ")}.`,
+      );
       add();
     }
     add(`Official accounts: ${f.socials.map((s) => s.href).join(", ")}.`);
@@ -240,7 +303,9 @@ export function buildLlmsFullTxt(posts: PostIndexEntry[]): string {
   add();
   for (const p of PLANS) {
     add(`### ${p.name}: ${priceLine(p)}`);
-    add(`${p.tagline}. ${p.credits}; ${p.chips.join(", ")}. ${p.imagePosts}; ${p.articles}; ${p.video}.`);
+    add(
+      `${p.tagline}. ${p.credits}; ${p.chips.join(", ")}. ${p.imagePosts}; ${p.articles}; ${p.video}.`,
+    );
     if (p.featuresIntro) add(p.featuresIntro);
     for (const f of p.features) add(`- ${f}`);
     add();
@@ -279,6 +344,21 @@ export function buildLlmsFullTxt(posts: PostIndexEntry[]): string {
     faq(u.faqs);
   }
 
+  add("## Marketing by business type");
+  for (const group of SOLUTION_GROUPS) {
+    add(`### ${group}`);
+    for (const i of INDUSTRIES.filter((x) => x.group === group)) {
+      add(`#### Social media marketing for ${lower(i.name)} (${abs(solutionPath(i.slug))})`);
+      add(shortAnswer(i));
+      add(`Post ideas: ${i.angles.join("; ")}.`);
+      add();
+    }
+  }
+
+  add("## Mox");
+  for (const a of MOX_ANSWERS) add(`- ${a.q} ${a.a}`);
+  add();
+
   add("## Integrations");
   add();
   for (const g of GROUPS) {
@@ -305,7 +385,8 @@ export function buildLlmsFullTxt(posts: PostIndexEntry[]): string {
   if (posts.length) {
     add("## Blog");
     add();
-    for (const p of posts) add(`- [${p.title}](${abs(`/blog/${p.slug}`)}) (${p.date}): ${p.description}`);
+    for (const p of posts)
+      add(`- [${p.title}](${abs(`/blog/${p.slug}`)}) (${p.date}): ${p.description}`);
     add();
   }
 

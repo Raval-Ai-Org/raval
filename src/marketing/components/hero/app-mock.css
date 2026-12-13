@@ -157,8 +157,14 @@
 
 /* no demo state changes for reduced motion or touch devices */
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .am-st-on, .marketing-v2 .am-st-run, .marketing-v2 .am-st-done, .marketing-v2 .am-typed { animation: none; opacity: 0; }
-  .marketing-v2 .am-st-off, .marketing-v2 .am-st-set, .marketing-v2 .am-st-appr, .marketing-v2 .am-ph { animation: none; opacity: 1; }
+  .marketing-v2 .am-st-on, .marketing-v2 .am-st-run, .marketing-v2 .am-st-done, .marketing-v2 .am-typed { opacity: 0; }
+  .marketing-v2 .am-st-off, .marketing-v2 .am-st-set, .marketing-v2 .am-st-appr, .marketing-v2 .am-ph { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .am-st-on, .marketing-v2 .am-st-run, .marketing-v2 .am-st-done, .marketing-v2 .am-typed { animation: none;
+  }
+  .marketing-v2 .am-st-off, .marketing-v2 .am-st-set, .marketing-v2 .am-st-appr, .marketing-v2 .am-ph { animation: none;
+  }
 }
 
 

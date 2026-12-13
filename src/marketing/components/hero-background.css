@@ -129,11 +129,15 @@
 }
 
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
+}
+@media (prefers-reduced-motion: reduce) {
+
   .marketing-v2 .hero-tint,
   .marketing-v2 .hero-curtain,
   .marketing-v2 .hero-streak,
   .marketing-v2 .hero-floor,
-  .marketing-v2 .hero-star { animation: none; }
+  .marketing-v2 .hero-star { animation: none;
+  }
 }
 
 /* --- premium shading: darkens the sky, keeps the glow near the horizon, frames the edges --- */

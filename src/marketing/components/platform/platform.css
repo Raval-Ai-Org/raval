@@ -179,12 +179,18 @@
 .marketing-v2 .pf-soon-card p { margin-top: 4px; color: var(--mx-t1); }
 
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .pf [data-reveal], .marketing-v2 .pf-sec [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .marketing-v2 .pf-step::before { transform: none; transition: none; }
-  .marketing-v2 .pf-bars i { transform: none; transition: none; }
-  .marketing-v2 .pf-curve { stroke-dashoffset: 0; transition: none; }
-  .marketing-v2 .pf-area, .marketing-v2 .pf-end-dot, .marketing-v2 .pf-end-halo { opacity: 1; transition: none; animation: none; }
+  .marketing-v2 .pf [data-reveal], .marketing-v2 .pf-sec [data-reveal] { opacity: 1; transform: none; }
+  .marketing-v2 .pf-step::before { transform: none; }
+  .marketing-v2 .pf-bars i { transform: none; }
+  .marketing-v2 .pf-curve { stroke-dashoffset: 0; }
+  .marketing-v2 .pf-area, .marketing-v2 .pf-end-dot, .marketing-v2 .pf-end-halo { opacity: 1; }
 }
+@media (prefers-reduced-motion: reduce) {
+ .marketing-v2 .pf [data-reveal], .marketing-v2 .pf-sec [data-reveal] { transition: none; }
+ .marketing-v2 .pf-step::before { transition: none; }
+ .marketing-v2 .pf-bars i { transition: none; }
+ .marketing-v2 .pf-curve { transition: none; }
+ .marketing-v2 .pf-area, .marketing-v2 .pf-end-dot, .marketing-v2 .pf-end-halo { transition: none; animation: none; } }
 
 /* ======================================================================
    Scroll-driven platform flow (PlatformFlow.tsx). Desktop with motion only: everyone else gets the static timeline.

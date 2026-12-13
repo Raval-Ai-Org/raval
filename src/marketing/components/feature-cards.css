@@ -432,9 +432,10 @@
 .marketing-v2 .bn-tile > span { z-index: 4; box-shadow: 0 2px 8px rgb(13 17 20 / 0.18); }
 /* still screens (reduced motion, touch: theme.css stops animations there) keep the first slide */
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .t-car .bn-shot { animation: none; }
   .marketing-v2 .t-car .c2, .marketing-v2 .t-car .c3 { display: none; }
 }
+@media (prefers-reduced-motion: reduce) {
+ .marketing-v2 .t-car .bn-shot { animation: none; } }
 
 /* "Replies for you" is alone on its row on mid-size screens: it takes the whole row, so no slot is left empty */
 @media (min-width: 641px) and (max-width: 980px) {

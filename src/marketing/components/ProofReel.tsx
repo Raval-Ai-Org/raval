@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Bookmark, ChevronUp, Heart, MessageCircle, MoreHorizontal, Repeat2, Send, ThumbsUp, X } from "lucide-react";
+import {
+  Bookmark,
+  ChevronUp,
+  Heart,
+  MessageCircle,
+  MoreHorizontal,
+  Repeat2,
+  Send,
+  ThumbsUp,
+  X,
+} from "lucide-react";
 import { WALL, type WallItem } from "@/marketing/lib/hero-wall";
 import "./proof-reel.css";
 import "./night.css";
@@ -73,7 +83,15 @@ function CountUp({ value, delay }: { value: number; delay: number }) {
  * the frames show where the work goes, they don't claim anyone's results.
  */
 type Skin = "ig" | "li" | "tt" | "story";
-type Card = { key: string; poster: string; video?: string; skin: Skin; cta: string; caption: string; full?: boolean };
+type Card = {
+  key: string;
+  poster: string;
+  video?: string;
+  skin: Skin;
+  cta: string;
+  caption: string;
+  full?: boolean;
+};
 
 const POST_SKINS: Skin[] = ["ig", "li"];
 const REEL_SKINS: Skin[] = ["tt", "story"];
@@ -98,14 +116,30 @@ const CARDS: Card[] = (() => {
       ? { key: `v${i}`, poster: w.poster, video: w.src, skin: REEL_SKINS[reels++ % 2], ...base }
       : w.caption
         ? // a 4:5 post with its own words: the Instagram frame is the one with room to show it whole
-          { key: `p${i}`, poster: w.slides[0], skin: "ig", full: true, cta: w.cta ?? base.cta, caption: w.caption }
+          {
+            key: `p${i}`,
+            poster: w.slides[0],
+            skin: "ig",
+            full: true,
+            cta: w.cta ?? base.cta,
+            caption: w.caption,
+          }
         : { key: `p${i}`, poster: w.slides[0], skin: POST_SKINS[posts++ % 2], ...base };
   });
 })();
 
 function Media({ c }: { c: Card }) {
   return c.video ? (
-    <video className="pr-media" src={c.video} poster={c.poster} muted loop playsInline preload="none" aria-hidden="true" />
+    <video
+      className="pr-media"
+      src={c.video}
+      poster={c.poster}
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+    />
   ) : (
     <img className="pr-media" src={c.poster} alt="" loading="lazy" decoding="async" />
   );
@@ -119,14 +153,24 @@ function PostCard({ c }: { c: Card }) {
       <>
         <div className="pr-head">
           <Avatar />
-          <span className="pr-who"><b>yourbrand</b><small>Sponsored</small></span>
+          <span className="pr-who">
+            <b>yourbrand</b>
+            <small>Sponsored</small>
+          </span>
           <MoreHorizontal className="pr-dots" />
         </div>
-        <div className="pr-pic"><Media c={c} /></div>
-        <div className="pr-acts">
-          <Heart /><MessageCircle /><Send /><Bookmark className="pr-end" />
+        <div className="pr-pic">
+          <Media c={c} />
         </div>
-        <p className="pr-cap"><b>yourbrand</b> {c.caption}</p>
+        <div className="pr-acts">
+          <Heart />
+          <MessageCircle />
+          <Send />
+          <Bookmark className="pr-end" />
+        </div>
+        <p className="pr-cap">
+          <b>yourbrand</b> {c.caption}
+        </p>
         <span className="pr-cta is-ig">{c.cta}</span>
       </>
     );
@@ -135,14 +179,33 @@ function PostCard({ c }: { c: Card }) {
       <>
         <div className="pr-head">
           <Avatar />
-          <span className="pr-who"><b>Your Brand</b><small>Promoted</small></span>
+          <span className="pr-who">
+            <b>Your Brand</b>
+            <small>Promoted</small>
+          </span>
           <MoreHorizontal className="pr-dots" />
         </div>
         <p className="pr-cap is-li">{c.caption}</p>
-        <div className="pr-pic"><Media c={c} /></div>
-        <div className="pr-li-bar"><small>yourbrand.com</small><span className="pr-cta is-li">{c.cta}</span></div>
+        <div className="pr-pic">
+          <Media c={c} />
+        </div>
+        <div className="pr-li-bar">
+          <small>yourbrand.com</small>
+          <span className="pr-cta is-li">{c.cta}</span>
+        </div>
         <div className="pr-acts is-li">
-          <span><ThumbsUp />Like</span><span><MessageCircle />Comment</span><span><Repeat2 />Repost</span>
+          <span>
+            <ThumbsUp />
+            Like
+          </span>
+          <span>
+            <MessageCircle />
+            Comment
+          </span>
+          <span>
+            <Repeat2 />
+            Repost
+          </span>
         </div>
       </>
     );
@@ -151,9 +214,16 @@ function PostCard({ c }: { c: Card }) {
       <>
         <Media c={c} />
         <div className="pr-shade" />
-        <div className="pr-tt-top"><span>Following</span><b>For You</b></div>
+        <div className="pr-tt-top">
+          <span>Following</span>
+          <b>For You</b>
+        </div>
         <div className="pr-tt-side" aria-hidden="true">
-          <Avatar /><Heart /><MessageCircle /><Bookmark /><Send />
+          <Avatar />
+          <Heart />
+          <MessageCircle />
+          <Bookmark />
+          <Send />
         </div>
         <div className="pr-tt-foot">
           <b>@yourbrand</b>
@@ -167,14 +237,25 @@ function PostCard({ c }: { c: Card }) {
       <Media c={c} />
       <div className="pr-shade" />
       <div className="pr-story-top">
-        <div className="pr-bars"><i className="is-done" /><i className="is-on" /><i /></div>
+        <div className="pr-bars">
+          <i className="is-done" />
+          <i className="is-on" />
+          <i />
+        </div>
         <div className="pr-head is-story">
           <Avatar />
-          <span className="pr-who"><b>yourbrand</b><small>Sponsored</small></span>
-          <MoreHorizontal className="pr-dots" /><X className="pr-dots" />
+          <span className="pr-who">
+            <b>yourbrand</b>
+            <small>Sponsored</small>
+          </span>
+          <MoreHorizontal className="pr-dots" />
+          <X className="pr-dots" />
         </div>
       </div>
-      <div className="pr-story-foot"><ChevronUp /><span className="pr-cta is-story">{c.cta}</span></div>
+      <div className="pr-story-foot">
+        <ChevronUp />
+        <span className="pr-cta is-story">{c.cta}</span>
+      </div>
     </>
   );
 }
@@ -279,9 +360,8 @@ export default function ProofReel() {
     <section ref={root} className="pr" aria-labelledby="pr-title">
       <div className="pr-inner">
         <h2 id="pr-title" className="pr-title">
-          Real posts. <span>Made by Mox.</span>
+          Real posts. <span>Made by Mellox.</span>
         </h2>
-
       </div>
 
       <div ref={stage} className="pr-stage" aria-label="Posts and videos made with Mellox">
@@ -291,7 +371,9 @@ export default function ProofReel() {
               <figure
                 key={c.key}
                 className={`pr-card is-${c.skin}${c.full ? " is-full" : ""}`}
-                style={{ transform: `rotateY(${(i * 360) / CARDS.length}deg) translateZ(${RADIUS}px)` }}
+                style={{
+                  transform: `rotateY(${(i * 360) / CARDS.length}deg) translateZ(${RADIUS}px)`,
+                }}
               >
                 <PostCard c={c} />
               </figure>

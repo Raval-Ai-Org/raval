@@ -34,16 +34,20 @@ export const MELLOX2: Mellox2Section[] = [
   {
     id: "mox",
     icon: Sparkles,
-    title: "Mellox 2.0 and Mox, our 3D character",
-    text: "Meet Mox, the 3D character who guides you through Mellox: greetings, chat, onboarding, the tour and loading screens.",
-    points: ["Greetings and chat with Mox", "Mox leads onboarding and the tour", "Mox keeps you company on loading screens"],
+    title: "Mellox 2.0 and our 3D character",
+    text: "Meet Mellox, the 3D character who guides you through Mellox: greetings, chat, onboarding, the tour and loading screens.",
+    points: [
+      "Greetings and chat with Mellox",
+      "Mellox leads onboarding and the tour",
+      "Mellox keeps you company on loading screens",
+    ],
     img: "/mox/wave.webp",
   },
   {
     id: "ui",
     icon: Wand2,
     title: "New UI and UX",
-    text: "The whole app is redesigned: a clean light theme, a soft Mox gradient and a simpler sidebar.",
+    text: "The whole app is redesigned: a clean light theme, a soft Mellox gradient and a simpler sidebar.",
     points: [
       "New Home with quick cards: Swipe ideas, Blog ideas, Animate and Autopilot",
       "New Create screen to pick how you want to make content",
@@ -51,7 +55,7 @@ export const MELLOX2: Mellox2Section[] = [
       "Streaks and levels that grow with every piece you make",
       "New onboarding: scan your website, set your goal, choose your language, add your products, then press and hold to enter",
       "Smoother animations throughout",
-      "Mox writes your content in your brand's language",
+      "Mellox writes your content in your brand's language",
     ],
     img: "/mox/stand.webp",
   },
@@ -74,7 +78,7 @@ export const MELLOX2: Mellox2Section[] = [
     text: "One place to set your brand's look: Board, Post look, Video look, Voice and Media.",
     points: [
       "Upload what you love and what to avoid, plus product photos and your team",
-      "\"Learn my style\" studies your references and website so every post looks like your brand",
+      '"Learn my style" studies your references and website so every post looks like your brand',
       "Upload up to 100 files at once",
     ],
   },
@@ -83,7 +87,11 @@ export const MELLOX2: Mellox2Section[] = [
     icon: MessagesSquare,
     title: "Reddit agent",
     text: "Finds conversations and drafts replies you approve.",
-    points: ["Finds Reddit conversations where your brand can help", "Drafts replies for you to approve", "Community threads show up in your weekly report"],
+    points: [
+      "Finds Reddit conversations where your brand can help",
+      "Drafts replies for you to approve",
+      "Community threads show up in your weekly report",
+    ],
     beta: true,
   },
   {
@@ -131,7 +139,10 @@ export const MELLOX2: Mellox2Section[] = [
     icon: BarChart3,
     title: "Social analytics",
     text: "See how all your social posts perform, including ones not made in Mellox.",
-    points: ["New Ads and leads view from Google Ads and HubSpot", "Analytics now works without connecting Google"],
+    points: [
+      "New Ads and leads view from Google Ads and HubSpot",
+      "Analytics now works without connecting Google",
+    ],
   },
 ];
 
@@ -139,18 +150,73 @@ export type NewConnector = { name: string; text: string; status: "live" | "soon"
 
 /** New connectors from the brief. `image`: logo file in /public/logos when we have the real one, else a monogram tile shows. */
 export const NEW_CONNECTORS: (NewConnector & { image?: string; logo?: string })[] = [
-  { name: "Instagram", logo: "instagram", text: "Publish posts and read their results", status: "live" },
-  { name: "Facebook", logo: "facebook", text: "Publish posts and read their results", status: "live" },
-  { name: "LinkedIn", logo: "linkedin", text: "Publish posts and read their results", status: "live" },
-  { name: "YouTube", logo: "youtube", text: "Publish posts and read their results", status: "live" },
-  { name: "Pinterest", logo: "pinterest", text: "Publish posts and read their results", status: "live" },
-  { name: "Canva", image: "/logos/canva.webp", text: "Edit Mellox designs in Canva", status: "live" },
-  { name: "Google Drive", image: "/logos/google-drive.svg", text: "Save your content to a Mellox folder", status: "live" },
+  {
+    name: "Instagram",
+    logo: "instagram",
+    text: "Publish posts and read their results",
+    status: "live",
+  },
+  {
+    name: "Facebook",
+    logo: "facebook",
+    text: "Publish posts and read their results",
+    status: "live",
+  },
+  {
+    name: "LinkedIn",
+    logo: "linkedin",
+    text: "Publish posts and read their results",
+    status: "live",
+  },
+  {
+    name: "YouTube",
+    logo: "youtube",
+    text: "Publish posts and read their results",
+    status: "live",
+  },
+  {
+    name: "Pinterest",
+    logo: "pinterest",
+    text: "Publish posts and read their results",
+    status: "live",
+  },
+  {
+    name: "Canva",
+    image: "/logos/canva.webp",
+    text: "Edit Mellox designs in Canva",
+    status: "live",
+  },
+  {
+    name: "Google Drive",
+    image: "/logos/google-drive.svg",
+    text: "Save your content to a Mellox folder",
+    status: "live",
+  },
   { name: "Gmail", image: "/logos/gmail.svg", text: "Save email drafts", status: "live" },
-  { name: "Google Ads", image: "/logos/google-ads.webp", text: "Turn a Studio ad into a Search campaign, ready for you to launch", status: "live" },
-  { name: "HubSpot", image: "/logos/hubspot.svg", text: "Track new leads against your goal", status: "live" },
-  { name: "Mailchimp", image: "/logos/mailchimp.svg", text: "Turn a post into a draft email campaign", status: "live" },
-  { name: "Google Sheets", image: "/logos/google-sheets.svg", text: "Export your content calendar", status: "live" },
+  {
+    name: "Google Ads",
+    image: "/logos/google-ads.webp",
+    text: "Turn a Studio ad into a Search campaign, ready for you to launch",
+    status: "live",
+  },
+  {
+    name: "HubSpot",
+    image: "/logos/hubspot.svg",
+    text: "Track new leads against your goal",
+    status: "live",
+  },
+  {
+    name: "Mailchimp",
+    image: "/logos/mailchimp.svg",
+    text: "Turn a post into a draft email campaign",
+    status: "live",
+  },
+  {
+    name: "Google Sheets",
+    image: "/logos/google-sheets.svg",
+    text: "Export your content calendar",
+    status: "live",
+  },
   { name: "Wix", image: "/logos/wix.webp", text: "Connect your website", status: "live" },
   { name: "Reddit", logo: "reddit", text: "Coming soon (waiting for approval)", status: "soon" },
   { name: "Shopify", image: "/logos/shopify.webp", text: "Coming soon", status: "soon" },

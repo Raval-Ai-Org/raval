@@ -29,6 +29,9 @@ const LABELS: Record<string, string> = {
   terms: "Terms of service",
   cookies: "Cookie policy",
   "use-cases": "Use cases",
+  solutions: "Solutions",
+  mox: "Mox",
+  markets: "Countries",
   agencies: "Agencies",
   startups: "Startups",
   businesses: "Businesses",
@@ -43,6 +46,7 @@ const PAGE_TYPE: Record<string, string> = {
   "/blog": "CollectionPage",
   "/changelog": "CollectionPage",
   "/integrations": "CollectionPage",
+  "/solutions": "CollectionPage",
   "/pricing": "WebPage",
 };
 
@@ -71,7 +75,12 @@ export default function PageSchema({ siteUrl }: { siteUrl: string }) {
       {
         "@type": "BreadcrumbList",
         "@id": `${url}#breadcrumb`,
-        itemListElement: trail.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, item: t.item })),
+        itemListElement: trail.map((t, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: t.name,
+          item: t.item,
+        })),
       },
       {
         "@type": PAGE_TYPE[path] === "FAQPage" ? "WebPage" : (PAGE_TYPE[path] ?? "WebPage"),

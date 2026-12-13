@@ -49,7 +49,14 @@ export default function Home() {
             <div className="sky-meadow" aria-hidden="true" />
             <div className="sky-sun" aria-hidden="true" />
             <div className="sky-cloud sky-cloud-1" aria-hidden="true">
-              <img src="/Home/scene/cloud-1.webp" alt="" width={1185} height={689} fetchPriority="high" decoding="async" />
+              <img
+                src="/Home/scene/cloud-1.webp"
+                alt=""
+                width={1185}
+                height={689}
+                fetchPriority="high"
+                decoding="async"
+              />
             </div>
             <div className="sky-cloud sky-cloud-2" aria-hidden="true">
               <img src="/Home/scene/cloud-3.webp" alt="" width={1192} height={714} />
@@ -64,7 +71,7 @@ export default function Home() {
             <div className="sky-curs" aria-hidden="true">
               {(
                 [
-                  ["a", "Mox"],
+                  ["a", "Mellox"],
                   ["b", "Maya"],
                   ["c", "Sam"],
                 ] as const
@@ -72,8 +79,20 @@ export default function Home() {
                 <span key={k} className={`sky-cur sky-cur-${k}`}>
                   <i />
                   <svg viewBox="0 0 20 22">
-                    <path d="M2 1.6L16.6 13.6L7.4 13.6L2 20.4Z" fill="none" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
-            <path d="M2 1.6L16.6 13.6L7.4 13.6L2 20.4Z" fill="var(--c)" stroke="var(--c)" strokeWidth="1" strokeLinejoin="round" />
+                    <path
+                      d="M2 1.6L16.6 13.6L7.4 13.6L2 20.4Z"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="3"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M2 1.6L16.6 13.6L7.4 13.6L2 20.4Z"
+                      fill="var(--c)"
+                      stroke="var(--c)"
+                      strokeWidth="1"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                   <em>{name}</em>
                 </span>
@@ -93,8 +112,9 @@ export default function Home() {
               <HeroHeadline />
 
               <p className="hero-sub">
-                Paste your website. Mox plans and publishes your social posts, makes your ads, answers comments and improves
-                your SEO. <strong>Your posts wait for your OK.</strong>
+                Paste your website. Mellox plans and publishes your social posts, makes your ads,
+                answers comments and improves your SEO.{" "}
+                <strong>Your posts wait for your OK.</strong>
               </p>
 
               <HeroStart />
@@ -126,7 +146,6 @@ export default function Home() {
                 </span>
               </div>
             </div>
-
 
             <div className="sky-mist" aria-hidden="true" />
 

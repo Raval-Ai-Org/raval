@@ -48,7 +48,15 @@ function Rays({ y, length }: { y: number; length: number }) {
   return (
     <g className="ns-rays">
       {RAY_TURNS.map((deg) => (
-        <rect key={deg} x="18.6" y={y} width="2.8" height={length} rx="1.4" transform={`rotate(${deg} 20 20)`} />
+        <rect
+          key={deg}
+          x="18.6"
+          y={y}
+          width="2.8"
+          height={length}
+          rx="1.4"
+          transform={`rotate(${deg} 20 20)`}
+        />
       ))}
     </g>
   );
@@ -90,7 +98,10 @@ function SkyShape({ kind }: { kind: (typeof SKY)[number]["key"] }) {
       return (
         <>
           <circle className="ns-shadow" cx="20" cy="20" r="15" />
-          <path d="M24.5 5.6a15 15 0 1 0 9.9 22.6 12 12 0 0 1-9.9-22.6Z" transform="rotate(180 20 20)" />
+          <path
+            d="M24.5 5.6a15 15 0 1 0 9.9 22.6 12 12 0 0 1-9.9-22.6Z"
+            transform="rotate(180 20 20)"
+          />
         </>
       );
     case "half":
@@ -182,7 +193,15 @@ export default function NightScene() {
         p: still ? 1 : clamp01((vh * 0.46 - top) / (vh * 0.52)),
         // long enough to see dusk fall and lift again, but done before the black section below comes into view
         // a dark-mode hero hands over to a page that is already night
-        d: document.documentElement.hasAttribute("data-sky") ? 1 : smooth(0, 1, clamp01((vh * 0.99 - top) / Math.min(vh * 0.46, Math.max(1, el.offsetHeight - vh * 0.01)))),
+        d: document.documentElement.hasAttribute("data-sky")
+          ? 1
+          : smooth(
+              0,
+              1,
+              clamp01(
+                (vh * 0.99 - top) / Math.min(vh * 0.46, Math.max(1, el.offsetHeight - vh * 0.01)),
+              ),
+            ),
       };
     };
 
@@ -204,7 +223,8 @@ export default function NightScene() {
       p = still ? to.p : clamp01(to.p + (gap + pull * dt) * decay);
       speed = (speed - SPRING * pull * dt) * decay;
       d += (to.d - d) * (still ? 1 : 1 - Math.exp((-dt * 1000) / GLIDE_MS));
-      const settled = Math.abs(to.p - p) < 0.0008 && Math.abs(speed) < 0.004 && Math.abs(to.d - d) < 0.002;
+      const settled =
+        Math.abs(to.p - p) < 0.0008 && Math.abs(speed) < 0.004 && Math.abs(to.d - d) < 0.002;
       if (settled) {
         ({ p, d } = to);
         speed = 0;
@@ -250,12 +270,16 @@ export default function NightScene() {
     <section ref={root} className="ns" aria-labelledby="ns-title">
       <div className="ns-inner">
         <h2 id="ns-title" className="ns-title">
-          Mox works all day. <span>And all night.</span>
+          Mellox works all day. <span>And all night.</span>
         </h2>
 
         <div className="ns-clock" aria-hidden="true">
-          <span ref={time} className="ns-time">9:41</span>
-          <span ref={ampm} className="ns-ampm">AM</span>
+          <span ref={time} className="ns-time">
+            9:41
+          </span>
+          <span ref={ampm} className="ns-ampm">
+            AM
+          </span>
         </div>
 
         <div className="ns-track" aria-hidden="true">

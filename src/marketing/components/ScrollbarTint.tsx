@@ -3,119 +3,104 @@
 import { useEffect, useRef } from "react";
 
 /**
- * A slim website scrollbar that takes the colour of the band beside it: its track matches that band, so it melts into
- * the page, and the handle turns light over dark bands and dark over light ones. Only full-width backgrounds are read,
- * so a card near the edge never changes it. The rules live here, not in a stylesheet, because they style <html> itself
- * and must go away when a person leaves the website.
+ * The website's scrollbar: no track at all, so the sky and the hills run to the very edge of the window, and a small
+ * floating handle that can still be dragged. A painted track can only be one colour, and beside a sky that fades from
+ * blue to white it read as a cut strip.
+ *
+ * The rules live here, not in a stylesheet, because they style <html> itself and must go away when a person leaves the
+ * website. Without JavaScript the browser's own scrollbar stays.
  */
-
-type RGB = [number, number, number];
-
-const css = (track: string, thumb: string, hover: string) => `
-html { scrollbar-width: auto !important; scrollbar-color: auto !important; background-color: ${track}; }
-html::-webkit-scrollbar { width: 9px; height: 9px; }
-html::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-html::-webkit-scrollbar-track { background: ${track}; }
-html::-webkit-scrollbar-thumb { min-height: 48px; border: 2px solid ${track}; border-radius: 99px; background: ${thumb}; }
-html::-webkit-scrollbar-thumb:hover { background: ${hover}; }
-@supports not selector(::-webkit-scrollbar) {
-  html { scrollbar-width: thin !important; scrollbar-color: ${thumb} ${track} !important; }
-}`;
+const HIDE = `
+html { scrollbar-width: none !important; }
+html::-webkit-scrollbar { width: 0; height: 0; display: none; }`;
 
 export default function ScrollbarTint() {
+  const thumb = useRef<HTMLDivElement>(null);
   const style = useRef<HTMLStyleElement>(null);
 
   useEffect(() => {
+    const el = thumb.current;
     const sheet = style.current;
-    // any CSS colour (oklab, color-mix results) becomes plain numbers by painting one pixel with it
-    const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-    if (!sheet || !ctx) return;
+    if (!el || !sheet) return;
+    sheet.textContent = HIDE;
 
-    const read = (color: string): [number, number, number, number] => {
-      ctx.clearRect(0, 0, 1, 1);
-      ctx.fillStyle = "rgba(0,0,0,0)";
-      ctx.fillStyle = color;
-      ctx.fillRect(0, 0, 1, 1);
-      const d = ctx.getImageData(0, 0, 1, 1).data;
-      return [d[0], d[1], d[2], d[3] / 255];
-    };
-
-    /** The solid colour of an element's background at height `y`, or null when it is see-through there. */
-    const paintOf = (el: Element, y: number): RGB | null => {
-      const s = getComputedStyle(el);
-      if (s.backgroundImage.startsWith("linear-gradient")) {
-        const stops = (s.backgroundImage.match(/(?:rgba?|oklab|oklch|color)\([^()]*\)/g) ?? []).map(read);
-        if (stops.length) {
-          const box = el.getBoundingClientRect();
-          const at = Math.min(1, Math.max(0, (y - box.top) / (box.height || 1))) * (stops.length - 1);
-          const a = stops[Math.floor(at)];
-          const b = stops[Math.ceil(at)];
-          const k = at - Math.floor(at);
-          if (a[3] > 0.5 && b[3] > 0.5) return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as RGB;
-        }
-      }
-      const c = read(s.backgroundColor);
-      return c[3] > 0.5 ? [c[0], c[1], c[2]] : null;
-    };
-
-    const bandAt = (): RGB => {
-      const w = document.documentElement.clientWidth;
-      const y = window.innerHeight / 2;
-      for (const el of document.elementsFromPoint(w - 4, y)) {
-        if (el === document.documentElement || el === document.body || el.getBoundingClientRect().width < w * 0.8) continue;
-        const paint = paintOf(el, y);
-        if (paint) return paint;
-      }
-      return [255, 255, 255];
-    };
-
-    let now: RGB | null = null;
-    let goal: RGB = [255, 255, 255];
     let frame = 0;
-    let written = "";
-
-    const write = (c: RGB) => {
-      const [r, g, b] = c.map(Math.round);
-      const dark = 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
-      const ink = dark ? "255 255 255" : "13 17 20";
-      const next = css(`rgb(${r} ${g} ${b})`, `rgb(${ink} / ${dark ? 0.26 : 0.2})`, `rgb(${ink} / ${dark ? 0.45 : 0.38})`);
-      if (next !== written) sheet.textContent = written = next;
-    };
-
-    // ease towards the new colour instead of snapping
-    const step = () => {
+    const place = () => {
       frame = 0;
-      const from: RGB = now ?? goal;
-      const mixed = from.map((v, i) => v + (goal[i] - v) * 0.22) as RGB;
-      const done = mixed.every((v, i) => Math.abs(goal[i] - v) < 2);
-      now = done ? goal : mixed;
-      write(now);
-      if (!done) frame = requestAnimationFrame(step);
-    };
-
-    let queued = 0;
-    const check = () => {
-      queued = 0;
-      goal = bandAt();
-      if (!frame) frame = requestAnimationFrame(step);
+      const view = window.innerHeight;
+      const page = document.documentElement.scrollHeight;
+      if (page <= view + 4) {
+        el.style.display = "none";
+        return;
+      }
+      const height = Math.max(48, (view / page) * view);
+      const top = (window.scrollY / (page - view)) * (view - height - 8) + 4;
+      el.style.display = "block";
+      el.style.height = `${height}px`;
+      el.style.transform = `translate3d(0, ${top}px, 0)`;
     };
     const later = () => {
-      if (!queued) queued = requestAnimationFrame(check);
+      if (!frame) frame = requestAnimationFrame(place);
     };
 
-    check();
+    // dragging the handle moves the page by the same share of its length
+    const grab = (down: PointerEvent) => {
+      down.preventDefault();
+      const from = down.clientY;
+      const start = window.scrollY;
+      const ratio =
+        (document.documentElement.scrollHeight - window.innerHeight) /
+        Math.max(1, window.innerHeight - el.offsetHeight - 8);
+      el.setPointerCapture(down.pointerId);
+      const move = (e: PointerEvent) => window.scrollTo(0, start + (e.clientY - from) * ratio);
+      const up = () => {
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerup", up);
+        el.removeEventListener("pointercancel", up);
+      };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+    };
+
+    place();
+    el.addEventListener("pointerdown", grab);
     window.addEventListener("scroll", later, { passive: true });
     window.addEventListener("resize", later);
-    // bands also change colour without a scroll (day turning to night, a new page)
-    const timer = window.setInterval(later, 500);
+    // the page grows as pictures and sections arrive
+    const grow = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(later);
+    grow?.observe(document.body);
     return () => {
+      el.removeEventListener("pointerdown", grab);
       window.removeEventListener("scroll", later);
       window.removeEventListener("resize", later);
-      window.clearInterval(timer);
+      grow?.disconnect();
       cancelAnimationFrame(frame);
-      cancelAnimationFrame(queued);
+      sheet.textContent = "";
     };
   }, []);
 
-  return <style ref={style} />;
+  return (
+    <>
+      <style ref={style} />
+      <div
+        ref={thumb}
+        aria-hidden="true"
+        style={{
+          display: "none",
+          position: "fixed",
+          top: 0,
+          right: 3,
+          width: 6,
+          zIndex: 2147483000,
+          borderRadius: 99,
+          // grey with a light rim reads on the blue sky, on white and on the night alike
+          background: "rgb(120 130 140 / 0.6)",
+          boxShadow: "0 0 0 1px rgb(255 255 255 / 0.45)",
+          cursor: "grab",
+          touchAction: "none",
+        }}
+      />
+    </>
+  );
 }

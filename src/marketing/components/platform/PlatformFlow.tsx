@@ -18,16 +18,30 @@ import { STAGES } from "./Stages";
                    right fills one segment per area.
      B  0.62–0.68  the timeline fades out
      C1 0.68–0.80  an AI assistant window: the question types itself, the answer streams in, Mellox is ranked #1
-     C2 0.80–0.905 full-screen social analytics (no Mox): KPIs, platform lines drawn by the scroll, a cursor reading them
+     C2 0.80–0.905 full-screen social analytics (no Mellox): KPIs, platform lines drawn by the scroll, a cursor reading them
      C3 0.905–1.00 full-screen growth overview: the Mellox logo marks the start, reach and AI citations climb
 
    Phones, touch devices, reduced motion and narrow screens never run this: CSS hides it and shows the static
    timeline instead (same media query as MOTION_QUERY below). Light and dark follow the site theme. */
 
-export const MOTION_QUERY = "(min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+export const MOTION_QUERY =
+  "(min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
-const FLOW = ["brain", "studio", "campaigns", "autopilot", "chat", "publishing", "team", "experiments", "visibility", "analytics"];
-const STEPS = FLOW.map((id) => PILLARS.find((p) => p.id === id)).filter((p): p is Pillar => Boolean(p));
+const FLOW = [
+  "brain",
+  "studio",
+  "campaigns",
+  "autopilot",
+  "chat",
+  "publishing",
+  "team",
+  "experiments",
+  "visibility",
+  "analytics",
+];
+const STEPS = FLOW.map((id) => PILLARS.find((p) => p.id === id)).filter((p): p is Pillar =>
+  Boolean(p),
+);
 const N = STEPS.length;
 
 const T0 = 0.02; // the timeline starts moving
@@ -38,7 +52,18 @@ const PS = [0.68, 0.8, 0.905, 1]; // start of each result scene
 const MOX_STACK: MoxPose[] = ["wave", "think", "search"];
 
 /* compact labels for the nodes on the timeline */
-const LABEL: Record<string, string> = { brain: "Brain", studio: "Studio", campaigns: "Campaigns", autopilot: "Autopilot", chat: "Chat", publishing: "Publishing", team: "Team", experiments: "Experiments", visibility: "AI Visibility", analytics: "Analytics" };
+const LABEL: Record<string, string> = {
+  brain: "Brain",
+  studio: "Studio",
+  campaigns: "Campaigns",
+  autopilot: "Autopilot",
+  chat: "Chat",
+  publishing: "Publishing",
+  team: "Team",
+  experiments: "Experiments",
+  visibility: "AI Visibility",
+  analytics: "Analytics",
+};
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -50,12 +75,24 @@ function seg(i: number) {
   const a0 = ((i * 360) / N - 90 + gap / 2) * (Math.PI / 180);
   const a1 = (((i + 1) * 360) / N - 90 - gap / 2) * (Math.PI / 180);
   const r = 92;
-  const pt = (a: number) => `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`;
+  const pt = (a: number) =>
+    `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`;
   return `M${pt(a0)}A${r} ${r} 0 0 1 ${pt(a1)}`;
 }
 
 /* ---- generic scroll animation: every [data-t] element plays between data-a and data-b of the given progress d ---- */
-type Anim = { el: HTMLElement | SVGElement; t: string; a: number; b: number; to: number; pre: string; suf: string; dec: number; len: number; max: number };
+type Anim = {
+  el: HTMLElement | SVGElement;
+  t: string;
+  a: number;
+  b: number;
+  to: number;
+  pre: string;
+  suf: string;
+  dec: number;
+  len: number;
+  max: number;
+};
 const num = (el: Element, k: string, d = 0) => {
   const v = el.getAttribute(`data-${k}`);
   return v === null ? d : parseFloat(v);
@@ -74,7 +111,12 @@ function collect(root: Element): Anim[] {
     max: num(el, "max", 1),
   }));
 }
-function play(list: Anim[], d: number, setText: (el: Element, key: string, v: string) => void, prefix: string) {
+function play(
+  list: Anim[],
+  d: number,
+  setText: (el: Element, key: string, v: string) => void,
+  prefix: string,
+) {
   list.forEach((m, i) => {
     const t = ease(clamp((d - m.a) / (m.b - m.a)));
     const s = (m.el as HTMLElement).style;
@@ -128,8 +170,10 @@ export default function PlatformFlow() {
     const stage = stageRef.current;
     if (!root || !stage || !window.matchMedia(MOTION_QUERY).matches) return;
 
-    const $ = <T extends Element>(sel: string, from: ParentNode = stage) => Array.from(from.querySelectorAll<T>(sel));
-    const one = <T extends Element>(sel: string, from: ParentNode = stage) => from.querySelector<T>(sel)!;
+    const $ = <T extends Element>(sel: string, from: ParentNode = stage) =>
+      Array.from(from.querySelectorAll<T>(sel));
+    const one = <T extends Element>(sel: string, from: ParentNode = stage) =>
+      from.querySelector<T>(sel)!;
 
     // act 1: the timeline of live windows, and the orb
     const track = one<HTMLElement>(".pfx-track");
@@ -158,9 +202,24 @@ export default function PlatformFlow() {
     const bubble = one<HTMLElement>("[data-bubble]", gpt);
     const think = one<HTMLElement>("[data-think]", gpt);
     const newChat = one<HTMLElement>("[data-newchat]", gpt);
-    const seqs = $<HTMLElement>("[data-seq]", gpt).map((el) => ({ el, words: $<HTMLElement>("[data-w]", el), a: num(el, "a"), b: num(el, "b", 1), bottom: 0 }));
-    const items = $<HTMLElement>("[data-item]", gpt).map((el) => ({ el, a: num(el, "a"), tile: one<HTMLElement>("[data-tile]", el), bottom: 0 }));
-    const fades = $<HTMLElement>("[data-fade]", gpt).map((el) => ({ el, a: num(el, "a"), b: num(el, "b", 1) }));
+    const seqs = $<HTMLElement>("[data-seq]", gpt).map((el) => ({
+      el,
+      words: $<HTMLElement>("[data-w]", el),
+      a: num(el, "a"),
+      b: num(el, "b", 1),
+      bottom: 0,
+    }));
+    const items = $<HTMLElement>("[data-item]", gpt).map((el) => ({
+      el,
+      a: num(el, "a"),
+      tile: one<HTMLElement>("[data-tile]", el),
+      bottom: 0,
+    }));
+    const fades = $<HTMLElement>("[data-fade]", gpt).map((el) => ({
+      el,
+      a: num(el, "a"),
+      b: num(el, "b", 1),
+    }));
 
     // scenes 2 and 3: the dashboards
     const dash1 = one<HTMLElement>(".pfx-d1");
@@ -229,7 +288,12 @@ export default function PlatformFlow() {
     const cursor = (c: (typeof charts)[number], d: number) => {
       const { drawA, drawB, series } = c.cfg;
       const head = ease(clamp((d - drawA) / (drawB - drawA)));
-      const pos = d < drawB ? head : d < 0.74 ? lerp(1, 0.52, ease((d - drawB) / (0.74 - drawB))) : lerp(0.52, 0.9, ease(clamp((d - 0.74) / 0.22)));
+      const pos =
+        d < drawB
+          ? head
+          : d < 0.74
+            ? lerp(1, 0.52, ease((d - drawB) / (0.74 - drawB)))
+            : lerp(0.52, 0.9, ease(clamp((d - 0.74) / 0.22)));
       const f = pos * (WEEKS - 1);
       const x = xAt(f);
       const show = String(ease(clamp((d - drawA) / 0.04)));
@@ -252,7 +316,11 @@ export default function PlatformFlow() {
       c.vals.forEach((v, i) => {
         const s = series[i];
         const val = at(s.v, f);
-        setText(v, `${c.el.dataset.chart}-v${i}`, s.unit === "k" ? fmtK(val) : String(Math.round(val)));
+        setText(
+          v,
+          `${c.el.dataset.chart}-v${i}`,
+          s.unit === "k" ? fmtK(val) : String(Math.round(val)),
+        );
       });
       return head;
     };
@@ -306,7 +374,8 @@ export default function PlatformFlow() {
       hub.style.transform = `translate3d(${small.x - hubR}px,${small.y - hubR}px,0) scale(0.42)`;
       hub.style.width = hub.style.height = `${hubR * 2}px`;
       hub.style.opacity = String(flow);
-      const pulse = Math.max(0, Math.sin((tp * N - Math.floor(tp * N)) * Math.PI)) * (tp > 0 && tp < 1 ? 1 : 0);
+      const pulse =
+        Math.max(0, Math.sin((tp * N - Math.floor(tp * N)) * Math.PI)) * (tp > 0 && tp < 1 ? 1 : 0);
       hubGlow.style.transform = `scale(${1 + 0.06 * pulse})`;
       hubGlow.style.opacity = String(0.4 + 0.6 * clamp(passed / N));
       setText(hudNum, "hud", String(Math.min(passed, N)).padStart(2, "0"));
@@ -415,12 +484,13 @@ export default function PlatformFlow() {
             Ten tools. <em>One Mellox.</em>
           </h2>
           <p className="pfx-intro-lead">
-            Most teams juggle a dozen apps to research, create, publish and measure. Mellox puts the whole loop in one place,
-            guided by what it learns about your brand.
+            Most teams juggle a dozen apps to research, create, publish and measure. Mellox puts the
+            whole loop in one place, guided by what it learns about your brand.
           </p>
           <p>
-            From your first website scan to your first AI citation, every step feeds the next: what Mellox understands shapes
-            what it creates, what it publishes is measured, and what works comes back around.
+            From your first website scan to your first AI citation, every step feeds the next: what
+            Mellox understands shapes what it creates, what it publishes is measured, and what works
+            comes back around.
           </p>
           <ul className="pfx-intro-list" aria-label="What is inside">
             {STEPS.map((p) => (
@@ -472,17 +542,34 @@ export default function PlatformFlow() {
         <div className="pfx-hub" aria-hidden="true">
           <span className="pfx-hub-glow" />
           {STEPS.map((p) => (
-            <span key={p.id} className="pfx-ripple" style={{ ["--pc" as string]: p.color, opacity: 0 }} />
+            <span
+              key={p.id}
+              className="pfx-ripple"
+              style={{ ["--pc" as string]: p.color, opacity: 0 }}
+            />
           ))}
           <span className="pfx-orb-ring" />
           <span className="pfx-orb-core" />
           <svg viewBox="0 0 200 200" className="pfx-ring">
             {STEPS.map((p, i) => (
-              <path key={p.id} d={seg(i)} className="pfx-arc" stroke={p.color} style={{ opacity: 0.16 }} />
+              <path
+                key={p.id}
+                d={seg(i)}
+                className="pfx-arc"
+                stroke={p.color}
+                style={{ opacity: 0.16 }}
+              />
             ))}
           </svg>
           {MOX_STACK.map((pose, i) => (
-            <Mox key={pose} pose={pose} height={pose === "wave" ? 210 : 180} decorative className="pfx-hubmox" style={{ opacity: i === 0 ? 1 : 0 }} />
+            <Mox
+              key={pose}
+              pose={pose}
+              height={pose === "wave" ? 210 : 180}
+              decorative
+              className="pfx-hubmox"
+              style={{ opacity: i === 0 ? 1 : 0 }}
+            />
           ))}
         </div>
 

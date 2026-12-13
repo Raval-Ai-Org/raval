@@ -14,15 +14,50 @@ const SHOWN = MELLOX2.filter((s) => s.id !== "mox");
 
 /** three short, accurate highlights per feature (the full detail lives on /features/mellox-2) */
 const HIGHLIGHTS: Record<string, string[]> = {
-  ui: ["A clean light theme and a soft Mox gradient", "A new Home with quick cards, and a simpler sidebar", "Onboarding: scan your site, set your goal, add your products"],
-  campaigns: ["16 campaign types, from product launch to giveaway", "Phases, posts and Stories written for you", "Every post waits for your approval"],
-  inspo: ["Board, Post look, Video look, Voice and Media in one place", "“Learn my style” studies your references and website", "Upload up to 100 files at once"],
-  reddit: ["Finds conversations where your brand can help", "Drafts replies for you to approve", "Threads show up in your weekly report"],
-  video: ["12 video styles, each planned as a storyboard", "An automatic voiceover and background music", "Smart cuts and captions for your own clips"],
-  ugc: ["30 Reel formats: reviews, skits, interviews and more", "Choose a creator, product, script, emotion and length", "Instagram-style hook text on the video"],
-  posters: ["Your real product photo in a fresh scene every time", "Always in your brand's colours", "Carousels whose slides flow into each other"],
-  library: ["Every piece shown at its true shape", "Heart what you love and Mellox learns your team's taste"],
-  analytics: ["How all your social posts perform, even ones made outside Mellox", "An Ads and leads view from Google Ads and HubSpot", "Works without connecting Google"],
+  ui: [
+    "A clean light theme and a soft Mellox gradient",
+    "A new Home with quick cards, and a simpler sidebar",
+    "Onboarding: scan your site, set your goal, add your products",
+  ],
+  campaigns: [
+    "16 campaign types, from product launch to giveaway",
+    "Phases, posts and Stories written for you",
+    "Every post waits for your approval",
+  ],
+  inspo: [
+    "Board, Post look, Video look, Voice and Media in one place",
+    "“Learn my style” studies your references and website",
+    "Upload up to 100 files at once",
+  ],
+  reddit: [
+    "Finds conversations where your brand can help",
+    "Drafts replies for you to approve",
+    "Threads show up in your weekly report",
+  ],
+  video: [
+    "12 video styles, each planned as a storyboard",
+    "An automatic voiceover and background music",
+    "Smart cuts and captions for your own clips",
+  ],
+  ugc: [
+    "30 Reel formats: reviews, skits, interviews and more",
+    "Choose a creator, product, script, emotion and length",
+    "Instagram-style hook text on the video",
+  ],
+  posters: [
+    "Your real product photo in a fresh scene every time",
+    "Always in your brand's colours",
+    "Carousels whose slides flow into each other",
+  ],
+  library: [
+    "Every piece shown at its true shape",
+    "Heart what you love and Mellox learns your team's taste",
+  ],
+  analytics: [
+    "How all your social posts perform, even ones made outside Mellox",
+    "An Ads and leads view from Google Ads and HubSpot",
+    "Works without connecting Google",
+  ],
 };
 
 const POSE: Record<string, MoxPose> = {
@@ -90,7 +125,10 @@ export default function ShippedExplorer() {
                   <span className="m2x-prog" aria-hidden="true">
                     <i
                       key={active}
-                      style={{ animationDuration: `${STEP_MS}ms`, animationPlayState: running ? "running" : "paused" }}
+                      style={{
+                        animationDuration: `${STEP_MS}ms`,
+                        animationPlayState: running ? "running" : "paused",
+                      }}
                       onAnimationEnd={() => auto && next()}
                     />
                   </span>
@@ -101,7 +139,13 @@ export default function ShippedExplorer() {
         })}
       </ol>
 
-      <div id="m2x-panel" role="tabpanel" aria-labelledby={`m2x-tab-${s.id}`} className="m2x-panel" onMouseEnter={() => setAuto(false)}>
+      <div
+        id="m2x-panel"
+        role="tabpanel"
+        aria-labelledby={`m2x-tab-${s.id}`}
+        className="m2x-panel"
+        onMouseEnter={() => setAuto(false)}
+      >
         <div key={s.id} className="m2x-show">
           <div className="m2x-copy">
             <div className="m2x-head">

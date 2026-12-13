@@ -9,6 +9,8 @@ import { TERMS_UPDATED } from "@/marketing/lib/terms";
 import { COOKIES_UPDATED } from "@/marketing/lib/cookies-policy";
 import { DATA_DELETION_UPDATED } from "@/marketing/lib/data-deletion";
 import { USE_CASES } from "@/marketing/lib/use-cases";
+import { INDUSTRIES, solutionPath } from "@/marketing/lib/solutions";
+import { MARKETS, marketPath } from "@/marketing/lib/markets";
 
 type Entry = MetadataRoute.Sitemap[number];
 
@@ -38,6 +40,9 @@ const PAGES: Page[] = [
   { path: "/pricing", priority: 0.9, changeFrequency: "weekly" },
   { path: "/demo", priority: 0.9, changeFrequency: "monthly" },
   { path: "/compare", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/features", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/solutions", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/mox", priority: 0.6, changeFrequency: "monthly" },
   { path: "/integrations", priority: 0.7, changeFrequency: "monthly" },
   { path: "/docs", priority: 0.7, changeFrequency: "weekly" },
   { path: "/faq", priority: 0.7, changeFrequency: "monthly" },
@@ -115,6 +120,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: productDate,
       changeFrequency: "monthly" as const,
       priority: 0.8,
+    })),
+    // one page per kind of business
+    ...INDUSTRIES.map((i) => ({
+      url: `${SITE_URL}${solutionPath(i.slug)}`,
+      lastModified: productDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+    ...MARKETS.map((m) => ({
+      url: `${SITE_URL}${marketPath(m.slug)}`,
+      lastModified: productDate,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
     })),
     ...posts.map((p) => ({
       url: `${SITE_URL}/blog/${p.slug}`,

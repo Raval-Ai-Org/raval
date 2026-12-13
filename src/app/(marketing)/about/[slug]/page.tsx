@@ -32,6 +32,10 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
+/** A search result shows about 160 characters: the summary, cut at a word. */
+const short = (text: string) =>
+  text.length <= 160 ? text : `${text.slice(0, 157).replace(/\s+\S*$/, "")}...`;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const f = bySlug(slug);
@@ -41,8 +45,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [firstName, ...rest] = f.name.split(" ");
   return {
     title: { absolute: title },
-    description: p.summary,
-    keywords: [f.name, ...p.alsoKnownAs, `${f.name} ${SITE_NAME}`, `${SITE_NAME} founder`, `${SITE_NAME} CEO`],
+    description: short(p.summary),
+    keywords: [
+      f.name,
+      ...p.alsoKnownAs,
+      `${f.name} ${SITE_NAME}`,
+      `${SITE_NAME} founder`,
+      `${SITE_NAME} CEO`,
+    ],
     authors: [{ name: f.name, url: founderUrl(f) }],
     alternates: { canonical: founderPath(p.slug) },
     openGraph: {
@@ -50,12 +60,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: founderUrl(f),
       siteName: SITE_NAME,
       title,
-      description: p.summary,
+      description: short(p.summary),
       firstName,
       lastName: rest.at(-1),
-      images: [{ url: f.photo, width: 800, height: 1000, alt: `${f.name}, ${f.role} of ${SITE_NAME}` }],
+      images: [
+        { url: f.photo, width: 800, height: 1000, alt: `${f.name}, ${f.role} of ${SITE_NAME}` },
+      ],
     },
-    twitter: { card: "summary_large_image", title, description: p.summary, images: [f.photo] },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: short(p.summary),
+      images: [f.photo],
+    },
   };
 }
 
@@ -95,7 +112,10 @@ export default async function FounderProfilePage({ params }: Props) {
   const firstName = f.name === "Muhammad Umar Riaz" ? "Umar" : f.name.split(" ")[0];
 
   return (
-    <div className="px fp relative flex min-h-screen flex-col overflow-x-clip" style={{ "--accent": f.accent } as CSSProperties}>
+    <div
+      className="px fp relative flex min-h-screen flex-col overflow-x-clip"
+      style={{ "--accent": f.accent } as CSSProperties}
+    >
       <JsonLd data={graph} />
       <JsonLd data={faqJsonLd(p.faqs)} />
 
@@ -203,7 +223,8 @@ export default async function FounderProfilePage({ params }: Props) {
                 ({others.map((o) => o.role).join(", ")}).
               </p>
               <p>
-                <Link href="/about">Read about {SITE_NAME}</Link> or <Link href="/">see what it does</Link>.
+                <Link href="/about">Read about {SITE_NAME}</Link> or{" "}
+                <Link href="/">see what it does</Link>.
               </p>
             </div>
           </section>
@@ -219,7 +240,8 @@ export default async function FounderProfilePage({ params }: Props) {
                     <span>{r.note}</span>
                     {r.href && (
                       <a href={r.href} target="_blank" rel="noopener noreferrer">
-                        See the listing<span className="sr-only"> for {r.title} (opens in a new tab)</span>
+                        See the listing
+                        <span className="sr-only"> for {r.title} (opens in a new tab)</span>
                       </a>
                     )}
                   </li>

@@ -1,4 +1,18 @@
-import { ArrowLeft, BarChart3, Check, ChevronDown, Download, Globe, Lightbulb, Play, Plus, RefreshCw, Sparkles, Star, Wand2 } from "lucide-react";
+import {
+  ArrowLeft,
+  BarChart3,
+  Check,
+  ChevronDown,
+  Download,
+  Globe,
+  Lightbulb,
+  Play,
+  Plus,
+  RefreshCw,
+  Sparkles,
+  Star,
+  Wand2,
+} from "lucide-react";
 
 /* Five screens of the Mellox app, drawn in code (no screenshots). Each is 760 px wide and scaled to fit by ProductTabs.
    Sample content only. Animations play while the panel is on show (.pt-panel.is-on). */
@@ -6,14 +20,24 @@ import { ArrowLeft, BarChart3, Check, ChevronDown, Download, Globe, Lightbulb, P
 /* ---------------------------------------------------------------- Calendar */
 type Chip = { t: string; k?: "ig" | "li" | "blog" };
 const POSTS: Record<number, Chip[]> = {
-  5: [{ t: "Lead Ownership Checklist" }, { t: "Stop Renting Your Pipeline" }, { t: "The 30 Seconds After a Missed Call", k: "blog" }],
+  5: [
+    { t: "Lead Ownership Checklist" },
+    { t: "Stop Renting Your Pipeline" },
+    { t: "The 30 Seconds After a Missed Call", k: "blog" },
+  ],
   9: [{ t: "What 799 a Month Buys" }],
   10: [{ t: "Real bookings over rented clicks" }],
   11: [{ t: "How to test your website enquiries" }],
   13: [{ t: "Who owns your booking list?" }],
   14: [{ t: "Ads off, phone still ringing?" }, { t: "What a website audit shows" }],
 };
-const HOLI: Record<number, string> = { 31: "Halloween", 8: "Diwali", 27: "Black Friday", 28: "Small Business Saturday", 30: "Cyber Monday" };
+const HOLI: Record<number, string> = {
+  31: "Halloween",
+  8: "Diwali",
+  27: "Black Friday",
+  28: "Small Business Saturday",
+  30: "Cyber Monday",
+};
 
 export function CalendarScreen() {
   // Mon 26 Oct 2026 -> Sun 6 Dec: 6 weeks, 42 cells, but we show 5
@@ -54,7 +78,10 @@ export function CalendarScreen() {
             {cells.slice(0, 35).map((c, i) => {
               const posts = !c.out ? POSTS[c.d] : undefined;
               return (
-                <div key={i} className={`ps-day${c.out ? " out" : ""}${c.d === 5 && !c.out ? " hot" : ""}`}>
+                <div
+                  key={i}
+                  className={`ps-day${c.out ? " out" : ""}${c.d === 5 && !c.out ? " hot" : ""}`}
+                >
                   <span>
                     {c.d}
                     {HOLI[c.d] && (!c.out || c.d === 31) && (
@@ -123,12 +150,48 @@ export function CalendarScreen() {
 // The pictures are the ones the app's Campaigns cards use (public/campaigns, src/lib/campaigns/theme.ts), credited
 // under the grid (CC BY 2.0, see public/campaigns/CREDITS.md). Product and goal ideas show Mellox's own posts.
 const IDEAS: [string, string, string, string, string][] = [
-  ["Cyber Monday campaign", "Online-only offers and last-chance urgency.", "Coming up", "/campaigns/cyber-monday.webp", "#6f63f2"],
-  ["Giving Tuesday campaign", "Causes you support and how customers can help.", "Coming up", "/campaigns/giving-tuesday.webp", "#ff7e8f"],
-  ["Holiday season campaign", "Gift guides, shipping cut-offs, and year-end thanks.", "Coming up", "/campaigns/christmas.webp", "#2f7d4f"],
-  ["Year in review campaign", "What you learned, shipped, and what is next.", "Coming up", "/campaigns/year-in-review.webp", "#4a7bf0"],
-  ["Launch your latest product", "It has not had its own moment on your channels yet.", "Your products", "/Home/wall/sunscreen-2.webp", "#5b6cf0"],
-  ["Brand showcase", "It works straight towards your goal.", "Your goal", "/Home/wall/marketing-that-moves.webp", "#c26be0"],
+  [
+    "Cyber Monday campaign",
+    "Online-only offers and last-chance urgency.",
+    "Coming up",
+    "/campaigns/cyber-monday.webp",
+    "#6f63f2",
+  ],
+  [
+    "Giving Tuesday campaign",
+    "Causes you support and how customers can help.",
+    "Coming up",
+    "/campaigns/giving-tuesday.webp",
+    "#ff7e8f",
+  ],
+  [
+    "Holiday season campaign",
+    "Gift guides, shipping cut-offs, and year-end thanks.",
+    "Coming up",
+    "/campaigns/christmas.webp",
+    "#2f7d4f",
+  ],
+  [
+    "Year in review campaign",
+    "What you learned, shipped, and what is next.",
+    "Coming up",
+    "/campaigns/year-in-review.webp",
+    "#4a7bf0",
+  ],
+  [
+    "Launch your latest product",
+    "It has not had its own moment on your channels yet.",
+    "Your products",
+    "/Home/wall/sunscreen-2.webp",
+    "#5b6cf0",
+  ],
+  [
+    "Brand showcase",
+    "It works straight towards your goal.",
+    "Your goal",
+    "/Home/wall/marketing-that-moves.webp",
+    "#c26be0",
+  ],
 ];
 const IDEA_CREDITS = "Photos: acnatta, USDAgov, zaimoku_woodpile, Andy Graulund (CC BY 2.0)";
 
@@ -154,9 +217,11 @@ export function CampaignsScreen() {
       <h4 className="ps-h4">Next 8 weeks</h4>
       <div className="ps-card ps-tl">
         <div className="ps-tl-head">
-          {["This week", "7 Dec", "14 Dec", "21 Dec", "28 Dec", "4 Jan", "11 Jan", "18 Jan"].map((d) => (
-            <small key={d}>{d}</small>
-          ))}
+          {["This week", "7 Dec", "14 Dec", "21 Dec", "28 Dec", "4 Jan", "11 Jan", "18 Jan"].map(
+            (d) => (
+              <small key={d}>{d}</small>
+            ),
+          )}
         </div>
         <div className="ps-tl-row">
           <span>
@@ -175,7 +240,11 @@ export function CampaignsScreen() {
       <small className="ps-credit">{IDEA_CREDITS}</small>
       <div className="ps-ideas">
         {IDEAS.map(([t, s, tag, bg, c], i) => (
-          <div key={t} className="ps-idea" style={{ "--d": `${0.2 + i * 0.12}s` } as React.CSSProperties}>
+          <div
+            key={t}
+            className="ps-idea"
+            style={{ "--d": `${0.2 + i * 0.12}s` } as React.CSSProperties}
+          >
             <div className="ps-idea-img">
               <img src={bg} alt="" loading="lazy" decoding="async" />
               <em>{tag}</em>
@@ -241,7 +310,10 @@ export function AnalyticsScreen() {
           <strong>4,812</strong>
           <em>↑ 22.4% vs the period before</em>
           <svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true">
-            <path className="ln" d="M0 40 L20 38 L40 36 L60 30 L80 32 L100 24 L120 26 L140 16 L160 18 L180 8 L200 12" />
+            <path
+              className="ln"
+              d="M0 40 L20 38 L40 36 L60 30 L80 32 L100 24 L120 26 L140 16 L160 18 L180 8 L200 12"
+            />
           </svg>
         </div>
         <div className="ps-card ps-big">
@@ -249,13 +321,20 @@ export function AnalyticsScreen() {
           <strong>1,309</strong>
           <em>↑ 31.0% vs the period before</em>
           <svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true">
-            <path className="ln" d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 28 L120 30 L140 20 L160 22 L180 12 L200 10" />
+            <path
+              className="ln"
+              d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 28 L120 30 L140 20 L160 22 L180 12 L200 10"
+            />
           </svg>
         </div>
       </div>
       <div className="ps-kpis">
         {KPIS.map(([l, v, d], i) => (
-          <div key={l} className="ps-card ps-kpi" style={{ "--d": `${0.2 + i * 0.07}s` } as React.CSSProperties}>
+          <div
+            key={l}
+            className="ps-card ps-kpi"
+            style={{ "--d": `${0.2 + i * 0.07}s` } as React.CSSProperties}
+          >
             <small>{l}</small>
             <strong>{v}</strong>
             <em>{d}</em>
@@ -273,7 +352,10 @@ export function AnalyticsScreen() {
           {[0, 1, 2, 3].map((g) => (
             <line key={g} x1="0" x2="700" y1={10 + g * 42} y2={10 + g * 42} />
           ))}
-          <path className="ln" d="M0 135 L60 133 L120 130 L180 128 L240 118 L300 122 L360 100 L420 84 L480 90 L540 52 L600 40 L660 18 L700 28" />
+          <path
+            className="ln"
+            d="M0 135 L60 133 L120 130 L180 128 L240 118 L300 122 L360 100 L420 84 L480 90 L540 52 L600 40 L660 18 L700 28"
+          />
         </svg>
       </div>
     </div>
@@ -321,11 +403,23 @@ export function InspoScreen() {
             <b>Video styles</b>
             <small>Up to 4</small>
           </div>
-          <p>Every video plan Mox writes leans on these. None picked: Mox chooses per video.</p>
+          <p>
+            Every video plan Mellox writes leans on these. None picked: Mellox chooses per video.
+          </p>
           <div className="ps-tiles">
             {STYLES.map(([t, bg], i) => (
-              <div key={t} className={`ps-tile${i < 3 && i !== 1 ? " picked" : ""}`} style={{ "--d": `${0.15 + i * 0.07}s` } as React.CSSProperties}>
-                <img className="ps-tile-art" src={`/Home/wall/${bg}.webp`} alt="" loading="lazy" decoding="async" />
+              <div
+                key={t}
+                className={`ps-tile${i < 3 && i !== 1 ? " picked" : ""}`}
+                style={{ "--d": `${0.15 + i * 0.07}s` } as React.CSSProperties}
+              >
+                <img
+                  className="ps-tile-art"
+                  src={`/Home/wall/${bg}.webp`}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
                 <i>
                   <Play size={9} fill="currentColor" />
                 </i>
@@ -336,7 +430,16 @@ export function InspoScreen() {
         </div>
         <div className="ps-phone" aria-hidden="true">
           {/* a real Motion post Mellox made, playing like the preview in the app */}
-          <video className="ps-phone-art" src="/Home/wall/reel-4.mp4" poster="/Home/wall/reel-4.webp" muted loop playsInline autoPlay preload="none" />
+          <video
+            className="ps-phone-art"
+            src="/Home/wall/reel-4.mp4"
+            poster="/Home/wall/reel-4.webp"
+            muted
+            loop
+            playsInline
+            autoPlay
+            preload="none"
+          />
           <span>This is how it looks</span>
         </div>
       </div>
@@ -452,8 +555,12 @@ export function VisibilityScreen() {
             <small>5 of 5 can read you</small>
           </div>
           {ENGINES.map(([n, icon], i) => (
-            <div key={n} className="ps-eng-row" style={{ "--d": `${0.3 + i * 0.15}s` } as React.CSSProperties}>
-              <img loading="lazy" decoding="async" src={icon} alt="" width={16} height={16} />
+            <div
+              key={n}
+              className="ps-eng-row"
+              style={{ "--d": `${0.3 + i * 0.15}s` } as React.CSSProperties}
+            >
+              <img decoding="async" src={icon} alt="" width={16} height={16} />
               <span>{n}</span>
               <em>
                 <Check size={9} /> Allowed
@@ -465,7 +572,11 @@ export function VisibilityScreen() {
       <h4 className="ps-h4">Score by area</h4>
       <div className="ps-areas">
         {AREAS.map(([l, v], i) => (
-          <div key={l} className="ps-card ps-area" style={{ "--v": v, "--d": `${0.2 + i * 0.1}s` } as React.CSSProperties}>
+          <div
+            key={l}
+            className="ps-card ps-area"
+            style={{ "--v": v, "--d": `${0.2 + i * 0.1}s` } as React.CSSProperties}
+          >
             <span className="ring">
               <b>{v}</b>
             </span>
@@ -476,4 +587,3 @@ export function VisibilityScreen() {
     </div>
   );
 }
-

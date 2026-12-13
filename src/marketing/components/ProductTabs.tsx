@@ -3,14 +3,20 @@
 import { useEffect, useRef } from "react";
 import { prefersStaticMotion } from "@/marketing/lib/motion";
 import FloatCursors, { MOX_GREEN } from "./FloatCursors";
-import { AnalyticsScreen, CalendarScreen, CampaignsScreen, InspoScreen, VisibilityScreen } from "./ProductScreens";
+import {
+  AnalyticsScreen,
+  CalendarScreen,
+  CampaignsScreen,
+  InspoScreen,
+  VisibilityScreen,
+} from "./ProductScreens";
 import "./product-tabs.css";
 
 const CARDS = [
   {
     key: "calendar",
     title: "Plan a month in one click",
-    text: "Pick how long and where to post. Mox fills your calendar with drafts you approve.",
+    text: "Pick how long and where to post. Mellox fills your calendar with drafts you approve.",
     from: "#b4f59a",
     to: "#4fdcc0",
     Screen: CalendarScreen,
@@ -19,7 +25,7 @@ const CARDS = [
   {
     key: "campaigns",
     title: "Launches, events and seasons",
-    text: "Mox suggests campaigns from your calendar and goal, then plans every post.",
+    text: "Mellox suggests campaigns from your calendar and goal, then plans every post.",
     from: "#ffb877",
     to: "#ffe45c",
     Screen: CampaignsScreen,
@@ -36,7 +42,7 @@ const CARDS = [
   },
   {
     key: "inspo",
-    title: "Teach Mox your look",
+    title: "Teach Mellox your look",
     text: "Pick the video and post styles you like, and every draft follows them.",
     from: "#c2a3ff",
     to: "#ff9fd2",
@@ -135,7 +141,10 @@ export default function ProductTabs() {
       vel *= 0.76;
       pos += vel;
       paint();
-      raf = Math.abs(target - pos) > 0.0005 || Math.abs(vel) > 0.0005 ? requestAnimationFrame(frame) : 0;
+      raf =
+        Math.abs(target - pos) > 0.0005 || Math.abs(vel) > 0.0005
+          ? requestAnimationFrame(frame)
+          : 0;
     };
 
     const kick = () => {
@@ -169,7 +178,7 @@ export default function ProductTabs() {
         <h2 id="pt-title">
           Plan, publish and measure, <span className="pt-hi">side by side.</span>
         </h2>
-        <p>Ideas, posts, the calendar and results in one app, with Mox doing the work.</p>
+        <p>Ideas, posts, the calendar and results in one app, with Mellox doing the work.</p>
       </div>
 
       <div className="pt-track" ref={trackRef}>
@@ -205,7 +214,16 @@ export default function ProductTabs() {
                   <div className="pt-scale" style={{ height: t.h }}>
                     <Screen />
                   </div>
-                  <FloatCursors items={[{ name: "Mox", color: MOX_GREEN, path: ((i % 3) + 1) as 1 | 2 | 3, delay: -i * 5 }]} />
+                  <FloatCursors
+                    items={[
+                      {
+                        name: "Mellox",
+                        color: MOX_GREEN,
+                        path: ((i % 3) + 1) as 1 | 2 | 3,
+                        delay: -i * 5,
+                      },
+                    ]}
+                  />
                 </div>
               </div>
             );
@@ -215,4 +233,3 @@ export default function ProductTabs() {
     </section>
   );
 }
-

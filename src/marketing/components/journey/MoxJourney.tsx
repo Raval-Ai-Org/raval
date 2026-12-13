@@ -88,7 +88,11 @@ function GoalScene() {
             ["Travel set", "#FE7032"],
           ].map(([n, c], i) => (
             <div key={n} className="sc-product rv" style={d(1.9 + i * 0.4)}>
-              <span style={{ background: `linear-gradient(135deg, ${c}, color-mix(in srgb, ${c} 30%, #fff))` }} />
+              <span
+                style={{
+                  background: `linear-gradient(135deg, ${c}, color-mix(in srgb, ${c} 30%, #fff))`,
+                }}
+              />
               <b>{n}</b>
               <small>Found</small>
             </div>
@@ -110,13 +114,35 @@ function BrainsScene() {
     <div className="sc-win">
       <WinBar title="Marketing strategy" />
       <div className="sc-body sc-brains">
-        <svg className="sc-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <svg
+          className="sc-links"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
           {nodes.map((n, i) => (
-            <line key={n.n} x1={n.x} y1={n.y} x2="50" y2="50" style={{ ...d(0.4 + i * 0.35), stroke: n.c }} pathLength={1} />
+            <line
+              key={n.n}
+              x1={n.x}
+              y1={n.y}
+              x2="50"
+              y2="50"
+              style={{ ...d(0.4 + i * 0.35), stroke: n.c }}
+              pathLength={1}
+            />
           ))}
         </svg>
         {nodes.map((n, i) => (
-          <span key={n.n} className="sc-node rv" style={{ ...d(0.2 + i * 0.35), left: `${n.x}%`, top: `${n.y}%`, ["--nc" as string]: n.c }}>
+          <span
+            key={n.n}
+            className="sc-node rv"
+            style={{
+              ...d(0.2 + i * 0.35),
+              left: `${n.x}%`,
+              top: `${n.y}%`,
+              ["--nc" as string]: n.c,
+            }}
+          >
             <i />
             {n.n}
           </span>
@@ -212,7 +238,12 @@ function PublishScene() {
             <span
               key={`${c}${r}`}
               className="sc-post rv"
-              style={{ ...d(0.4 + i * 0.35), gridColumn: c + 1, gridRow: r + 2, ["--pc" as string]: col }}
+              style={{
+                ...d(0.4 + i * 0.35),
+                gridColumn: c + 1,
+                gridRow: r + 2,
+                ["--pc" as string]: col,
+              }}
             >
               {t}
             </span>
@@ -227,7 +258,7 @@ function PublishScene() {
         <div className="sc-nets">
           {NETWORKS.map((n, i) => (
             <span key={n.name} className="sc-net rv" style={d(3.4 + i * 0.18)} title={n.name}>
-              <img src={`/llms/${n.logo}.svg`} alt={n.name} width={20} height={20} loading="lazy" />
+              <img src={`/llms/${n.logo}.svg`} alt={n.name} width={20} height={20} />
             </span>
           ))}
         </div>
@@ -333,7 +364,13 @@ const N = JOURNEY.length;
  * Scroll-driven flow: one pinned stage that walks a brand from website to results, with Mox as the guide.
  * Each step is a card with an animated scene; a rail on top fills as you scroll and Mox's face rides along it.
  */
-export default function MoxJourney({ title = "From your website to real results.", blurb = "Follow Mox through the whole of Mellox, one step at a time." }: { title?: string; blurb?: string }) {
+export default function MoxJourney({
+  title = "From your website to real results.",
+  blurb = "Follow Mellox through the whole of Mellox, one step at a time.",
+}: {
+  title?: string;
+  blurb?: string;
+}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
@@ -393,7 +430,13 @@ export default function MoxJourney({ title = "From your website to real results.
   const goTo = (i: number) => {
     const wrap = wrapRef.current;
     if (!wrap) return;
-    scrollToY(window.scrollY + wrap.getBoundingClientRect().top - STICKY_TOP + i * window.innerHeight * 0.8 + (i ? 6 : 0));
+    scrollToY(
+      window.scrollY +
+        wrap.getBoundingClientRect().top -
+        STICKY_TOP +
+        i * window.innerHeight * 0.8 +
+        (i ? 6 : 0),
+    );
   };
 
   return (
@@ -414,7 +457,13 @@ export default function MoxJourney({ title = "From your website to real results.
                     className={`jn-tab${i === active ? " is-active" : ""}${i < active ? " is-done" : ""}`}
                     onClick={() => goTo(i)}
                   >
-                    <span className="n">{i < active ? <Check size={12} strokeWidth={3} /> : String(i + 1).padStart(2, "0")}</span>
+                    <span className="n">
+                      {i < active ? (
+                        <Check size={12} strokeWidth={3} />
+                      ) : (
+                        String(i + 1).padStart(2, "0")
+                      )}
+                    </span>
                     <span className="t">{s.tab}</span>
                   </button>
                 ))}
@@ -422,7 +471,7 @@ export default function MoxJourney({ title = "From your website to real results.
               <div className="jn-track" aria-hidden="true">
                 <span ref={fillRef} className="jn-fill" />
                 <span ref={markRef} className="jn-mark">
-                  <img loading="lazy" decoding="async" src="/mox/cut/face.webp" alt="" width={30} height={33} />
+                  <img decoding="async" src="/mox/cut/face.webp" alt="" width={30} height={33} />
                 </span>
               </div>
             </div>

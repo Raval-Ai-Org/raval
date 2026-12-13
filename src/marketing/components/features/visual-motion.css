@@ -192,10 +192,11 @@
 }
 
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .ap-on i, .marketing-v2 .ap-steps::after, .marketing-v2 .ap-steps b, .marketing-v2 .ap-dot, .marketing-v2 .ap-feed li, .marketing-v2 .ap-bar, .marketing-v2 .cn-pulse, .marketing-v2 .cn-ring, .marketing-v2 .cn-node { animation: none; }
   .marketing-v2 .ap-steps::after { transform: scaleX(0.34); }
   .marketing-v2 .ap-feed li { opacity: 1; }
   .marketing-v2 .ap-dot { color: #11170a; background: var(--brand-lime); border-color: var(--brand-lime); }
   .marketing-v2 .ap-steps li:not(:first-child) .ap-dot { color: var(--mx-t8); background: var(--mx-bg3); border-color: rgb(var(--mx-w) / 0.18); }
   .marketing-v2 .cn-ring { display: none; }
 }
+@media (prefers-reduced-motion: reduce) {
+ .marketing-v2 .ap-on i, .marketing-v2 .ap-steps::after, .marketing-v2 .ap-steps b, .marketing-v2 .ap-dot, .marketing-v2 .ap-feed li, .marketing-v2 .ap-bar, .marketing-v2 .cn-pulse, .marketing-v2 .cn-ring, .marketing-v2 .cn-node { animation: none; } }

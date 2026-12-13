@@ -1,7 +1,8 @@
 import { Star, Users } from "lucide-react";
 import "./testimonials.css";
 
-const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=faces&w=120&h=120&q=80`;
+const photo = (id: string) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=faces&w=120&h=120&q=80`;
 
 // Sample content: placeholder people and quotes. Photos are from Unsplash.
 const testimonials = [
@@ -59,7 +60,7 @@ function Card({ t }: { t: (typeof testimonials)[number] }) {
       </div>
       <blockquote>{t.quote}</blockquote>
       <figcaption>
-        <img src={t.img} alt="" width={50} height={50} loading="lazy" />
+        <img src={t.img} alt="" width={50} height={50} />
         <span>
           <b>{t.name}</b>
           <small>{t.role}</small>
@@ -72,7 +73,11 @@ function Card({ t }: { t: (typeof testimonials)[number] }) {
 /** Customer stories over a painted meadow: a heading, one honest stat, and a slow row of cards that bleeds off both edges. */
 export default function Testimonials({ meadow = false }: { meadow?: boolean } = {}) {
   return (
-    <section id="testimonials" aria-labelledby="tm-title" className={`tm${meadow ? " tm-path" : ""} relative z-[1]`}>
+    <section
+      id="testimonials"
+      aria-labelledby="tm-title"
+      className={`tm${meadow ? " tm-path" : ""} relative z-[1]`}
+    >
       <div className="tm-top">
         <div>
           <h2 id="tm-title">What teams say about Mellox</h2>
@@ -81,7 +86,8 @@ export default function Testimonials({ meadow = false }: { meadow?: boolean } = 
               <Users size={16} aria-hidden="true" /> 350+ brands growing with Mellox
             </span>
             <span>
-              <Star size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> {testimonials.length} customer stories
+              <Star size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />{" "}
+              {testimonials.length} customer stories
             </span>
           </p>
         </div>

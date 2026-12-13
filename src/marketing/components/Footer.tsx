@@ -13,6 +13,8 @@ const columns: { title: string; links: { label: string; href: string; external?:
       { label: "Home", href: "/" },
       { label: "Pricing", href: "/pricing" },
       { label: "Compare", href: "/compare" },
+      { label: "Solutions by business", href: "/solutions" },
+      { label: "Our mascot", href: "/mox" },
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
     ],
@@ -54,7 +56,11 @@ const SOCIALS: { label: string; href: string; icon: string }[] = [
   { label: "Instagram", href: "https://www.instagram.com/mellox.ai/", icon: "instagram" },
   { label: "LinkedIn", href: "https://www.linkedin.com/company/mellox/", icon: "linkedin" },
   { label: "Facebook", href: "https://www.facebook.com/melloxai", icon: "facebook" },
-  { label: "YouTube", href: "https://www.youtube.com/channel/UCUc41UqAxB9j4JZRqpqrETQ", icon: "youtube" },
+  {
+    label: "YouTube",
+    href: "https://www.youtube.com/channel/UCUc41UqAxB9j4JZRqpqrETQ",
+    icon: "youtube",
+  },
   { label: "TikTok", href: "https://www.tiktok.com/@mellox.ai", icon: "tiktok" },
   { label: "X / Twitter", href: "https://x.com/mellox_ai", icon: "x" },
 ];
@@ -73,7 +79,10 @@ export default function Footer() {
                 <img src="/brand/mark-green.svg" alt="" width={38} height={20} />
                 <b>Mellox AI</b>
               </span>
-              <p>Your whole brand’s growth, in one place: AEO, marketing and social from one workspace.</p>
+              <p>
+                Your whole brand’s growth, in one place: AEO, marketing and social from one
+                workspace.
+              </p>
               <FooterStart />
               <a href="mailto:connect@mellox.ai" className="ft-email">
                 connect@mellox.ai
@@ -84,7 +93,10 @@ export default function Footer() {
               {columns.map((col) => (
                 <div key={col.title}>
                   <h3>{col.title}</h3>
-                  <FooterLinks links={col.links} id={`ft-${col.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} />
+                  <FooterLinks
+                    links={col.links}
+                    id={`ft-${col.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                  />
                 </div>
               ))}
             </nav>
@@ -92,7 +104,11 @@ export default function Footer() {
 
           <div className="ft-bottom">
             <div className="ft-small">
-              <p>&copy; {new Date().getFullYear()} mellox.ai. All rights reserved.</p>
+              <p>
+                &copy; {Math.max(2027, new Date().getFullYear())} Mellox (Pvt.) Ltd. All rights
+                reserved.
+              </p>
+              <p>Proudly made in Pakistan.</p>
               <p className="ft-credit">
                 Website designed and engineered by{" "}
                 <a href="https://www.antrosys.com" target="_blank" rel="noopener noreferrer">
@@ -104,8 +120,13 @@ export default function Footer() {
             <ul className="ft-socials">
               {SOCIALS.map((social) => (
                 <li key={social.label}>
-                  <a href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`${social.label} (opens in a new tab)`}>
-                    <img src={`/llms/${social.icon}.svg`} alt="" width={16} height={16} loading="lazy" />
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${social.label} (opens in a new tab)`}
+                  >
+                    <img src={`/llms/${social.icon}.svg`} alt="" width={16} height={16} />
                   </a>
                 </li>
               ))}

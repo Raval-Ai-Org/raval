@@ -30,7 +30,7 @@ export default function MoxHQ() {
           v.play().catch(() => {});
         } else v.pause();
       },
-      { rootMargin: "200px 0px" },
+      { rootMargin: "900px 0px" },
     );
     io.observe(v);
     return () => io.disconnect();
@@ -39,7 +39,7 @@ export default function MoxHQ() {
   return (
     <section className="mhq" aria-labelledby="mhq-title">
       <h2 id="mhq-title" className="mhq-title">
-        Inside Mox HQ. <span>Your whole marketing team, working while you sleep.</span>
+        Inside Mellox HQ. <span>Your whole marketing team, working while you sleep.</span>
       </h2>
       <div className="mhq-stage">
         <video
@@ -52,7 +52,7 @@ export default function MoxHQ() {
           preload="none"
           width={1040}
           height={720}
-          aria-label="Mox and two helper Mox characters at work: posts, videos, replies and search fixes move along glowing tracks."
+          aria-label="The Mellox mascot and two helpers at work: posts, videos, replies and search fixes move along glowing tracks."
         >
           <source src="/Home/hero/mox-hq.webm" type="video/webm" />
           <source src="/Home/hero/mox-hq.mp4" type="video/mp4" />

@@ -247,7 +247,12 @@
   .marketing-v2 .sky-meadow { transform: none; }
   .marketing-v2 .sky-mist { opacity: 1; height: 32%; }
   .marketing-v2 .sky-hills, .marketing-v2 .sky-hills-in { display: none; }
-  .marketing-v2 .sky-cloud, .marketing-v2 .sky-cloud img { animation: none; transform: none; }
+  .marketing-v2 .sky-cloud, .marketing-v2 .sky-cloud img { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+
+  .marketing-v2 .sky-cloud, .marketing-v2 .sky-cloud img { animation: none;
+  }
 }
 
 /* ---------- live cursors: Mox and the team wandering the sky and the clouds, either side of the headline ---------- */

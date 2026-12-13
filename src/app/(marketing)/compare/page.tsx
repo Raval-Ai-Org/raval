@@ -13,7 +13,7 @@ import "@/marketing/components/compare/compare.css";
 import "@/marketing/components/page/page.css";
 
 export const metadata: Metadata = {
-  title: "Compare Mellox AI with Pomelli, Profound, Jasper and more",
+  title: "Compare Mellox AI with Pomelli, Profound and Jasper",
   description:
     "A feature by feature comparison of Mellox AI with 15 other AI marketing platforms: brand memory, content, AEO and GEO monitoring, and agency mode.",
   alternates: { canonical: "/compare" },

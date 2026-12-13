@@ -24,16 +24,20 @@ export default function FaqSplit({
 
           <div className="fq-card">
             <div className="fq-faces" aria-hidden="true">
-              <img loading="lazy" decoding="async" src="/Home/avatar-1.webp" alt="" width={40} height={40} />
-              <img loading="lazy" decoding="async" src="/Home/avatar-2.webp" alt="" width={40} height={40} />
-              <img loading="lazy" decoding="async" src="/Home/avatar-3.webp" alt="" width={40} height={40} />
+              <img decoding="async" src="/Home/avatar-1.webp" alt="" width={40} height={40} />
+              <img decoding="async" src="/Home/avatar-2.webp" alt="" width={40} height={40} />
+              <img decoding="async" src="/Home/avatar-3.webp" alt="" width={40} height={40} />
               <span>+</span>
               <b>You</b>
             </div>
             <h3>Still have questions?</h3>
             <p>Reach out, and our team will guide you.</p>
             <ul className="fq-points">
-              {["Talk to a real person, not a bot", "A walkthrough built around your brand", "Help connecting your channels"].map((t) => (
+              {[
+                "Talk to a real person, not a bot",
+                "A walkthrough built around your brand",
+                "Help connecting your channels",
+              ].map((t) => (
                 <li key={t}>
                   <i aria-hidden="true">
                     <Check size={12} strokeWidth={3} />
@@ -56,9 +60,20 @@ export default function FaqSplit({
             return (
               <div key={f.q} className={`fq-item${isOpen ? " is-open" : ""}`}>
                 <h3>
-                  <button type="button" aria-expanded={isOpen} aria-controls={id} onClick={() => setOpen(isOpen ? null : i)}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={id}
+                    onClick={() => setOpen(isOpen ? null : i)}
+                  >
                     <span>{f.q}</span>
-                    <i aria-hidden="true">{isOpen ? <Minus size={16} strokeWidth={2} /> : <Plus size={16} strokeWidth={2} />}</i>
+                    <i aria-hidden="true">
+                      {isOpen ? (
+                        <Minus size={16} strokeWidth={2} />
+                      ) : (
+                        <Plus size={16} strokeWidth={2} />
+                      )}
+                    </i>
                   </button>
                 </h3>
                 <div id={id} role="region" className="fq-panel">

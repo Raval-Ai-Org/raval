@@ -3,10 +3,42 @@
 import { useEffect, useRef } from "react";
 
 type Social = { label: string; href: string; icon: string };
-type Body = { x: number; y: number; vx: number; vy: number; r: number; a: number; va: number; el: HTMLElement; drag: boolean; moved: boolean; tx: number; ty: number; dropped?: boolean };
+type Body = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  a: number;
+  va: number;
+  el: HTMLElement;
+  drag: boolean;
+  moved: boolean;
+  tx: number;
+  ty: number;
+  dropped?: boolean;
+};
 
-const COLORS: Record<string, string> = { instagram: "#e1306c", linkedin: "#0a66c2", facebook: "#1877f2", youtube: "#ff0000", tiktok: "#0d1114", x: "#0d1114" };
-const WORDS = ["Mox", "Autopilot", "Posts", "AEO", "Brand DNA", "Reels", "Replies", "Agency", "Stories", "Insights"];
+const COLORS: Record<string, string> = {
+  instagram: "#e1306c",
+  linkedin: "#0a66c2",
+  facebook: "#1877f2",
+  youtube: "#ff0000",
+  tiktok: "#0d1114",
+  x: "#0d1114",
+};
+const WORDS = [
+  "Mellox",
+  "Autopilot",
+  "Posts",
+  "AEO",
+  "Brand DNA",
+  "Reels",
+  "Replies",
+  "Agency",
+  "Stories",
+  "Insights",
+];
 const SIZES = [30, 36, 42, 34, 46, 32, 40, 38, 44, 30];
 
 /**
@@ -21,24 +53,40 @@ export default function FooterPile({ socials }: { socials: Social[] }) {
     if (!root) return;
     let W = root.clientWidth;
     let H = root.clientHeight;
-    const bodies: Body[] = Array.from(root.querySelectorAll<HTMLElement>("[data-b]")).map((el, i) => {
-      let r = Number(el.dataset.r);
-      // phones: the same pile, about half the size, so it doesn't take over the screen
-      if (W < 640) {
-        const word = el.classList.contains("ft-fill");
-        r = Math.round(r * (word ? 0.64 : 0.5));
-        el.style.setProperty("--r", `${r}px`);
-        if (word) el.style.fontSize = `${Math.max(8, Math.round(r * 0.36))}px`;
-      }
-      return { x: r + Math.random() * Math.max(1, W - 2 * r), y: -r - i * 74 - Math.random() * 60, vx: (Math.random() - 0.5) * 2, vy: 0, r, a: Math.random() * 6, va: 0, el, drag: false, moved: false, tx: 0, ty: 0 };
-    });
+    const bodies: Body[] = Array.from(root.querySelectorAll<HTMLElement>("[data-b]")).map(
+      (el, i) => {
+        let r = Number(el.dataset.r);
+        // phones: the same pile, about half the size, so it doesn't take over the screen
+        if (W < 640) {
+          const word = el.classList.contains("ft-fill");
+          r = Math.round(r * (word ? 0.64 : 0.5));
+          el.style.setProperty("--r", `${r}px`);
+          if (word) el.style.fontSize = `${Math.max(8, Math.round(r * 0.36))}px`;
+        }
+        return {
+          x: r + Math.random() * Math.max(1, W - 2 * r),
+          y: -r - i * 74 - Math.random() * 60,
+          vx: (Math.random() - 0.5) * 2,
+          vy: 0,
+          r,
+          a: Math.random() * 6,
+          va: 0,
+          el,
+          drag: false,
+          moved: false,
+          tx: 0,
+          ty: 0,
+        };
+      },
+    );
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
     let calm = 0;
     let started = false;
 
     const render = () => {
-      for (const b of bodies) b.el.style.transform = `translate3d(${(b.x - b.r).toFixed(1)}px,${(b.y - b.r).toFixed(1)}px,0) rotate(${b.a.toFixed(3)}rad)`;
+      for (const b of bodies)
+        b.el.style.transform = `translate3d(${(b.x - b.r).toFixed(1)}px,${(b.y - b.r).toFixed(1)}px,0) rotate(${b.a.toFixed(3)}rad)`;
     };
 
     const step = () => {
@@ -144,7 +192,9 @@ export default function FooterPile({ socials }: { socials: Social[] }) {
     };
 
     render();
-    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && begin(), { threshold: 0.25 });
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && begin(), {
+      threshold: 0.25,
+    });
     io.observe(root);
 
     const ro = new ResizeObserver(() => {
@@ -223,7 +273,9 @@ export default function FooterPile({ socials }: { socials: Social[] }) {
 
   // soft mix of links and filler words, so the pile is varied
   const filler = WORDS.map((w, i) => ({ w, r: SIZES[i], c: i % 4, k: i }));
-  const items: ({ kind: "s"; s: Social; extra: boolean } | { kind: "f"; f: (typeof filler)[number] })[] = [];
+  const items: (
+    { kind: "s"; s: Social; extra: boolean } | { kind: "f"; f: (typeof filler)[number] }
+  )[] = [];
   const all = socials;
   const max = Math.max(all.length, filler.length);
   for (let i = 0; i < max; i++) {
@@ -235,11 +287,40 @@ export default function FooterPile({ socials }: { socials: Social[] }) {
     <div className="ft-pile" ref={box}>
       {items.map((it) =>
         it.kind === "s" ? (
-          <a key={`${it.s.label}-${it.extra ? 2 : 1}`} data-b data-r="58" className="ft-ball ft-soc" href={it.s.href} target="_blank" rel="noopener noreferrer" {...(it.extra ? { "aria-hidden": true, tabIndex: -1 } : { "aria-label": `${it.s.label} (opens in a new tab)` })} draggable={false} style={{ "--r": "58px", "--c": COLORS[it.s.icon] ?? "#0d1114" } as React.CSSProperties}>
-            <img loading="lazy" decoding="async" src={`/llms/${it.s.icon}.svg`} alt="" width={52} height={52} draggable={false} />
+          <a
+            key={`${it.s.label}-${it.extra ? 2 : 1}`}
+            data-b
+            data-r="58"
+            className="ft-ball ft-soc"
+            href={it.s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            {...(it.extra
+              ? { "aria-hidden": true, tabIndex: -1 }
+              : { "aria-label": `${it.s.label} (opens in a new tab)` })}
+            draggable={false}
+            style={{ "--r": "58px", "--c": COLORS[it.s.icon] ?? "#0d1114" } as React.CSSProperties}
+          >
+            <img
+              decoding="async"
+              src={`/llms/${it.s.icon}.svg`}
+              alt=""
+              width={52}
+              height={52}
+              draggable={false}
+            />
           </a>
         ) : (
-          <span key={it.f.k} data-b data-r={it.f.r} aria-hidden="true" className={`ft-ball ft-fill c${it.f.c}`} style={{ "--r": `${it.f.r}px`, fontSize: Math.round(it.f.r * 0.36) } as React.CSSProperties}>
+          <span
+            key={it.f.k}
+            data-b
+            data-r={it.f.r}
+            aria-hidden="true"
+            className={`ft-ball ft-fill c${it.f.c}`}
+            style={
+              { "--r": `${it.f.r}px`, fontSize: Math.round(it.f.r * 0.36) } as React.CSSProperties
+            }
+          >
             {it.f.w}
           </span>
         ),

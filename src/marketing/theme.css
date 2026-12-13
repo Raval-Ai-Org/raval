@@ -45,7 +45,7 @@
 }
 
 /* Touch and reduced-motion visitors get a still page. */
-@media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
+@media (prefers-reduced-motion: reduce) {
   .marketing-v2 *,
   .marketing-v2 *::before,
   .marketing-v2 *::after {

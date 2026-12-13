@@ -12,12 +12,11 @@
 .marketing-v2 .lg-head p { max-width: 34rem; margin: 18px auto 0; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.55; color: var(--mut); text-wrap: pretty; }
 
 /* the stage: five rows of flags, edges faded, the card on top in the middle */
-.marketing-v2 .lg-stage { position: relative; display: grid; place-items: center; margin-top: clamp(36px, 5vw, 64px); height: clamp(470px, 44vw, 580px); }
-.marketing-v2 .lg-rows { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 0;
+.marketing-v2 .lg-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(22px, 3vw, 36px); margin-top: clamp(32px, 4.5vw, 56px); }
+.marketing-v2 .lg-rows { position: relative; z-index: 1; align-self: stretch; display: flex; flex-direction: column; gap: clamp(10px, 1.4vw, 18px); padding: 4px 0;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.marketing-v2 .lg-row { display: flex; gap: 12px; width: max-content; animation: lg-left var(--t, 50s) linear infinite; animation-play-state: paused; }
+.marketing-v2 .lg-row { display: flex; gap: 12px; width: max-content; animation: lg-left var(--t, 50s) linear infinite; will-change: transform; }
 .marketing-v2 .lg-row[data-dir="r"] { animation-name: lg-right; }
-.marketing-v2 .lg.is-live .lg-row { animation-play-state: running; }
 @keyframes lg-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes lg-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 
@@ -46,7 +45,7 @@
 
 /* the post */
 .marketing-v2 .lg-card { position: relative; z-index: 2; width: min(560px, calc(100% - 32px)); padding: clamp(18px, 2.2vw, 26px); border-radius: 30px;
-  background: rgb(255 255 255 / 0.8); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  background: #fff;
   box-shadow: 0 0 0 1px rgb(13 17 20 / 0.06), inset 0 0 0 1px rgb(255 255 255 / 0.8), 0 40px 90px -36px rgb(16 40 24 / 0.45); }
 .marketing-v2 .lg-card header { display: flex; align-items: center; gap: 12px; }
 .marketing-v2 .lg-card header img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: linear-gradient(140deg, #e9f8c4, #c9f1e6); }
@@ -68,7 +67,6 @@
 .marketing-v2 .lg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 700px) {
-  .marketing-v2 .lg-stage { height: 500px; }
   .marketing-v2 .lg-row { gap: 9px; }
   .marketing-v2 .lg-pill { gap: 8px; padding: 5px 14px 5px 5px; }
   .marketing-v2 .lg-pill b { font-size: 13.5px; }
@@ -88,5 +86,4 @@
 .marketing-v2[data-night]:not([data-dawn]) .lg-eyebrow svg { color: #86efac; }
 .marketing-v2[data-night]:not([data-dawn]) .lg-pill.is-on { background: #1a2a10; }
 .marketing-v2[data-night]:not([data-dawn]) .lg-glow { opacity: 0.35; }
-.marketing-v2[data-night]:not([data-dawn]) .lg-card { background: rgb(14 19 17 / 0.78); box-shadow: 0 0 0 1px var(--night-line), 0 40px 90px -36px rgb(0 0 0 / 0.8); }
 .marketing-v2[data-night]:not([data-dawn]) .lg-chip { background: #1a2a10; }

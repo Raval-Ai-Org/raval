@@ -17,11 +17,15 @@ function initials(name: string) {
 
 function Mark({ it, size = 30 }: { it: Item; size?: number }) {
   return (
-    <span className={`wc-mark${it.image ? " wc-art" : ""}`} style={{ width: size + 14, height: size + 14 }} title={it.name}>
+    <span
+      className={`wc-mark${it.image ? " wc-art" : ""}`}
+      style={{ width: size + 14, height: size + 14 }}
+      title={it.name}
+    >
       {it.image ? (
-        <img src={it.image} alt="" width={size} height={size} loading="lazy" />
+        <img src={it.image} alt="" width={size} height={size} />
       ) : it.logo ? (
-        <img src={`/llms/${it.logo}.svg`} alt="" width={size} height={size} loading="lazy" />
+        <img src={`/llms/${it.logo}.svg`} alt="" width={size} height={size} />
       ) : (
         <b aria-hidden="true">{initials(it.name)}</b>
       )}

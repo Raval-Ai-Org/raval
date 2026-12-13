@@ -96,3 +96,33 @@
 .marketing-v2[data-night]:not([data-dawn]) .fq-item button i { background: rgb(255 255 255 / 0.09); }
 .marketing-v2[data-night]:not([data-dawn]) .fq-item.is-open button i { color: #14532d; background: #cbe960; }
 
+/* results showcase: the reports stand on dark cards, the little landscapes by moonlight */
+.marketing-v2[data-night]:not([data-dawn]) .rs { background: var(--night); color: var(--night-ink); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-head h2 span, .marketing-v2[data-night]:not([data-dawn]) .rs-win small { color: var(--night-mut); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-meter { background: rgb(255 255 255 / 0.1); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-panel { background: var(--night-card); box-shadow: inset 0 0 0 1px var(--night-line); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-panel.is-open { background: var(--night-card); box-shadow: inset 0 0 0 1px var(--night-line), 0 30px 60px -34px rgb(34 197 94 / 0.3); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-tab { color: var(--night-ink); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-tab:hover { background: #15201a; }
+.marketing-v2[data-night]:not([data-dawn]) .rs-tab svg, .marketing-v2[data-night]:not([data-dawn]) .rs-body h3 svg { color: #4ade80; }
+.marketing-v2[data-night]:not([data-dawn]) .rs-scene i { filter: brightness(0.42) saturate(0.85); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-scene u { display: none; }
+.marketing-v2[data-night]:not([data-dawn]) :is(.rs-body h3 small, .rs-stats small, .rs-y, .rs-x, .rs-email p, .rs-email li em, .rs-follow) { color: var(--night-mut); }
+.marketing-v2[data-night]:not([data-dawn]) :is(.rs-follow .rs-big, .rs-follow small) { color: var(--night-ink); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-filters > span { box-shadow: inset 0 0 0 1px var(--night-line); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-stats .is-boxed { box-shadow: inset 0 0 0 1px var(--night-line); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-stats .is-fill-a { background: #1c2e12; }
+.marketing-v2[data-night]:not([data-dawn]) .rs-stats .is-fill-b { background: #0e2b2a; }
+.marketing-v2[data-night]:not([data-dawn]) .rs-grid { stroke: rgb(255 255 255 / 0.09); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-line.is-a { stroke: #4ade80; }
+.marketing-v2[data-night]:not([data-dawn]) .rs-line.is-b { stroke: #3fd6e4; }
+.marketing-v2[data-night]:not([data-dawn]) .rs-mark em { color: var(--night-ink); background: #151d18; }
+.marketing-v2[data-night]:not([data-dawn]) .rs-mark i, .marketing-v2[data-night]:not([data-dawn]) .rs-mark i::after { background: #f2f5f3; }
+.marketing-v2[data-night]:not([data-dawn]) .rs-up { color: #bbf7d0; background: #14351f; }
+.marketing-v2[data-night]:not([data-dawn]) .rs-bars { border-bottom-color: var(--night-line); }
+.marketing-v2[data-night]:not([data-dawn]) .rs-nav button { color: var(--night-ink); background: #18211c; }
+.marketing-v2[data-night]:not([data-dawn]) .rs-nav button:hover { background: #24361a; }
+@media (max-width: 760px) { .marketing-v2[data-night]:not([data-dawn]) .rs-tab > svg { background: rgb(14 19 17 / 0.92); } }
+
+/* languages card */
+.marketing-v2[data-night]:not([data-dawn]) .lg-card { background: #0f1612; box-shadow: 0 0 0 1px var(--night-line), 0 40px 90px -36px rgb(34 197 94 / 0.3); }

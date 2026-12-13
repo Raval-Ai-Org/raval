@@ -161,6 +161,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // The website's pictures and films: a returning visitor and a crawler reuse them for a day, then refresh quietly.
+      ...["/Home/:path*", "/brand/:path*", "/marketing/:path*", "/about/:path*"].map((source) => ({
+        source,
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      })),
       // API responses carry user data: never cache in shared caches.
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
       {

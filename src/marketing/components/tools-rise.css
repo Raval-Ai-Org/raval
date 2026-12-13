@@ -45,8 +45,10 @@
 
 /* the site switches animation off for reduced motion and on touch screens (see globals.css): then the logos rest in a fixed arc */
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .tr-logo { animation: none !important; --a: var(--a0, 0deg); }
+  .marketing-v2 .tr-logo { --a: var(--a0, 0deg); }
 }
+@media (prefers-reduced-motion: reduce) {
+ .marketing-v2 .tr-logo { animation: none !important; } }
 @media (max-width: 700px) and (pointer: coarse) { .marketing-v2 .tr-logo:nth-child(even) { display: none; } }
 @media (max-width: 700px) and (hover: none) { .marketing-v2 .tr-logo:nth-child(even) { display: none; } }
 @media (max-width: 700px) and (prefers-reduced-motion: reduce) { .marketing-v2 .tr-logo:nth-child(even) { display: none; } }

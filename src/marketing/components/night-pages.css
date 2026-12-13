@@ -1169,49 +1169,49 @@
     background-color: var(--brand-lime);
     box-shadow: 0 0 40px -6px rgb(203 233 96 / 0.7)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd {
     --line: rgb(14 19 17);
     color: rgb(242 245 243)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-tab {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-tab {
     border: 1px solid var(--line);
     background-color: rgb(14 19 17)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-frame {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-frame {
     border: 1px solid var(--line);
     background-color: rgb(14 19 17)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-panel {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-panel {
     background-color: rgb(14 19 17)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-person + .fc-person {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-person + .fd-person {
     border-left: 1px dashed rgb(255 255 255 / 0.27)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-idx {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-idx {
     color: color-mix(in srgb, var(--accent) 55%, rgb(242 245 243))
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-role {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-role {
     color: rgb(242 245 243 / 0.62)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-photo {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-photo {
     border: 1px dashed rgb(255 255 255 / 0.3);
     background-color: rgb(14 19 17 / 0.5)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-bio {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-bio {
     color: rgb(242 245 243 / 0.66)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-bio a {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-bio a {
     color: rgb(242 245 243);
     border-bottom: 1px solid color-mix(in srgb, var(--accent) 80%, transparent)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-awards li {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-awards li {
     background-color: rgb(14 19 17 / 0.7)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-awards span {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-awards span {
     color: rgb(242 245 243 / 0.58)
 }
 @media (max-width: 860px) {
-    .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fc-person + .fc-person {
+    .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .fd-person + .fd-person {
         border-top: 1px dashed rgb(255 255 255 / 0.27)
     }
 }
@@ -2806,6 +2806,89 @@
 .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-toggle:hover {
     color: hsl(144 70% 74%)
 }
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-head h2,
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-group h2 {
+    color: rgb(242 245 243)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-head p {
+    color: rgb(242 245 243 / 0.64)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-card {
+    background-color: rgb(14 19 17);
+    color: rgb(242 245 243);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.112),0 34px 60px -44px rgb(0 0 0 / 0.476)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-card h2 {
+    color: rgb(242 245 243)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-card h3 {
+    color: rgb(242 245 243)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-card p {
+    color: rgb(242 245 243 / 0.66)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-answer {
+    background-image: linear-gradient(120deg, hsl(208 45% 11%), hsl(89 45% 11%));
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-answer h2 {
+    color: rgb(242 245 243)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-answer p {
+    color: rgb(242 245 243 / 0.76)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-ideas span {
+    color: hsl(144 61% 74%);
+    background: hsl(136 45% 11%)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-list svg {
+    color: hsl(142 70% 74%)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-list.is-no svg {
+    color: hsl(17 70% 74%)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-flow li::before {
+    color: hsl(144 61% 74%);
+    background: hsl(136 45% 11%)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-chips li {
+    color: rgb(242 245 243);
+    background-color: rgb(14 19 17);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.128)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-faq summary::after {
+    color: hsl(142 70% 74%)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-links a {
+    color: rgb(242 245 243);
+    background-color: rgb(14 19 17);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.144)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-links a:hover {
+    box-shadow: 0 0 0 1px rgb(22 163 74 / 0.45)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-links a.is-all {
+    background: hsl(136 45% 11%);
+    color: hsl(144 61% 74%)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-regions a {
+    color: hsl(142 70% 74%)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-grid a:hover {
+    box-shadow: 0 0 0 1px rgb(22 163 74 / 0.4),0 40px 60px -40px rgb(0 0 0 / 0.63)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-stats dt {
+    color: rgb(242 245 243 / 0.62)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-stats dd {
+    color: rgb(242 245 243)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-flag {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-grid h3 a {
+    color: inherit
+}
 .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ap-on {
     color: rgb(242 245 243);
     background-color: var(--brand-lime);
@@ -2968,5 +3051,9 @@
 .marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene.has-night img.ph-night { display: block; }
 
 /* the flowers and the footer's lake: the same pictures, by night */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-hill, .marketing-v2:is(html[data-sky] *) .px.min-h-screen .fc-hill { content: url("/Home/night/dandelions.webp"); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-hill, .marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-hill { content: url("/Home/night/dandelions.webp"); }
 .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-land-art img { content: url("/Home/night/mox-world.webp"); }
+
+/* the curves beside "Meet the founders", filled with the night card instead of white */
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-tab::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none'%3E%3Cpath d='M0 29.5A29.5 29.5 0 0 0 29.5 0H30V30H0Z' fill='%230e1311'/%3E%3Cpath d='M0 29.5A29.5 29.5 0 0 0 29.5 0' stroke='%23262b29'/%3E%3C/svg%3E"); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-tab::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none'%3E%3Cpath d='M30 29.5A29.5 29.5 0 0 1 .5 0H0V30H30Z' fill='%230e1311'/%3E%3Cpath d='M30 29.5A29.5 29.5 0 0 1 .5 0' stroke='%23262b29'/%3E%3C/svg%3E"); }

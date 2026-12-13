@@ -169,9 +169,16 @@
 /* static for reduced motion and touch-first devices (mirrors STATIC_MOTION_QUERY in lib/motion.ts) */
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
   .marketing-v2 .gm-pulse,
-  .marketing-v2 .gm-node::after { animation: none; opacity: 0; }
-  .marketing-v2 .gm-pill { animation: none; opacity: 1; }
+  .marketing-v2 .gm-node::after { opacity: 0; }
+  .marketing-v2 .gm-pill { opacity: 1; }
   .marketing-v2 .gm-pill:nth-of-type(n + 2) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .gm-pulse,
+  .marketing-v2 .gm-node::after { animation: none;
+  }
+  .marketing-v2 .gm-pill { animation: none;
+  }
 }
 
 /* land dots need a little more weight on a pale page */

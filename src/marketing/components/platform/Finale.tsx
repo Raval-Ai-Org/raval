@@ -10,8 +10,8 @@ export default function Finale() {
         <span className="pf-fin-eyebrow">THE RESULT</span>
         <h3>Cited by AI. Growing on every channel.</h3>
         <p>
-          When the whole flow runs together, your brand shows up in AI answers, your posts reach further, and the numbers
-          move where you can see them.
+          When the whole flow runs together, your brand shows up in AI answers, your posts reach
+          further, and the numbers move where you can see them.
         </p>
       </div>
 
@@ -48,7 +48,7 @@ export default function Finale() {
           <ul className="pf-llms">
             {LLMS.map((l, i) => (
               <li key={l.name} style={{ transitionDelay: `${i * 70}ms` }}>
-                <img src={`/llms/${l.logo}.svg`} alt="" width={18} height={18} loading="lazy" />
+                <img src={`/llms/${l.logo}.svg`} alt="" width={18} height={18} />
                 <span>{l.name}</span>
                 <i aria-label="cites your brand">✓</i>
               </li>
@@ -64,8 +64,12 @@ export default function Finale() {
           </header>
           <ul className="pf-boost">
             {BOOST.map((b, i) => (
-              <li key={b.name} className={i === 0 ? "pf-boost-main" : undefined} style={{ ["--i" as string]: i }}>
-                <img src={`/llms/${b.logo}.svg`} alt="" width={22} height={22} loading="lazy" />
+              <li
+                key={b.name}
+                className={i === 0 ? "pf-boost-main" : undefined}
+                style={{ ["--i" as string]: i }}
+              >
+                <img src={`/llms/${b.logo}.svg`} alt="" width={22} height={22} />
                 <span className="pf-boost-name">{b.name}</span>
                 <span className="pf-bars" aria-hidden="true">
                   {b.bars.map((h, k) => (
@@ -78,7 +82,14 @@ export default function Finale() {
           </ul>
           <div className="pf-more-nets">
             {MORE.map((n) => (
-              <img key={n.name} src={`/llms/${n.logo}.svg`} alt={n.name} title={n.name} width={18} height={18} loading="lazy" />
+              <img
+                key={n.name}
+                src={`/llms/${n.logo}.svg`}
+                alt={n.name}
+                title={n.name}
+                width={18}
+                height={18}
+              />
             ))}
             <span>and more</span>
           </div>
@@ -104,7 +115,12 @@ export default function Finale() {
               <span>Engagement</span>
             </div>
           </div>
-          <svg className="pf-chart" viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label="Line graph rising steadily after Mellox starts">
+          <svg
+            className="pf-chart"
+            viewBox={`0 0 ${CW} ${CH}`}
+            role="img"
+            aria-label="Line graph rising steadily after Mellox starts"
+          >
             <defs>
               <linearGradient id="pf-area" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stopColor="#cbe960" stopOpacity="0.38" />
@@ -117,14 +133,36 @@ export default function Finale() {
               </linearGradient>
             </defs>
             {[0.25, 0.5, 0.75].map((g) => (
-              <line key={g} className="pf-grid-line" x1={PAD.l} x2={CW - PAD.r} y1={PAD.t + g * (CH - PAD.t - PAD.b)} y2={PAD.t + g * (CH - PAD.t - PAD.b)} />
+              <line
+                key={g}
+                className="pf-grid-line"
+                x1={PAD.l}
+                x2={CW - PAD.r}
+                y1={PAD.t + g * (CH - PAD.t - PAD.b)}
+                y2={PAD.t + g * (CH - PAD.t - PAD.b)}
+              />
             ))}
-            <line className="pf-start-line" x1={C.xs[START]} x2={C.xs[START]} y1={PAD.t} y2={CH - PAD.b} />
+            <line
+              className="pf-start-line"
+              x1={C.xs[START]}
+              x2={C.xs[START]}
+              y1={PAD.t}
+              y2={CH - PAD.b}
+            />
             <text className="pf-start-txt" x={C.xs[START] + 8} y={PAD.t + 12}>
               Mellox starts
             </text>
             <path className="pf-area" d={C.area} fill="url(#pf-area)" />
-            <path className="pf-curve" d={C.d} pathLength={100} fill="none" stroke="url(#pf-line)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              className="pf-curve"
+              d={C.d}
+              pathLength={100}
+              fill="none"
+              stroke="url(#pf-line)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
             <circle className="pf-end-halo" cx={C.xs[LAST]} cy={C.ys[LAST]} r="11" />
             <circle className="pf-end-dot" cx={C.xs[LAST]} cy={C.ys[LAST]} r="5" />
           </svg>
@@ -136,8 +174,8 @@ export default function Finale() {
       </div>
 
       <p className="pf-fin-note" data-reveal>
-        Illustration with example numbers. Your results depend on your brand, content and channels, and Mellox only reports
-        what really happened.
+        Illustration with example numbers. Your results depend on your brand, content and channels,
+        and Mellox only reports what really happened.
       </p>
     </div>
   );

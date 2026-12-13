@@ -25,5 +25,8 @@
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .skip-link { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .skip-link { transition: none;
+  }
 }

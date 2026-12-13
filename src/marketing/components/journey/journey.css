@@ -260,8 +260,7 @@
 
 /* ---------- static: reduced motion or touch-first. Everything shows its finished state ---------- */
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .jn [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .marketing-v2 .jn-scene * { animation: none !important; }
+  .marketing-v2 .jn [data-reveal] { opacity: 1; transform: none; }
   .marketing-v2 .rv { opacity: 1 !important; }
   .marketing-v2 .sc-typed { width: var(--ch, 20ch); border: 0; }
   .marketing-v2 .sc-bar-track u { width: 64%; }
@@ -279,8 +278,18 @@
   .marketing-v2 .sc-approve .a { opacity: 0; }
   .marketing-v2 .sc-approve .b { opacity: 1; }
   .marketing-v2 .sc-scan { display: none; }
-  .marketing-v2 .jn-say { opacity: 1; transform: none; transition: none; }
-  .marketing-v2 .jn-copy li { opacity: 1; transform: none; transition: none; }
+  .marketing-v2 .jn-say { opacity: 1; transform: none; }
+  .marketing-v2 .jn-copy li { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .jn [data-reveal] { transition: none;
+  }
+  .marketing-v2 .jn-scene * { animation: none !important;
+  }
+  .marketing-v2 .jn-say { transition: none;
+  }
+  .marketing-v2 .jn-copy li { transition: none;
+  }
 }
 
 /* ---------- short screens: no pinning, show every step stacked ---------- */

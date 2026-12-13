@@ -26,22 +26,95 @@ const CARDS: {
   pos: string;
   art: Art;
 }[] = [
-  { key: "brands", label: "Brands growing with Mellox", to: 350, suffix: "+", text: "Teams planning and publishing with Mox.", tone: "light", Icon: Users, pos: "tl", art: { kind: "faces", extra: "+" } },
   {
-    key: "integrations", label: "Integrations", to: 30, suffix: "+", text: "AI engines, social channels and work tools.", tone: "mint", Icon: Plug, pos: "tr",
-    art: { kind: "logos", items: [lg("/logos/slack.webp", "Slack"), lg("/logos/canva.webp", "Canva"), lg("/logos/hubspot.svg", "HubSpot"), lg("/llms/google.svg", "Google")], extra: "+" },
+    key: "brands",
+    label: "Brands growing with Mellox",
+    to: 350,
+    suffix: "+",
+    text: "Teams planning and publishing with Mellox.",
+    tone: "light",
+    Icon: Users,
+    pos: "tl",
+    art: { kind: "faces", extra: "+" },
   },
   {
-    key: "brains", label: "Marketing brains", to: 4, suffix: "", text: "Brand, customer, market and competitor.", tone: "lime", Icon: Sparkles, pos: "bl",
-    art: { kind: "brains", items: [{ icon: "/brains/brand.svg", color: "#b489d1", alt: "Brand" }, { icon: "/brains/customer.svg", color: "#0756e7", alt: "Customer" }, { icon: "/brains/market.svg", color: "#fe7032", alt: "Market" }, { icon: "/brains/competitor.svg", color: "#ee3445", alt: "Competitor" }] },
+    key: "integrations",
+    label: "Integrations",
+    to: 30,
+    suffix: "+",
+    text: "AI engines, social channels and work tools.",
+    tone: "mint",
+    Icon: Plug,
+    pos: "tr",
+    art: {
+      kind: "logos",
+      items: [
+        lg("/logos/slack.webp", "Slack"),
+        lg("/logos/canva.webp", "Canva"),
+        lg("/logos/hubspot.svg", "HubSpot"),
+        lg("/llms/google.svg", "Google"),
+      ],
+      extra: "+",
+    },
   },
   {
-    key: "engines", label: "AI engines tracked", to: 5, suffix: "", text: "See how each one talks about you.", tone: "sky", Icon: Globe2, pos: "bc",
-    art: { kind: "logos", items: [lg("/llms/openai.svg", "ChatGPT"), lg("/llms/claude.svg", "Claude"), lg("/llms/gemini.svg", "Gemini"), lg("/llms/perplexity.svg", "Perplexity")], extra: "+" },
+    key: "brains",
+    label: "Marketing brains",
+    to: 4,
+    suffix: "",
+    text: "Brand, customer, market and competitor.",
+    tone: "lime",
+    Icon: Sparkles,
+    pos: "bl",
+    art: {
+      kind: "brains",
+      items: [
+        { icon: "/brains/brand.svg", color: "#b489d1", alt: "Brand" },
+        { icon: "/brains/customer.svg", color: "#0756e7", alt: "Customer" },
+        { icon: "/brains/market.svg", color: "#fe7032", alt: "Market" },
+        { icon: "/brains/competitor.svg", color: "#ee3445", alt: "Competitor" },
+      ],
+    },
   },
   {
-    key: "channels", label: "Channels published to", to: 7, suffix: "", text: "One post, every channel.", tone: "light", Icon: Send, pos: "br",
-    art: { kind: "logos", items: [lg("/llms/instagram.svg", "Instagram"), lg("/llms/facebook.svg", "Facebook"), lg("/llms/linkedin.svg", "LinkedIn"), lg("/llms/x.svg", "X", true)], extra: "+" },
+    key: "engines",
+    label: "AI engines tracked",
+    to: 5,
+    suffix: "",
+    text: "See how each one talks about you.",
+    tone: "sky",
+    Icon: Globe2,
+    pos: "bc",
+    art: {
+      kind: "logos",
+      items: [
+        lg("/llms/openai.svg", "ChatGPT"),
+        lg("/llms/claude.svg", "Claude"),
+        lg("/llms/gemini.svg", "Gemini"),
+        lg("/llms/perplexity.svg", "Perplexity"),
+      ],
+      extra: "+",
+    },
+  },
+  {
+    key: "channels",
+    label: "Channels published to",
+    to: 7,
+    suffix: "",
+    text: "One post, every channel.",
+    tone: "light",
+    Icon: Send,
+    pos: "br",
+    art: {
+      kind: "logos",
+      items: [
+        lg("/llms/instagram.svg", "Instagram"),
+        lg("/llms/facebook.svg", "Facebook"),
+        lg("/llms/linkedin.svg", "LinkedIn"),
+        lg("/llms/x.svg", "X", true),
+      ],
+      extra: "+",
+    },
   },
 ];
 
@@ -50,7 +123,7 @@ function CardArt({ art }: { art: Art }) {
     return (
       <div className="st-art st-faces" aria-hidden="true">
         {[1, 2, 3].map((n) => (
-          <img key={n} src={`/Home/avatar-${n}.webp`} alt="" width={40} height={40} loading="lazy" />
+          <img key={n} src={`/Home/avatar-${n}.webp`} alt="" width={40} height={40} />
         ))}
         <b>{art.extra}</b>
       </div>
@@ -60,7 +133,13 @@ function CardArt({ art }: { art: Art }) {
       <div className="st-art st-brains" aria-hidden="true">
         {art.items.map((b) => (
           <span key={b.alt} title={b.alt}>
-            <i style={{ background: b.color, maskImage: `url(${b.icon})`, WebkitMaskImage: `url(${b.icon})` }} />
+            <i
+              style={{
+                background: b.color,
+                maskImage: `url(${b.icon})`,
+                WebkitMaskImage: `url(${b.icon})`,
+              }}
+            />
           </span>
         ))}
       </div>
@@ -69,7 +148,7 @@ function CardArt({ art }: { art: Art }) {
     <div className="st-art st-logos">
       {art.items.map((l) => (
         <span key={l.alt} title={l.alt} className={l.invert ? "is-invert" : undefined}>
-          <img src={l.src} alt={l.alt} width={20} height={20} loading="lazy" />
+          <img src={l.src} alt={l.alt} width={20} height={20} />
         </span>
       ))}
       {art.extra && <b>{art.extra}</b>}
@@ -171,7 +250,7 @@ export default function StatsReveal() {
         <div className="st-pin" ref={pinRef}>
           <div className="st-head">
             <h2 id="st-title">Built for brands that post everywhere.</h2>
-            <p>What Mox works with today.</p>
+            <p>What Mellox works with today.</p>
           </div>
 
           {CARDS.map((c, i) => (

@@ -478,9 +478,14 @@
 }
 
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .problems [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .marketing-v2 .pb, .marketing-v2 .chip, .marketing-v2 .tile, .marketing-v2 .lock, .marketing-v2 .typing i, .marketing-v2 .energy-fill, .marketing-v2 .draft span, .marketing-v2 .mem-chip, .marketing-v2 .prompt-text, .marketing-v2 .bubble, .marketing-v2 .row, .marketing-v2 .tangle { animation: none !important; }
+  .marketing-v2 .problems [data-reveal] { opacity: 1; transform: none; }
   .marketing-v2 .bubble, .marketing-v2 .row { opacity: 1; }
   .marketing-v2 .draft span { transform: none; }
   .marketing-v2 .prompt-text { width: auto; border: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .problems [data-reveal] { transition: none;
+  }
+  .marketing-v2 .pb, .marketing-v2 .chip, .marketing-v2 .tile, .marketing-v2 .lock, .marketing-v2 .typing i, .marketing-v2 .energy-fill, .marketing-v2 .draft span, .marketing-v2 .mem-chip, .marketing-v2 .prompt-text, .marketing-v2 .bubble, .marketing-v2 .row, .marketing-v2 .tangle { animation: none !important;
+  }
 }

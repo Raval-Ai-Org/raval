@@ -867,11 +867,16 @@
 }
 
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .wf [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .marketing-v2 .wf-ill * { animation: none !important; }
+  .marketing-v2 .wf [data-reveal] { opacity: 1; transform: none; }
   .marketing-v2 .rv, .marketing-v2 .post { opacity: 1; }
   .marketing-v2 .typed, .marketing-v2 .p-text { width: auto; border: 0; }
   .marketing-v2 .g-fg { stroke-dashoffset: 13; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .wf [data-reveal] { transition: none;
+  }
+  .marketing-v2 .wf-ill * { animation: none !important;
+  }
 }
 
 /* ---------- short screens (landscape phones, small windows) ----------
