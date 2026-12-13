@@ -221,7 +221,7 @@
 }
 
 /* ---------- brighter colour pass ---------- */
-.marketing-v2 .pt { --mut: rgb(13 17 20 / 0.72); background: linear-gradient(180deg, #ffffff 0, #effbd6 22%, #def8e9 62%, #ffffff 100%); }
+.marketing-v2 .pt { --mut: rgb(13 17 20 / 0.72); padding-bottom: clamp(140px, 15vw, 210px); /* room for the last panel's shadow to fade out before the next section */ background: linear-gradient(180deg, #f1f7f3 0, #effbd6 22%, #def8e9 62%, #ffffff 100%); }
 .marketing-v2 .pt-hi { background: linear-gradient(90deg, #16a34a, #06b6d4 60%, #2563eb); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .marketing-v2 .pt-head p { color: rgb(13 17 20 / 0.7); }
 .marketing-v2 .pt-panel { box-shadow: 0 -18px 40px -26px rgb(13 17 20 / 0.3), 0 30px 60px -30px rgb(13 17 20 / 0.4), 0 0 0 2px rgb(255 255 255 / 0.85); }
@@ -263,3 +263,32 @@
     padding: 28px 20px 0;
   }
 }
+
+/* Video look: the style tiles and the phone show real posts Mellox made (the same ones the app shows) */
+.marketing-v2 .ps-tile { background: #15181c; }
+.marketing-v2 .ps-tile .ps-tile-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.marketing-v2 .ps-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.15) 0, transparent 30%, transparent 45%, rgb(0 0 0 / 0.72) 100%); }
+.marketing-v2 .ps-tile > i, .marketing-v2 .ps-tile > b { position: relative; z-index: 1; }
+.marketing-v2 .ps-tile > i { position: absolute; }
+.marketing-v2 .ps-phone { position: relative; overflow: hidden; align-items: end; padding-bottom: 14px; background: #15181c; }
+.marketing-v2 .ps-phone .ps-phone-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.marketing-v2 .ps-phone span { position: relative; z-index: 1; background: rgb(0 0 0 / 0.5); }
+
+/* Small screens: the app screen always fills its frame's width. At a fixed scale it left a blank white strip on the
+   right whenever the frame was wider than the scaled 760px screen (e.g. an 800px window). */
+@media (max-width: 900px) {
+  .marketing-v2 .pt-stage { container-type: inline-size; }
+  .marketing-v2 .pt-stage .pt-scale { width: max(760px, calc(100cqw / 0.75)); }
+  .marketing-v2 .pt-stage .pt-scale .ps { width: 100%; }
+}
+@media (max-width: 600px) {
+  .marketing-v2 .pt-stage .pt-scale { width: max(760px, calc(100cqw / 0.56)); }
+}
+
+/* Campaigns: the idea cards show the app's own campaign photos and Mellox's own posts */
+.marketing-v2 .ps-idea-img { overflow: hidden; background: #2b2f36; }
+.marketing-v2 .ps-idea-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.marketing-v2 .ps-idea-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 0.35)); }
+.marketing-v2 .ps-idea-img em, .marketing-v2 .ps-idea-img i { z-index: 1; }
+.marketing-v2 .ps-idea-img i { box-shadow: 0 2px 6px rgb(0 0 0 / 0.3); }
+.marketing-v2 .ps-credit { display: block; margin-top: 1px; font-size: 8.5px; color: var(--mut); text-align: right; }

@@ -1,0 +1,82 @@
+/* Home hero headline: "Mox [tile] helps you" + a rolling second line (HeroRotator.tsx).
+   Sizes come from .hero-h1 (hero-clean.css, responsive-polish.css); everything here is in em so it follows them. */
+
+.marketing-v2 .hr { display: flex; flex-direction: column; align-items: center; }
+
+/* line 1: the name, Mox on a glossy tile, "helps you" */
+.marketing-v2 .hr-l1 { display: inline-flex; align-items: center; gap: 0.2em; white-space: nowrap; }
+.marketing-v2 .hr-tile {
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: 0.94em;
+  height: 0.94em;
+  margin-top: 0.04em;
+  overflow: hidden;
+  border-radius: 0.24em;
+  background: radial-gradient(120% 100% at 50% 18%, #ffffff 0%, #eef8d9 46%, #cfe4f6 100%);
+  box-shadow:
+    0 0 0 0.035em rgb(255 255 255 / 0.95),
+    0 0.16em 0.34em -0.1em rgb(13 17 20 / 0.38),
+    inset 0 -0.06em 0.12em rgb(13 17 20 / 0.08);
+  transform: rotate(-5deg);
+  animation: hr-bob 4.2s ease-in-out infinite;
+}
+/* a soft gloss across the top of the tile */
+.marketing-v2 .hr-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.55), transparent 42%);
+  pointer-events: none;
+}
+.marketing-v2 .hr-pose { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.marketing-v2 .hr-pose.is-in { animation: hr-pose-in 0.45s ease both; }
+.marketing-v2 .hr-pose.is-out { animation: hr-pose-out 0.3s ease 0.3s forwards; } /* leaves only once the new pose is in */
+@keyframes hr-bob { 0%, 100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(-2deg) translateY(-0.04em); } }
+@keyframes hr-pose-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes hr-pose-out { to { opacity: 0; } }
+
+/* line 2: the job, rolling */
+.marketing-v2 .hr-l2 { display: block; }
+.marketing-v2 .hr-slot { position: relative; display: inline-grid; justify-items: center; }
+.marketing-v2 .hr-text { grid-area: 1 / 1; position: relative; white-space: nowrap; }
+
+/* the rolling words: the headline's own bold sans in the same ink as line 1, so both lines read equally well on the sky.
+   Line 2 never wraps, so its size is capped to fit the widest line on narrow screens (--hr-fit, measured below). */
+.marketing-v2 .hr-l2 { font-size: min(1em, calc((100vw - 32px) / var(--hr-fit, 10.4))); }
+.marketing-v2 .hr-words { display: inline-block; color: #0d1114; }
+/* the swap: the old line's letters roll up and out of the line, then the new line's letters roll up into it one after
+   another, each clipped by its own slot so nothing smears. */
+.marketing-v2 .hr-words { overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; vertical-align: bottom; }
+.marketing-v2 .hr-ch { display: inline-block; }
+/* as the letters land the whole line lights up in a vivid Mox green-to-lime gradient (each letter takes its colour from its
+   place in the line), holds it so it is easy to see, then eases back to ink from left to right */
+.marketing-v2 .hr-text.is-in .hr-ch {
+  animation:
+    hr-ch-in 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.15) calc(0.25s + var(--n) * 22ms) both,
+    hr-ch-tint 2.8s ease-in-out calc(0.3s + var(--n) * 30ms) both;
+}
+.marketing-v2 .hr-text.is-out .hr-ch { animation: hr-ch-out 0.35s cubic-bezier(0.55, 0, 0.8, 0.3) calc(var(--n) * 14ms) forwards; }
+@keyframes hr-ch-in { from { transform: translateY(105%) rotate(6deg); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
+.marketing-v2 .hr-ch { --tint: color-mix(in oklab, #157a10, #3a7a00 calc(var(--n) / var(--len, 1) * 100%)); }
+@keyframes hr-ch-tint {
+  0% { color: #0d1114; }
+  14%, 72% { color: var(--tint); }
+  100% { color: #0d1114; }
+}
+@keyframes hr-ch-out { to { transform: translateY(-105%) rotate(-4deg); opacity: 0; } }
+
+/* theme.css stills every animation on touch screens; the rolling line and Mox's pose are the hero's message, so they
+   keep moving there (cheap transforms only). Reduced motion still gets the still page. */
+@media (prefers-reduced-motion: no-preference) {
+  .marketing-v2 .hr-text.is-in .hr-ch { animation-duration: 0.55s, 2.8s !important; animation-delay: calc(0.25s + var(--n) * 22ms), calc(0.3s + var(--n) * 30ms) !important; }
+  .marketing-v2 .hr-text.is-out .hr-ch { animation-duration: 0.35s !important; animation-delay: calc(var(--n) * 14ms) !important; }
+  .marketing-v2 .hr-tile .hr-pose.is-in { animation-duration: 0.45s !important; }
+  .marketing-v2 .hr-tile .hr-pose.is-out { animation-duration: 0.3s !important; animation-delay: 0.3s !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .hr-tile, .marketing-v2 .hr-pose, .marketing-v2 .hr-text, .marketing-v2 .hr-ch { animation: none !important; }
+}

@@ -755,10 +755,10 @@
   overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 20px !important;
+  gap: 6px;
+  padding: 6px 14px !important;
   border-radius: 999px !important;
-  font-size: 14px !important;
+  font-size: 12.5px !important;
   font-weight: 600 !important;
   line-height: 1.25;
   letter-spacing: 0 !important;
@@ -767,11 +767,11 @@
   background: linear-gradient(180deg, #ffffff 0%, #fbfdfc 50%, #e9f0ec 100%) !important;
   border: 1px solid #ffffff !important;
   box-shadow:
-    0 0 0 4px rgb(255 255 255 / 0.42),
-    0 0 0 5px rgb(13 17 20 / 0.07),
-    0 14px 24px -12px rgb(13 60 35 / 0.35),
-    inset 0 2px 1px #ffffff,
-    inset 0 -7px 12px rgb(20 83 45 / 0.1) !important;
+    0 0 0 3px rgb(255 255 255 / 0.4),
+    0 0 0 4px rgb(13 17 20 / 0.06),
+    0 10px 18px -10px rgb(13 60 35 / 0.3),
+    inset 0 1.5px 1px #ffffff,
+    inset 0 -5px 9px rgb(20 83 45 / 0.09) !important;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -867,4 +867,10 @@
     )::after {
     animation: none;
   }
+}
+
+
+/* ---- no section badges: headings stand on their own (the hero announcement link stays) ---- */
+.marketing-v2.marketing-v2.marketing-v2 :is(.wi-pill, .fc-pill, .ih-pill, .tr-pill, .pt-pill, .cc-pill, .fb-pill, .st-pill, .pz-pill, .pz-sec-pill, .px-hero-pill, .mv-pill, .m2-pill) {
+  display: none !important;
 }

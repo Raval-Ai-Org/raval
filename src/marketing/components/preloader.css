@@ -1,4 +1,6 @@
-/* ---------- Intro preloader + route loader ---------- */
+/* ---------- Intro preloader: the home hero's sky ----------
+   Same sky colours, clouds and type as the hero (hero-scene.css, hero-clean.css). On exit the clouds part to the
+   sides and the words lift away, exactly like the hero's own scroll shot, so the intro hands straight into the page. */
 
 html[data-preloaded] .mx-pre {
   display: none;
@@ -12,214 +14,127 @@ html.mx-lock {
   inset: 0;
   z-index: 1000;
   overflow: hidden;
-  color: var(--mx-fg);
+  isolation: isolate;
+  color: #0d1114;
   pointer-events: auto;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
 }
+.marketing-v2 .mx-pre.is-done { pointer-events: none; }
 
-/* the two halves of the curtain: they hold the dark background and slide apart on exit */
-.marketing-v2 .mx-pre-panel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 50.2%;
-  background: var(--mx-bg);
-  transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1) 0.18s;
-  will-change: transform;
-}
-.marketing-v2 .mx-pre-top { top: 0; }
-.marketing-v2 .mx-pre-bot { bottom: 0; }
-.marketing-v2 .mx-pre.is-done .mx-pre-top { transform: translate3d(0, -101%, 0); }
-.marketing-v2 .mx-pre.is-done .mx-pre-bot { transform: translate3d(0, 101%, 0); }
-
-.marketing-v2 .mx-pre-content {
+/* sky: matches .sky-stage, then fades away last */
+.marketing-v2 .mx-pre-sky {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  transition: opacity 0.5s ease, transform 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+  background: linear-gradient(to bottom, #7aa9dc, #90bbe6 70%, #a9cbed);
+  transition: opacity 0.6s ease 0.45s;
 }
-.marketing-v2 .mx-pre.is-done .mx-pre-content {
-  opacity: 0;
-  transform: scale(1.06);
-}
-
-/* colour field: brain colours + lime, drifting */
-.marketing-v2 .mx-pre-field {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(120vw, 1100px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%) scale(0.5);
-  opacity: 0;
-  animation: pre-field-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
-  -webkit-mask-image: radial-gradient(closest-side, #000 15%, rgb(0 0 0 / 0.5) 55%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 15%, rgb(0 0 0 / 0.5) 55%, transparent 100%);
-}
-@keyframes pre-field-in {
-  to { transform: translate(-50%, -50%) scale(1); opacity: 0.55; }
-}
-.marketing-v2 .mx-pre-field .b {
-  position: absolute;
-  width: 52%;
-  height: 52%;
-  border-radius: 9999px;
-  filter: blur(90px);
-  will-change: transform;
-}
-.marketing-v2 .mx-pre-field .b1 { background: var(--brain-purple); top: 6%; left: 10%; animation: pre-a 4s ease-in-out infinite alternate; }
-.marketing-v2 .mx-pre-field .b2 { background: var(--brain-orange); bottom: 6%; right: 10%; animation: pre-b 4.6s ease-in-out infinite alternate; }
-.marketing-v2 .mx-pre-field .b3 { background: var(--brain-blue); top: 8%; right: 8%; width: 46%; height: 46%; animation: pre-c 5s ease-in-out infinite alternate; }
-.marketing-v2 .mx-pre-field .b4 { background: var(--brain-red); bottom: 8%; left: 8%; width: 44%; height: 44%; animation: pre-d 4.3s ease-in-out infinite alternate; }
-.marketing-v2 .mx-pre-field .b5 { background: var(--brand-lime); top: 30%; left: 30%; width: 40%; height: 40%; opacity: 0.8; animation: pre-e 4.8s ease-in-out infinite alternate; }
-@keyframes pre-a { to { transform: translate(60%, 40%) scale(1.2); } }
-@keyframes pre-b { to { transform: translate(-60%, -40%) scale(1.15); } }
-@keyframes pre-c { to { transform: translate(-70%, 60%) scale(1.3); } }
-@keyframes pre-d { to { transform: translate(70%, -50%) scale(1.25); } }
-@keyframes pre-e { to { transform: translate(-50%, 60%) scale(0.9); } }
-
-.marketing-v2 .mx-pre-grain {
+.marketing-v2 .mx-pre-sun {
   position: absolute;
   inset: 0;
-  opacity: 0.16;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 34% at 78% -4%, rgb(255 251 235 / 0.8), transparent 70%),
+    radial-gradient(50% 40% at 50% 46%, rgb(255 255 255 / 0.5), transparent 75%);
+  transition: opacity 0.5s ease 0.3s;
 }
+.marketing-v2 .mx-pre.is-done .mx-pre-sky,
+.marketing-v2 .mx-pre.is-done .mx-pre-sun { opacity: 0; }
 
+/* clouds: drift in from the edges, breathe, then part */
+.marketing-v2 .mx-pre-clouds { position: absolute; inset: 0; pointer-events: none; }
+.marketing-v2 .mx-pre-cloud {
+  position: absolute;
+  display: block;
+  opacity: 0;
+  animation: pre-cloud-in 1.4s var(--ease-out) 0.05s forwards;
+  transition: transform 1.05s var(--ease-io), opacity 0.8s ease 0.15s;
+  will-change: transform, opacity;
+}
+.marketing-v2 .mx-pre-cloud.l { --from: -12vw; }
+.marketing-v2 .mx-pre-cloud.r { --from: 12vw; }
+.marketing-v2 .mx-pre-cloud img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: pre-drift var(--d, 18s) ease-in-out infinite;
+}
+.marketing-v2 .mx-pre-cloud.r img { transform: scaleX(-1); animation-direction: reverse; }
+@keyframes pre-cloud-in {
+  from { opacity: 0; translate: var(--from) 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes pre-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 2.4vw -1vh; }
+}
+.marketing-v2 .mx-pre.is-done .mx-pre-cloud.l { transform: translate3d(-48vw, -6vh, 0) scale(1.35); opacity: 0; }
+.marketing-v2 .mx-pre.is-done .mx-pre-cloud.r { transform: translate3d(48vw, -6vh, 0) scale(1.35); opacity: 0; }
+
+/* centre: the mark and the progress under it */
 .marketing-v2 .mx-pre-center {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(18px, 3vh, 30px);
-  padding: 0 20px;
+  justify-content: center;
+  gap: clamp(28px, 4.4vh, 40px);
+  padding: 0 20px 6vh;
   text-align: center;
+  transition: transform 0.9s var(--ease-io), opacity 0.6s ease, filter 0.6s ease;
+}
+.marketing-v2 .mx-pre.is-done .mx-pre-center {
+  transform: translate3d(0, -9vh, 0) scale(0.94);
+  opacity: 0;
+  filter: blur(8px);
 }
 
-/* logo mark: outline draws itself, then fills; two colour rings orbit it */
-.marketing-v2 .mx-pre-mark {
-  position: relative;
-  display: grid;
-  width: clamp(150px, 26vw, 230px);
-  aspect-ratio: 1;
-  place-items: center;
-}
-.marketing-v2 .mx-pre-mark svg {
-  position: relative;
-  width: 78%;
-  overflow: visible;
-  filter: drop-shadow(0 0 22px rgb(203 233 96 / 0.55));
-  animation: pre-mark-float 3.2s ease-in-out infinite alternate;
-}
-@keyframes pre-mark-float {
-  to { transform: translateY(-6px); }
-}
-.marketing-v2 .mx-pre-mark .outline {
-  fill: none;
-  stroke: var(--brand-lime);
-  stroke-width: 2.4;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: pre-draw 1.25s cubic-bezier(0.65, 0, 0.35, 1) 0.15s forwards;
-}
-.marketing-v2 .mx-pre-mark .fill {
-  fill: var(--brand-lime);
-  opacity: 0;
-  animation: pre-fill 0.7s ease 1.05s forwards;
-}
-@keyframes pre-draw {
-  to { stroke-dashoffset: 0; }
-}
-@keyframes pre-fill {
-  to { opacity: 1; }
-}
-.marketing-v2 .mx-pre-mark .ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: conic-gradient(from 0deg, var(--brain-purple), var(--brain-orange), var(--brain-blue), var(--brain-red), var(--brand-lime), var(--brain-purple));
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
-  opacity: 0;
-  animation: pre-ring-in 0.9s ease 0.2s forwards, pre-spin 6s linear infinite;
-}
-.marketing-v2 .mx-pre-mark .ring-2 {
-  inset: 11%;
-  opacity: 0;
-  animation: pre-ring-in2 0.9s ease 0.45s forwards, pre-spin 9s linear infinite reverse;
-}
-@keyframes pre-ring-in { to { opacity: 0.9; } }
-@keyframes pre-ring-in2 { to { opacity: 0.45; } }
-@keyframes pre-spin { to { transform: rotate(360deg); } }
-
-.marketing-v2 .mx-pre-word {
-  display: flex;
-  gap: 0.14em;
-  font-family: var(--font-michroma), sans-serif;
-  font-size: clamp(22px, 4.2vw, 36px);
-  letter-spacing: 0.12em;
-}
-.marketing-v2 .mx-pre-word span {
-  opacity: 0;
-  transform: translateY(14px);
-  filter: blur(6px);
-  animation: pre-letter 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes pre-letter {
-  to { opacity: 1; transform: none; filter: blur(0); }
-}
-.marketing-v2 .mx-pre-tag {
-  font-size: clamp(13px, 1.6vw, 16px);
-  color: rgb(var(--mx-w) / 0.62);
-  opacity: 0;
-  animation: pre-fade 0.9s ease 1.5s forwards;
-}
-.marketing-v2 .mx-pre-tag b {
-  font-weight: 500;
-  color: var(--brand-lime);
-}
-@keyframes pre-fade {
-  to { opacity: 1; }
-}
-
-/* progress */
+/* progress: a white pill like the hero's website field, with an ink fill */
 .marketing-v2 .mx-pre-foot {
-  position: absolute;
-  left: clamp(20px, 4vw, 56px);
-  right: clamp(20px, 4vw, 56px);
-  bottom: clamp(20px, 4vh, 44px);
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 14px;
+  width: min(72vw, 270px);
+  padding: 8px 8px 8px 18px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.7);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 18px 44px -20px rgb(13 17 20 / 0.4);
+  opacity: 0;
+  transform: translateY(12px);
+  animation: pre-foot-in 0.7s var(--ease-out) 0.45s forwards;
+  transition: opacity 0.4s ease, transform 0.7s var(--ease-io);
 }
-.marketing-v2 .mx-pre-count {
-  align-self: flex-end;
-  font-family: var(--font-michroma), sans-serif;
-  font-size: clamp(28px, 5vw, 56px);
-  line-height: 1;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-  color: rgb(var(--mx-w) / 0.92);
-}
-.marketing-v2 .mx-pre-count i {
-  margin-left: 4px;
-  font-style: normal;
-  font-size: 0.45em;
-  color: var(--brand-lime);
-}
+@keyframes pre-foot-in { to { opacity: 1; transform: none; } }
+.marketing-v2 .mx-pre.is-done .mx-pre-foot { opacity: 0; transform: translateY(16px); }
 .marketing-v2 .mx-pre-bar {
   position: relative;
-  height: 2px;
+  flex: 1;
+  height: 4px;
   overflow: hidden;
-  border-radius: 9999px;
-  background: rgb(var(--mx-w) / 0.14);
+  border-radius: 99px;
+  background: rgb(13 17 20 / 0.1);
 }
 .marketing-v2 .mx-pre-bar span {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   transform-origin: left center;
-  background: linear-gradient(90deg, var(--brain-purple), var(--brain-orange), var(--brand-lime));
-  box-shadow: 0 0 14px rgb(203 233 96 / 0.7);
+  background: #0d1114;
+}
+.marketing-v2 .mx-pre-count {
+  min-width: 58px;
+  padding: 7px 0;
+  border-radius: 99px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  background: #0d1114;
 }
 
 /* ---------- route loader (app/loading.tsx): lighter, appears on page transitions ---------- */
@@ -287,18 +202,9 @@ html.mx-lock {
 }
 
 @media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .marketing-v2 .mx-pre-field, .marketing-v2 .mx-pre-mark .ring, .marketing-v2 .mx-pre-mark svg, .marketing-v2 .mx-pre-field .b, .marketing-v2 .mx-load-glow, .marketing-v2 .mx-load-mark, .marketing-v2 .mx-load-bar span { animation: none !important; }
-  .marketing-v2 .mx-pre-field { transform: translate(-50%, -50%); opacity: 0.7; }
-  .marketing-v2 .mx-pre-mark .ring { opacity: 0.8; }
-  .marketing-v2 .mx-pre-mark .ring-2 { opacity: 0.4; }
-  .marketing-v2 .mx-pre-mark .outline { animation: none; stroke-dashoffset: 0; }
-  .marketing-v2 .mx-pre-mark .fill { animation: none; opacity: 1; }
-  .marketing-v2 .mx-pre-word span, .marketing-v2 .mx-pre-tag { animation: none; opacity: 1; transform: none; filter: none; }
-  .marketing-v2 .mx-pre-panel, .marketing-v2 .mx-pre-content { transition-duration: 0.4s; transition-delay: 0s; }
-}
-
-/* cheaper grain: a full-screen blend mode is expensive, a faint plain overlay looks the same on near-black */
-.marketing-v2 .mx-pre .mx-pre-grain {
-  mix-blend-mode: normal;
-  opacity: 0.06;
+  .marketing-v2 .mx-pre-cloud, .marketing-v2 .mx-pre-cloud img, .marketing-v2 .mx-pre-foot, .marketing-v2 .mx-load-glow, .marketing-v2 .mx-load-mark, .marketing-v2 .mx-load-bar span { animation: none !important; }
+  .marketing-v2 .mx-pre-cloud { opacity: 1; transform: none; }
+  .marketing-v2 .mx-pre-foot { opacity: 1; transform: none; }
+  .marketing-v2 .mx-pre.is-done .mx-pre-cloud, .marketing-v2 .mx-pre.is-done .mx-pre-center, .marketing-v2 .mx-pre.is-done .mx-pre-foot { transform: none; filter: none; }
+  .marketing-v2 .mx-pre *, .marketing-v2 .mx-pre-sky, .marketing-v2 .mx-pre-sun { transition-duration: 0.35s !important; transition-delay: 0s !important; }
 }

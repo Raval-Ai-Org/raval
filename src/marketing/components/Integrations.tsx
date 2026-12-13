@@ -47,12 +47,6 @@ export default function Integrations() {
   return (
     <section id="integrations" aria-labelledby="ih-title" className="ih relative z-[1]">
       <div className="ih-head">
-        <span className="ih-pill">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          All of them, in one place
-        </span>
         <h2 id="ih-title">Mellox works across all of these, for you.</h2>
         <p>Publish to every social channel, track how ChatGPT, Claude and Gemini talk about your brand, and keep your site in sync, all from one place.</p>
       </div>

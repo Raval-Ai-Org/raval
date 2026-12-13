@@ -76,6 +76,25 @@ export const PLANS: Plan[] = PAID_PLANS.map((id, i) => {
   };
 });
 
+const scaleMade = planOutcomes("scale");
+
+/** The fourth card beside the three plans: Enterprise, priced by talking to us. Numbers from the catalog. */
+export const ENTERPRISE_PLAN: Plan = {
+  id: "scale",
+  name: CATALOG_PLANS.scale.label,
+  tagline: "For large teams and networks of brands",
+  monthly: null,
+  annual: null,
+  credits: `${n(scaleMade.credits)}+ credits a month`,
+  imagePosts: `≈ ${n(scaleMade.imagePosts)}+ image posts`,
+  articles: "Text posts, captions, scripts and articles included",
+  video: `or ≈ ${n(scaleMade.videos)}+ 10-second videos`,
+  chips: [`${n(CATALOG_PLANS.scale.brands)}+ brands`, "Unlimited seats"],
+  cta: "Talk to us",
+  featuresIntro: `Everything in ${CATALOG_PLANS.agency.label}, plus:`,
+  features: ["A dedicated account manager", "Support with a guaranteed response time", "SSO and API access (coming soon)"],
+};
+
 /** What one Starter replaces, for the value line on the page (public list prices, 2026-11). */
 export const VALUE_ANCHOR = {
   tools: ["Holo", "Arcads", "Otterly", "a scheduler"],

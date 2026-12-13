@@ -1,5 +1,6 @@
 import FooterLinks from "./FooterLinks";
-import FooterPile from "./FooterPile";
+import FooterScene from "./FooterScene";
+import FooterEnding, { FooterStart } from "./FooterEnding";
 import CookieSettingsButton from "./legal/CookieSettingsButton";
 import "./footer.css";
 
@@ -58,71 +59,61 @@ const SOCIALS: { label: string; href: string; icon: string }[] = [
   { label: "X / Twitter", href: "https://x.com/mellox_ai", icon: "x" },
 ];
 
-/** A closing call to action over the meadow, then a white card: the logo, the link columns and the small print. */
+/** The ending (Mox over the edge), then a plain light floor: the logo, the link columns and the small print. */
 export default function Footer() {
   return (
     <footer id="get-started" className="ft">
-      <div className="ft-cta">
-        <h2>Ready to put your marketing on autopilot?</h2>
-        <p>Join 3,500+ brands letting Mox plan, create and publish for them, all from one workspace.</p>
-        <div className="ft-btns">
-          <a href={APP_URL} className="ft-go">
-            Get started
-            <i aria-hidden="true">→</i>
-          </a>
-          <a href="/demo" className="ft-demo">
-            Book a demo
-          </a>
-        </div>
-      </div>
+      <FooterEnding />
 
-      <div className="ft-card">
-        <div className="ft-main">
-          <div className="ft-brand">
-            <span className="ft-lockup">
-              <img src="/brand/mark-green.svg" alt="" width={38} height={20} />
-              <b>Mellox AI</b>
-            </span>
-            <p>Your whole brand’s growth, in one place. AI that runs your AEO, marketing and social, all from one workspace.</p>
-            <a href="mailto:connect@mellox.ai" className="ft-email">
-              connect@mellox.ai
-            </a>
+      <div className="ft-floor">
+        <div className="ft-wrap">
+          <div className="ft-main">
+            <div className="ft-brand">
+              <span className="ft-lockup">
+                <img src="/brand/mark-green.svg" alt="" width={38} height={20} />
+                <b>Mellox AI</b>
+              </span>
+              <p>Your whole brand’s growth, in one place: AEO, marketing and social from one workspace.</p>
+              <FooterStart />
+              <a href="mailto:connect@mellox.ai" className="ft-email">
+                connect@mellox.ai
+              </a>
+            </div>
+
+            <nav aria-label="Footer" className="ft-cols">
+              {columns.map((col) => (
+                <div key={col.title}>
+                  <h3>{col.title}</h3>
+                  <FooterLinks links={col.links} id={`ft-${col.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} />
+                </div>
+              ))}
+            </nav>
           </div>
 
-          <nav aria-label="Footer" className="ft-cols">
-            {columns.map((col) => (
-              <div key={col.title}>
-                <h3>{col.title}</h3>
-                <FooterLinks links={col.links} id={`ft-${col.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} />
-              </div>
-            ))}
-          </nav>
-        </div>
-
-        <div className="ft-banner">
-          <img className="ft-banner-hill" src="/Home/dandelions.webp" alt="" width={897} height={355} loading="lazy" />
-          <div className="ft-banner-copy">
-            <h3>Get started with Mellox</h3>
-            <p>Drop in your website and let Mox plan, create and publish for you, or book a demo and we will walk you through it.</p>
+          <div className="ft-bottom">
+            <div className="ft-small">
+              <p>&copy; {new Date().getFullYear()} mellox.ai. All rights reserved.</p>
+              <p className="ft-credit">
+                Website designed and engineered by{" "}
+                <a href="https://www.antrosys.com" target="_blank" rel="noopener noreferrer">
+                  Antrosys<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </p>
+              <CookieSettingsButton className="ft-cookie">Cookie Settings</CookieSettingsButton>
+            </div>
+            <ul className="ft-socials">
+              {SOCIALS.map((social) => (
+                <li key={social.label}>
+                  <a href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`${social.label} (opens in a new tab)`}>
+                    <img src={`/llms/${social.icon}.svg`} alt="" width={16} height={16} loading="lazy" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-          <a href={APP_URL} className="ft-go">
-            Get started
-            <i aria-hidden="true">→</i>
-          </a>
         </div>
 
-        <FooterPile socials={SOCIALS} />
-
-        <div className="ft-bottom">
-          <p>&copy; {new Date().getFullYear()} mellox.ai. All rights reserved.</p>
-          <CookieSettingsButton className="ft-cookie">Cookie Settings</CookieSettingsButton>
-          <p className="ft-credit">
-            Website designed and engineered by{" "}
-            <a href="https://www.antrosys.com" target="_blank" rel="noopener noreferrer">
-              Antrosys<span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </p>
-        </div>
+        <FooterScene />
       </div>
     </footer>
   );

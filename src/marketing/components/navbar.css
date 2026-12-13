@@ -45,7 +45,7 @@
 @media (min-width: 1080px) { .marketing-v2 .nb-burger { display: none; } }
 
 /* mobile menu */
-.marketing-v2 .nb-mobile { max-height: calc(100vh - 64px); overflow-y: auto; border-top: 1px solid var(--nb-line); background: var(--mx-bg); }
+.marketing-v2 .nb-mobile { max-height: calc(100dvh - 77px); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--nb-line); background: var(--mx-bg); }
 @media (min-width: 1080px) { .marketing-v2 .nb-mobile { display: none; } }
 .marketing-v2 .nb-mobile ul { margin: 0; padding: 8px clamp(16px, 2.4vw, 28px) 16px; list-style: none; }
 .marketing-v2 .nb-m-row { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 14px 4px; font-size: 18px; font-weight: 500; color: rgb(var(--mx-w)); border-bottom: 1px solid var(--nb-line); text-align: left; }

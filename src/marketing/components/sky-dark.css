@@ -1,0 +1,66 @@
+/* The home hero after dark: the same artwork in evening or night light (SkyTheme.tsx sets <html data-sky>). Only the
+   top of the page changes; every word over the sky turns light, and the app window keeps its own light UI. */
+
+.marketing-v2:is(html[data-sky] *) .hero-sky { --mx-w: 255 255 255; --mx-fg: #ffffff; --mx-bg: #0b1020; --mx-bg2: #0e1426; --mx-bg-rgb: 11 16 32; color: #ffffff; }
+.marketing-v2:is(html[data-sky="dusk"] *) .sky-stage { background: linear-gradient(to bottom, #0c1130, #151c45 40%); }
+.marketing-v2:is(html[data-sky="night"] *) .sky-stage { background: linear-gradient(to bottom, #01040f, #040a1c 40%); }
+.marketing-v2:is(html[data-sky="dusk"] *) .sky-meadow { background-image: url("/Home/scene/meadow-dusk.webp"); }
+.marketing-v2:is(html[data-sky="night"] *) .sky-meadow { background-image: url("/Home/scene/meadow-night.webp"); }
+.marketing-v2:is(html[data-sky="dusk"] *) .sky-hills { background-image: url("/Home/scene/hills-dusk.webp"); }
+.marketing-v2:is(html[data-sky="night"] *) .sky-hills { background-image: url("/Home/scene/hills-night.webp"); }
+
+/* clouds: thin and tinted by the light, never bright white patches behind words */
+.marketing-v2:is(html[data-sky="dusk"] *) .sky-cloud :is(img, canvas) { filter: sepia(0.55) saturate(1.9) hue-rotate(-28deg) brightness(0.9); opacity: 0.4; }
+.marketing-v2:is(html[data-sky="night"] *) .sky-cloud :is(img, canvas) { filter: brightness(0.75) sepia(0.35) hue-rotate(180deg); opacity: 0.2; }
+
+/* stars at night (and a low warm glow in the evening; no moon) */
+.marketing-v2:is(html[data-sky] *) .sky-sun { background: none; }
+.marketing-v2:is(html[data-sky] *) .sky-sun::before { content: ""; position: absolute; inset: 0; background: radial-gradient(1.4px 1.4px at 6% 12%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 13% 31%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 19% 8%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1.2px 1.2px at 24% 44%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 31% 17%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1.5px 1.5px at 37% 5%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 43% 29%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 52% 11%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1.2px 1.2px at 58% 37%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 63% 6%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1.5px 1.5px at 69% 23%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 73% 46%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1.1px 1.1px at 79% 4%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1.3px 1.3px at 86% 34%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 93% 19%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1.2px 1.2px at 96% 48%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 3% 52%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 47% 51%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 9% 66%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 91% 63%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 28% 58%, rgb(255 255 255 / 0.95), transparent), radial-gradient(1px 1px at 66% 56%, rgb(255 255 255 / 0.95), transparent); animation: sky-twinkle 5s ease-in-out infinite; }
+.marketing-v2:is(html[data-sky="dusk"] *) .sky-sun::before { -webkit-mask-image: linear-gradient(#000, transparent 42%); mask-image: linear-gradient(#000, transparent 42%); }
+.marketing-v2:is(html[data-sky="night"] *) .sky-sun::before { -webkit-mask-image: linear-gradient(#000 45%, transparent 72%); mask-image: linear-gradient(#000 45%, transparent 72%); }
+.marketing-v2:is(html[data-sky="dusk"] *) .sky-sun::after { content: ""; position: absolute; right: 8%; top: 13%; width: clamp(30px, 4vw, 58px); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(160deg, #fff1d2, #ffb27a); box-shadow: 0 0 24px 8px rgb(255 170 110 / 0.4), 0 0 100px 40px rgb(255 130 110 / 0.2); }
+@keyframes sky-twinkle { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .marketing-v2:is(html[data-sky] *) .sky-sun::before { animation: none; } }
+
+/* words */
+.marketing-v2:is(html[data-sky] *) .hero-sky .hero-h1 { color: #ffffff; text-shadow: 0 2px 24px rgb(2 6 23 / 0.45); }
+.marketing-v2:is(html[data-sky] *) .hero-sky .hero-sub, .marketing-v2:is(html[data-sky] *) .hero-sky .hero-note { color: rgb(255 255 255 / 0.86); text-shadow: 0 1px 12px rgb(2 6 23 / 0.6); }
+.marketing-v2:is(html[data-sky] *) .hero-demo-link { color: #ffffff; }
+.marketing-v2:is(html[data-sky] *) .hero-points li { color: #f2f5ff; text-shadow: 0 1px 8px rgb(2 6 23 / 0.75); }
+.marketing-v2:is(html[data-sky] *) .hero-points li + li { border-left-color: rgb(255 255 255 / 0.28); }
+.marketing-v2:is(html[data-sky] *) .hero-point-icon.is-support { color: #86efac; }
+.marketing-v2:is(html[data-sky] *) .sky-copy .hero-proof.hero-proof { background: rgb(10 16 36 / 0.62); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+.marketing-v2:is(html[data-sky] *) .hero-proof-text { color: #ffffff; }
+.marketing-v2:is(html[data-sky] *) .hero-proof-faces img { border-color: #e8ecf8; }
+
+.marketing-v2:is(html[data-sky] *) .hero-sky .hero-sub strong { color: #ffffff; }
+/* "All in one Mox." rests in white, and the colour wave that runs through it is brighter */
+.marketing-v2:is(html[data-sky] *) .hero-sky .hh-band { background-image: linear-gradient(100deg, #ffffff 0 36%, #4ade80 41%, #cbe960 46%, #22d3ee 53%, #60a5fa 59%, #ffffff 64% 100%); text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .marketing-v2:is(html[data-sky] *) .hero-sky .hh-band { color: #ffffff; background: none; } }
+
+/* the website box and the demo pill stay white: the bright things to press */
+.marketing-v2:is(html[data-sky] *) .sky-copy .hero-ann.hero-ann.hero-ann.hero-ann { color: #0d1114 !important; background: #ffffff !important; box-shadow: 0 0 0 3px rgb(255 255 255 / 0.18), 0 10px 26px -12px rgb(0 0 0 / 0.8) !important; }
+.marketing-v2:is(html[data-sky] *) .hero-sky .hero-start { box-shadow: 0 18px 50px -18px rgb(0 0 0 / 0.8), 0 0 0 4px rgb(255 255 255 / 0.12); }
+
+/* top bar */
+.marketing-v2:is(html[data-sky] *) .hero-sky .nb-mark-green { display: none; }
+.marketing-v2:is(html[data-sky] *) .hero-sky .nb-mark-lime { display: inline; }
+.marketing-v2:is(html[data-sky] *) .hero-sky .nb-cta { color: #0d1114; background: #ffffff; border-color: #ffffff; }
+.marketing-v2:is(html[data-sky] *) .hero-sky .nb-cta:hover { background: #e6ebf5; border-color: #e6ebf5; color: #0d1114; }
+
+/* the app window keeps its light screen */
+.marketing-v2:is(html[data-sky] *) .sky-dash { --mx-w: 13 17 20; --mx-fg: #0d1114; --mx-bg: #ffffff; --mx-bg2: #ffffff; --mx-bg-rgb: 255 255 255; color: #0d1114; }
+.marketing-v2:is(html[data-sky] *) .sky-dash .hero-dash { border-color: rgb(255 255 255 / 0.4); box-shadow: 0 0 0 6px rgb(255 255 255 / 0.1), 0 40px 120px -30px rgb(0 0 0 / 0.75); }
+
+/* the loading sky matches */
+.marketing-v2:is(html[data-sky="dusk"] *) .mx-pre .mx-pre-sky { background: linear-gradient(to bottom, #151c45, #3d3a72 60%, #a65c86); }
+.marketing-v2:is(html[data-sky="night"] *) .mx-pre .mx-pre-sky { background: linear-gradient(to bottom, #020612, #0a1737 65%, #1c3462); }
+.marketing-v2:is(html[data-sky] *) .mx-pre .mx-pre-sun { opacity: 0.12; }
+.marketing-v2:is(html[data-sky] *) .mx-pre .mx-pre-cloud img { opacity: 0.22; }
+
+/* the sun / moon switch in the top bar */
+.marketing-v2 .sky-switch { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 99px; color: rgb(var(--mx-w)); background: rgb(var(--mx-w) / 0.08); box-shadow: inset 0 0 0 1px rgb(var(--mx-w) / 0.16); transition: background 0.2s, transform 0.2s; }
+.marketing-v2 .sky-switch:hover { background: rgb(var(--mx-w) / 0.16); transform: translateY(-1px); }
+.marketing-v2 .sky-switch .is-sun { display: none; }
+.marketing-v2:is(html[data-sky] *) .sky-switch .is-sun { display: block; }
+.marketing-v2:is(html[data-sky] *) .sky-switch .is-moon { display: none; }

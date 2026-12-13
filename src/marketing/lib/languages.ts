@@ -1,0 +1,67 @@
+// The languages Mox writes a brand's content in, for the website. A copy of the app's list
+// (src/lib/brand-look/languages.ts, which the website may not import); tests/unit/marketing-languages.test.ts
+// fails if the two drift apart.
+
+export type SiteLanguage = { code: string; country: string; label: string; native: string };
+
+export const SITE_LANGUAGES: SiteLanguage[] = [
+  { code: "en", country: "GB", label: "English", native: "English" },
+  { code: "es", country: "ES", label: "Spanish", native: "Español" },
+  { code: "pt", country: "BR", label: "Portuguese", native: "Português" },
+  { code: "fr", country: "FR", label: "French", native: "Français" },
+  { code: "de", country: "DE", label: "German", native: "Deutsch" },
+  { code: "it", country: "IT", label: "Italian", native: "Italiano" },
+  { code: "nl", country: "NL", label: "Dutch", native: "Nederlands" },
+  { code: "sv", country: "SE", label: "Swedish", native: "Svenska" },
+  { code: "no", country: "NO", label: "Norwegian", native: "Norsk" },
+  { code: "da", country: "DK", label: "Danish", native: "Dansk" },
+  { code: "fi", country: "FI", label: "Finnish", native: "Suomi" },
+  { code: "pl", country: "PL", label: "Polish", native: "Polski" },
+  { code: "cs", country: "CZ", label: "Czech", native: "Čeština" },
+  { code: "ro", country: "RO", label: "Romanian", native: "Română" },
+  { code: "hu", country: "HU", label: "Hungarian", native: "Magyar" },
+  { code: "el", country: "GR", label: "Greek", native: "Ελληνικά" },
+  { code: "uk", country: "UA", label: "Ukrainian", native: "Українська" },
+  { code: "ru", country: "RU", label: "Russian", native: "Русский" },
+  { code: "tr", country: "TR", label: "Turkish", native: "Türkçe" },
+  { code: "ar", country: "SA", label: "Arabic", native: "العربية" },
+  { code: "he", country: "IL", label: "Hebrew", native: "עברית" },
+  { code: "fa", country: "IR", label: "Persian", native: "فارسی" },
+  { code: "ur", country: "PK", label: "Urdu", native: "اردو" },
+  { code: "ur-Latn", country: "PK", label: "Roman Urdu", native: "Roman Urdu" },
+  { code: "hi", country: "IN", label: "Hindi", native: "हिन्दी" },
+  { code: "bn", country: "BD", label: "Bengali", native: "বাংলা" },
+  { code: "pa", country: "IN", label: "Punjabi", native: "ਪੰਜਾਬੀ" },
+  { code: "ta", country: "LK", label: "Tamil", native: "தமிழ்" },
+  { code: "te", country: "IN", label: "Telugu", native: "తెలుగు" },
+  { code: "mr", country: "IN", label: "Marathi", native: "मराठी" },
+  { code: "id", country: "ID", label: "Indonesian", native: "Bahasa Indonesia" },
+  { code: "ms", country: "MY", label: "Malay", native: "Bahasa Melayu" },
+  { code: "tl", country: "PH", label: "Filipino", native: "Filipino" },
+  { code: "vi", country: "VN", label: "Vietnamese", native: "Tiếng Việt" },
+  { code: "th", country: "TH", label: "Thai", native: "ไทย" },
+  { code: "zh", country: "CN", label: "Chinese (Simplified)", native: "简体中文" },
+  { code: "zh-TW", country: "TW", label: "Chinese (Traditional)", native: "繁體中文" },
+  { code: "ja", country: "JP", label: "Japanese", native: "日本語" },
+  { code: "ko", country: "KR", label: "Korean", native: "한국어" },
+  { code: "sw", country: "KE", label: "Swahili", native: "Kiswahili" },
+  { code: "af", country: "ZA", label: "Afrikaans", native: "Afrikaans" },
+];
+
+/** One example caption, written the way a person in that language would post it. */
+export const SAMPLE_POSTS: { code: string; text: string; rtl?: boolean }[] = [
+  { code: "en", text: "Our new menu is here. Come taste it this weekend." },
+  { code: "ar", text: "قائمتنا الجديدة وصلت. تعالوا جرّبوها في عطلة نهاية الأسبوع.", rtl: true },
+  { code: "ja", text: "新しいメニューが登場。今週末、ぜひ味わいに来てください。" },
+  { code: "ko", text: "새 메뉴가 나왔어요. 이번 주말에 맛보러 오세요." },
+  { code: "es", text: "Nuestro nuevo menú ya está aquí. Ven a probarlo este fin de semana." },
+  { code: "ur", text: "ہمارا نیا مینو آ گیا ہے۔ اس ویک اینڈ چکھنے ضرور آئیں۔", rtl: true },
+  { code: "fr", text: "Notre nouveau menu est arrivé. Venez le goûter ce week-end." },
+  { code: "hi", text: "हमारा नया मेन्यू आ गया है। इस वीकेंड इसका स्वाद लेने ज़रूर आइए।" },
+  { code: "zh", text: "我们的新菜单上线了。这个周末快来尝尝吧。" },
+  { code: "tr", text: "Yeni menümüz geldi. Bu hafta sonu tatmaya gelin." },
+  { code: "ur-Latn", text: "Hamara naya menu aa gaya hai. Is weekend taste karne zaroor aayein." },
+  { code: "pt", text: "Nosso novo cardápio chegou. Venha provar neste fim de semana." },
+  { code: "de", text: "Unsere neue Karte ist da. Kommt am Wochenende vorbei und probiert sie." },
+  { code: "id", text: "Menu baru kami sudah hadir. Yuk cobain akhir pekan ini." },
+];

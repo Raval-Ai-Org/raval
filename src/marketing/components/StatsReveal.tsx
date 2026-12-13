@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BarChart3, Globe2, Plug, Send, Sparkles, Users } from "lucide-react";
+import { Globe2, Plug, Send, Sparkles, Users } from "lucide-react";
 import { prefersStaticMotion } from "@/marketing/lib/motion";
 import "./stats-reveal.css";
 
@@ -26,7 +26,7 @@ const CARDS: {
   pos: string;
   art: Art;
 }[] = [
-  { key: "brands", label: "Brands growing with Mellox", to: 3500, suffix: "+", text: "Teams planning and publishing with Mox.", tone: "light", Icon: Users, pos: "tl", art: { kind: "faces", extra: "+" } },
+  { key: "brands", label: "Brands growing with Mellox", to: 350, suffix: "+", text: "Teams planning and publishing with Mox.", tone: "light", Icon: Users, pos: "tl", art: { kind: "faces", extra: "+" } },
   {
     key: "integrations", label: "Integrations", to: 30, suffix: "+", text: "AI engines, social channels and work tools.", tone: "mint", Icon: Plug, pos: "tr",
     art: { kind: "logos", items: [lg("/logos/slack.webp", "Slack"), lg("/logos/canva.webp", "Canva"), lg("/logos/hubspot.svg", "HubSpot"), lg("/llms/google.svg", "Google")], extra: "+" },
@@ -115,7 +115,7 @@ export default function StatsReveal() {
       const pin = pinRef.current;
       if (!pin) return;
       const cx = pin.clientWidth / 2;
-      const cy = pin.clientHeight * 0.46;
+      const cy = pin.clientHeight * 0.45;
       cardRefs.current.forEach((c, i) => {
         if (!c) return;
         off[i] = [cx - (c.offsetLeft + c.offsetWidth / 2), cy - (c.offsetTop + c.offsetHeight / 2)];
@@ -123,7 +123,8 @@ export default function StatsReveal() {
     };
 
     const layout = () => {
-      live = !still && window.innerWidth > 900;
+      // the pinned scene needs room: wide and tall enough for the cards to sit clear of the heading
+      live = !still && window.innerWidth > 900 && window.innerHeight >= 660;
       track.classList.toggle("is-live", live);
       if (live) measure();
       else {
@@ -169,12 +170,8 @@ export default function StatsReveal() {
       <div className="st-track" ref={trackRef}>
         <div className="st-pin" ref={pinRef}>
           <div className="st-head">
-            <span className="st-pill">
-              <BarChart3 size={15} aria-hidden="true" />
-              By the numbers
-            </span>
-            <h2 id="st-title">Built to grow your brand, everywhere.</h2>
-            <p>Everything Mellox runs on, at a glance.</p>
+            <h2 id="st-title">Built for brands that post everywhere.</h2>
+            <p>What Mox works with today.</p>
           </div>
 
           {CARDS.map((c, i) => (

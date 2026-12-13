@@ -73,3 +73,5 @@ public/promo-mox
 
 # Live test output (paid runs, benchmarks)
 .live-out/
+
+.reanimate/

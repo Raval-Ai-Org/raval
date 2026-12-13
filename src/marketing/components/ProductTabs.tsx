@@ -166,14 +166,10 @@ export default function ProductTabs() {
   return (
     <section id="product" aria-labelledby="pt-title" className="pt relative z-[1]">
       <div className="pt-head">
-        <span className="pt-pill">
-          <Sparkle />
-          One app
-        </span>
         <h2 id="pt-title">
-          Everything you need to grow, <span className="pt-hi">in one place.</span>
+          Plan, publish and measure, <span className="pt-hi">side by side.</span>
         </h2>
-        <p>Plan, publish and measure, with Mox doing the work.</p>
+        <p>Ideas, posts, the calendar and results in one app, with Mox doing the work.</p>
       </div>
 
       <div className="pt-track" ref={trackRef}>
@@ -220,10 +216,3 @@ export default function ProductTabs() {
   );
 }
 
-function Sparkle() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-    </svg>
-  );
-}

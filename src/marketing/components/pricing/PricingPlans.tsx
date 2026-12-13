@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { ANNUAL_SAVING_PCT, PLANS, type Plan } from "@/marketing/lib/pricing";
+import { ANNUAL_SAVING_PCT, ENTERPRISE_PLAN, PLANS, type Plan } from "@/marketing/lib/pricing";
 import "./pricing-zen.css";
 
 const APP_URL = "/signup";
@@ -144,7 +144,7 @@ export default function PricingPlans() {
         </div>
       <div className="pz-frame">
         <div className="pz-plans">
-          {PLANS.map((p, i) => (
+          {[...PLANS, ENTERPRISE_PLAN].map((p, i) => (
             <PlanCard key={p.id} plan={p} annual={annual} index={i} />
           ))}
         </div>

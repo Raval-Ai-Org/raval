@@ -160,12 +160,6 @@ export default function FourBrains() {
   return (
     <section id="brains" aria-labelledby="fb-title" className="fb relative z-[1]">
       <div className="fb-head">
-        <span className="fb-pill">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-          </svg>
-          The four brains
-        </span>
         <h2 id="fb-title">Four brains. One strategy.</h2>
         <p>Brand, Customer, Market and Competitor intelligence, combined into a plan.</p>
       </div>

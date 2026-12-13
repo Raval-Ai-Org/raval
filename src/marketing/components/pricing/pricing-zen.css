@@ -197,7 +197,7 @@
 /* the billing switch is a tab on top of the plans frame, joined to it with curved shoulders */
 .marketing-v2 .pz-stack { --pz-glass: rgb(255 255 255 / 0.8); display: flex; flex-direction: column; align-items: center; max-width: 1280px; margin: clamp(30px, 4vw, 48px) auto 0; }
 /* one seamless sheet of glass: no outline, no overlap and no separate blur, so the tab, its curves and the frame are exactly one tone */
-.marketing-v2 .pz-stack .pz-frame { width: 100%; margin: 0; background: var(--pz-glass); box-shadow: 0 50px 90px -50px rgb(20 60 120 / 0.55); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.marketing-v2 .pz-stack .pz-frame { width: 100%; margin: 0; background: var(--pz-glass); box-shadow: 0 20px 44px -26px rgb(20 60 120 / 0.42); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .marketing-v2 .pz-switch.pz-tab { position: relative; z-index: 2; margin: 0; padding: 15px 30px 13px; border-radius: 26px 26px 0 0; background: var(--pz-glass); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .marketing-v2 .pz-tab::before, .marketing-v2 .pz-tab::after { content: ""; position: absolute; bottom: 0; width: 26px; height: 26px; pointer-events: none; }
 .marketing-v2 .pz-tab::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 25.5px, var(--pz-glass) 26.2px); }
@@ -302,4 +302,15 @@
   .marketing-v2 .pz-sec .px-mx th:first-child, .marketing-v2 .pz-sec .px-mx td:first-child { width: 150px; padding-left: 16px; }
   .marketing-v2 .pz-sec .px-mx thead th { padding: 22px 10px 16px 0; }
   .marketing-v2 .pz-sec .px-mx tr.grp td { padding: 32px 0 10px 16px; font-size: 1.1rem; }
+}
+/* Phones: every plan column has its own centred lane, so values and buttons never touch the pinned names or each other. */
+@media (max-width: 700px) {
+  .marketing-v2 .pz-sec .px-mx { min-width: 660px; font-size: 14px; }
+  .marketing-v2 .pz-sec .px-mx th:not(:first-child), .marketing-v2 .pz-sec .px-mx tbody tr:not(.grp) td:not(:first-child) { padding-left: 8px; padding-right: 8px; text-align: center; }
+  .marketing-v2 .pz-sec .px-mx th:first-child, .marketing-v2 .pz-sec .px-mx td:first-child { width: 140px; padding-left: 14px; padding-right: 10px; }
+  .marketing-v2 .pz-sec .px-mx tbody tr:not(.grp) td:first-child { font-size: 13.5px; line-height: 1.45; box-shadow: 1px 0 0 rgb(13 17 20 / 0.1); }
+  .marketing-v2 .pz-sec .px-mx thead th:first-child { box-shadow: 1px 0 0 rgb(13 17 20 / 0.1); }
+  .marketing-v2 .pz-mx-name { font-size: 1.25rem; }
+  .marketing-v2 .pz-sec .px-mx thead th small { margin-bottom: 12px; font-size: 12.5px; }
+  .marketing-v2.marketing-v2.marketing-v2 .pz-mx-cta { width: 100%; min-height: 40px; padding: 0 6px; font-size: 13px; }
 }

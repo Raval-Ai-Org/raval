@@ -10,6 +10,7 @@
 .marketing-v2 .mx .ph h1 { max-width: 18ch; margin-inline: auto; }
 .marketing-v2 .mx .ph-scene { position: relative; z-index: -1; height: clamp(230px, 28vw, 470px); margin: clamp(6px, 1.4vw, 20px) -20px 0; pointer-events: none; }
 .marketing-v2 .mx .ph-scene img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 72%; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 46%, #000 76%, transparent calc(100% - 2px)); mask-image: linear-gradient(180deg, transparent 0, #000 46%, #000 76%, transparent calc(100% - 2px)); }
+.marketing-v2 .mx .ph-scene img.ph-night { display: none; }
 .marketing-v2 .mx .ph-scene::after { content: ""; position: absolute; inset: 52% 0 -1px; background: linear-gradient(180deg, rgb(244 251 232 / 0), rgb(244 251 232 / 0.78) 58%, #fff); }
 .marketing-v2 .mx .ph-path img { object-position: center 78%; }
 .marketing-v2 .mx .ph-agency img { object-position: center 62%; }

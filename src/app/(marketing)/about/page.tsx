@@ -44,6 +44,11 @@ export default function AboutPage() {
           </div>
         </section>
 
+        {/* Founders: the first thing after the opening, then the rest */}
+        <section id="founders" aria-labelledby="fc-title">
+          <Founders />
+        </section>
+
         <StatsRow />
 
         <section className="ab-split" aria-label="Our values">
@@ -79,11 +84,6 @@ export default function AboutPage() {
         </section>
 
         <MissionVision />
-
-        {/* Founders */}
-        <section id="founders" aria-labelledby="fc-title">
-          <Founders />
-        </section>
 
       </main>
 

@@ -9,7 +9,7 @@ type StatData = { to: number; suffix: string; label: string; Icon: LucideIcon; c
 
 // each number sits under its own dial: an icon in its colour, ringed by ticks that light up as the number counts, all of them at the full number
 const STATS: StatData[] = [
-  { to: 3500, suffix: "+", label: "Brands on Mellox", Icon: Users, color: "#b489d1" },
+  { to: 350, suffix: "+", label: "Brands on Mellox", Icon: Users, color: "#b489d1" },
   { to: 4, suffix: "", label: "Marketing brains", Icon: Layers, color: "#0756e7" },
   { to: 3, suffix: "", label: "AI engines tracked", Icon: Sparkles, color: "#fe7032" },
   { to: 1, suffix: "", label: "Workspace", Icon: LayoutGrid, color: "#22c55e" },

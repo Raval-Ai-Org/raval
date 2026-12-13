@@ -284,3 +284,5 @@
 .marketing-v2 .ft-more-card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
 .marketing-v2 .ft-more-card h3 { font-size: 1.15rem; font-weight: 500; letter-spacing: -0.02em; color: var(--mx-fg); }
 .marketing-v2 .ft-more-card p { font-size: 15px; color: var(--mx-t1); }
+/* on a phone the status goes under its title, never out of the card */
+@media (max-width: 560px) { .marketing-v2 .ft-row { grid-template-columns: 26px minmax(0, 1fr); row-gap: 8px; } .marketing-v2 .ft-row em { grid-column: 2; justify-self: start; } }

@@ -70,7 +70,12 @@
 .marketing-v2 .hero-sky .hero-sub { max-width: 40rem; }
 /* ---------- Hero website bar: a white pill with a dark button, like the reference ---------- */
 .marketing-v2 .hero-sky .hero-start { width: min(100%, 560px); margin-top: 32px; padding: 6px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 18px 44px -18px rgb(13 17 20 / 0.35); }
-.marketing-v2 .hero-sky .hero-start:focus-within { box-shadow: 0 0 0 4px rgb(255 255 255 / 0.6), 0 18px 44px -18px rgb(13 17 20 / 0.35); }
+.marketing-v2 .hero-sky .hero-start:focus-within { box-shadow: 0 0 0 4px rgb(255 255 255 / 0.85), 0 18px 44px -18px rgb(13 17 20 / 0.35); }
+/* the field sits inside the rounded pill, which shows focus itself: no square border or outline from the app's global input
+   styles (layout.css) or the site-wide focus ring */
+.marketing-v2 .hero-start input,
+.marketing-v2 .hero-start input:focus,
+.marketing-v2 .hero-start input:focus-visible { border: 0 !important; outline: none !important; box-shadow: none !important; }
 .marketing-v2 .hero-sky .hero-start input { padding: 0 20px; color: #0d1114; }
 .marketing-v2 .hero-sky .hero-start input::placeholder { color: rgb(13 17 20 / 0.45); }
 .marketing-v2 .hero-sky .hero-start button { border-radius: 99px; padding: 14px 26px; color: #fff; background: #0d1114; }
@@ -110,3 +115,72 @@
     animation: none !important;
   }
 }
+
+/* phones: the proof pill stays on two short lines at most */
+@media (max-width: 520px) {
+  .marketing-v2 .hero-proof { gap: 10px; padding: 5px 16px 5px 5px; }
+  .marketing-v2 .hero-proof-faces img { width: 36px; height: 36px; border-width: 2px; }
+  .marketing-v2 .hero-proof-faces img + img { margin-left: -12px; }
+  .marketing-v2 .hero-proof-text { font-size: 14px; line-height: 1.25; text-align: left; }
+  /* two clean lines: "350+ brands" / "growing with Mellox" */
+  .marketing-v2 .hero-proof-text > span { display: block; }
+}
+
+/* the "Meet Mox" pill above the hero headline: small, so the headline leads (beats the site-wide glossy pill sizes in
+   theme.css and responsive-polish.css on every width) */
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-sky .hero-ann { padding: 3px 10px !important; gap: 5px; font-size: 11px !important; line-height: 1.4; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.42), 0 0 0 3px rgb(13 17 20 / 0.06), 0 8px 16px -10px rgb(13 60 35 / 0.3), inset 0 1px 1px #fff !important; }
+@media (max-width: 360px) {
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-sky .hero-ann { padding: 3px 9px !important; font-size: 10.5px !important; }
+}
+
+/* the three points under the hero headline (page.tsx), in place of a paragraph: icon + a few words, thin dividers */
+.marketing-v2 .hero-points { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: clamp(14px, 2.4svh, 24px) 0 0; padding: 0; list-style: none; }
+.marketing-v2 .hero-points li { display: inline-flex; align-items: center; gap: 7px; padding: 0 16px; font-size: 15px; font-weight: 600; line-height: 1.3; color: #1b2430; white-space: nowrap; text-shadow: 0 1px 8px rgb(255 255 255 / 0.55); }
+.marketing-v2 .hero-points li + li { border-left: 1px solid rgb(13 17 20 / 0.28); }
+.marketing-v2 .hero-point-icon { flex: none; width: 17px; height: 17px; stroke-width: 2.2; }
+.marketing-v2 .hero-point-icon.is-rating { color: #b7791f; fill: #f5b301; }
+.marketing-v2 .hero-point-icon.is-secure { color: #fff; fill: #15803d; stroke-width: 2.4; }
+.marketing-v2 .hero-point-icon.is-brand { color: #c2410c; fill: #ea580c; }
+/* phones: no dividers, the points wrap in a tidy centred group */
+@media (max-width: 520px) {
+  .marketing-v2 .hero-points { column-gap: 14px; row-gap: 6px; margin-top: 14px; }
+  .marketing-v2 .hero-points li { padding: 0; font-size: 13.5px; }
+  .marketing-v2 .hero-points li + li { border-left: 0; }
+}
+
+/* the headline leads: very big and heavy; everything under it steps down so the hero still fits one screen
+   (high specificity: beats the size rules in this file and responsive-polish.css on every width) */
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .sky-stage .hero-h1 { font-size: clamp(3rem, min(7vw, 10.6svh), 6.2rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.04em; max-width: none; }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points { margin-top: clamp(16px, 3svh, 28px); }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points li { font-size: 13.5px; padding: 0 13px; }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-point-icon { width: 15px; height: 15px; }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-sky .hero-start { width: min(100%, 470px); margin-top: clamp(16px, 2.8svh, 26px); padding: 5px; }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-sky .hero-start input { font-size: 14.5px; padding: 0 16px; }
+/* wider than a phone only: on phones the button is just its round arrow (the 520px rule above) */
+@media (min-width: 521px) { .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-sky .hero-start button { padding: 10px 18px; font-size: 14px; } }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-note { font-size: 13px; margin-top: 10px; }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .sky-stage .hero-proof { margin-top: clamp(12px, 2svh, 20px); gap: 10px; padding: 4px 16px 4px 4px; }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-proof-faces img { width: 32px; height: 32px; }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-proof-faces img + img { margin-left: -10px; }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-proof-text { font-size: 13.5px; }
+@media (max-width: 640px) {
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .sky-stage .hero-h1 { font-size: clamp(2.3rem, 11.4vw, 3.1rem); }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points li { font-size: 12.5px; padding: 0 10px; }
+}
+
+/* narrow phones: no dividers, so the points sit apart with a gap instead */
+@media (max-width: 520px) {
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points { column-gap: 14px; row-gap: 6px; }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points li { padding: 0; border-left: 0; }
+}
+
+/* the support point: an outline headset (a filled one reads as a blob), and all three on one line on phones */
+.marketing-v2 .hero-point-icon.is-support { color: #15803d; fill: none; }
+@media (max-width: 460px) {
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points { column-gap: 10px; }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points li { gap: 4px; font-size: 11.5px; }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-point-icon { width: 13px; height: 13px; }
+}
+
+/* the demo pill's round play button */
+.marketing-v2 .hero-sky .hero-ann b.hero-ann-play { display: grid; place-items: center; flex: none; width: 19px; height: 19px; border-radius: 50%; color: #15803d !important; background: #dcf8a8; }

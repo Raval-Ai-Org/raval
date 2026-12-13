@@ -120,14 +120,17 @@ export function CalendarScreen() {
 }
 
 /* ---------------------------------------------------------------- Campaigns */
+// The pictures are the ones the app's Campaigns cards use (public/campaigns, src/lib/campaigns/theme.ts), credited
+// under the grid (CC BY 2.0, see public/campaigns/CREDITS.md). Product and goal ideas show Mellox's own posts.
 const IDEAS: [string, string, string, string, string][] = [
-  ["Cyber Monday campaign", "Online-only offers and last-chance urgency.", "Coming up", "linear-gradient(135deg,#6f63f2,#26305a)", "#6f63f2"],
-  ["Giving Tuesday campaign", "Causes you support and how customers can help.", "Coming up", "linear-gradient(135deg,#ffb199,#ff6f91)", "#ff7e8f"],
-  ["Holiday season campaign", "Gift guides, shipping cut-offs, and year-end thanks.", "Coming up", "linear-gradient(135deg,#2f7d4f,#b3262f)", "#2f7d4f"],
-  ["Year in review campaign", "What you learned, shipped, and what is next.", "Coming up", "linear-gradient(135deg,#f1a65c,#5b3a29)", "#4a7bf0"],
-  ["Launch your latest product", "It has not had its own moment on your channels yet.", "Your products", "linear-gradient(135deg,#9aa0a8,#2b2f36)", "#5b6cf0"],
-  ["Brand showcase", "It works straight towards your goal.", "Your goal", "linear-gradient(135deg,#4a8fe0,#1e3a8a)", "#c26be0"],
+  ["Cyber Monday campaign", "Online-only offers and last-chance urgency.", "Coming up", "/campaigns/cyber-monday.webp", "#6f63f2"],
+  ["Giving Tuesday campaign", "Causes you support and how customers can help.", "Coming up", "/campaigns/giving-tuesday.webp", "#ff7e8f"],
+  ["Holiday season campaign", "Gift guides, shipping cut-offs, and year-end thanks.", "Coming up", "/campaigns/christmas.webp", "#2f7d4f"],
+  ["Year in review campaign", "What you learned, shipped, and what is next.", "Coming up", "/campaigns/year-in-review.webp", "#4a7bf0"],
+  ["Launch your latest product", "It has not had its own moment on your channels yet.", "Your products", "/Home/wall/sunscreen-2.webp", "#5b6cf0"],
+  ["Brand showcase", "It works straight towards your goal.", "Your goal", "/Home/wall/marketing-that-moves.webp", "#c26be0"],
 ];
+const IDEA_CREDITS = "Photos: acnatta, USDAgov, zaimoku_woodpile, Andy Graulund (CC BY 2.0)";
 
 export function CampaignsScreen() {
   return (
@@ -169,10 +172,12 @@ export function CampaignsScreen() {
         <h4 className="ps-h4">Ideas for you</h4>
         <small>From your calendar, products and goal.</small>
       </div>
+      <small className="ps-credit">{IDEA_CREDITS}</small>
       <div className="ps-ideas">
         {IDEAS.map(([t, s, tag, bg, c], i) => (
           <div key={t} className="ps-idea" style={{ "--d": `${0.2 + i * 0.12}s` } as React.CSSProperties}>
-            <div className="ps-idea-img" style={{ background: bg }}>
+            <div className="ps-idea-img">
+              <img src={bg} alt="" loading="lazy" decoding="async" />
               <em>{tag}</em>
               <i style={{ background: c }}>
                 <Wand2 size={13} />
@@ -276,17 +281,18 @@ export function AnalyticsScreen() {
 }
 
 /* ---------------------------------------------------------------- Inspo (video look) */
+// each style shows the same real post the app's Video look shows for it (KIND_ART in src/components/app/inspo/VideoLook.tsx)
 const STYLES: [string, string][] = [
-  ["Bring a post to life", "linear-gradient(160deg,#ffb56b,#b54a14)"],
-  ["Animate the product", "linear-gradient(160deg,#fff3a6,#f4b942)"],
-  ["Motion post", "linear-gradient(160deg,#dcf26a,#7aa21c)"],
-  ["Product showcase", "linear-gradient(160deg,#ff7a45,#b3260f)"],
-  ["Short story", "linear-gradient(160deg,#ff9fb0,#8f2438)"],
-  ["How it works", "linear-gradient(160deg,#c9d3ff,#5668d8)"],
-  ["Mood", "linear-gradient(160deg,#5a5f66,#15181c)"],
-  ["Product demo", "linear-gradient(160deg,#4a74ff,#16348f)"],
-  ["One line", "linear-gradient(160deg,#2b2f36,#050607)"],
-  ["Offer", "linear-gradient(160deg,#9d4a43,#5a1d1a)"],
+  ["Bring a post to life", "burger-1"],
+  ["Animate the product", "sunscreen-5"],
+  ["Motion post", "reel-4"],
+  ["Product showcase", "burger-2"],
+  ["Short story", "milk-4"],
+  ["How it works", "wallet-3"],
+  ["Mood", "build-3"],
+  ["Product demo", "wallet-1"],
+  ["One line", "finance-1"], // reel-2 opens on a black frame
+  ["Offer", "reel-1"],
 ];
 
 export function InspoScreen() {
@@ -318,7 +324,8 @@ export function InspoScreen() {
           <p>Every video plan Mox writes leans on these. None picked: Mox chooses per video.</p>
           <div className="ps-tiles">
             {STYLES.map(([t, bg], i) => (
-              <div key={t} className={`ps-tile${i < 3 && i !== 1 ? " picked" : ""}`} style={{ background: bg, "--d": `${0.15 + i * 0.07}s` } as React.CSSProperties}>
+              <div key={t} className={`ps-tile${i < 3 && i !== 1 ? " picked" : ""}`} style={{ "--d": `${0.15 + i * 0.07}s` } as React.CSSProperties}>
+                <img className="ps-tile-art" src={`/Home/wall/${bg}.webp`} alt="" loading="lazy" decoding="async" />
                 <i>
                   <Play size={9} fill="currentColor" />
                 </i>
@@ -328,6 +335,8 @@ export function InspoScreen() {
           </div>
         </div>
         <div className="ps-phone" aria-hidden="true">
+          {/* a real Motion post Mellox made, playing like the preview in the app */}
+          <video className="ps-phone-art" src="/Home/wall/reel-4.mp4" poster="/Home/wall/reel-4.webp" muted loop playsInline autoPlay preload="none" />
           <span>This is how it looks</span>
         </div>
       </div>

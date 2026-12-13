@@ -19,6 +19,18 @@ const SCENES = {
 
 export type Scene = keyof typeof SCENES;
 
+/** The same picture after dark (public/Home/night), shown on a night page. A scene without one takes the night hills. */
+const NIGHT: Partial<Record<Scene, string>> = {
+  agency: "agency-hills.webp",
+  brains: "brains-hills.webp",
+  path: "path-meadow.webp",
+  blooms: "testi-meadow.webp",
+  sunset: "command-sunset.webp",
+  soft: "hills-sky-clean.webp",
+  valley: "integrations-hills.webp",
+  cut: "hills-cut.webp",
+};
+
 /**
  * The top of every inner page, in the home page's style: navbar, sky, a glossy badge, a big title, one line, then a landscape
  * that fades into the white page. `children` (buttons, chips, search) sit under the lede; `lead` sits above the badge.
@@ -60,8 +72,10 @@ export default function PageHero({
           {children}
         </div>
         {scene && (
-          <div className={`ph-scene ph-${scene}`} aria-hidden="true">
-            <img loading="lazy" decoding="async" src={`/Home/${SCENES[scene]}`} alt="" fetchPriority="high" />
+          <div className={`ph-scene ph-${scene}${NIGHT[scene] ? " has-night" : ""}`} aria-hidden="true">
+            <img className="ph-day" loading="lazy" decoding="async" src={`/Home/${SCENES[scene]}`} alt="" fetchPriority="high" />
+            {/* a hidden lazy image isn't downloaded, so day visitors never fetch the night one */}
+            {NIGHT[scene] && <img className="ph-night" loading="lazy" decoding="async" src={`/Home/night/${NIGHT[scene]}`} alt="" />}
           </div>
         )}
       </section>

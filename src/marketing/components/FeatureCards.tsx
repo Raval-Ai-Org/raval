@@ -1,4 +1,3 @@
-import Link from "next/link";
 import "./feature-cards.css";
 
 /* Platform marks already in /public/llms (white tiles, so dark ones read on any card) */
@@ -66,20 +65,6 @@ export default function FeatureCards() {
   return (
     <section id="features" aria-label="What Mellox does" className="fc relative z-[1]">
       <div className="fc-inner">
-        <header className="fc-bar">
-          <div>
-            <span className="fc-pill">Everything Mox does</span>
-            <h2>Everything you need to grow, on autopilot</h2>
-          </div>
-          <div className="fc-bar-r">
-            <p>Built for founders, brands and agencies who want to show up every day without it becoming a full-time job.</p>
-            <Link href="/features" className="fc-btn">
-              See features
-              <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-        </header>
-
         <ul className="fc-bento">
           {/* 1: learns your brand */}
           <li className="bn bn-learn">
@@ -121,29 +106,29 @@ export default function FeatureCards() {
             <h3>Creates every post</h3>
             <p>Drafted by Mox, ready for you to approve.</p>
             <div className="bn-fan" aria-hidden="true">
+              {/* real posts Mellox made (the old site's wall, /public/Home/wall) */}
               <div className="bn-tile t-pic">
-                <i className="sun" />
-                <i className="hill h1" />
-                <i className="hill h2" />
+                <img className="bn-shot" src="/Home/wall/burger-1.webp" alt="" loading="lazy" decoding="async" />
                 <span>Picture</span>
               </div>
               <div className="bn-tile t-vid">
+                <img className="bn-shot" src="/Home/wall/skin-fix.webp" alt="" loading="lazy" decoding="async" />
                 <i className="play" />
                 <i className="bar" />
                 <span>Video</span>
               </div>
               <div className="bn-tile t-car">
-                <i className="slide s1" />
-                <i className="slide s2" />
-                <i className="slide s3" />
+                <img className="bn-shot c1" src="/Home/wall/sunscreen-1.webp" alt="" loading="lazy" decoding="async" />
+                <img className="bn-shot c2" src="/Home/wall/sunscreen-2.webp" alt="" loading="lazy" decoding="async" />
+                <img className="bn-shot c3" src="/Home/wall/sunscreen-3.webp" alt="" loading="lazy" decoding="async" />
                 <em><u /><u /><u /></em>
                 <span>Carousel</span>
               </div>
               <div className="bn-tile t-blog">
+                <img className="bn-cover" src="/Home/wall/see-the-product.webp" alt="" loading="lazy" decoding="async" />
                 <i className="ln l1" />
                 <i className="ln l2" />
                 <i className="ln l3" />
-                <i className="ln l4" />
                 <span>Blog</span>
               </div>
               <span className="bn-spark sp1" />

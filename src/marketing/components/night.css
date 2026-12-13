@@ -5,7 +5,7 @@
 
 /* only these two are on screen at the moment of the switch, so only they need to ease */
 .marketing-v2 .ba, .marketing-v2 .ba-title, .marketing-v2 .ba-title span, .marketing-v2 .ba-tab { transition: background-color 0.7s var(--ba-ease), color 0.7s var(--ba-ease), border-color 0.7s var(--ba-ease); }
-.marketing-v2 { transition: background-color 0.7s ease; }
+.marketing-v2 { transition: background-color 0.35s linear; } /* NightScene scrubs it with the scroll; this only smooths the steps */ /* same curve as .ba (--ba-ease), so page and section darken together */
 
 .marketing-v2[data-theme="light"][data-night]:not([data-dawn]) { --night: #050706; --night-card: #0e1311; --night-ink: #f2f5f3; --night-mut: rgb(242 245 243 / 0.64); --night-line: rgb(255 255 255 / 0.1); --mx-bg: #050706; --mx-bg2: #0a0e0c; --mx-bg-rgb: 5 7 6; --mx-w: 255 255 255; --mx-fg: 255 255 255; color-scheme: dark; background: #050706; }
 .marketing-v2[data-night]:not([data-dawn]) { background: var(--night); }
@@ -16,7 +16,7 @@
 .marketing-v2[data-night]:not([data-dawn]) .ba.is-after .ba-tab-after { background: #131a16; border-color: rgb(34 197 94 / 0.45); }
 
 /* what is */
-.marketing-v2[data-night]:not([data-dawn]) .wi { --wi-ink: var(--night-ink); --wi-mut: var(--night-mut); --wi-green: #4ade80; background: linear-gradient(180deg, var(--night) 0, #0a140e 40%, var(--night) 100%); }
+.marketing-v2[data-night]:not([data-dawn]) .wi { --wi-ink: var(--night-ink); --wi-mut: var(--night-mut); --wi-green: #4ade80; background: var(--night); } /* flat, the same night as the page: no green band */
 
 /* feature cards */
 .marketing-v2[data-night]:not([data-dawn]) .fc { background: var(--night); color: var(--night-ink); }
@@ -53,7 +53,7 @@
 .marketing-v2[data-night]:not([data-dawn]) .pt-stage { --ink: #0d1114; --mut: rgb(13 17 20 / 0.62); color: #0d1114; }
 
 /* command center */
-.marketing-v2[data-night]:not([data-dawn]) .cc { --ink: var(--night-ink); --mut: var(--night-mut); background: linear-gradient(180deg, var(--night) 0, rgb(5 7 6 / 0.72) 30%, rgb(5 7 6 / 0.55) 75%, var(--night) 100%), url("/Home/agency-hills.webp") center bottom / cover no-repeat, var(--night); }
+.marketing-v2[data-night]:not([data-dawn]) .cc { --ink: var(--night-ink); --mut: var(--night-mut); background: linear-gradient(180deg, var(--night) 0, rgb(5 7 6 / 0.72) 30%, rgb(5 7 6 / 0.55) 75%, var(--night) 100%), url("/Home/night/agency-hills.webp") center bottom / cover no-repeat, var(--night); }
 .marketing-v2[data-night]:not([data-dawn]) .cc-frame { background: rgb(255 255 255 / 0.1); }
 .marketing-v2[data-night]:not([data-dawn]) .cc-perks li { background: var(--night-card); box-shadow: inset 0 0 0 1px var(--night-line); }
 .marketing-v2[data-night]:not([data-dawn]) .cc-perks p { color: var(--night-mut); }
@@ -74,7 +74,7 @@
 .marketing-v2[data-night]:not([data-dawn]) .gm::after { background: linear-gradient(180deg, rgb(5 7 6 / 0), var(--night)); }
 
 /* testimonials: the meadow at night */
-.marketing-v2[data-night]:not([data-dawn]) .tm { color: var(--night-ink); background-color: var(--night); background-image: linear-gradient(rgb(4 12 24 / 0.62), rgb(4 12 24 / 0.62)), var(--tm-bg, url("/Home/testi-meadow.webp")); }
+.marketing-v2[data-night]:not([data-dawn]) .tm { color: var(--night-ink); background-color: var(--night); background-image: linear-gradient(rgb(4 12 24 / 0.62), rgb(4 12 24 / 0.62)), var(--tm-bg, url("/Home/night/testi-meadow.webp")); }
 .marketing-v2[data-night]:not([data-dawn]) .tm::before { background: linear-gradient(180deg, var(--night) 0, rgb(5 7 6 / 0.82) 45%, rgb(5 7 6 / 0.55)); }
 .marketing-v2[data-night]:not([data-dawn]) .tm::after { background: linear-gradient(180deg, rgb(5 7 6 / 0), var(--night)); }
 .marketing-v2[data-night]:not([data-dawn]) .tm-stats { color: var(--night-mut); }
@@ -96,12 +96,3 @@
 .marketing-v2[data-night]:not([data-dawn]) .fq-item button i { background: rgb(255 255 255 / 0.09); }
 .marketing-v2[data-night]:not([data-dawn]) .fq-item.is-open button i { color: #14532d; background: #cbe960; }
 
-/* footer */
-.marketing-v2[data-night]:not([data-dawn]) footer.ft { color: var(--night-ink); background-color: var(--night); background-image: linear-gradient(rgb(4 12 24 / 0.62), rgb(4 12 24 / 0.62)), url("/Home/footer-meadow.webp"); }
-.marketing-v2[data-night]:not([data-dawn]) footer.ft::before { background: linear-gradient(180deg, var(--night) 0, rgb(5 7 6 / 0.8) 45%, rgb(5 7 6 / 0.45)); }
-.marketing-v2[data-night]:not([data-dawn]) .ft-cta p { color: var(--night-mut); }
-.marketing-v2[data-night]:not([data-dawn]) .ft-card { background: var(--night-card); box-shadow: 0 0 0 1px var(--night-line); }
-.marketing-v2[data-night]:not([data-dawn]) .ft-brand, .marketing-v2[data-night]:not([data-dawn]) .ft-card h3, .marketing-v2[data-night]:not([data-dawn]) .ft-cols h3, .marketing-v2[data-night]:not([data-dawn]) .ft-credit a { color: var(--night-ink); }
-.marketing-v2[data-night]:not([data-dawn]) :is(.ft-brand p, .ft-cols a, .ft-bottom) { color: var(--night-mut); }
-.marketing-v2[data-night]:not([data-dawn]) :is(.ft-cols a:hover, .ft-cols a:focus-visible, .ft-cookie:hover) { color: var(--night-ink); }
-.marketing-v2[data-night]:not([data-dawn]) .ft-bottom { border-color: var(--night-line); }

@@ -1,0 +1,29 @@
+/* The bottom of the footer: a sky that melts out of the floor, the home page's clouds, and the near part of Mox's world.
+   It lies behind the footer's words (they are above it) and adds no band of its own. */
+.marketing-v2 .ft-scene { position: absolute; inset: auto 0 0; z-index: 0; height: clamp(320px, 34vw, 540px); overflow: hidden; pointer-events: none; background: linear-gradient(180deg, rgb(203 231 250 / 0), rgb(196 228 250 / 0.6) 42%, #cfeaf8 75%); }
+.marketing-v2 .ft-land { position: absolute; inset: auto 0 0; height: clamp(150px, 19vw, 300px); container-type: size; -webkit-mask-image: linear-gradient(180deg, transparent, #000 52%); mask-image: linear-gradient(180deg, transparent, #000 52%); }
+/* The picture keeps its shape, anchored bottom, so the glints stay on the water at any size. */
+.marketing-v2 .ft-land-art { position: absolute; left: 50%; bottom: 0; width: max(100cqw, 100cqh * 3.2); aspect-ratio: 16 / 5; transform: translateX(-50%); }
+.marketing-v2 .ft-land-art img { display: block; width: 100%; height: 100%; }
+
+.marketing-v2 .ft-glint { position: absolute; width: 2.6%; height: 3px; border-radius: 99px; background: linear-gradient(90deg, transparent, #fff, transparent); opacity: 0; animation: ft-glint 5s ease-in-out infinite; }
+@keyframes ft-glint { 0%, 100% { opacity: 0; transform: translateX(-30%) scaleX(0.4); } 50% { opacity: 1; transform: translateX(30%) scaleX(1); } }
+
+.marketing-v2 .ft-spark { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #efffb0; box-shadow: 0 0 10px 4px rgb(190 242 80 / 0.55); opacity: 0; animation: ft-spark 7s ease-in-out infinite; }
+@keyframes ft-spark { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 70% { opacity: 0.8; } 100% { opacity: 0; transform: translate(18px, -74px); } }
+
+.marketing-v2 .ft-cloud { position: absolute; left: 0; width: clamp(150px, 20vw, 330px); height: auto; animation: ft-cloud 90s linear infinite; }
+.marketing-v2 .ft-cloud-a { top: 24%; animation-delay: -18s; }
+.marketing-v2 .ft-cloud-b { top: 40%; width: clamp(110px, 14vw, 230px); animation-duration: 120s; animation-delay: -74s; }
+.marketing-v2 .ft-cloud-c { top: 34%; width: clamp(120px, 16vw, 260px); animation-duration: 104s; animation-delay: -62s; }
+.marketing-v2 .ft-cloud-d { top: 16%; width: clamp(90px, 11vw, 180px); animation-duration: 134s; animation-delay: -30s; opacity: 0.85; }
+@keyframes ft-cloud { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .ft-glint, .marketing-v2 .ft-spark { display: none; }
+  .marketing-v2 .ft-cloud { animation: none; }
+  .marketing-v2 .ft-cloud-a { left: 6%; }
+  .marketing-v2 .ft-cloud-b { left: 40%; }
+  .marketing-v2 .ft-cloud-c { left: 70%; }
+  .marketing-v2 .ft-cloud-d { left: 86%; }
+}

@@ -22,7 +22,14 @@ export default function FooterPile({ socials }: { socials: Social[] }) {
     let W = root.clientWidth;
     let H = root.clientHeight;
     const bodies: Body[] = Array.from(root.querySelectorAll<HTMLElement>("[data-b]")).map((el, i) => {
-      const r = Number(el.dataset.r);
+      let r = Number(el.dataset.r);
+      // phones: the same pile, about half the size, so it doesn't take over the screen
+      if (W < 640) {
+        const word = el.classList.contains("ft-fill");
+        r = Math.round(r * (word ? 0.64 : 0.5));
+        el.style.setProperty("--r", `${r}px`);
+        if (word) el.style.fontSize = `${Math.max(8, Math.round(r * 0.36))}px`;
+      }
       return { x: r + Math.random() * Math.max(1, W - 2 * r), y: -r - i * 74 - Math.random() * 60, vx: (Math.random() - 0.5) * 2, vy: 0, r, a: Math.random() * 6, va: 0, el, drag: false, moved: false, tx: 0, ty: 0 };
     });
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

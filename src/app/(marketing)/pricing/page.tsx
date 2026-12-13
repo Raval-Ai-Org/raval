@@ -32,7 +32,7 @@ export default function PricingPage() {
 
       <main>
         <PricingPlans />
-        <Clients />
+        <Clients light />
         <PricingMatrix />
         <PricingTopups />
         <PricingMenu />

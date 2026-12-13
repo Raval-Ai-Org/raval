@@ -15,7 +15,7 @@
 .marketing-v2 .sky-scene {
   --p-copy: 0; --p-cloud: 0; --p-hills: 0; --p-meadow: 0; --p-dash: 0;
   /* the page colour, resolved here before .hero-sky swaps the colour tokens for the bright sky */
-  --page-bg: var(--mx-bg);
+  --page-bg: var(--dusk-bg, var(--mx-bg)); /* --dusk-bg: NightScene, while the page is turning to night */
   position: relative;
   height: 190vh;
   height: 190svh;
@@ -24,7 +24,7 @@
 .marketing-v2 .sky-stage {
   /* app window geometry: final resting place, and where it starts (peeking in below the copy) */
   --dash-top: clamp(96px, 12.5vh, 132px);
-  --dash-w: min(80vw, 1180px, calc((100svh - var(--dash-top) - 20vh) * 1540 / 1040));
+  --dash-w: min(80vw, 1180px, calc((100svh - var(--dash-top) - 9vh) * 1540 / 1040));
   --dash-y0: calc(max(64svh, 680px) - var(--dash-top));
   --dash-s0: 0.8;
   position: sticky;
@@ -73,7 +73,12 @@
   pointer-events: none;
   will-change: transform, opacity;
 }
-.marketing-v2 .sky-cloud img { display: block; width: 100%; height: auto; animation: sky-drift var(--drift, 16s) ease-in-out infinite; }
+.marketing-v2 .sky-cloud :is(img, canvas) { display: block; width: 100%; height: auto; animation: sky-drift var(--drift, 16s) ease-in-out infinite; }
+/* CloudParting.tsx: on mouse screens a canvas twin takes the picture's place, so the cursor can stir the cloud like
+   smoke. The picture stays (hidden) to keep the cloud's size; the canvas has 15% of the picture's width of room on
+   every side (PAD in CloudParting.tsx), so wisps can drift past the picture's edge. */
+.marketing-v2 .sky-cloud.is-parting img { visibility: hidden; }
+.marketing-v2 .sky-cloud.is-parting > canvas { position: absolute; left: 0; top: 0; margin: -15% 0 0 -15%; width: 130%; max-width: none; height: auto; } /* margins in % follow the width */
 .marketing-v2 .sky-cloud-1 { left: -7vw; top: 5vh; width: 38vw; --drift: 17s;
   transform: translate3d(calc(var(--p-cloud) * -30vw), calc(var(--p-cloud) * -12vh), 0) scale(calc(1 + 0.3 * var(--p-cloud)));
   opacity: calc(0.96 - 0.6 * var(--p-cloud)); }
@@ -83,8 +88,8 @@
 .marketing-v2 .sky-cloud-3 { right: 19vw; top: -2vh; width: 17vw; --drift: 21s;
   transform: translate3d(calc(var(--p-cloud) * 14vw), calc(var(--p-cloud) * -16vh), 0);
   opacity: calc(0.55 - 0.55 * var(--p-cloud)); }
-.marketing-v2 .sky-cloud-3 img { transform: scaleX(-1); animation-direction: reverse; }
-.marketing-v2 .sky-cloud-2 img, .marketing-v2 .sky-cloud-4 img { animation-direction: reverse; }
+.marketing-v2 .sky-cloud-3 :is(img, canvas) { transform: scaleX(-1); animation-direction: reverse; }
+.marketing-v2 .sky-cloud-2 :is(img, canvas), .marketing-v2 .sky-cloud-4 :is(img, canvas) { animation-direction: reverse; }
 .marketing-v2 .sky-cloud-4 { left: 14vw; top: 38vh; width: 15vw; --drift: 12s;
   transform: translate3d(calc(var(--p-cloud) * -22vw), calc(var(--p-cloud) * -6vh), 0);
   opacity: calc(0.42 - 0.42 * var(--p-cloud)); }
@@ -120,16 +125,19 @@
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  height: 34%;
-  z-index: 5;
+  height: 44%; /* tall, so the meadow melts away instead of stopping at a line */
+  z-index: 8; /* above the app window: its lower edge dissolves into the page, as if embedded in it */
   pointer-events: none;
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--page-bg) 0%, transparent) 0%,
-    color-mix(in srgb, var(--page-bg) 12%, transparent) 22%,
-    color-mix(in srgb, var(--page-bg) 45%, transparent) 46%,
-    color-mix(in srgb, var(--page-bg) 82%, transparent) 70%,
-    var(--page-bg) 90%
+    color-mix(in srgb, var(--page-bg) 5%, transparent) 14%,
+    color-mix(in srgb, var(--page-bg) 16%, transparent) 28%,
+    color-mix(in srgb, var(--page-bg) 34%, transparent) 42%,
+    color-mix(in srgb, var(--page-bg) 56%, transparent) 56%,
+    color-mix(in srgb, var(--page-bg) 77%, transparent) 70%,
+    color-mix(in srgb, var(--page-bg) 92%, transparent) 83%,
+    var(--page-bg) 94%
   );
   opacity: var(--p-meadow);
 }
@@ -201,7 +209,25 @@
 @media (max-width: 760px) {
   .marketing-v2 .sky-stage { --dash-w: 92vw; --dash-s0: 0.9; --dash-y0: calc(max(70svh, 560px) - var(--dash-top)); }
   .marketing-v2 .sky-cloud-1 { width: 60vw; } .marketing-v2 .sky-cloud-2 { width: 55vw; top: 26vh; } .marketing-v2 .sky-cloud-3, .marketing-v2 .sky-cloud-4 { display: none; }
-  .marketing-v2 .sky-hills { width: 240vw; --hills-y0: calc(100% - 30vh); }
+  /* lower than on wide screens: here the copy runs further down, and the hills must not cover the proof pill */
+  .marketing-v2 .sky-hills { width: 240vw; --hills-y0: calc(100% - 20vh); }
+}
+
+/* the foot of the picture always melts into the page, at rest too, so the hills never end on a ruled line */
+.marketing-v2 .sky-stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: clamp(120px, 24%, 240px);
+  z-index: 9;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--page-bg) 0%, transparent),
+    color-mix(in srgb, var(--page-bg) 22%, transparent) 38%,
+    color-mix(in srgb, var(--page-bg) 68%, transparent) 70%,
+    var(--page-bg)
+  );
 }
 
 /* ---------- static: reduced motion and touch-first devices get a flat, complete layout ---------- */
@@ -219,7 +245,7 @@
   .marketing-v2 .sky-copy { position: relative; inset: auto; transform: none; opacity: 1; filter: none; }
   .marketing-v2 .sky-dash { position: relative; left: auto; top: auto; transform: none; width: min(92vw, 1100px); margin-top: clamp(36px, 7vw, 64px); }
   .marketing-v2 .sky-meadow { transform: none; }
-  .marketing-v2 .sky-mist { opacity: 1; height: 22%; }
+  .marketing-v2 .sky-mist { opacity: 1; height: 32%; }
   .marketing-v2 .sky-hills, .marketing-v2 .sky-hills-in { display: none; }
   .marketing-v2 .sky-cloud, .marketing-v2 .sky-cloud img { animation: none; transform: none; }
 }

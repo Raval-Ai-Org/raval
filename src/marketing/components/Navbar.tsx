@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { SkySwitch } from "./SkyTheme";
 import "./navbar.css";
 
 const APP_URL = "/signup";
@@ -137,6 +138,7 @@ export default function Navbar() {
         </nav>
 
         <div className="nb-right">
+          <SkySwitch />
           <a href={LOGIN_URL} className="nb-login">
             Log in
           </a>

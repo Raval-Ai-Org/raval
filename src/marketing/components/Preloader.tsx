@@ -1,10 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import "./preloader.css";
 import { isTouchFirst, prefersStaticMotion } from "@/marketing/lib/motion";
 
-const MARK_PATH = "M351.833 230.931C354.699 228.573 358.737 228.268 361.925 230.168C365.573 232.343 367.146 236.815 365.662 240.795L356.61 265.077L317.897 370.654L375.883 316.129C376.769 315.296 377.928 314.814 379.143 314.774L488.638 311.17C492.829 311.032 496.697 313.408 498.468 317.209C500.533 321.641 499.254 326.913 495.387 329.906L406.294 398.844C399.461 404.131 391.066 407 382.427 407H356.61L424.574 357.673L302.539 405.273C299.76 406.356 296.629 406.028 294.136 404.393C290.645 402.103 289.131 397.753 290.444 393.79L317.897 310.942L258.718 404.669C257.802 406.12 256.206 407 254.49 407H160.619C157.172 407 154.096 404.834 152.934 401.588C151.774 398.345 152.774 394.723 155.433 392.535L351.833 230.931Z";
+/* cloud bank: left clouds leave to the left, right clouds to the right */
+const CLOUDS: { src: string; side: "l" | "r"; style: CSSProperties }[] = [
+  { src: "/Home/scene/cloud-1.webp", side: "l", style: { left: "-14vw", top: "-6vh", width: "52vw", ["--d" as string]: "19s" } },
+  { src: "/Home/scene/cloud-3.webp", side: "r", style: { right: "-16vw", top: "4vh", width: "50vw", ["--d" as string]: "16s" } },
+  { src: "/Home/scene/cloud-3.webp", side: "l", style: { left: "-10vw", bottom: "-12vh", width: "58vw", ["--d" as string]: "22s" } },
+  { src: "/Home/scene/cloud-1.webp", side: "r", style: { right: "-12vw", bottom: "-16vh", width: "60vw", ["--d" as string]: "18s" } },
+  { src: "/Home/scene/cloud-1.webp", side: "l", style: { left: "18vw", top: "62vh", width: "26vw", ["--d" as string]: "14s", opacity: 0.7 } },
+  { src: "/Home/scene/cloud-3.webp", side: "r", style: { right: "20vw", top: "-4vh", width: "22vw", ["--d" as string]: "24s", opacity: 0.6 } },
+];
 const STORAGE_KEY = "mx-preloaded";
 const MIN_MS = 1500; // shortest time the intro stays up, so the animation always finishes
 const MAX_MS = 5000; // never hold the site hostage on a slow connection
@@ -107,50 +115,26 @@ export default function Preloader() {
       aria-live="polite"
       aria-label={done ? "Mellox is ready" : "Loading Mellox"}
     >
-      <div className="mx-pre-panel mx-pre-top" aria-hidden="true" />
-      <div className="mx-pre-panel mx-pre-bot" aria-hidden="true" />
+      {/* the same sky as the home hero, so the intro hands straight into the page */}
+      <div className="mx-pre-sky" aria-hidden="true" />
+      <div className="mx-pre-sun" aria-hidden="true" />
 
-      <div className="mx-pre-content">
-        {/* colour field behind the mark */}
-        <div className="mx-pre-field" aria-hidden="true">
-          <span className="b b1" />
-          <span className="b b2" />
-          <span className="b b3" />
-          <span className="b b4" />
-          <span className="b b5" />
-        </div>
-        <div className="grain-tex mx-pre-grain" aria-hidden="true" />
+      {/* a cloud bank that parts to the sides on exit */}
+      <div className="mx-pre-clouds" aria-hidden="true">
+        {CLOUDS.map((c, i) => (
+          <span key={i} className={`mx-pre-cloud ${c.side}`} style={c.style}>
+            <img src={c.src} alt="" width={1185} height={689} decoding="async" />
+          </span>
+        ))}
+      </div>
 
-        <div className="mx-pre-center">
-          <div className="mx-pre-mark" aria-hidden="true">
-            <span className="ring" />
-            <span className="ring ring-2" />
-            <svg viewBox="150 226 352 184" fill="none">
-              <path className="outline" d={MARK_PATH} pathLength={1} />
-              <path className="fill" d={MARK_PATH} />
-            </svg>
-          </div>
-
-          <div className="mx-pre-word" aria-hidden="true">
-            {"MELLOX".split("").map((ch, i) => (
-              <span key={i} style={{ animationDelay: `${0.7 + i * 0.07}s` }}>
-                {ch}
-              </span>
-            ))}
-          </div>
-          <p className="mx-pre-tag" aria-hidden="true">
-            Don&apos;t just rank. <b>Be recommended.</b>
-          </p>
-        </div>
+      <div className="mx-pre-center">
 
         <div className="mx-pre-foot" aria-hidden="true">
-          <span className="mx-pre-count">
-            {String(pct).padStart(3, "0")}
-            <i>%</i>
-          </span>
           <span className="mx-pre-bar">
             <span style={{ transform: `scaleX(${pct / 100})` }} />
           </span>
+          <span className="mx-pre-count">{pct}%</span>
         </div>
       </div>
     </div>

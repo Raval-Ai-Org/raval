@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ShieldCheck, Star, Headset, Play } from "lucide-react";
 import GlassFilter from "@/marketing/components/GlassFilter";
 import Clients from "@/marketing/components/Clients";
-import BeforeAfter from "@/marketing/components/BeforeAfter";
+import MoxHQ from "@/marketing/components/MoxHQ";
+import NightScene from "@/marketing/components/NightScene";
+import ProofReel from "@/marketing/components/ProofReel";
 import HeroStart from "@/marketing/components/HeroStart";
+import HeroHeadline from "@/marketing/components/HeroHeadline";
 import HeroSceneMotion from "@/marketing/components/HeroSceneMotion";
+import CloudParting from "@/marketing/components/CloudParting";
 import HeroDash from "@/marketing/components/HeroDash";
-import WhatIs from "@/marketing/components/WhatIs";
 import Integrations from "@/marketing/components/Integrations";
-import ToolsRise from "@/marketing/components/ToolsRise";
 import FeatureCards from "@/marketing/components/FeatureCards";
 import AudienceToggle from "@/marketing/components/AudienceToggle";
 import ProductTabs from "@/marketing/components/ProductTabs";
+import ResultsShowcase from "@/marketing/components/ResultsShowcase";
 import CommandCenter from "@/marketing/components/CommandCenter";
 import FourBrains from "@/marketing/components/FourBrains";
-import GlobalMap from "@/marketing/components/global/GlobalMap";
-import StatsReveal from "@/marketing/components/StatsReveal";
+import LanguagesWorld from "@/marketing/components/LanguagesWorld";
 import Footer from "@/marketing/components/Footer";
 import FaqSplit from "@/marketing/components/FaqSplit";
 import Testimonials from "@/marketing/components/Testimonials";
@@ -36,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="relative flex min-h-screen flex-1 flex-col overflow-x-clip bg-[var(--mx-bg)] text-white">
+    <div className="relative flex min-h-screen flex-1 flex-col overflow-x-clip text-white">
       <JsonLd data={faqJsonLd(HOME_FAQS)} />
       <main className="flex flex-1 flex-col">
         {/* Hero: one scroll-driven shot (see hero-scene.css). The copy lifts away, the clouds part, the hills sink
@@ -80,24 +83,37 @@ export default function Home() {
             <Navbar />
 
             <div className="sky-copy">
-              <Link href="/features#mox" className="hero-ann">
-                <b>MEET MOX</b>
-                Mox does your marketing work <span aria-hidden="true">→</span>
+              <Link href="/demo" className="hero-ann">
+                <b className="hero-ann-play">
+                  <Play size={11} fill="currentColor" aria-hidden="true" />
+                </b>
+                Watch a live demo <span aria-hidden="true">→</span>
               </Link>
 
-              <h1 className="hero-h1">
-                Your whole brand’s growth,
-                <span className="hero-headline-accent"> in one place.</span>
-              </h1>
+              <HeroHeadline />
 
-              <p className="hero-sub">Mellox is the AI that runs your AEO, marketing and social interactions, all from one place.</p>
+              <p className="hero-sub">
+                Paste your website. Mox plans and publishes your social posts, makes your ads, answers comments and improves
+                your SEO. <strong>Your posts wait for your OK.</strong>
+              </p>
 
               <HeroStart />
-              <p className="hero-note">
-                <Link href="/demo" className="hero-demo-link">
-                  Watch a live demo
-                </Link>
-              </p>
+
+              {/* three short trust points, after the one thing to do */}
+              <ul className="hero-points" aria-label="Why brands pick Mellox">
+                <li>
+                  <Star className="hero-point-icon is-rating" aria-hidden="true" />
+                  4.9/5 Rating
+                </li>
+                <li>
+                  <ShieldCheck className="hero-point-icon is-secure" aria-hidden="true" />
+                  Private &amp; secure
+                </li>
+                <li>
+                  <Headset className="hero-point-icon is-support" aria-hidden="true" />
+                  24/7 customer support
+                </li>
+              </ul>
 
               <div className="hero-proof">
                 <span className="hero-proof-faces" aria-hidden="true">
@@ -105,7 +121,9 @@ export default function Home() {
                   <img src="/Home/avatar-2.webp" alt="" width={44} height={44} />
                   <img src="/Home/avatar-3.webp" alt="" width={44} height={44} />
                 </span>
-                <span className="hero-proof-text">3,500+ brands growing with Mellox</span>
+                <span className="hero-proof-text">
+                  <span>350+ brands</span> <span>growing with Mellox</span>
+                </span>
               </div>
             </div>
 
@@ -123,33 +141,34 @@ export default function Home() {
             </div>
           </div>
           <HeroSceneMotion />
+          <CloudParting />
         </section>
 
+        <NightScene />
+        <MoxHQ />
         <Clients />
 
-        <BeforeAfter />
-
-        <WhatIs />
+        <ProofReel />
 
         <FeatureCards />
 
         {/* pinned: types in, Mox flips the audience, then daylight returns */}
         <AudienceToggle />
 
-        <Integrations />
-
-        <ToolsRise />
-
         <ProductTabs />
+
+        <ResultsShowcase />
 
         <CommandCenter />
 
         <FourBrains />
 
-        <StatsReveal />
+        {/* after the four brains: the tools they work with, just before the numbers that count them */}
+        <Integrations />
+
+        <LanguagesWorld />
 
         {/* Dotted world map: Mellox work flowing between cities in real time */}
-        <GlobalMap />
 
         {/* New capabilities: reuses the pricing page design tokens through the .px wrapper */}
         <div className="px">
@@ -161,7 +180,10 @@ export default function Home() {
         <FaqSplit />
       </main>
 
-      <Footer />
+      {/* the footer goes dark with the dark theme, like every other page's (night-pages.css) */}
+      <div className="night-scope">
+        <Footer />
+      </div>
     </div>
   );
 }

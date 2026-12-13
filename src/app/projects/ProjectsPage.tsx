@@ -1161,7 +1161,7 @@ export function PasteLinkBar({
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="Paste your website link"
-          className="!mt-0 h-11 min-w-0 flex-1 bg-transparent px-1 text-[15px] tracking-tight text-foreground outline-none placeholder:text-muted-foreground/70"
+          className="!mt-0 h-11 min-w-0 flex-1 !border-0 !bg-transparent px-1 text-[15px] tracking-tight text-foreground !shadow-none outline-none placeholder:text-muted-foreground/70"
         />
 
         {!url.trim() && (

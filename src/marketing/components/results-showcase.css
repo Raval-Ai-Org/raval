@@ -1,0 +1,148 @@
+/* Results showcase (ResultsShowcase.tsx): light panels, Mox colours. */
+.marketing-v2 .rs { position: relative; z-index: 1; margin-top: -2px; padding: 2px 20px clamp(16px, 3vw, 40px); background: #fff; color: #0d1114; }
+.marketing-v2 .rs-inner { max-width: 1000px; margin-inline: auto; }
+.marketing-v2 .rs-head { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; margin-bottom: clamp(22px, 3vw, 34px); }
+.marketing-v2 .rs-head h2 { flex: 1 1 18rem; margin: 0; font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance; }
+.marketing-v2 .rs-head h2 span { color: rgb(13 17 20 / 0.45); }
+.marketing-v2 .rs-win { display: flex; flex: 1 1 20rem; align-items: center; gap: 18px; }
+.marketing-v2 .rs-win > b { font-size: clamp(3.2rem, 6vw, 4.6rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; flex: none; padding-right: 0.1em; color: transparent; background: linear-gradient(100deg, #5aa80c, #0f9a4a 55%, #0b8a8a); -webkit-background-clip: text; background-clip: text; }
+.marketing-v2 .rs-win > div { flex: 1; min-width: 0; }
+.marketing-v2 .rs-meter { display: block; height: 10px; border-radius: 99px; background: #eef2ea; overflow: hidden; }
+.marketing-v2 .rs-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(100deg, #d9f53a 0%, #9cf03f 28%, #3fe46e 58%, #1fd6c4 100%); transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.marketing-v2 .rs-win small { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: rgb(13 17 20 / 0.55); }
+
+/* the four panels */
+.marketing-v2 .rs-stage { display: flex; gap: 10px; height: clamp(370px, calc(100svh - 230px), 446px); container-type: inline-size; }
+.marketing-v2 .rs-panel { position: relative; flex: 1 1 58px; flex-grow: 0; min-width: 0; overflow: hidden; border-radius: 26px; background: #f5f8f2; box-shadow: inset 0 0 0 1px rgb(13 17 20 / 0.08); transition: flex-grow 0.85s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.6s ease, box-shadow 0.6s ease, translate 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.marketing-v2 .rs-panel:not(.is-open):hover { translate: 0 -4px; }
+.marketing-v2 .rs-panel.is-open { flex-grow: 1; background: #fff; box-shadow: inset 0 0 0 1px rgb(13 17 20 / 0.09), 0 30px 60px -34px rgb(13 60 30 / 0.3); }
+.marketing-v2 .rs-tab { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 18px; width: 100%; height: 100%; padding: 20px 0; border: 0; color: #0d1114; background: transparent; cursor: pointer; }
+/* the capsule face and the report lie on top of each other and cross-fade */
+.marketing-v2 .rs-panel > .rs-tab { position: absolute; inset: 0; transition: opacity 0.45s ease 0.2s, visibility 0s, background-color 0.3s; }
+.marketing-v2 .rs-panel.is-open > .rs-tab { opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s 0.2s; }
+.marketing-v2 .rs-tab:hover { background: #eaf5dc; }
+.marketing-v2 .rs-tab > span:not(.rs-scene) { writing-mode: vertical-rl; rotate: 180deg; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.marketing-v2 .rs-tab svg { color: #0f9a4a; }
+/* each capsule has its own slice of landscape: it fades up into the paper, pans slowly and lifts on hover */
+.marketing-v2 .rs-tab { isolation: isolate; }
+.marketing-v2 .rs-tab > svg, .marketing-v2 .rs-tab > span:not(.rs-scene) { position: relative; z-index: 1; }
+.marketing-v2 .rs-scene { position: absolute; inset: auto 0 0; z-index: 0; height: 58%; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, rgb(0 0 0 / 0.35) 24%, #000 62%); mask-image: linear-gradient(180deg, transparent 0, rgb(0 0 0 / 0.35) 24%, #000 62%); animation: rs-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.marketing-v2 .rs-scene i { position: absolute; top: 0; bottom: 0; left: 0; width: 210px; background: url("/Home/capsule/ads.webp") center bottom / cover no-repeat; transform-origin: 50% 100%; will-change: transform; transition: scale 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease; animation: rs-pan 24s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+.marketing-v2 .rs-tab.is-search .rs-scene i { background-image: url("/Home/capsule/search.webp"); animation-delay: -5s; }
+.marketing-v2 .rs-tab.is-email .rs-scene i { background-image: url("/Home/capsule/email-hills.webp"); animation-delay: -9s; }
+.marketing-v2 .rs-tab.is-social .rs-scene i { background-image: url("/Home/capsule/social.webp"); animation-delay: -13s; }
+.marketing-v2 .rs-scene u { position: absolute; top: 34%; left: 0; width: 90px; height: 46px; background: url("/Home/scene/cloud-1.webp") center / contain no-repeat; opacity: 0; will-change: transform; animation: rs-cloud 18s linear infinite; }
+.marketing-v2 .rs-tab.is-search .rs-scene u { animation-delay: -4.5s; }
+.marketing-v2 .rs-tab.is-email .rs-scene u { animation-delay: -9s; }
+.marketing-v2 .rs-tab.is-social .rs-scene u { animation-delay: -13.5s; }
+.marketing-v2 .rs-tab:hover .rs-scene i, .marketing-v2 .rs-tab:focus-visible .rs-scene i { scale: 1.12; filter: saturate(1.25) brightness(1.05); }
+.marketing-v2 .rs:not(.is-seen) .rs-scene i, .marketing-v2 .rs:not(.is-seen) .rs-scene u { animation-play-state: paused; }
+@keyframes rs-pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(58px - 100%), 0, 0); } }
+@keyframes rs-cloud { from { transform: translate3d(-95px, 0, 0); opacity: 0; } 20%, 80% { opacity: 0.85; } to { transform: translate3d(70px, 0, 0); opacity: 0; } }
+@keyframes rs-rise { from { opacity: 0; transform: translateY(26px); } }
+
+/* the open report keeps its final width while the panel is still growing, so nothing reflows */
+.marketing-v2 .rs-body { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; width: calc(100cqw - 204px); height: 100%; padding: 20px 22px 18px; opacity: 0; visibility: hidden; translate: 0 12px; transition: opacity 0.2s ease, translate 0s 0.2s, visibility 0s 0.2s; }
+.marketing-v2 .rs-panel.is-open > .rs-body { opacity: 1; visibility: visible; translate: none; transition: opacity 0.55s ease 0.22s, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.22s, visibility 0s; }
+.marketing-v2 .rs-body h3 { display: flex; align-items: center; gap: 8px; margin: auto 0 0; padding-top: 12px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.marketing-v2 .rs-body h3 svg { color: #0f9a4a; }
+.marketing-v2 .rs-body h3 small { margin-left: auto; font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; color: rgb(13 17 20 / 0.45); }
+
+.marketing-v2 .rs-report { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.marketing-v2 .rs-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.marketing-v2 .rs-top strong { font-size: 15px; font-weight: 700; }
+.marketing-v2 .rs-filters { display: flex; gap: 6px; }
+.marketing-v2 .rs-filters > span { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; box-shadow: inset 0 0 0 1px rgb(13 17 20 / 0.12); }
+.marketing-v2 .rs-stats { display: grid; gap: 8px; margin-bottom: 12px; }
+.marketing-v2 .rs-stats.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.marketing-v2 .rs-stats.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.marketing-v2 .rs-stats > div { padding: 8px 12px; border-radius: 12px; min-width: 0; }
+.marketing-v2 .rs-stats small { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgb(13 17 20 / 0.55); }
+.marketing-v2 .rs-stats b { display: block; font-size: clamp(1.1rem, 2.4vw, 1.6rem); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.marketing-v2 .rs-stats .is-boxed { box-shadow: inset 0 0 0 1px rgb(13 17 20 / 0.1); }
+.marketing-v2 .rs-stats .is-fill-a { background: #dcf8a8; }
+.marketing-v2 .rs-stats .is-fill-b { background: #c4f3ec; }
+
+.marketing-v2 .rs-chart { display: flex; flex: 1; min-height: 0; gap: 8px; padding-top: 6px; }
+.marketing-v2 .rs-y { display: flex; flex-direction: column; justify-content: space-between; font-size: 10.5px; line-height: 1; color: rgb(13 17 20 / 0.45); text-align: right; }
+.marketing-v2 .rs-x { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; padding-left: 30px; font-size: 10.5px; color: rgb(13 17 20 / 0.45); white-space: nowrap; overflow: hidden; }
+.marketing-v2 .rs-plot { position: relative; flex: 1; min-width: 0; }
+.marketing-v2 .rs-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.marketing-v2 .rs-grid { stroke: rgb(13 17 20 / 0.08); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.marketing-v2 .rs-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.marketing-v2 .rs-line.is-a { stroke: #0f9a4a; }
+.marketing-v2 .rs-line.is-b { stroke: #12a7b5; }
+.marketing-v2 .rs-area { fill: rgb(63 228 110 / 0.14); }
+/* lines draw from left to right once the section has been seen */
+.marketing-v2 .rs-draw { clip-path: inset(-10% 100% -10% 0); transition: clip-path 0s 0.25s; }
+.marketing-v2 .rs.is-seen .rs-panel.is-open .rs-draw { clip-path: inset(-10% -2% -10% 0); transition: clip-path 1.6s cubic-bezier(0.45, 0, 0.2, 1) 0.4s; }
+
+.marketing-v2 .rs-legend { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; }
+.marketing-v2 .rs-legend.is-inline { gap: 14px; }
+.marketing-v2 .rs-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.marketing-v2 .rs-legend span::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: #0f9a4a; }
+.marketing-v2 .rs-legend span + span::before { background: #12a7b5; }
+
+.marketing-v2 .rs-mark { position: absolute; display: flex; flex-direction: column; align-items: center; translate: -50% 4px; pointer-events: none; opacity: 0; transform: translateY(10px) scale(0.85); transition: opacity 0s 0.25s, transform 0s 0.25s; }
+.marketing-v2 .rs.is-seen .rs-panel.is-open .rs-mark { opacity: 1; transform: none; transition: opacity 0.45s ease 1.15s, transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.35) 1.15s; }
+.marketing-v2 .rs-mark em { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-style: normal; font-weight: 700; white-space: nowrap; background: #fff; box-shadow: 0 0 0 1.5px #9cd84a, 0 8px 18px -8px rgb(13 17 20 / 0.4); }
+.marketing-v2 .rs-mark img { width: 26px; height: 26px; margin-top: 6px; border-radius: 7px; box-shadow: 0 6px 14px -6px rgb(13 17 20 / 0.5); }
+.marketing-v2 .rs-mark i { position: relative; width: 1.5px; height: 24px; background: #0d1114; }
+.marketing-v2 .rs-mark i::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 9px; height: 9px; border-radius: 50%; translate: -50% 0; background: #0d1114; box-shadow: 0 0 0 3px rgb(156 240 63 / 0.6); }
+
+.marketing-v2 .rs-big { display: block; font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.marketing-v2 .rs-up { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #14532d; background: #dcf8c8; }
+.marketing-v2 .rs-email { display: grid; flex: 1; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 22px; min-height: 0; }
+.marketing-v2 .rs-email > div { display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+.marketing-v2 .rs-email > div:last-child .rs-chart { flex: 1; }
+.marketing-v2 .rs-email > div:last-child .rs-x { padding-left: 0; padding-right: 34px; }
+.marketing-v2 .rs-email small { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.marketing-v2 .rs-email p { margin: 8px 0 18px; font-size: 12.5px; color: rgb(13 17 20 / 0.55); }
+.marketing-v2 .rs-email ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.marketing-v2 .rs-email li { display: grid; grid-template-columns: 1fr auto 2.5rem; gap: 10px; align-items: center; font-size: 13px; }
+.marketing-v2 .rs-email li span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #3fb950; }
+.marketing-v2 .rs-email li.is-b span::before { background: #0b8a8a; }
+.marketing-v2 .rs-email li em { font-style: normal; text-align: right; color: rgb(13 17 20 / 0.5); }
+.marketing-v2 .rs-bars { display: flex; align-items: flex-end; gap: 3px; border-bottom: 1px solid rgb(13 17 20 / 0.12); }
+.marketing-v2 .rs-bars > span:not(.rs-mark) { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; height: 100%; transform: scaleY(0); transform-origin: bottom; transition: transform 0s 0.25s; }
+.marketing-v2 .rs.is-seen .rs-panel.is-open .rs-bars > span:not(.rs-mark) { transform: none; transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(0.35s + var(--i) * 0.035s); }
+.marketing-v2 .rs-bars i { display: block; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #9cf03f, #3fb950); }
+.marketing-v2 .rs-bars u { display: block; background: #0b8a8a; }
+.marketing-v2 .rs-follow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 10px; font-size: 12.5px; color: rgb(13 17 20 / 0.55); }
+.marketing-v2 .rs-follow .rs-big { color: #0d1114; }
+.marketing-v2 .rs-follow small { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #0d1114; }
+
+.marketing-v2 .rs-foot { display: flex; justify-content: flex-end; gap: 16px; margin-top: 16px; }
+.marketing-v2 .rs-nav { display: flex; flex: none; gap: 8px; }
+.marketing-v2 .rs-nav button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; color: #0d1114; background: #eef4e6; cursor: pointer; transition: background-color 0.2s; }
+.marketing-v2 .rs-nav button:hover { background: #dcf8a8; }
+
+/* narrow screens: the slim tabs become a row on top of the open report */
+@media (max-width: 760px) {
+  .marketing-v2 .rs-stage { flex-wrap: wrap; height: auto; gap: 8px; }
+  .marketing-v2 .rs-panel { flex: 1 1 0; height: 46px; border-radius: 14px; transition: none; }
+  .marketing-v2 .rs-panel:not(.is-open):hover { translate: none; }
+  .marketing-v2 .rs-panel.is-open { order: 5; flex: 0 0 100%; height: 470px; border-radius: 20px; }
+  .marketing-v2 .rs-tab { flex-direction: row; justify-content: center; height: 100%; padding: 0; }
+  .marketing-v2 .rs-tab > span:not(.rs-scene) { display: none; }
+  .marketing-v2 .rs-scene { height: 100%; opacity: 0.6; }
+  .marketing-v2 .rs-scene i { background-size: cover; background-position: 50% 72%; animation: none; }
+  .marketing-v2 .rs-scene u { display: none; }
+  .marketing-v2 .rs-tab > svg { box-sizing: content-box; padding: 6px; border-radius: 50%; background: rgb(255 255 255 / 0.92); }
+  .marketing-v2 .rs-body { width: 100%; padding: 16px 14px; }
+  .marketing-v2 .rs-body h3 { gap: 6px; font-size: 14px; }
+  .marketing-v2 .rs-body h3 small { flex: none; font-size: 10px; white-space: nowrap; }
+  .marketing-v2 .rs-filters { display: none; }
+  .marketing-v2 .rs-stats.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .marketing-v2 .rs-stats > div { padding: 6px 8px; }
+  .marketing-v2 .rs-stats small { font-size: 10.5px; }
+  .marketing-v2 .rs-email { display: flex; flex-direction: column; gap: 10px; }
+  .marketing-v2 .rs-email > div:last-child { flex: 1; }
+  .marketing-v2 .rs-email p { margin: 4px 0 8px; }
+  .marketing-v2 .rs-email ul { gap: 4px; }
+  .marketing-v2 .rs-x span:nth-child(even) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .rs-panel, .marketing-v2 .rs-panel > *, .marketing-v2 .rs-meter i, .marketing-v2 .rs-draw, .marketing-v2 .rs-mark, .marketing-v2 .rs-bars > span, .marketing-v2 .rs-scene i { transition: none !important; }
+  .marketing-v2 .rs-scene, .marketing-v2 .rs-scene i, .marketing-v2 .rs-scene u { animation: none; }
+}

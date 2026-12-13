@@ -35,7 +35,7 @@ export default function CookieBanner() {
   return (
     <div className="ck-banner" role="region" aria-label="Cookie consent">
       <div className="ck-text">
-        <b>We value your privacy</b>
+        <b>Cookie settings</b>
         <p>
           We use essential cookies to make Mellox work. With your permission we may also use analytics and marketing
           cookies. Read our <Link href="/cookies">Cookie Policy</Link>.
@@ -43,10 +43,10 @@ export default function CookieBanner() {
       </div>
       <div className="ck-actions">
         <button type="button" className="ck-btn" onClick={() => choose(false)}>
-          Reject non-essential
+          Reject
         </button>
-        <button type="button" className="ck-btn lime" onClick={() => choose(true)}>
-          Accept all
+        <button type="button" className="ck-btn dark" onClick={() => choose(true)}>
+          Accept
         </button>
       </div>
     </div>

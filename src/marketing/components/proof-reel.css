@@ -1,0 +1,103 @@
+/* "Made by Mox" (ProofReel.tsx): a headline, a curved reel of Mellox's own posts, four figures. Always dark. */
+.marketing-v2 .pr { position: relative; overflow: hidden; padding: clamp(40px, 6vw, 80px) 0 clamp(56px, 8vw, 104px); color: #f2f5f3; background: #050706; } /* always night: solid, so a reload or a half-turned page never shows grey behind it */
+.marketing-v2 .pr-inner { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+.marketing-v2 .pr-title { margin: 0; text-align: center; font-size: clamp(2.1rem, 4.6vw, 3.6rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; color: #fff; }
+.marketing-v2 .pr-title span { color: rgb(242 245 243 / 0.55); }
+
+
+/* the reel: cards sit on a shallow cylinder (positions written by ProofReel.tsx) */
+
+/* hearts float up from the card in front */
+.marketing-v2 .pr-stage { position: relative; width: min(100% - 48px, 1048px); margin: clamp(32px, 4vw, 56px) auto 0; overflow: hidden; perspective-origin: 50% 50%; }
+.marketing-v2 .pr-scaler { position: absolute; inset: 0; transform-origin: 50% 50%; transform-style: preserve-3d; }
+.marketing-v2 .pr-ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.marketing-v2 .pr-card { position: absolute; left: -100px; top: -180px; width: 200px; height: 360px; margin: 0; overflow: hidden; border-radius: 22px; background: #111614; isolation: isolate; will-change: transform; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08); }
+.marketing-v2 .pr-stage::before, .marketing-v2 .pr-stage::after { content: ""; position: absolute; top: 0; bottom: 0; width: 16%; z-index: 150; pointer-events: none; }
+.marketing-v2 .pr-stage::before { left: 0; background: linear-gradient(90deg, #050706 6%, transparent); }
+.marketing-v2 .pr-stage::after { right: 0; background: linear-gradient(270deg, #050706 6%, transparent); }
+.marketing-v2 .pr-hearts { position: absolute; inset: 0; pointer-events: none; z-index: 200; }
+.marketing-v2 .pr-heart { position: absolute; bottom: 18%; width: 16px; height: 16px; animation: pr-heart 2.6s ease-out forwards; }
+.marketing-v2 .pr-heart::before { content: ""; position: absolute; inset: 0; background: #ff3d6e; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 4.5 6.9 4.5c2.2 0 3.6 1.2 4.1 2.4l1 0c.5-1.2 1.9-2.4 4.1-2.4 3.9 0 6 4.1 4.5 7.4C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 4.5 6.9 4.5c2.2 0 3.6 1.2 4.1 2.4l1 0c.5-1.2 1.9-2.4 4.1-2.4 3.9 0 6 4.1 4.5 7.4C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat; }
+@keyframes pr-heart {
+  0% { opacity: 0; transform: translateY(0) scale(0.5); }
+  15% { opacity: 1; transform: translateY(-20px) scale(1.1); }
+  100% { opacity: 0; transform: translate(14px, -170px) scale(0.85) rotate(12deg); }
+}
+
+/* still (reduced motion): a plain row to scroll by hand */
+
+.marketing-v2 .pr-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; row-gap: 48px; max-width: 1080px; margin: 32px auto 0; padding: 0 24px; text-align: center; }
+.marketing-v2 .pr-stats div { display: block; }
+.marketing-v2 .pr-stats dt { display: grid; justify-items: center; gap: 12px; }
+.marketing-v2 .pr-stats dt small { font-family: "Google Sans Flex", ui-sans-serif, system-ui, sans-serif; text-transform: none; font-size: 18px; font-weight: 400; line-height: 1.3; letter-spacing: 0; color: rgb(148 149 157); }
+.marketing-v2 .pr-num { font-size: clamp(2.8rem, 5.75vw, 4.9rem); font-weight: 700; line-height: 1; letter-spacing: 0; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.marketing-v2 .pr-stats dd { margin: 16px 0 0; white-space: pre-line; font-size: 13.5px; font-weight: 700; line-height: 1.375; color: rgb(199 200 206); }
+
+@media (max-width: 760px) {
+  .marketing-v2 .pr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; padding: 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .marketing-v2 .pr-heart { display: none; } }
+
+/* platform frames: every size is in em, and the card's font follows its width, so a frame scales as one piece */
+.marketing-v2 .pr-card { display: flex; flex-direction: column; font: 500 10.6px/1.3 "Google Sans Flex", ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; color: #0f1419; }
+.marketing-v2 .pr-card svg { width: 1.45em; height: 1.45em; flex: none; stroke-width: 2; }
+.marketing-v2 .pr-media { display: block; width: 100%; height: 100%; object-fit: cover; }
+.marketing-v2 .pr-av { flex: none; width: 2.3em; height: 2.3em; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #0b0f0d 34%, transparent 36%), linear-gradient(135deg, #cbe960, #22c55e); box-shadow: 0 0 0 0.14em #fff; }
+.marketing-v2 .pr-head { display: flex; align-items: center; gap: 0.55em; padding: 0.7em 0.75em; }
+.marketing-v2 .pr-who { display: grid; min-width: 0; line-height: 1.2; }
+.marketing-v2 .pr-who b { font-weight: 700; font-size: 1.02em; }
+.marketing-v2 .pr-who small { font-size: 0.82em; color: #65676b; }
+.marketing-v2 .pr-dots { margin-left: auto; color: #65676b; }
+.marketing-v2 .pr-dots + .pr-dots { margin-left: 0.3em; }
+.marketing-v2 .pr-cap { margin: 0; padding: 0 0.8em; font-size: 0.95em; line-height: 1.35; color: #1c1e21; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.marketing-v2 .pr-cap b { font-weight: 700; }
+.marketing-v2 .pr-pic { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: #e9ecef; }
+.marketing-v2 .pr-acts { display: flex; align-items: center; gap: 0.9em; padding: 0.65em 0.8em 0.45em; color: #0f1419; }
+.marketing-v2 .pr-acts .pr-end { margin-left: auto; }
+.marketing-v2 .pr-cta { display: block; text-align: center; font-weight: 700; font-size: 0.98em; border-radius: 0.5em; padding: 0.62em 0.8em; white-space: nowrap; }
+
+/* Instagram feed ad */
+.marketing-v2 .pr-card.is-ig, .marketing-v2 .pr-card.is-li { background: #fff; }
+.marketing-v2 .pr-card.is-ig .pr-cap { margin-bottom: 0.6em; }
+.marketing-v2 .pr-cta.is-ig { margin: auto 0.75em 0.8em; background: #0095f6; color: #fff; }
+
+/* LinkedIn ad */
+.marketing-v2 .pr-cap.is-li { padding-bottom: 0.6em; }
+.marketing-v2 .pr-li-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; padding: 0.6em 0.75em; background: #eef3f8; }
+.marketing-v2 .pr-li-bar small { font-size: 0.85em; color: #56687a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marketing-v2 .pr-cta.is-li { padding: 0.4em 0.85em; border-radius: 99em; box-shadow: inset 0 0 0 0.12em #0a66c2; color: #0a66c2; font-size: 0.9em; }
+.marketing-v2 .pr-acts.is-li { justify-content: space-between; gap: 0.3em; padding: 0.6em 0.7em 0.7em; border-top: 1px solid #e6e9ec; color: #56687a; }
+.marketing-v2 .pr-acts.is-li span { display: inline-flex; align-items: center; gap: 0.3em; font-size: 0.82em; font-weight: 600; }
+.marketing-v2 .pr-acts.is-li svg { width: 1.4em; height: 1.4em; }
+
+/* full-screen reels: TikTok and Instagram Story */
+.marketing-v2 .pr-card.is-tt, .marketing-v2 .pr-card.is-story { background: #000; color: #fff; }
+.marketing-v2 .pr-card.is-tt > .pr-media, .marketing-v2 .pr-card.is-story > .pr-media { position: absolute; inset: 0; }
+.marketing-v2 .pr-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.45), transparent 22%, transparent 55%, rgb(0 0 0 / 0.75)); pointer-events: none; }
+.marketing-v2 .pr-tt-top { position: absolute; top: 0.9em; left: 0; right: 0; display: flex; justify-content: center; gap: 1em; font-size: 0.95em; color: rgb(255 255 255 / 0.7); }
+.marketing-v2 .pr-tt-top b { color: #fff; font-weight: 700; box-shadow: 0 0.2em 0 -0.05em #fff; }
+.marketing-v2 .pr-tt-side { position: absolute; right: 0.6em; bottom: 7.4em; display: grid; justify-items: center; gap: 1em; }
+.marketing-v2 .pr-tt-side svg { width: 1.7em; height: 1.7em; fill: rgb(255 255 255 / 0.95); stroke: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5)); }
+.marketing-v2 .pr-tt-side .pr-av { width: 2.5em; height: 2.5em; }
+.marketing-v2 .pr-tt-foot { position: absolute; left: 0.75em; right: 0.75em; bottom: 0.8em; display: grid; gap: 0.35em; text-shadow: 0 1px 2px rgb(0 0 0 / 0.5); }
+.marketing-v2 .pr-tt-foot b { font-weight: 700; }
+.marketing-v2 .pr-tt-foot p { margin: 0 3em 0.3em 0; font-size: 0.9em; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.marketing-v2 .pr-cta.is-tt { background: #fe2c55; color: #fff; border-radius: 0.3em; text-shadow: none; }
+.marketing-v2 .pr-story-top { position: absolute; top: 0; left: 0; right: 0; padding: 0.55em 0.55em 0; }
+.marketing-v2 .pr-bars { display: flex; gap: 0.25em; }
+.marketing-v2 .pr-bars i { flex: 1; height: 0.18em; border-radius: 1em; background: rgb(255 255 255 / 0.4); overflow: hidden; }
+.marketing-v2 .pr-bars i.is-done { background: #fff; }
+.marketing-v2 .pr-bars i.is-on { background: linear-gradient(90deg, #fff 45%, rgb(255 255 255 / 0.4) 45%); }
+.marketing-v2 .pr-head.is-story { padding: 0.55em 0.1em; color: #fff; }
+.marketing-v2 .pr-head.is-story .pr-who small, .marketing-v2 .pr-head.is-story .pr-dots { color: rgb(255 255 255 / 0.85); }
+.marketing-v2 .pr-story-foot { position: absolute; left: 0; right: 0; bottom: 0.9em; display: grid; justify-items: center; gap: 0.2em; }
+.marketing-v2 .pr-story-foot svg { width: 1.3em; height: 1.3em; }
+.marketing-v2 .pr-cta.is-story { background: #fff; color: #0f1419; border-radius: 99em; padding: 0.55em 1.3em; }
+
+/* our own 4:5 posts are shown whole: the picture keeps its shape and the frame around it tightens up */
+.marketing-v2 .pr-card.is-full .pr-head { padding-block: 0.5em; }
+.marketing-v2 .pr-card.is-full .pr-pic { flex: 0 0 auto; aspect-ratio: 4 / 5; }
+.marketing-v2 .pr-card.is-full .pr-acts { padding-block: 0.5em 0.3em; }
+.marketing-v2 .pr-card.is-full .pr-cap { -webkit-line-clamp: 1; margin-bottom: 0.35em; }
+.marketing-v2 .pr-card.is-full .pr-cta { margin-bottom: 0.55em; padding-block: 0.45em; }

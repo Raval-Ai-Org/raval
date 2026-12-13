@@ -20,6 +20,7 @@ const n = (value: number) => Math.round(value).toLocaleString("en-US");
 
 // Yearly is the headline price; Enterprise is quoted.
 export const MATRIX_COLUMNS = COLUMNS.map((id) => ({
+  id,
   name: PLANS[id].label,
   price: id === "scale" ? "Talk to us" : `$${n(annualMonthlyUsd(id))} /mo yearly`,
   ...(id === "growth" ? { highlight: true } : {}),

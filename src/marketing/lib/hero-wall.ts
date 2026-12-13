@@ -15,7 +15,7 @@
 export type WallItem =
   | { kind: "video"; src: string; poster: string }
   /** `ratio` is the pictures' own width / height; the card takes that shape, so nothing is cropped. */
-  | { kind: "carousel"; slides: string[]; ratio: number };
+  | { kind: "carousel"; slides: string[]; ratio: number; caption?: string; cta?: string };
 
 const file = (name: string) => `/Home/wall/${name}`;
 
@@ -32,20 +32,36 @@ const post = (name: string, count: number, ratio: number): WallItem => ({
   ratio,
 });
 
+/** A single 4:5 post shown with its own line and button. Full-size copies: docs/marketing/showcase-originals/. */
+const single = (name: string, caption: string, cta: string): WallItem => ({
+  kind: "carousel",
+  slides: [file(`${name}-1.webp`)],
+  ratio: 4 / 5,
+  caption,
+  cta,
+});
+
+// The reel shows the first fourteen, so order matters; anything after that is kept here for later use.
 export const WALL: WallItem[] = [
+  single("nail-fit", "Made to fit your hands.", "Book now"),
   video("website-losing-customers"),
-  post("burger", 6, 3 / 4),
+  single("swim", "Learn by building for real.", "Learn more"),
   video("reel-1"),
-  post("finance", 6, 1),
+  single("wagashi-box", "Seasonal sweets, made by hand.", "Order now"),
   video("skin-fix"),
-  post("sunscreen", 6, 13 / 16),
+  single("shampoo", "Match your hair first.", "Shop now"),
   video("reel-2"),
-  post("classes", 6, 1),
+  single("nail-now", "Your nails, sorted today.", "Book now"),
   video("logo-motion"),
-  post("wallet", 4, 4 / 5),
+  single("wagashi-sweet", "Less sugar, more flavour.", "Order now"),
   video("reel-3"),
-  post("build", 6, 1),
+  post("burger", 6, 3 / 4),
   video("reel-4"),
+  post("finance", 6, 1),
+  post("sunscreen", 6, 13 / 16),
+  post("classes", 6, 1),
+  post("wallet", 4, 4 / 5),
+  post("build", 6, 1),
   post("milk", 4, 1),
   {
     kind: "carousel",

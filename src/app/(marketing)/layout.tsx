@@ -12,8 +12,9 @@ import PageSchema from "@/marketing/components/PageSchema";
 import PerfGuard from "@/marketing/components/PerfGuard";
 import Preloader from "@/marketing/components/Preloader";
 import Reveal from "@/marketing/components/Reveal";
+import ScrollbarTint from "@/marketing/components/ScrollbarTint";
+import SkyTheme from "@/marketing/components/SkyTheme";
 import SmoothScroll from "@/marketing/components/SmoothScroll";
-import VisitorCursor from "@/marketing/components/VisitorCursor";
 import CookieBanner from "@/marketing/components/legal/CookieBanner";
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_URL } from "@/marketing/lib/seo";
 
@@ -67,6 +68,8 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       className={`marketing-v2 ${micro5.variable} relative flex min-h-screen flex-col bg-[var(--mx-bg)] font-sans text-white`}
     >
       <script dangerouslySetInnerHTML={{ __html: PRELOADER_SKIP_SCRIPT }} />
+      <SkyTheme />
+      <ScrollbarTint />
       <noscript>
         <style>
           {
@@ -85,7 +88,6 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       {children}
       <CookieBanner />
       <Analytics />
-      <VisitorCursor />
     </div>
   );
 }

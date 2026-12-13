@@ -1,0 +1,61 @@
+/* "Mox posts all day. And all night." (NightScene.tsx): the bridge into the dark page. A clock and a timeline run
+   from morning to 2 AM as the band scrolls up; once it passes evening NightScene sets data-night and the whole page
+   eases to night in one 0.7s fade (night.css), no cut or edge. Written per frame: --p (0..1). */
+.marketing-v2 .ns { position: relative; --k: calc(11 + 244 * var(--d, 0)); --ink: rgb(var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0))); --mute: rgb(var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0)) / calc(0.5 + 0.06 * var(--d, 0))); --line: rgb(var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0)) / calc(0.12 + 0.02 * var(--d, 0))); } /* --d (dusk) follows the scroll, so the text turns white with the page */
+
+.marketing-v2 .ns-inner { position: relative; z-index: 2; display: grid; justify-items: center; gap: clamp(10px, 1.6svh, 16px); max-width: 860px; margin: 0 auto; padding: clamp(36px, 5svh, 56px) 24px clamp(64px, 9svh, 90px); text-align: center; color: var(--ink); opacity: var(--w, 1); }
+.marketing-v2 .ns-title { margin: 0; font-size: clamp(1.6rem, 3.2vw, 2.5rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.04em; text-wrap: balance; }
+.marketing-v2 .ns-title span { color: var(--mute); }
+
+.marketing-v2 .ns-clock { display: flex; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
+.marketing-v2 .ns-time { font-size: clamp(3rem, 7vw, 5.2rem); font-weight: 800; line-height: 1; letter-spacing: -0.045em; min-width: 3.3ch; }
+.marketing-v2 .ns-ampm { font-size: clamp(1rem, 1.8vw, 1.4rem); font-weight: 700; color: var(--mute); }
+
+/* the timeline */
+.marketing-v2 .ns-track { position: relative; width: min(760px, 100%); height: 74px; margin-top: 30px; }
+.marketing-v2 .ns-rail, .marketing-v2 .ns-fill { position: absolute; left: 0; top: 36px; height: 6px; border-radius: 99px; }
+.marketing-v2 .ns-rail { right: 0; background: var(--line); }
+.marketing-v2 .ns-fill { width: calc(var(--p, 0) * 100%); background: linear-gradient(90deg, #2fbf5d, #cbe960); box-shadow: 0 0 18px rgb(203 233 96 / 0.55); }
+.marketing-v2 .ns-head { position: absolute; z-index: 3; top: 39px; left: calc(var(--p, 0) * 100%); width: 46px; height: 46px; transform: translate(-50%, -50%); }
+/* one shape at a time; the next rolls in as the last rolls away */
+.marketing-v2 .ns-sky { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; transform: rotate(-70deg) scale(0.6); transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.marketing-v2 .ns-sky.is-now { opacity: 1; transform: none; }
+.marketing-v2 .ns-morning { fill: #ffe27a; filter: drop-shadow(0 0 8px rgb(255 220 120 / 0.8)); }
+.marketing-v2 .ns-noon { fill: #ffc21f; filter: drop-shadow(0 0 12px rgb(255 190 30 / 0.95)); }
+.marketing-v2 .ns-evening { fill: #ff9a3c; filter: drop-shadow(0 0 12px rgb(255 135 45 / 0.9)); }
+.marketing-v2 .ns-sunset { fill: #ff6a45; filter: drop-shadow(0 0 12px rgb(255 85 70 / 0.9)); }
+.marketing-v2 .ns-crescent, .marketing-v2 .ns-half { fill: #eef2ff; filter: drop-shadow(0 0 8px rgb(170 190 255 / 0.75)); }
+.marketing-v2 .ns-full { fill: #f6f7fb; filter: drop-shadow(0 0 7px rgb(215 224 255 / 0.95)) drop-shadow(0 0 18px rgb(160 180 255 / 0.7)); }
+.marketing-v2 .ns-sky .ns-shadow { fill: #232a3d; }
+.marketing-v2 .ns-sky .ns-crater { fill: #cbd2e8; }
+.marketing-v2 .ns-rays { transform-origin: 20px 20px; animation: ns-spin 14s linear infinite; }
+/* stars come out with the moon */
+.marketing-v2 .ns-star { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: var(--n, 0); box-shadow: 0 0 6px 1px rgb(200 215 255 / 0.8); animation: ns-twinkle 2.8s ease-in-out infinite; pointer-events: none; }
+.marketing-v2 .ns-star:nth-of-type(odd) { animation-delay: -1.4s; }
+@keyframes ns-spin { to { transform: rotate(360deg); } }
+@keyframes ns-twinkle { 50% { scale: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .marketing-v2 .ns-rays, .marketing-v2 .ns-star { animation: none; } .marketing-v2 .ns-sky { transition: none; } }
+.marketing-v2 .ns-tick { position: absolute; top: 52px; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: var(--mute); white-space: nowrap; }
+.marketing-v2 .ns-tick::before { content: ""; position: absolute; left: 50%; top: -12px; width: 1px; height: 8px; background: currentColor; opacity: 0.5; }
+
+/* a post pops up above the line each time the playhead passes its network */
+.marketing-v2 .ns-chip { position: absolute; bottom: 58px; transform: translate(-50%, 8px) scale(0.85); display: inline-flex; align-items: center; gap: 6px; width: max-content; /* or the one near the right end is squeezed and its word spills out */ padding: 5px 10px 5px 8px; border-radius: 99px; font-size: 12px; line-height: 1; white-space: nowrap; color: #0b1b2e; background: #fff; box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(11 27 46 / 0.08); opacity: 0; transition: opacity 0.6s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+.marketing-v2 .ns-chip.is-on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.marketing-v2 .ns-chip::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 1px; height: 9px; background: rgb(203 233 96 / 0.9); }
+.marketing-v2 .ns-chip svg { flex: none; width: 15px; height: 15px; color: #15803d; }
+.marketing-v2 .ns-chip b { font-weight: 700; }
+.marketing-v2 .ns-chip em { font-style: normal; font-weight: 700; color: #1a9a46; }
+
+/* narrow: the icon and the short name say it */
+@media (max-width: 760px) {
+  .marketing-v2 .ns-chip em { display: none; }
+  .marketing-v2 .ns-chip { gap: 4px; padding: 5px 8px 5px 6px; }
+}
+@media (max-width: 400px) {
+  .marketing-v2 .ns-chip { gap: 3px; padding: 4px 6px 4px 5px; font-size: 11px; }
+  .marketing-v2 .ns-chip svg { width: 13px; height: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .marketing-v2 .ns-chip { transition: none; } }
+
+/* covers the 1px seam phones can leave between the hero and this band (fractional heights) */
+.marketing-v2 .ns::before { content: ""; position: absolute; inset-inline: 0; top: -2px; height: 3px; background: var(--dusk-bg, var(--mx-bg)); pointer-events: none; }

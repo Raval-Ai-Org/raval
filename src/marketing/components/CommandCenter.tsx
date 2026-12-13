@@ -91,10 +91,6 @@ export default function CommandCenter() {
   return (
     <section id="agency" aria-labelledby="cc-title" className="cc relative z-[1]">
       <div className="cc-head">
-        <span className="cc-pill">
-          <Users size={15} aria-hidden="true" />
-          Agency mode
-        </span>
         <h2 id="cc-title">Every client, one command center.</h2>
         <p>Review, schedule and track dozens of brands from one place.</p>
       </div>
@@ -173,7 +169,7 @@ export default function CommandCenter() {
                           <img loading="lazy" decoding="async" src={c.logo.src} alt="" width={c.logo.w} height={c.logo.h} />
                         </span>
                       ) : (
-                        <span className="cc-logo mono" style={{ background: c.logo.bg, color: c.logo.fg, fontFamily: c.logo.serif ? "Georgia, 'Times New Roman', serif" : undefined }}>
+                        <span className="cc-logo mono" style={{ background: c.logo.bg, color: c.logo.fg }}>
                           {c.logo.text}
                         </span>
                       )}

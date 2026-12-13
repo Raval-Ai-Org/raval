@@ -78,7 +78,7 @@ export default function Testimonials({ meadow = false }: { meadow?: boolean } = 
           <h2 id="tm-title">What teams say about Mellox</h2>
           <p className="tm-stats">
             <span>
-              <Users size={16} aria-hidden="true" /> 3,500+ brands growing with Mellox
+              <Users size={16} aria-hidden="true" /> 350+ brands growing with Mellox
             </span>
             <span>
               <Star size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> {testimonials.length} customer stories

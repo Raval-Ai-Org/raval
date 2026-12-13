@@ -10,7 +10,9 @@
 /* the split, pinned while the five brains pass through it. The track gives each one its share of scrolling. */
 .marketing-v2 .fb-track { height: calc(var(--n) * 62vh + 100vh); height: calc(var(--n) * 62svh + 100svh); margin-top: clamp(28px, 4vw, 56px); }
 .marketing-v2 .fb-split { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); height: 100vh; height: 100svh; overflow: hidden; }
-.marketing-v2 .fb-media { position: relative; margin-block: 16px; overflow: hidden; border-radius: 0 36px 36px 0; background: #7fb2e0 url("/Home/brains-hills.webp") center bottom / cover no-repeat; }
+.marketing-v2 .fb-media { position: relative; margin-block: 16px; overflow: hidden; border-radius: 0 36px 36px 0; }
+/* the hills are drawn behind the cards and fade in from the top, so the picture never starts at a hard line */
+.marketing-v2 .fb-media::before { content: ""; position: absolute; inset: 0; background: url("/Home/brains-hills.webp") center bottom / cover no-repeat; -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.55) 24%, #000 52%); mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.55) 24%, #000 52%); }
 .marketing-v2 .fb-stage { position: absolute; inset: 0; overflow: hidden; }
 .marketing-v2 .fb-story { position: relative; overflow: hidden; }
 
