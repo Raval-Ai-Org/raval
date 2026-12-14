@@ -4,7 +4,6 @@
 // Holo-style cards (the recommended one framed in the Mox gradient), Enterprise
 // as a slim row, and credit packs on their own tab. Presentational.
 
-import Image from "next/image";
 import {
   ArrowRight,
   Bolt,
@@ -14,10 +13,10 @@ import {
   MessageSquare,
   PenLine,
   Rocket,
-  Sparkles,
   Wallet,
   X,
   type LucideIcon,
+  Gift,
 } from "@/components/icons";
 import {
   CREDIT_PACKS,
@@ -45,7 +44,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { promoLine, trialEndDate, type PromoOffer } from "@/lib/billing/promo";
-import { CtaButton, MOX, OutlineButton, PromiseRow } from "./checkout-parts";
+import { CtaButton, MoxLoop, OutlineButton, PromiseRow } from "./checkout-parts";
 
 const PLAN_ICON: Record<PaidPlanId, LucideIcon> = {
   starter: Bolt,
@@ -86,30 +85,25 @@ function heroCopy(block: BillingBlock | null, current: PlanId, view: "plans" | "
   const feature = asFeature(block?.feature);
   if (view === "credits")
     return {
-      eyebrow: "Top up",
       title: block?.code === "insufficient_balance" ? "You're out of credits" : "Get more credits",
       text: "One-time packs for every brand on your account, valid for 12 months.",
     };
   if (feature)
     return {
-      eyebrow: `Unlock ${FEATURES[feature].label}`,
       title: `${FEATURES[feature].label}, unlocked`,
       text: FEATURES[feature].pitch,
     };
   if (block?.code === "insufficient_balance")
     return {
-      eyebrow: "Keep creating",
       title: free ? "Pick a plan to keep creating" : "More credits, every month",
       text: "Your plan's credits refill every month and unused ones roll over a month.",
     };
   if (block?.code === "limit_reached")
     return {
-      eyebrow: "More room",
       title: block.limit === "brands" ? "Add another brand" : "You've hit your plan's limit",
       text: "A bigger plan gives you more brands, more credits and more of everything.",
     };
   return {
-    eyebrow: free ? "Start with Mellox" : "Upgrade",
     title: free ? "Marketing that runs itself" : "Get more room to grow",
     text: `Posts, carousels, Stories, ads, articles and videos, with Autopilot, the four brains and AI visibility. From ${formatUsd(annualMonthlyUsd("starter"))} a month.`,
   };
@@ -344,7 +338,7 @@ function PromoBox(props: PlanStepProps) {
         className="checkout-rise flex flex-wrap items-center gap-3 rounded-[22px] border border-[#30a46c]/30 bg-[#30a46c]/[0.07] px-4 py-3.5"
       >
         <span className="checkout-cta grid h-10 w-10 shrink-0 place-items-center rounded-xl">
-          <Sparkles className="h-5 w-5" />
+          <Gift className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-semibold">
@@ -515,11 +509,7 @@ export function PlanStep(props: PlanStepProps) {
       {/* Hero */}
       <div className="relative grid items-center gap-6 md:grid-cols-[1fr_auto]">
         <div className="checkout-rise min-w-0">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/[0.08] bg-background/80 px-3 py-1 text-[12px] font-semibold shadow-sm">
-            <Sparkles className="h-3.5 w-3.5 text-[#30a46c]" />
-            {copy.eyebrow}
-          </span>
-          <h1 className="mt-3 text-[30px] font-bold leading-[1.08] tracking-tight sm:text-[40px]">
+          <h1 className="text-[30px] font-bold leading-[1.08] tracking-tight sm:text-[40px]">
             {copy.title}
           </h1>
           <p className="mt-3 max-w-[560px] text-[14px] leading-relaxed text-muted-foreground">
@@ -532,17 +522,7 @@ export function PlanStep(props: PlanStepProps) {
             </p>
           )}
         </div>
-        <div className="relative mx-auto h-[150px] w-[150px] max-md:hidden md:h-[190px] md:w-[190px]">
-          <div className="absolute inset-4 rounded-full bg-[radial-gradient(closest-side,rgb(156_240_63/0.45),transparent)] blur-xl" />
-          <Image
-            src={MOX.visor}
-            alt=""
-            fill
-            sizes="190px"
-            priority
-            className="checkout-float object-contain drop-shadow-[0_24px_30px_rgb(0_0_0/0.18)]"
-          />
-        </div>
+        <MoxLoop className="mx-auto -mt-4 -mb-1 h-[199px] w-[300px] max-md:hidden lg:-mt-8 lg:-mb-2 lg:h-[278px] lg:w-[420px]" />
       </div>
 
       {/* Switches */}
@@ -603,7 +583,7 @@ export function PlanStep(props: PlanStepProps) {
           ) : (
             <div
               className={cn(
-                "grid items-start gap-5 pt-3",
+                "grid gap-5 pt-3",
                 cards.length === 3 && "lg:grid-cols-3",
                 cards.length === 2 && "md:grid-cols-2",
                 cards.length === 1 && "mx-auto w-full max-w-[400px]",

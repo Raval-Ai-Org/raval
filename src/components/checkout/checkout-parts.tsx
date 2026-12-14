@@ -5,6 +5,8 @@
 // wash. Presentational; `CheckoutFlow` feeds it.
 
 import type { ReactNode } from "react";
+import { useTheme } from "@/hooks/use-theme";
+import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { Logo } from "@/components/brand/Logo";
 import { ArrowLeft, Check, Lock, RotateCcw, ShieldCheck, Wallet } from "@/components/icons";
 import type { CheckoutStep } from "@/lib/billing/checkout-link";
@@ -18,9 +20,77 @@ const STEPS: Array<[CheckoutStep, string]> = [
 
 export const MOX = {
   visor: "/brand/mox/visor-head.webp",
+  /** The visor loop (eyes -> hearts -> stars), one film per theme, each on a
+   *  flat background the blend removes: white (multiply) and black (screen).
+   *  Built by scripts/checkout-mox-film.py from docs/marketing/checkout-mox;
+   *  raise ?v= after a rebuild so no cache serves the old film. */
+  loop: {
+    light: {
+      mp4: "/brand/mox/checkout/mox-loop-light.mp4?v=3",
+      webm: "/brand/mox/checkout/mox-loop-light.webm?v=3",
+      poster: "/brand/mox/checkout/mox-loop-light.webp?v=3",
+    },
+    dark: {
+      mp4: "/brand/mox/checkout/mox-loop-dark.mp4?v=3",
+      webm: "/brand/mox/checkout/mox-loop-dark.webm?v=3",
+      poster: "/brand/mox/checkout/mox-loop-dark.webp?v=3",
+    },
+  },
   thumbs: "/brand/mox/onboarding/pose-thumbs.webp",
   jump: "/brand/mox/onboarding/pose-jump.webp",
 } as const;
+
+/**
+ * Mask and blend sit on the media itself: a mask, transform or opacity on the
+ * box would isolate it and bring the film's background back.
+ *
+ * Mox with the animated visor, blended into the canvas like Holo's pricing
+ * character: the body leaves the bottom edge, which fades out. Decoration only.
+ * The still for each theme is chosen by CSS before the theme is known, so the
+ * first paint never shows the wrong background; then only that theme's film
+ * loads. Reduced motion keeps the still.
+ */
+export function MoxLoop({ className }: { className?: string }) {
+  const { theme, mounted } = useTheme();
+  const still = useReducedMotionSafe();
+  const film = mounted && !still ? MOX.loop[theme] : null;
+  return (
+    <div aria-hidden="true" className={cn("pointer-events-none relative select-none", className)}>
+      {film ? (
+        <video
+          key={theme}
+          className={cn(
+            "mox-loop h-full w-full object-contain",
+            theme === "dark" ? "mix-blend-screen" : "mix-blend-multiply",
+          )}
+          poster={film.poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+        >
+          <source src={film.webm} type="video/webm" />
+          <source src={film.mp4} type="video/mp4" />
+        </video>
+      ) : (
+        <>
+          <img
+            src={MOX.loop.light.poster}
+            alt=""
+            className="mox-loop h-full w-full object-contain mix-blend-multiply dark:hidden"
+          />
+          <img
+            src={MOX.loop.dark.poster}
+            alt=""
+            className="mox-loop hidden h-full w-full object-contain mix-blend-screen dark:block"
+          />
+        </>
+      )}
+    </div>
+  );
+}
 
 function Stepper({ step }: { step: CheckoutStep }) {
   const at = STEPS.findIndex(([id]) => id === step);
@@ -49,7 +119,7 @@ function Stepper({ step }: { step: CheckoutStep }) {
             >
               <span
                 className={cn(
-                  "grid h-5 w-5 place-items-center rounded-full text-[10.5px] transition-all duration-500",
+                  "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] leading-none tabular-nums transition-all duration-500",
                   done && "checkout-cta",
                   now && "bg-foreground text-background",
                   !done && !now && "bg-foreground/[0.07]",
@@ -101,7 +171,7 @@ export function CheckoutShell({
               </button>
             ) : null}
             <span className="max-md:hidden">
-              <Logo height={18} />
+              <Logo height={24} />
             </span>
           </div>
           <Stepper step={step} />
@@ -114,7 +184,7 @@ export function CheckoutShell({
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-[1120px] px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
+      <main className="relative mx-auto w-full max-w-[1120px] px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
         {children}
       </main>
     </div>

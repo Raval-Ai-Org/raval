@@ -12,7 +12,7 @@ import { AlertCircle, ArrowRight, Check, Spinner } from "@/components/icons";
 import { authedFetch } from "@/lib/authed-fetch";
 import { emitAppEvent } from "@/lib/app-events";
 import { PLANS, type PaidPlanId } from "@/lib/billing/catalog";
-import { CtaButton, MOX, OutlineButton } from "./checkout-parts";
+import { CtaButton, MOX, MoxLoop, OutlineButton } from "./checkout-parts";
 
 type State = "checking" | "active" | "slow" | "failed" | "expired";
 
@@ -180,16 +180,8 @@ export function LaunchStep({
       className="mx-auto flex max-w-[460px] flex-col items-center pt-10 text-center"
       aria-live="polite"
     >
-      <div className="relative h-[150px] w-[150px]">
-        <Image
-          src={MOX.visor}
-          alt=""
-          fill
-          sizes="150px"
-          className="checkout-float object-contain"
-        />
-      </div>
-      <h1 className="mt-4 flex items-center gap-2 text-[24px] font-bold tracking-tight">
+      <MoxLoop className="h-[199px] w-[300px]" />
+      <h1 className="mt-2 flex items-center gap-2 text-[24px] font-bold tracking-tight">
         <Spinner className="h-5 w-5 animate-spin" /> Launching your plan…
       </h1>
       <p className="mt-2 text-[14px] text-muted-foreground">

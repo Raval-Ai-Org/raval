@@ -7282,6 +7282,11 @@ pre {
   100% { transform: scale(1); }
 }
 .checkout-float { animation: checkout-float 5.5s ease-in-out infinite; }
+/* Mox's body leaves the frame at the bottom, as on Holo's pricing film. */
+.mox-loop {
+  -webkit-mask-image: linear-gradient(to bottom, #000 90%, rgb(0 0 0 / 0.6) 96%, transparent);
+  mask-image: linear-gradient(to bottom, #000 90%, rgb(0 0 0 / 0.6) 96%, transparent);
+}
 .checkout-rise { animation: checkout-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .checkout-drift { animation: checkout-drift 14s ease-in-out infinite; }
 .checkout-pop { animation: checkout-pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }

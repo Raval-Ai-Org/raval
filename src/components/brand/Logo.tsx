@@ -22,7 +22,11 @@ function LogoBase({ className = "", height: heightProp = 18, markOnly = false }:
   const mobile = desktop * 0.78;
   // Fluid interpolation between 360px and 1280px viewport widths.
   const heightCss = `clamp(${mobile}px, ${mobile}px + (100vw - 360px) * ${(desktop - mobile) / (1280 - 360)}, ${desktop}px)`;
-  const markCss = `calc(${heightCss} * 0.96)`;
+  // The mark is a wide shape (360x195) in a file that declares a square size:
+  // beside the word the box takes the shape's proportions and "cover" trims the
+  // file's empty top and bottom, so the mark is not drawn tiny.
+  const markW = `calc(${heightCss} * ${markOnly ? 0.96 : 1.4})`;
+  const markH = `calc(${heightCss} * ${markOnly ? 0.96 : 0.76})`;
   const textCss = `calc(${heightCss} * 0.7)`;
   const gapCss = `calc(${heightCss} * 0.32)`;
 
@@ -39,7 +43,7 @@ function LogoBase({ className = "", height: heightProp = 18, markOnly = false }:
         aria-hidden="true"
         draggable={false}
         className="logo-mark-dark hidden shrink-0"
-        style={{ width: markCss, height: markCss, objectFit: "contain" }}
+        style={{ width: markW, height: markH, objectFit: markOnly ? "contain" : "cover" }}
       />
       <img
         src="/assets/Light-Logo-Green.svg"
@@ -47,7 +51,7 @@ function LogoBase({ className = "", height: heightProp = 18, markOnly = false }:
         aria-hidden="true"
         draggable={false}
         className="logo-mark-light shrink-0"
-        style={{ width: markCss, height: markCss, objectFit: "contain" }}
+        style={{ width: markW, height: markH, objectFit: markOnly ? "contain" : "cover" }}
       />
       {!markOnly && (
         <span
