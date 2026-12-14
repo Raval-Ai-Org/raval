@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Share2, UserPlus, Sparkles, MoreHorizontal, Smile } from "@/components/icons";
+import { Search, Share2, UserPlus, MoreHorizontal, Smile, MessageCircle } from "@/components/icons";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
 import { onboardingArt } from "@/lib/onboarding/art";
 import type { CardArt as Art } from "@/lib/onboarding/questions";
@@ -10,7 +10,7 @@ const ICONS = {
   search: Search,
   share: Share2,
   friend: UserPlus,
-  sparkle: Sparkles,
+  sparkle: MessageCircle,
   more: MoreHorizontal,
 } as const;
 

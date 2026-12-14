@@ -21,7 +21,6 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
-  Sparkles,
   Wallet,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -260,7 +259,6 @@ export function LinksPanel({ workspaceId }: { workspaceId: string | null }) {
                 disabled={!data.canEdit}
                 className={cn(btnPrimary, "h-11 px-6")}
               >
-                <Sparkles className="h-4 w-4" aria-hidden />
                 Find sites
               </button>
             </div>

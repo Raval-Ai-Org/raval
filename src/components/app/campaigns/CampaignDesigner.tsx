@@ -11,7 +11,6 @@ import {
   Check,
   Image as ImageIcon,
   Plus,
-  Sparkles,
   Spinner,
   Upload,
   Video,
@@ -347,11 +346,7 @@ export function CampaignDesigner({
                 onClick={() => void save(true)}
                 className="studio-cta inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-[13.5px] font-bold transition-transform active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {busy === "plan" ? (
-                  <Spinner className="size-4 animate-spin" />
-                ) : (
-                  <Sparkles className="size-4" />
-                )}
+                {busy === "plan" ? <Spinner className="size-4 animate-spin" /> : null}
                 Write the plan
                 <span
                   data-slot="cost-chip"
@@ -642,11 +637,7 @@ function Have({
             onClick={onWrite}
             className={cn(dsGhostBtn, "h-9 px-4 text-[13px]")}
           >
-            {busy === "write" ? (
-              <Spinner className="size-4 animate-spin" />
-            ) : (
-              <Sparkles className="size-4 text-primary-ink" />
-            )}
+            {busy === "write" ? <Spinner className="size-4 animate-spin" /> : null}
             Write it for me
             <span className="rounded-full bg-[var(--ds-well-bg)] px-1.5 py-0.5 text-[11px] tabular-nums text-muted-foreground">
               {view.home.price.write} credits

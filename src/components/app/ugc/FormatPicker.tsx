@@ -6,7 +6,7 @@
 // are data (src/lib/ugc/formats/), the pick goes back through `onPick`.
 
 import { useMemo, useState } from "react";
-import { Check, Search, Sparkles } from "@/components/icons";
+import { Check, Search } from "@/components/icons";
 import { Input } from "@/components/ui/input";
 import { formatThumbPath } from "@/lib/ugc/format-thumbs";
 import { UGC_FORMAT_GROUPS, UGC_FORMATS } from "@/lib/ugc/formats/formats";
@@ -103,7 +103,6 @@ export function FormatPicker({
                 : "bg-[var(--ds-well-bg)] text-muted-foreground hover:text-foreground",
             )}
           >
-            {t.id === "suggested" ? <Sparkles className="mr-1 inline size-3" aria-hidden /> : null}
             {t.label}
           </button>
         ))}
@@ -125,9 +124,7 @@ export function FormatPicker({
                 value === "auto" ? "ring-[3px] ring-primary" : "hover:-translate-y-0.5",
               )}
             >
-              <span className="grid size-12 place-items-center rounded-full bg-primary/15 text-primary-ink">
-                <Sparkles className="size-5" aria-hidden />
-              </span>
+              <span className="grid size-12 place-items-center rounded-full bg-primary/15 text-primary-ink"></span>
               <span className="text-[13px] font-semibold">Auto</span>
               <span className="text-[11px] text-muted-foreground">
                 Mox picks a format that suits your brand
@@ -208,7 +205,7 @@ export function FormatCard({
       <span className="absolute left-2 top-2 flex gap-1">
         {suggested ? (
           <span className="inline-flex h-6 items-center gap-1 rounded-full bg-black/50 px-2 text-[10.5px] font-medium text-white backdrop-blur">
-            <Sparkles className="size-3" aria-hidden /> For you
+            For you
           </span>
         ) : null}
         {people === 2 ? (

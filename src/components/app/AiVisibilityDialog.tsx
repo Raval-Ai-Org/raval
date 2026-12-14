@@ -1,9 +1,9 @@
 "use client";
 
+import { Radio } from "@/components/icons";
 import { addAppEventListener, removeAppEventListener } from "@/lib/app-events";
 import { useCallback, useEffect, useState } from "react";
 import { AppModalShell } from "@/components/app/AppModalShell";
-import { Sparkles } from "@/components/ui/gemini-icons";
 import { takePendingGeoRun } from "@/lib/geo/pending-run";
 import type { FindingsFilter } from "@/components/app/geo/FindingsTab";
 import { GeoAeoPanel } from "@/components/app/GeoAeoPanel";
@@ -65,7 +65,7 @@ export function AiVisibilityDialog({ workspaceId }: { workspaceId: string | null
       open={open}
       onOpenChange={setOpen}
       size="xl"
-      Icon={Sparkles}
+      Icon={Radio}
       title="AI Visibility"
       srDescription="AI visibility intelligence: site scans, findings, page evidence and monitoring"
       bodyClassName="overflow-hidden"

@@ -29,7 +29,6 @@ import {
   Shirt,
   ShoppingBag,
   Sofa,
-  Sparkles,
   Spinner,
   Stethoscope,
   Store,
@@ -82,7 +81,7 @@ const SELLS: { id: Sells; label: string; hint: string; icon: LucideIcon }[] = [
 const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
   food: UtensilsCrossed,
   fashion: Shirt,
-  beauty: Sparkles,
+  beauty: Heart,
   fitness: Dumbbell,
   health: Stethoscope,
   home: Sofa,
@@ -1249,7 +1248,7 @@ function BrandPreview({
       >
         {!primary && (
           <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-card/80 px-2 py-0.5 text-[10.5px] text-muted-foreground">
-            <Sparkles className="h-3 w-3" aria-hidden /> Live preview
+            Live preview
           </span>
         )}
       </motion.div>

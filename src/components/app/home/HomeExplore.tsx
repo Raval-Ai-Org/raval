@@ -30,7 +30,6 @@ import {
   Megaphone,
   MessageSquare,
   Palette,
-  Sparkles,
   Target,
   TrendingUp,
   Users,
@@ -378,7 +377,7 @@ function CreatorVideos({ create, index }: { create: HomeCreate; index: number })
 /* ── Your brand's brain ──────────────────────────────────────────────── */
 
 const BRAIN_ICON: Record<BrainTileId, Icon> = {
-  brand: Sparkles,
+  brand: Palette,
   audience: Users,
   competitors: Target,
   market: TrendingUp,

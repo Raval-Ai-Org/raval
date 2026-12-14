@@ -21,9 +21,9 @@ import {
   Plus,
   Rocket,
   Search,
-  Sparkles,
   Swords,
   Users,
+  CalendarDays,
 } from "@/components/icons";
 import {
   DropdownMenu,
@@ -303,7 +303,7 @@ ${d.waiting.length ? `<h2>Waiting for review</h2><ul>${d.waiting.map((x) => `<li
         group: "Actions",
         label: "Draft a week of posts",
         hint: "Uses AI credits",
-        icon: <Sparkles className={ic} />,
+        icon: <CalendarDays className={ic} />,
         run: () => setDraftOpen(true),
       },
       {

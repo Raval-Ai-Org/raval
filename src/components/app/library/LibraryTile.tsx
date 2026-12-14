@@ -3,15 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
-import {
-  Copy,
-  Heart,
-  MoreHorizontal,
-  RotateCcw,
-  Share,
-  Sparkles,
-  ThumbsDown,
-} from "@/components/icons";
+import { Copy, Heart, MoreHorizontal, RotateCcw, Share, ThumbsDown } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -110,7 +102,6 @@ export function LibraryTile(props: LibraryTileProps) {
           props.isNew ? (
             <PinBadge>
               <span data-testid="library-new" className="inline-flex items-center gap-1">
-                <Sparkles className="size-3" />
                 New
               </span>
             </PinBadge>

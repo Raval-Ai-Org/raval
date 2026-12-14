@@ -6,7 +6,7 @@
 // approval rules. Presentational apart from the session actions it calls.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Layers, RotateCcw, Send, Spinner, Wand2 } from "@/components/icons";
+import { Layers, RotateCcw, Send, Spinner, PenLine } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { duration, ease } from "@/lib/motion";
 import { AIM_LABEL, editTarget, planEdit, replyFor, type EditAim } from "@/lib/studio/edit-chat";
@@ -227,7 +227,7 @@ export function EditChat({
         }}
       >
         <div className="flex items-center gap-1 pl-2.5">
-          <Wand2 className="size-4 shrink-0 text-muted-foreground" />
+          <PenLine className="size-4 shrink-0 text-muted-foreground" />
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}

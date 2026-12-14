@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SurfacePage } from "@/components/app/surface/SurfaceLayout";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Activity, Building2, Clock, Sparkles, Users } from "@/components/icons";
+import { Activity, Building2, Clock, Users, CalendarDays } from "@/components/icons";
 import { hasPermission } from "@/lib/admin/permissions";
 import { useAdminMe } from "./api";
 import { LoadError } from "./LoadError";
@@ -102,7 +102,7 @@ export function ActivityScreen() {
               label="Average per person"
               value={minutes(activeWeek ? Math.round(data.totals.minutes7d / activeWeek) : 0)}
               hint={`${data.totals.pieces7d} pieces made`}
-              icon={Sparkles}
+              icon={CalendarDays}
               color="#3fbf5a"
             />
           </div>
@@ -152,7 +152,7 @@ export function ActivityScreen() {
                 </ResponsiveContainer>
               </div>
             </Card>
-            <Card title="What people do most" icon={Sparkles}>
+            <Card title="What people do most" icon={Activity}>
               {doing.length === 0 ? (
                 <p className="py-6 text-center text-[12.5px] text-muted-foreground">Nothing yet.</p>
               ) : (

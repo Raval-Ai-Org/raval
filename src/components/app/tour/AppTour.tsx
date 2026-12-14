@@ -26,12 +26,12 @@ import {
   PanelRightOpen,
   Settings,
   Share2,
-  Sparkles,
   Wand,
   X,
   type LucideIcon,
   Palette,
   Gauge,
+  Radio,
 } from "@/components/icons";
 import {
   TOUR_FINISH,
@@ -51,7 +51,7 @@ const ICONS: Record<TourIcon, LucideIcon> = {
   brain: BrainIcon,
   analytics: BarChart3,
   calendar: CalendarIcon,
-  visibility: Sparkles,
+  visibility: Radio,
   settings: Settings,
   share: Share2,
   inspo: Palette,

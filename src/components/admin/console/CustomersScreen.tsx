@@ -9,7 +9,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SurfacePage } from "@/components/app/surface/SurfaceLayout";
 import { dsGhostBtn } from "@/components/app/surface/buttons";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertTriangle, Clock, Download, Search, Sparkles, Users } from "@/components/icons";
+import { AlertTriangle, Clock, Download, Search, Users, Wallet } from "@/components/icons";
 import { hasPermission } from "@/lib/admin/permissions";
 import { toCsv } from "@/lib/admin/csv";
 import type { AdminPulseCustomer } from "@/lib/admin/types";
@@ -223,7 +223,7 @@ export function CustomersScreen() {
               <Kpi
                 label="Credits they hold"
                 value={<CountUp value={summary.credits} format={(n) => credits(n)} />}
-                icon={Sparkles}
+                icon={Wallet}
                 color="#3fbf5a"
               />
               <Kpi

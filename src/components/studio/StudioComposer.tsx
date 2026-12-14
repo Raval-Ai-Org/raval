@@ -15,8 +15,6 @@ import {
   LayoutTemplate,
   Minus,
   Repeat2,
-  Sparkles,
-  Wand2,
   X,
   SlidersHorizontal,
 } from "@/components/icons";
@@ -941,7 +939,6 @@ export function IntentStep({
                     </div>
                   ) : session.ideaId ? (
                     <div className="flex items-center gap-2 border-b border-border px-3.5 py-2 text-xs text-muted-foreground">
-                      <Sparkles className="size-3.5 text-primary-ink" />
                       <span className="flex-1">From a suggested idea</span>
                       <button
                         type="button"
@@ -1000,7 +997,6 @@ export function IntentStep({
                         onClick={() => emitAppEvent("open:brand-dna", { tab: "essentials" })}
                         className="inline-flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground"
                       >
-                        <Sparkles className="size-3.5 text-primary-ink" />
                         Add Brand DNA
                       </button>
                     ) : null}
@@ -1184,7 +1180,7 @@ export function IntentStep({
             size="lg"
             className="studio-cta rounded-full px-6"
           >
-            {busy ? <Spinner className="animate-spin" aria-hidden /> : <Wand2 />}
+            {busy ? <Spinner className="animate-spin" aria-hidden /> : null}
             {session.uploadingReference
               ? "Uploading photo…"
               : busy

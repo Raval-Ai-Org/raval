@@ -13,11 +13,11 @@ import {
   Check,
   Globe,
   Radio,
-  Sparkles,
   Spinner,
   Users,
-  Wand2,
   type LucideIcon,
+  PenLine,
+  MessageCircle,
 } from "@/components/icons";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -25,19 +25,19 @@ import { describeOffer, type ChatToolCall, type ChatToolResult } from "@/lib/cha
 import { runChatAction, type ChatAction } from "@/lib/chat-actions";
 
 const OFFER_ICON: Partial<Record<ChatToolCall["kind"], LucideIcon>> = {
-  "open-studio": Wand2,
+  "open-studio": PenLine,
   "open-memory": Brain,
   "open-calendar": CalendarDays,
   "open-clients": Users,
   "open-visibility": Globe,
   "open-competitor": Radio,
-  "open-coach": Sparkles,
+  "open-coach": MessageCircle,
   "open-audience": Users,
 };
 
 const ACTION_ICON: Record<ChatAction["kind"], LucideIcon> = {
   audit: Globe,
-  studio: Wand2,
+  studio: PenLine,
   memory: BookOpen,
   calendar: CalendarDays,
 };

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Sparkles, ArrowRight, ArrowLeft, Plus, X } from "@/components/ui/gemini-icons";
+import { Check, ArrowRight, ArrowLeft, Plus, X } from "@/components/ui/gemini-icons";
 
 export interface ClarifyOption {
   value: string;
@@ -114,7 +114,6 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
             "linear-gradient(90deg, hsl(var(--aura-pink) / 0.10), hsl(var(--aura-indigo) / 0.10))",
         }}
       >
-        <Sparkles className="h-3.5 w-3.5 text-aura" />
         <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
           Quick checks
         </span>

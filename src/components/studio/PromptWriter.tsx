@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { toast } from "@/lib/toast";
-import { Dices, RefreshCw, Sparkles, Wand2 } from "@/components/icons";
+import { Dices, RefreshCw, PenLine } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { duration, ease } from "@/lib/motion";
 import { readBrandPayload, studioApi, type WrittenPrompt } from "@/lib/studio/client";
@@ -251,7 +251,7 @@ export function WriteForMeButton({
 }) {
   const reduce = useReducedMotionSafe();
   const Icon =
-    writer.label === "Sharpen it" ? Wand2 : writer.label === "Another idea" ? RefreshCw : Dices;
+    writer.label === "Sharpen it" ? PenLine : writer.label === "Another idea" ? RefreshCw : Dices;
   return (
     <motion.button
       type="button"
@@ -308,7 +308,7 @@ export function WritingOverlay({ writer }: { writer: PromptWriterState }) {
               {!reduce ? (
                 <span className="absolute inset-0 animate-ping rounded-full bg-primary/40" />
               ) : null}
-              <Sparkles className="relative size-5" />
+              <PenLine className="relative size-5" />
             </span>
             <AnimatePresence mode="wait">
               <motion.span

@@ -3,7 +3,7 @@
 // Inspo → Board: everything the brand likes and wants to avoid, as one wall.
 import * as React from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { ArrowRight, Check, Globe, Monitor, Sparkles, Spinner } from "@/components/icons";
+import { ArrowRight, Check, Globe, Monitor, Spinner } from "@/components/icons";
 import { dsFocus, dsGhostBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
 import {
   BOARD_CHIPS,
@@ -300,7 +300,6 @@ export function Board({
                 data-testid="inspo-learn"
                 title="Mox learns by itself after you add pictures. Press this to learn again now."
               >
-                <Sparkles className="h-4 w-4" />{" "}
                 {taste?.active ? "Update from board" : "Learn my style"}{" "}
                 <Price credits={taste?.learnPrice ?? 0} />
               </button>

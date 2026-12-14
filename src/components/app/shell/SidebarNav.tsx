@@ -16,9 +16,9 @@ import {
   Palette,
   Search,
   Trophy,
-  Wand2,
   Users,
   type LucideIcon,
+  PenLine,
 } from "@/components/icons";
 import { BrainIcon } from "@/components/app/brain/BrainMark";
 import { PlanLock } from "@/components/app/billing/billing-ui";
@@ -30,7 +30,7 @@ import { cn } from "@/lib/utils";
 const ICONS: Record<NavIcon, LucideIcon> = {
   home: Home,
   chat: MessageCircle,
-  create: Wand2,
+  create: PenLine,
   // The four-brain mark, drawn at the row's icon size.
   brain: ((p: { className?: string }) => (
     <BrainIcon className={p.className} size={16} />

@@ -14,7 +14,6 @@ import {
   Globe,
   Megaphone,
   Rocket,
-  Sparkles,
   Target,
   Wallet,
 } from "@/components/icons";
@@ -33,7 +32,7 @@ const KIND: Record<
   launch: { icon: Rocket, tint: "bg-primary/15 text-primary-ink" },
   pricing: { icon: Wallet, tint: "bg-warning/15 text-warning" },
   positioning: { icon: Target, tint: "bg-info/15 text-info" },
-  funding: { icon: Sparkles, tint: "bg-success/15 text-success" },
+  funding: { icon: Wallet, tint: "bg-success/15 text-success" },
   campaign: { icon: Megaphone, tint: "bg-destructive/12 text-destructive" },
   content: { icon: FileText, tint: "bg-foreground/[0.07] text-foreground/75" },
   site_change: { icon: Globe, tint: "bg-foreground/[0.07] text-foreground/75" },

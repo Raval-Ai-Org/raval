@@ -59,7 +59,7 @@ const SUGGESTIONS = [
     label: "Review drafts",
     hint: "Approve or polish",
     accent: "amber",
-    icon: "Wand2",
+    icon: "Search",
     intent: "review-drafts",
     prompt: "",
   },

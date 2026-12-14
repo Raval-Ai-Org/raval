@@ -22,7 +22,6 @@ import {
   Pencil,
   Play,
   Send,
-  Sparkles,
   Target,
   TrendingUp,
   Users,
@@ -79,7 +78,7 @@ export function MakeFlow({ className }: { className?: string }) {
 /* ── Brain: four brains → Mox → every piece ──────────────────────────── */
 
 const BRAIN_IN: { id: BrainTileId; label: string; icon: Icon }[] = [
-  { id: "brand", label: "Brand DNA", icon: Sparkles },
+  { id: "brand", label: "Brand DNA", icon: Palette },
   { id: "audience", label: "Audience", icon: Users },
   { id: "competitors", label: "Competitors", icon: Target },
   { id: "market", label: "Market", icon: TrendingUp },

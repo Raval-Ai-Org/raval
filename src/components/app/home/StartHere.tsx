@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { AppModalShell } from "@/components/app/AppModalShell";
 import { CardArrow, GradProgress } from "@/components/app/surface/MoxParts";
 import { Mox } from "@/components/brand/mox/Mox";
-import { Check, Sparkles } from "@/components/icons";
+import { Check, ListChecks } from "@/components/icons";
 import { addAppEventListener, emitAppEvent, removeAppEventListener } from "@/lib/app-events";
 import type { startHere, StartHereId, StartHereStep } from "@/lib/home/start-here";
 import { cn } from "@/lib/utils";
@@ -148,7 +148,7 @@ export function StartHereModal({ workspaceId }: { workspaceId: string }) {
       open={open}
       onOpenChange={setOpen}
       size="sm"
-      Icon={Sparkles}
+      Icon={ListChecks}
       title="Start here"
       description={count}
       srDescription="A few things that help Mox make posts that sound like you."

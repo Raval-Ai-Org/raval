@@ -16,10 +16,9 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
-  Sparkles,
   ThumbsDown,
   Video as VideoIcon,
-  Wand2,
+  PenLine,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { DownloadAssetButton } from "@/components/app/DownloadAssetButton";
@@ -576,13 +575,13 @@ export function LibraryPage({
       const badge = STATUS_BADGE[g.status];
       const picture = pictureOf.get(g.key) ?? null;
       const actions: TileAction[] = [
-        { id: "open", label: "Open in Studio", icon: Wand2, onSelect: () => openInStudio(g) },
+        { id: "open", label: "Open in Studio", icon: PenLine, onSelect: () => openInStudio(g) },
         ...(!legacy
           ? [
               {
                 id: "more",
                 label: "Make more like this",
-                icon: Sparkles,
+                icon: Copy,
                 onSelect: () => makeMore(type, picture, g.mediaType === "video"),
               },
             ]
@@ -646,7 +645,7 @@ export function LibraryPage({
           {
             id: "more",
             label: "Make more like this",
-            icon: Sparkles,
+            icon: Copy,
             onSelect: () => makeMore(mediaStudioType(a), a.id, kind === "video"),
           },
         ]}
@@ -741,7 +740,7 @@ export function LibraryPage({
             emitAppEvent("open:create-launcher");
           }}
         >
-          <Wand2 />
+          <PenLine />
           Create
         </Button>
       </header>
@@ -992,7 +991,7 @@ export function LibraryPage({
                         emitAppEvent("open:create-launcher");
                       }}
                     >
-                      <Sparkles className="size-4" />
+                      <PenLine className="size-4" />
                       Create something
                     </Button>
                   }
@@ -1381,7 +1380,7 @@ function PostDetail({
 
         <div className="mt-5 flex flex-wrap gap-2">
           <Button className="studio-cta" onClick={onOpen}>
-            {group.status === "approved" ? <CalendarClock /> : <Wand2 />}
+            {group.status === "approved" ? <CalendarClock /> : <PenLine />}
             {OPEN_LABEL[group.status] ?? "Open in Studio"}
           </Button>
           <ReactButtons reaction={reaction} onReact={onReact} />
@@ -1506,7 +1505,7 @@ function MediaDetail({
             Copy link
           </Button>
           <Button variant="outline" onClick={onCreate}>
-            <Wand2 />
+            <PenLine />
             New {kind === "video" ? "video" : "image"} post
           </Button>
         </div>

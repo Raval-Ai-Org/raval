@@ -12,10 +12,11 @@ import {
   Palette,
   PenLine,
   Save,
-  Sparkles,
   Type,
   X,
   type LucideIcon,
+  CheckCircle2,
+  Image,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -48,7 +49,7 @@ const STAGE_ICON: Record<StageId, LucideIcon> = {
   captions: Type,
   render: Camera,
   save: Save,
-  polish: Sparkles,
+  polish: CheckCircle2,
 };
 
 /** Each stage's icon acts out what it does while it's the current stage. */
@@ -120,7 +121,7 @@ export function GenerationProgress({
   const perStage = typical / stages.length;
   const slow = elapsed > typical * 2;
   const starting = !job;
-  const CaptionIcon = stage ? STAGE_ICON[stage.id] : Sparkles;
+  const CaptionIcon = stage ? STAGE_ICON[stage.id] : Image;
   // A video from its storyboard: the key frames the person approved come alive.
   const reel =
     session.type === "video" && session.lastGood?.output.storyboard

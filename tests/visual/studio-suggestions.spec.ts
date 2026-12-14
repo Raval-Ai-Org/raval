@@ -67,7 +67,7 @@ const SEEDED_SUGGESTIONS = [
     label: "Review 12 drafts",
     hint: "Approve or polish to keep momentum",
     accent: "amber",
-    icon: "Wand2",
+    icon: "Search",
   },
 ];
 
@@ -144,7 +144,7 @@ const EXTREME_SUGGESTIONS: readonly SeededSuggestion[] = [
       "为您的品牌撰写介绍文案 ✨🚀 — Generate a bilingual brand intro that mixes 中文 and English with emoji",
     hint: "混合 CJK + emoji で行の高さが崩れないことを確認する 🧪",
     accent: "amber",
-    icon: "Wand2",
+    icon: "Search",
   },
 ];
 

@@ -16,7 +16,7 @@
 import { AnimatePresence, animate, motion, type TargetAndTransition } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandLogo, type BrandKey } from "@/components/brand/BrandLogo";
-import { ArrowUp, Calendar, Check, Sparkles, TrendingUp } from "@/components/icons";
+import { ArrowUp, Calendar, Check, TrendingUp, PenLine } from "@/components/icons";
 import { ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -285,7 +285,7 @@ function CreateScene({ reduce }: SceneProps) {
             className="grid size-7 shrink-0 place-items-center rounded-full"
             style={{ background: GRAD, color: ON_LIME }}
           >
-            <Sparkles size={15} />
+            <PenLine size={15} />
           </span>
           <p className={cn("min-w-0 flex-1 truncate text-[13.5px]", INK)}>
             {typed}
@@ -529,7 +529,7 @@ function VisibilityScene({ reduce }: SceneProps) {
             className="grid size-8 shrink-0 place-items-center rounded-xl"
             style={{ background: `${GREEN}24`, color: DEEP }}
           >
-            <Sparkles size={15} />
+            <PenLine size={15} />
           </span>
           <div className="min-w-0 flex-1">
             <p className={cn("truncate text-[12.5px] font-medium", INK)}>Add answers to your FAQ</p>

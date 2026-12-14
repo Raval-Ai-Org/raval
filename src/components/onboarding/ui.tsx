@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import type { LucideIcon } from "@/components/icons";
 
 /**
  * The quiet ground behind onboarding: one brand-tinted pool and a masked dot
@@ -28,25 +27,6 @@ export function AmbientCanvas() {
         }}
       />
     </div>
-  );
-}
-
-export function Eyebrow({
-  icon: Icon,
-  children,
-  className = "",
-}: {
-  icon?: LucideIcon;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <p
-      className={`inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground ${className}`}
-    >
-      {Icon && <Icon className="h-3.5 w-3.5 text-primary-ink" aria-hidden />}
-      {children}
-    </p>
   );
 }
 

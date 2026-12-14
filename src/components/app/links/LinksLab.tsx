@@ -6,7 +6,7 @@
 // invented; nothing touches the provider or the database.
 import { useState } from "react";
 
-import { Link2, Plus, Sparkles } from "@/components/icons";
+import { Link2, Plus } from "@/components/icons";
 import {
   btnGhost,
   btnPrimary,
@@ -117,7 +117,6 @@ export function LinksLab() {
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <button type="button" className={btnPrimary}>
-                  <Sparkles className="h-4 w-4" aria-hidden />
                   Find sites
                 </button>
                 <button type="button" className={btnGhost}>

@@ -12,7 +12,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AppModalShell } from "@/components/app/AppModalShell";
 import { Illustration, type IlloKind } from "@/components/app/home/illustrations";
-import { ArrowRight, Search, Sparkles, X } from "@/components/icons";
+import { ArrowRight, Search, X, PenLine } from "@/components/icons";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import {
   addAppEventListener,
@@ -525,7 +525,7 @@ export function CreateLauncher() {
         // blurred backdrop); on phones it is a full screen.
         size="xl"
         allowMaximize={false}
-        Icon={Sparkles}
+        Icon={PenLine}
         title={group ? group.label : "Create"}
         onBack={group ? () => setGroupId(null) : searching ? () => setQuery("") : undefined}
         srDescription="Choose what to make, then pick a format if there are multiple options."

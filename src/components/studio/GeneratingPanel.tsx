@@ -13,7 +13,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, Check, ChevronRight, Sparkles, X } from "@/components/icons";
+import { AlertTriangle, Check, ChevronRight, X, Image } from "@/components/icons";
 import {
   addAppEventListener,
   emitAppEvent,
@@ -137,7 +137,7 @@ export function GeneratingPanelView({
                     />
                   ) : (
                     <span className="ds-grad-pill grid size-7 shrink-0 place-items-center rounded-[10px] text-[var(--mox-ink)]">
-                      <Sparkles className="size-3.5" />
+                      <Image className="size-3.5" />
                     </span>
                   )}
                   <span className="min-w-0 flex-1">

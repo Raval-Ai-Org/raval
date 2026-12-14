@@ -3,12 +3,11 @@
 // TodayBrief — the Coach briefing and its to-do list, in Brain → Home → Today.
 // A briefing is paid and only ever started by a person; the last one is kept
 // in this browser and shown straight away.
-import { Spinner } from "@/components/icons";
+import { Spinner, CheckCircle2, ListChecks } from "@/components/icons";
 import { emitAppEvent } from "@/lib/app-events";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@/lib/use-server-fn";
 import {
-  Sparkles,
   Target,
   AlertTriangle,
   RefreshCw,
@@ -531,7 +530,6 @@ function CoachBody({
         }
         className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[12px] font-semibold text-primary-foreground transition hover:brightness-105"
       >
-        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
         What should I do first?
       </button>
 
@@ -562,7 +560,7 @@ function CoachBody({
           )}
           {briefing.wins.length === 0 && briefing.risks.length === 0 && (
             <EmptyState
-              icon={Sparkles}
+              icon={CheckCircle2}
               title="You're all clear for today"
               body="Nothing new since your last update."
               action={{
@@ -848,7 +846,7 @@ function EmptyState({
   action?: { label: string; prompt: string; icon?: typeof Target };
   tone?: "default" | "soft";
 }) {
-  const ActionIcon = action?.icon ?? Sparkles;
+  const ActionIcon = action?.icon ?? ListChecks;
   return (
     <div
       className={cn(
@@ -953,7 +951,7 @@ function ChecklistPanel({
           label: "Generate my checklist",
           prompt:
             "Generate a prioritized marketing checklist for me based on my brand, competitors and market.",
-          icon: Sparkles,
+          icon: ListChecks,
         }}
         tone="soft"
       />

@@ -8,9 +8,9 @@ import {
   Globe,
   Radio,
   Users,
-  Wand2,
   X,
   type LucideIcon,
+  PenLine,
 } from "@/components/icons";
 import {
   buildStarters,
@@ -31,7 +31,7 @@ export type Starter = {
 };
 
 const GROUP_ICON: Record<StarterGroupId, LucideIcon> = {
-  create: Wand2,
+  create: PenLine,
   plan: CalendarDays,
   found: Globe,
   competitors: Radio,

@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 
-import { AlertCircle, ArrowLeft, Check, Search, Sparkles, Spinner } from "@/components/icons";
+import { AlertCircle, ArrowLeft, Check, Search, Spinner } from "@/components/icons";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
 import {
@@ -373,9 +373,7 @@ export function CampaignFlow({
                   >
                     {write.isPending ? (
                       <Spinner className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                    ) : (
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                    )}
+                    ) : null}
                     {brief ? "Rewrite" : "Write it for me"}
                   </button>
                 </div>

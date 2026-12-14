@@ -9,7 +9,6 @@ import {
   ListChecks,
   MessageSquarePlus,
   Minus,
-  Sparkles,
   TrendingDown,
   TrendingUp,
   Users,
@@ -195,7 +194,7 @@ export function PulseSummary({
     <section className="ds-card relative overflow-hidden p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.13em] text-emerald-600 dark:text-emerald-400">
-          <Sparkles className="h-3 w-3" aria-hidden="true" /> Market pulse
+          Market pulse
         </span>
         {direction && <DirectionBadge direction={direction} />}
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Sparkles, Spinner } from "@/components/icons";
+import { Check, Spinner, CalendarDays } from "@/components/icons";
 import {
   Dialog,
   DialogContent,
@@ -61,7 +61,7 @@ export function DraftWeekDialog({
       <DialogContent className="max-w-md rounded-[28px] p-0">
         <DialogHeader className="p-5 pb-2">
           <span className="mb-2 grid h-10 w-10 place-items-center rounded-full bg-primary/15">
-            <Sparkles className="h-5 w-5" />
+            <CalendarDays className="h-5 w-5" />
           </span>
           <DialogTitle>Draft a week of posts</DialogTitle>
           <DialogDescription>
@@ -145,11 +145,7 @@ export function DraftWeekDialog({
               }}
               className={cn(dsPrimaryBtn, "h-9 px-4 text-[13px]")}
             >
-              {running ? (
-                <Spinner className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="h-3.5 w-3.5" />
-              )}
+              {running ? <Spinner className="h-3.5 w-3.5 animate-spin" /> : null}
               {running ? "Drafting…" : `Draft for ${picked.size || ""}`.trim()}
             </button>
           </div>

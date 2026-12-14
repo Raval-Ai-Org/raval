@@ -32,7 +32,6 @@ import { PlatformLogoGrid } from "@/components/studio/studio-ui";
 import { platformLabel } from "@/lib/goals/decide";
 import { duration, ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { Eyebrow } from "./ui";
 
 export type GoalDraft = {
   focus: GoalFocus | null;
@@ -180,13 +179,13 @@ export function GoalStep({
         </p>
       ) : (
         <>
-          <Eyebrow icon={Target} className={scanStrip ? "mt-8" : undefined}>
-            Your goal
-          </Eyebrow>
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="mt-4 text-[clamp(1.9rem,4.6vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] outline-none"
+            className={cn(
+              scanStrip && "mt-8",
+              "text-[clamp(1.9rem,4.6vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.035em] outline-none",
+            )}
           >
             What should your marketing do first?
           </h1>

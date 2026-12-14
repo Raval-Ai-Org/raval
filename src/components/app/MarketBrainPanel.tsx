@@ -1,6 +1,6 @@
 "use client";
 
-import { Spinner } from "@/components/icons";
+import { Spinner, BarChart3 } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import {
@@ -16,8 +16,6 @@ import {
   Pencil,
   RefreshCw,
   Search,
-  Sparkles,
-  Wand2,
 } from "lucide-react";
 import {
   analyzeCurrentResult,
@@ -523,11 +521,7 @@ function LensEditor({
                 disabled={running}
                 className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-foreground px-4 text-[12px] font-semibold text-background transition hover:opacity-90 disabled:opacity-60 @xl:flex-none"
               >
-                {running ? (
-                  <Spinner className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                ) : (
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                )}{" "}
+                {running ? <Spinner className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}{" "}
                 {running ? "Scanning…" : "Scan"}
               </button>
             </div>
@@ -590,7 +584,7 @@ function NoticeCard({
         >
           {notice.action === "analyze" && !isError ? (
             <>
-              <Wand2 className="h-3 w-3" aria-hidden="true" /> Analyze now
+              <BarChart3 className="h-3 w-3" aria-hidden="true" /> Analyze now
             </>
           ) : (
             <>

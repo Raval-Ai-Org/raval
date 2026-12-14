@@ -16,17 +16,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Music, Pause } from "lucide-react";
-import {
-  ArrowRight,
-  Camera,
-  Clock,
-  Mic,
-  Pencil,
-  Play,
-  Sparkles,
-  Type,
-  Video,
-} from "@/components/icons";
+import { ArrowRight, Camera, Clock, Mic, Pencil, Play, Type, Video } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { duration, ease } from "@/lib/motion";
@@ -331,7 +321,6 @@ export function StoryboardView({
           disabled={disabled || busy}
           className="studio-cta inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-6 py-2 text-[13px] font-semibold disabled:opacity-60"
         >
-          <Sparkles className="size-4" aria-hidden />
           {busy ? "Starting…" : createLabel}
         </button>
       </footer>

@@ -27,7 +27,6 @@ import {
   Clock,
   CreditCard,
   ExternalLink,
-  Sparkles,
   UserPlus,
   Users,
   Video,
@@ -36,6 +35,7 @@ import {
   Activity,
   ShoppingBag,
   Megaphone,
+  TrendingUp,
 } from "@/components/icons";
 import type { AdminBalances, AdminProviderBalance, AdminPulse } from "@/lib/admin/types";
 import { hasPermission } from "@/lib/admin/permissions";
@@ -246,7 +246,7 @@ function CustomerCreditsCard({ pulse }: { pulse: AdminPulse | undefined }) {
   return (
     <MoneyCard
       title="Customer credits"
-      icon={Sparkles}
+      icon={Wallet}
       color="#3fbf5a"
       loading={!pulse}
       footer={
@@ -418,7 +418,7 @@ const FEED_ICONS: Record<
   purchase: ShoppingBag,
   signup: UserPlus,
   workspace: Building2,
-  upgrade_request: Sparkles,
+  upgrade_request: TrendingUp,
   announcement: Megaphone,
   job_failed: AlertTriangle,
 };

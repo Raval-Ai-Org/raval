@@ -14,11 +14,11 @@ import {
   Pause,
   Pencil,
   Play,
-  Sparkles,
   Spinner,
   Stop,
   Trash,
   X,
+  CalendarDays,
 } from "@/components/icons";
 import { dsGhostBtn, dsIconBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -182,11 +182,7 @@ function Detail({
                   onClick={() => void handlers.plan(c.id)}
                   className={cn(dsPrimaryBtn, "h-9 px-4 text-[13px]")}
                 >
-                  {planning ? (
-                    <Spinner className="size-4 animate-spin" />
-                  ) : (
-                    <Sparkles className="size-4" />
-                  )}
+                  {planning ? <Spinner className="size-4 animate-spin" /> : null}
                   {planning ? "Writing…" : "Write the plan"}
                   {!planning && (
                     <span
@@ -259,7 +255,7 @@ function Detail({
 
       {c.status === "draft" && !c.plan.written && (
         <div className="ds-tile mt-6 flex flex-wrap items-center gap-3 p-4">
-          <Sparkles className="size-5 shrink-0 text-primary-ink" />
+          <CalendarDays className="size-5 shrink-0 text-primary-ink" />
           <p className="min-w-0 flex-1 text-[13px] text-muted-foreground">
             The dates and formats are set. Write the plan and Mellox fills in what each post says,
             from your brief and Brand DNA.

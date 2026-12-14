@@ -9,7 +9,6 @@ import {
   Image as ImageIcon,
   Video,
   MessageSquare,
-  Sparkles,
   Send,
   CalendarClock,
   Spinner,
@@ -689,9 +688,7 @@ export function UploadCreationFlow({ open, onClose }: { open: boolean; onClose: 
                         >
                           {busy === "generate" ? (
                             <Spinner className="mr-2 size-4 animate-spin" />
-                          ) : (
-                            <Sparkles className="mr-2 size-4" />
-                          )}
+                          ) : null}
                           {busy === "generate"
                             ? "Writing…"
                             : copyMode === "both"

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "@/lib/toast";
-import { ChevronDown, Loader2, Minus, Plus, Sparkles } from "@/components/icons";
+import { ChevronDown, Loader2, Minus, Plus } from "@/components/icons";
 import { dsIconBtn } from "@/components/app/surface/buttons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -434,11 +434,7 @@ export function PlanPanel({
 
       <div className="space-y-1.5">
         <Button onClick={plan} disabled={!ready || loading} className="w-full gap-1.5">
-          {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Sparkles className="h-4 w-4" />
-          )}
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           {loading
             ? "Writing your posts…"
             : slots.length

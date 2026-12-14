@@ -11,7 +11,7 @@ import {
   useTransform,
   type PanInfo,
 } from "framer-motion";
-import { ArrowRight, Heart, RefreshCw, RotateCcw, Wand2, X } from "@/components/icons";
+import { ArrowRight, Heart, RefreshCw, RotateCcw, X } from "@/components/icons";
 import { Illustration, type IlloKind } from "@/components/app/home/illustrations";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
 import { Button } from "@/components/ui/button";
@@ -302,7 +302,6 @@ export function IdeaSwipeDeck({
           onClick={() => top && make(top)}
           className="ds-grad-pill inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-[14px] font-bold transition active:scale-[0.98] disabled:opacity-40"
         >
-          <Wand2 className="size-4" />
           Make this
         </button>
 

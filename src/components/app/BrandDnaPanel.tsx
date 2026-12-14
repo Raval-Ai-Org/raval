@@ -25,7 +25,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Brain,
   Globe,
-  Sparkles,
   Plus,
   X,
   Pencil,
@@ -49,7 +48,7 @@ import {
   XCircle,
   Link2,
 } from "@/components/ui/gemini-icons";
-import { ArrowLeft, Search as SearchIcon } from "lucide-react";
+import { ArrowLeft, Search as SearchIcon, Quote, Tag, Flag, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -678,11 +677,7 @@ function OverviewHero({
             disabled={status === "loading" || !urlInput.trim()}
             className="h-9 rounded-full px-4 text-[13px]"
           >
-            {status === "loading" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
+            {status === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Auto-fill
           </Button>
         </div>
@@ -1264,7 +1259,7 @@ function HeadlinePreview({ dna }: { dna: BrandDna }) {
   return (
     <div className="flex h-full flex-col justify-center gap-1.5">
       <div className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
-        <Sparkles className="h-3.5 w-3.5" /> Tagline
+        <Quote className="h-3.5 w-3.5" /> Tagline
       </div>
       <p className="line-clamp-3 text-[15px] font-medium leading-snug text-foreground">
         {line || (
@@ -1646,7 +1641,7 @@ function TileEditor({
           />
           <TagsCard
             title="SEO keywords"
-            icon={Sparkles}
+            icon={Tag}
             tags={dna.keywords}
             onChange={(keywords) => save({ keywords })}
             placeholder="e.g. ai marketing"
@@ -2179,11 +2174,7 @@ function UrlConnectStep({
                 disabled={status === "loading" || !urlInput.trim()}
                 className="h-10 shrink-0 rounded-full px-4 text-[13px] font-medium sm:px-5"
               >
-                {status === "loading" ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Sparkles className="h-4 w-4" />
-                )}
+                {status === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 <span className="hidden sm:inline">{connectedUrl ? "Switch" : "Connect"}</span>
               </Button>
             </motion.div>
@@ -2648,7 +2639,7 @@ function InfoGrid({ dna, save }: { dna: BrandDna; save: (n: Partial<BrandDna>) =
     <div className="grid gap-4 md:grid-cols-2">
       <EditableField
         id="dna-field-brandName"
-        icon={Sparkles}
+        icon={Type}
         label="Brand name"
         value={dna.brandName}
         onChange={(brandName) => save({ brandName })}
@@ -2656,7 +2647,7 @@ function InfoGrid({ dna, save }: { dna: BrandDna; save: (n: Partial<BrandDna>) =
       />
       <EditableField
         id="dna-field-oneLiner"
-        icon={Sparkles}
+        icon={Quote}
         label="Tagline"
         value={dna.oneLiner}
         onChange={(oneLiner) => save({ oneLiner })}
@@ -2909,7 +2900,7 @@ function PositioningGrid({ dna, save }: { dna: BrandDna; save: (n: Partial<Brand
     <div className="grid gap-4 md:grid-cols-2">
       <EditableField
         id="dna-field-mission"
-        icon={Sparkles}
+        icon={Flag}
         label="Mission"
         value={dna.mission}
         onChange={(mission) => save({ mission })}
@@ -2917,7 +2908,7 @@ function PositioningGrid({ dna, save }: { dna: BrandDna; save: (n: Partial<Brand
       />
       <EditableField
         id="dna-field-vision"
-        icon={Sparkles}
+        icon={Flag}
         label="Vision"
         value={dna.vision}
         onChange={(vision) => save({ vision })}
@@ -2995,7 +2986,7 @@ export function CustomersTab({
   return (
     <div className="space-y-5">
       <SectionCard
-        icon={Sparkles}
+        icon={MessageCircle}
         title="Customer signals"
         hint="Evidence-backed buying triggers, objections & feedback sources"
       >

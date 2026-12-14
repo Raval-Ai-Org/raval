@@ -76,7 +76,6 @@ export function ProjectsLab() {
 
           <ProjectsHero
             reduce={reduce}
-            eyebrow="Your brands"
             title="Which brand today, Sam?"
             subtitle="Open your brand or add another one you run."
           >

@@ -14,7 +14,6 @@ import {
   Plug,
   Rocket,
   Settings,
-  Sparkles,
   Users,
 } from "@/components/icons";
 import {
@@ -193,7 +192,7 @@ export function OverviewView({
             action={
               cc.clients.some((c) => c.role !== "viewer") && (
                 <button onClick={onDraftWeek} className={cn(dsGhostBtn, "h-8 px-3 text-[12.5px]")}>
-                  <Sparkles className="h-3.5 w-3.5" /> Draft a week
+                  Draft a week
                 </button>
               )
             }

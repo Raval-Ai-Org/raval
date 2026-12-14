@@ -30,7 +30,7 @@ import { dsPrimaryBtn } from "@/components/app/surface/buttons";
 import { duration, ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { splitGuidance } from "./guidance";
-import { BrandMark, Eyebrow, Tag } from "./ui";
+import { BrandMark, Tag } from "./ui";
 import {
   CompetitorResearchPreview,
   type CompetitorResearchStatus,
@@ -149,11 +149,10 @@ export function BrandReveal({
     <div>
       <header className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Eyebrow icon={Check}>Scan complete · {host}</Eyebrow>
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="mt-3 text-[clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.05] tracking-[-0.035em] outline-none"
+            className="text-[clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.05] tracking-[-0.035em] outline-none"
           >
             Review your Brand DNA.
           </h1>

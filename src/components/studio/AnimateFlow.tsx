@@ -20,9 +20,10 @@ import {
   ChevronRight,
   ImagePlus,
   Plus,
-  Sparkles,
   Upload,
   X,
+  Image,
+  Video,
 } from "@/components/icons";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -525,7 +526,7 @@ export function AnimateFlowView({
                 </div>
               ) : pictures.length === 0 && !onUpload ? (
                 <EmptyState
-                  icon={Sparkles}
+                  icon={Image}
                   title="No pictures in your Library yet"
                   description="Make a post first, then bring it to life here."
                   action={
@@ -916,7 +917,7 @@ export function AnimateFlow() {
       open={open}
       onOpenChange={setOpen}
       size="xl"
-      Icon={Sparkles}
+      Icon={Video}
       title="Post to video ad"
       // Opened from Create: Back is one step out, to the list it came from.
       onBack={

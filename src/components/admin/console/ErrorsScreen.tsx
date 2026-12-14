@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SurfacePage } from "@/components/app/surface/SurfaceLayout";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertTriangle, Bot, CheckCircle2, Sparkles, Users } from "@/components/icons";
+import { AlertTriangle, Bot, CheckCircle2, Users, Image, Activity } from "@/components/icons";
 import { hasPermission } from "@/lib/admin/permissions";
 import type { AdminPulseError } from "@/lib/admin/types";
 import { useAdminMe } from "./api";
@@ -28,7 +28,7 @@ import {
 } from "./pulse-ui";
 
 function ErrorRow({ error, onOpen }: { error: AdminPulseError; onOpen?: () => void }) {
-  const Icon = error.source === "studio" ? Sparkles : Bot;
+  const Icon = error.source === "studio" ? Image : Bot;
   return (
     <li className="border-b border-border/40 last:border-0">
       <button
@@ -120,7 +120,7 @@ export function ErrorsScreen() {
                 <span className="text-[18px]">{data.errorsByWhat[0]?.label ?? "Nothing"}</span>
               }
               hint={data.errorsByWhat[0] ? `${data.errorsByWhat[0].count} times` : undefined}
-              icon={Sparkles}
+              icon={Activity}
               color="#e86fb1"
             />
           </div>
@@ -175,7 +175,7 @@ export function ErrorsScreen() {
                     </ResponsiveContainer>
                   </div>
                 </Card>
-                <Card title="What failed" icon={Sparkles}>
+                <Card title="What failed" icon={Activity}>
                   <div className="grid gap-1">
                     {data.errorsByWhat.map((row) => (
                       <BarRow

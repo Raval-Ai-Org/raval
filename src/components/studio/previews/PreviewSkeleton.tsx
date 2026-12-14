@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, Sparkles } from "@/components/icons";
+import { Check, Search } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { duration, ease } from "@/lib/motion";
 import { PlatformAppIcon } from "@/components/brand/PlatformAppIcon";
@@ -708,7 +708,7 @@ function Signals({
           )}
         >
           {gathering ? (
-            <Sparkles className="size-3 text-primary-ink" />
+            <Search className="size-3 text-primary-ink" />
           ) : (
             <Check className="size-3 text-primary-ink" strokeWidth={3} />
           )}

@@ -12,11 +12,11 @@ import {
   Type,
   Shapes,
   ShoppingBag,
-  Sparkles,
   UserCircle2,
   Video,
   Wand,
   type LucideIcon,
+  PenLine,
 } from "@/components/icons";
 import { emitAppEvent } from "@/lib/app-events";
 import type { StudioControls } from "@/lib/studio/jobs";
@@ -42,7 +42,7 @@ const ICONS: Record<VideoKindId, LucideIcon> = {
   "broll-hook": Type,
   "motion-graphics": Shapes,
   unboxing: Package,
-  "demo-hands-closeup": Sparkles,
+  "demo-hands-closeup": Package,
 };
 
 type Choice = VideoKindId | "auto";
@@ -130,7 +130,7 @@ export function VideoKindPicker({
             value: "auto",
             label: "Auto",
             hint: "Picked for you from what you write",
-            icon: Sparkles,
+            icon: PenLine,
           },
         ]}
         className="min-[420px]:grid-cols-1"

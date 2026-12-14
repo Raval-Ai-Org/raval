@@ -19,7 +19,6 @@ import {
   CalendarClock,
   Plus,
   Trash2,
-  Sparkles,
   Loader2,
   Activity,
   Rocket,
@@ -226,11 +225,7 @@ export function AgentManageDialog({ agent, open, onOpenChange }: Props) {
                   background: `linear-gradient(90deg, ${accent}, hsl(${agent.accentHue} 85% 65%))`,
                 }}
               >
-                {generating ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Sparkles className="h-4 w-4" />
-                )}
+                {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {generating ? `${agent.name} is thinking…` : `Suggest tasks for me`}
               </Button>
 

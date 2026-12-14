@@ -36,7 +36,6 @@ import {
   Plus,
   RefreshCw,
   Send,
-  Sparkles,
   Trash,
   X,
   Zap,
@@ -854,7 +853,6 @@ function CommentCard(props: {
                   onClick={() => draft.mutate()}
                   disabled={draft.isPending || send.isPending}
                 >
-                  <Sparkles className="size-4" />
                   {draft.isPending ? "Writing…" : text ? "Draft again" : "Draft with Mox"}
                 </button>
                 <button

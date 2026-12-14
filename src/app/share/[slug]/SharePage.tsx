@@ -10,7 +10,6 @@ import {
   ThumbsDown,
   Lightbulb,
   Lock,
-  Sparkles,
   Download,
 } from "@/components/ui/gemini-icons";
 import { Logo } from "@/components/brand/Logo";
@@ -469,7 +468,7 @@ function SharePage() {
           }}
         >
           <div className="flex items-center gap-2 text-[11px] uppercase tracking-widest text-muted-foreground mb-2">
-            <Sparkles className="h-3 w-3" /> For your review
+            For your review
           </div>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{share.title}</h1>
           {share.clientName && (

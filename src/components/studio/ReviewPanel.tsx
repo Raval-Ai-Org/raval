@@ -15,9 +15,10 @@ import {
   Plus,
   RefreshCw,
   Send,
-  Sparkles,
   Spinner,
   X,
+  Video,
+  PenLine,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { DeliveryView } from "@/components/app/DeliveryView";
@@ -822,7 +823,7 @@ export function ReviewPanel({
     if (board)
       return {
         tone: "ok" as Tone,
-        icon: <Sparkles className="size-4" />,
+        icon: <Video className="size-4" />,
         title: "Your storyboard is ready",
         sub: `${board.scenes.length} scenes · nothing is made or charged until you press Create video`,
       };
@@ -1106,7 +1107,7 @@ export function ReviewPanel({
       ) : board ? null : draft.storyboard?.status === "preview" ? (
         <motion.div key="make-video" {...fadeSwap} className="flex w-full gap-2">
           <Button className="w-full" disabled={revising || !mediaReady} onClick={makeVideo}>
-            <Sparkles />
+            <Video />
             Make video · {videoPriceLabel}
           </Button>
         </motion.div>
@@ -1629,7 +1630,7 @@ export function ReviewPanel({
               aria-live="polite"
             >
               <div className="flex items-center gap-3 py-1.5 pl-4 pr-1.5">
-                <Sparkles className="size-4 text-primary-ink" />
+                <PenLine className="size-4 text-primary-ink" />
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
                     key={session.job?.stage ?? "start"}
@@ -1713,7 +1714,6 @@ export function ReviewPanel({
               ) : null}
               {draft.angle ? (
                 <span className="inline-flex h-6 items-center gap-1 rounded-full bg-primary-surface px-2.5 text-[11px] font-medium text-foreground ring-1 ring-primary-border">
-                  <Sparkles className="size-3 text-primary-ink" />
                   {draft.angle}
                 </span>
               ) : null}

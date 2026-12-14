@@ -1,6 +1,6 @@
 "use client";
 
-import { Spinner } from "@/components/icons";
+import { Spinner, PenLine } from "@/components/icons";
 import { emitAppEvent, type AppEventName } from "@/lib/app-events";
 import { useAppEvent } from "@/hooks/use-app-event";
 import { useEffect, useState, useCallback } from "react";
@@ -16,7 +16,6 @@ import {
   Mail,
   Calendar,
   Repeat,
-  Wand2,
 } from "@/components/brand/icons";
 import {
   Dialog,
@@ -161,7 +160,7 @@ const TASK_ICON: Record<string, any> = {
   "content-gen": FileText,
   "seo-audit": Search,
   "crm-message": Mail,
-  custom: Wand2,
+  custom: PenLine,
 };
 
 export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) {

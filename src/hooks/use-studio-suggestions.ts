@@ -12,7 +12,7 @@ export type StudioSuggestion = {
   label: string;
   hint: string;
   accent: StudioSuggestionAccent;
-  icon: "Sparkles" | "Brain" | "Calendar" | "Search" | "Wand2" | "Mail" | "Share2" | "FileText";
+  icon: "Brain" | "Calendar" | "Search" | "Mail" | "Share2" | "FileText";
   run: () => void;
 };
 
@@ -36,12 +36,12 @@ function readDismissed(workspaceId: string): DismissedIdea[] {
 const ICON = {
   season: "Calendar",
   trend: "Search",
-  competitor: "Wand2",
+  competitor: "Search",
   gap: "FileText",
   pillar: "Brain",
-  momentum: "Sparkles",
+  momentum: "FileText",
   campaign: "Calendar",
-  radar: "Sparkles",
+  radar: "Search",
 } as const;
 const ACCENT: Record<StudioIdea["source"], StudioSuggestionAccent> = {
   season: "green",

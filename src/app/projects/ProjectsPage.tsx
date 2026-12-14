@@ -60,7 +60,6 @@ import {
   Globe,
   ArrowRight,
   Crown,
-  Sparkles,
   Loader2,
   LogOut,
   Search,
@@ -344,7 +343,6 @@ function ProjectsPage() {
               left of the picture and everything you do on the right. */}
           <ProjectsHero
             reduce={reduce}
-            eyebrow={finished.length === 0 ? "Let's meet your brand" : "Your brands"}
             title={
               loading || landing ? (
                 <span className="mx-loader__label">{`Loading your ${copy.nounPlural}…`}</span>
@@ -664,7 +662,7 @@ function AccountMenu({
             className="gap-2.5 rounded-lg py-2 text-[13px]"
             onSelect={() => emitAppEvent("open:usage")}
           >
-            <Sparkles className="h-4 w-4 text-muted-foreground" /> Plan & billing
+            Plan & billing
           </DropdownMenuItem>
           <DropdownMenuItem
             className="gap-2.5 rounded-lg py-2 text-[13px]"
@@ -1402,13 +1400,11 @@ function RenameDialog({
  * right; on narrow screens the picture sits on top. Presentational.
  */
 export function ProjectsHero({
-  eyebrow,
   title,
   subtitle,
   reduce,
   children,
 }: {
-  eyebrow: React.ReactNode;
   title: React.ReactNode;
   subtitle: React.ReactNode;
   reduce: boolean;
@@ -1444,15 +1440,9 @@ export function ProjectsHero({
         <div aria-hidden className="projects-world__scrim" />
         {!reduce && <Fireflies />}
         <div className="projects-world__content">
-          <motion.p
-            {...rise(0.2)}
-            className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[rgb(22_25_27/0.55)]"
-          >
-            {eyebrow}
-          </motion.p>
           <motion.h1
             {...rise(0.28)}
-            className="mt-2 text-[30px] font-bold leading-[1.05] tracking-[-0.035em] text-[#16191b] sm:text-[40px]"
+            className="text-[30px] font-bold leading-[1.05] tracking-[-0.035em] text-[#16191b] sm:text-[40px]"
           >
             {title}
           </motion.h1>

@@ -10,7 +10,7 @@ import { SidebarNav } from "@/components/app/shell/SidebarNav";
 import { GradProgress } from "@/components/app/surface/MoxParts";
 import { Logo } from "@/components/brand/Logo";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
-import { ChevronDown, Globe, PanelRightOpen, Share2, Sparkles } from "@/components/icons";
+import { ChevronDown, Globe, PanelRightOpen, Share2, Image, ListChecks } from "@/components/icons";
 import { AppModalShell } from "@/components/app/AppModalShell";
 import { LanguageGrid } from "@/components/onboarding/LanguageStep";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
@@ -239,7 +239,7 @@ export function HomeLab({ scene }: { scene?: string }) {
         <div className="grid flex-1 grid-cols-1 content-center gap-4 p-8 md:grid-cols-3">
           <div className="ds-card">
             <EmptyState
-              icon={Sparkles}
+              icon={Image}
               title="Nothing here yet"
               description="Your posts show up here."
               action={
@@ -443,7 +443,7 @@ export function HomeLab({ scene }: { scene?: string }) {
           open
           onOpenChange={() => undefined}
           size="sm"
-          Icon={Sparkles}
+          Icon={ListChecks}
           title="Start here"
           srDescription="Steps that teach Mox your brand"
         >

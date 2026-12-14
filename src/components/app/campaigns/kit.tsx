@@ -28,7 +28,6 @@ import {
   Rocket,
   Smile,
   Snowflake,
-  Sparkles,
   Star,
   Store,
   Story,
@@ -55,7 +54,8 @@ const KIND_ICONS: Record<string, Icon> = {
   CalendarDays,
   Snowflake,
   Tag,
-  Sparkles,
+  // The stored name stays; it is drawn as a star.
+  Sparkles: Star,
   Lightbulb,
   Smile,
   Camera,

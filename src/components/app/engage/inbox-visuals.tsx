@@ -7,7 +7,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Check, MessageCircle, Send, Sparkles, X } from "@/components/icons";
+import { Check, MessageCircle, Send, X } from "@/components/icons";
 import { PlatformAppIcon } from "@/components/brand/PlatformAppIcon";
 import { MoxFace, type MoxMood } from "@/components/brand/mox/MoxFace";
 import { Mox } from "@/components/brand/mox/Mox";
@@ -250,7 +250,6 @@ export function InboxFlow({
 
       {auto > 0 && (
         <p className="relative mt-4 text-center text-[12px] font-semibold text-muted-foreground">
-          <Sparkles className="mr-1 inline size-3.5 align-[-2px]" />
           {auto} answered by Mox
         </p>
       )}

@@ -6,7 +6,7 @@ import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
-import { ArrowDown, ArrowUp, Lightbulb, MessageSquare, Sparkles } from "@/components/icons";
+import { ArrowDown, ArrowUp, Lightbulb, MessageSquare } from "@/components/icons";
 import { formatWindow } from "@/lib/analytics/ranges";
 import type { Signal } from "@/lib/analytics/signals";
 import { DATA_SOURCES, type DataSource } from "@/lib/analytics/sources";
@@ -117,7 +117,6 @@ export function InsightsPanel() {
                   })
                 }
               >
-                {!refresh.isPending && <Sparkles className="h-3.5 w-3.5" aria-hidden />}
                 {data.stale ? "Update insights" : "Explain these changes"}
                 <CostChip action="insights_refresh" />
               </Button>

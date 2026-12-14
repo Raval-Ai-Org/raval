@@ -23,12 +23,12 @@ import {
   RotateCcw,
   Search,
   Share2,
-  Sparkles,
   Spinner,
-  Wand2,
   X,
   Mail,
   type LucideIcon,
+  PenLine,
+  ImageIcon,
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -254,7 +254,7 @@ function BrandDnaCta() {
       onClick={() => emitAppEvent("open:brand-dna", { tab: "essentials" })}
       className="flex min-h-10 w-full items-center gap-2.5 rounded-lg border border-dashed border-primary-border bg-primary-surface px-3 py-2 text-left text-xs text-foreground transition-colors hover:border-primary"
     >
-      <Sparkles className="size-3.5 shrink-0 text-primary-ink" />
+      <PenLine className="size-3.5 shrink-0 text-primary-ink" />
       <span className="min-w-0 flex-1">
         <span className="block font-medium">Complete your Brand DNA</span>
         <span className="block text-muted-foreground">Sharper ideas and on-voice drafts</span>
@@ -527,7 +527,7 @@ function FailedJobRow({ job, onDismiss }: { job: StudioJob; onDismiss: () => voi
 type PipelineStage = "generating" | Exclude<Stage, "published">;
 
 const PIPELINE_STEPS: { id: PipelineStage; label: string; icon: LucideIcon }[] = [
-  { id: "generating", label: "Creating", icon: Sparkles },
+  { id: "generating", label: "Creating", icon: ImageIcon },
   { id: "review", label: "Review", icon: Eye },
   { id: "ready", label: "Ready", icon: Check },
   { id: "scheduled", label: "Scheduled & Published", icon: CalendarClock },
@@ -949,7 +949,7 @@ export function PipelineSection({
       ) : active === "generating" ? (
         generatingCount === 0 ? (
           <EmptyStage
-            icon={Sparkles}
+            icon={ImageIcon}
             text="Approve a draft or create something new, and it shows here while Mellox makes it."
           />
         ) : (
@@ -1422,7 +1422,7 @@ export function ApprovalCard({
               }
               title={needsPost ? `Create the finished post · ${createPrice}` : undefined}
             >
-              {needsPost ? <Wand2 /> : <Check />}
+              {needsPost ? <PenLine /> : <Check />}
               {needsPost ? `Create · ${createPrice}` : "Approve"}
             </Button>
           </div>
@@ -1481,11 +1481,9 @@ export function ApprovalCard({
  * Signal-grounded ideas from the same Studio engine used by the composer. */
 
 const SUGGESTION_ICON = {
-  Sparkles,
   Brain,
   Calendar,
   Search,
-  Wand2,
   Mail,
   Share2,
   FileText,
@@ -1509,10 +1507,7 @@ function SuggestionsSection() {
   return (
     <section data-no-rhythm>
       <div className="mb-1.5 flex items-center justify-between px-0.5">
-        <h3 className="ui-eyebrow">
-          <Sparkles className="h-2.5 w-2.5 text-primary-ink" strokeWidth={2.5} />
-          Suggestions for you
-        </h3>
+        <h3 className="ui-eyebrow">Suggestions for you</h3>
         {offer ? null : (
           <button
             type="button"
@@ -1533,7 +1528,7 @@ function SuggestionsSection() {
           disabled={loading}
           className="flex w-full items-center gap-2 rounded-xl border border-dashed border-border bg-surface-3 px-3 py-2.5 text-left text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground disabled:opacity-60"
         >
-          <Sparkles className="size-3.5 shrink-0 text-primary-ink" strokeWidth={2.25} />
+          <PenLine className="size-3.5 shrink-0 text-primary-ink" strokeWidth={2.25} />
           <span className="flex-1">
             <span className="block font-medium text-foreground">Show ideas</span>
             Ideas from your brand and market, made when you ask.

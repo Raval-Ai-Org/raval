@@ -22,8 +22,8 @@ import {
   MessageSquare,
   Minus,
   Search,
-  Sparkles,
   Target,
+  BarChart3,
 } from "@/components/icons";
 import { Tooltip as UiTooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { emitAppEvent } from "@/lib/app-events";
@@ -35,7 +35,7 @@ import type { Kpi, RankedRow, ReportWindow, SeriesPoint } from "@/lib/analytics/
 import { cn } from "@/lib/utils";
 
 const SOURCE_ICON: Record<DataSource, React.ComponentType<{ className?: string }>> = {
-  mellox: Sparkles,
+  mellox: BarChart3,
   ga4: GoogleIcon,
   gsc: Search,
   social: Heart,

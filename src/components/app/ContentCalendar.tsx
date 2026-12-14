@@ -11,15 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowRight,
-  CalendarDays,
-  ChevronDown,
-  Filter,
-  Plus,
-  Sparkles,
-  X,
-} from "@/components/icons";
+import { ArrowRight, CalendarDays, ChevronDown, Filter, Plus, X } from "@/components/icons";
 import { AppModalShell } from "@/components/app/AppModalShell";
 import { dsIconBtn } from "@/components/app/surface/buttons";
 import { Button } from "@/components/ui/button";
@@ -940,7 +932,7 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
               className="max-sm:px-2.5 lg:hidden"
               aria-label={planLabel}
             >
-              <Sparkles /> <span className="hidden sm:inline">{planLabel}</span>
+              <span className="hidden sm:inline">{planLabel}</span>
             </Button>
           </>
         ) : undefined
@@ -1001,11 +993,7 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
                 <EmptyState
                   icon={CalendarDays}
                   title="Your calendar is empty"
-                  action={
-                    <Button onClick={openPlan}>
-                      <Sparkles /> Plan my posts
-                    </Button>
-                  }
+                  action={<Button onClick={openPlan}>Plan my posts</Button>}
                   secondaryAction={
                     <Button variant="outline" onClick={() => void createPost()}>
                       <Plus /> New post

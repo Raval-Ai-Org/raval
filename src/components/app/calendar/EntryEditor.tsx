@@ -13,7 +13,6 @@ import {
   Loader2,
   RefreshCw,
   RotateCcw,
-  Sparkles,
   Trash2,
   Upload,
   X,
@@ -456,7 +455,7 @@ export function EntryEditor({
                   disabled={!!pictureBusy}
                   onClick={createPicture}
                 >
-                  <Sparkles /> Create with AI
+                  Create with AI
                 </Button>
                 <input
                   ref={fileRef}

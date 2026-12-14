@@ -13,7 +13,6 @@ import {
   FileText,
   Globe,
   Lightbulb,
-  Sparkles,
   ArrowRight,
   MessageSquare,
   CheckSquare,
@@ -123,7 +122,7 @@ export function CommandBar() {
       >
         <Command label="Command Menu" className="flex flex-col" shouldFilter={true}>
           <div className="flex items-center gap-2 border-b border-border bg-gradient-to-b from-card to-popover px-3.5">
-            <Sparkles className="h-4 w-4 text-aura" />
+            <Search className="h-4 w-4 text-aura" />
             <Command.Input
               autoFocus
               value={value}
@@ -301,9 +300,7 @@ export function CommandBar() {
             </Command.Group>
           </Command.List>
           <div className="flex items-center justify-between border-t border-border bg-card/50 px-3 py-2 text-[11px] text-muted-foreground max-sm:hidden">
-            <span className="flex items-center gap-1.5">
-              <Sparkles className="h-3 w-3 text-aura" /> Mellox AI · Universal command
-            </span>
+            <span className="flex items-center gap-1.5">Mellox AI · Universal command</span>
             <span className="flex items-center gap-1">
               <kbd className="rounded border border-border bg-background px-1 py-0.5">↑↓</kbd> nav
               <kbd className="ml-1 rounded border border-border bg-background px-1 py-0.5">

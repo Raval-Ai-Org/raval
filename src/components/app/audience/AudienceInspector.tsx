@@ -9,7 +9,7 @@
 import { useCallback, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
-import { Sparkles, Users, Wand2 } from "@/components/icons";
+import { Users } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { dsGhostBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
 import { addAppEventListener, emitAppEvent, removeAppEventListener } from "@/lib/app-events";
@@ -141,7 +141,6 @@ export function AudienceInspector({
             onClick={() => actions.predict.mutate(contentItemId)}
             className={cn(dsPrimaryBtn, small)}
           >
-            <Sparkles className="h-3.5 w-3.5" />
             {actions.predict.isPending ? "Scoring…" : "Predict"}
           </button>
         </div>
@@ -160,7 +159,6 @@ export function AudienceInspector({
               onClick={() => onImprove(improveInstruction(prediction))}
               className={cn(dsPrimaryBtn, small)}
             >
-              <Wand2 className="h-3.5 w-3.5" />
               Improve
             </button>
           )}

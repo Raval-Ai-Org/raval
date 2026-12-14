@@ -2,14 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import {
-  Globe,
-  Image as ImageIcon,
-  Sparkles,
-  Spinner,
-  Video,
-  type LucideIcon,
-} from "@/components/icons";
+import { Globe, Image as ImageIcon, Spinner, Video, type LucideIcon } from "@/components/icons";
 import { OptionCards, SwitchRow } from "./studio-ui";
 import type { StudioControls } from "@/lib/studio/jobs";
 import { MAX_CLIPS, VIDEO_MODES } from "@/lib/studio/clip-edit";
@@ -24,7 +17,7 @@ import { emitAppEvent } from "@/lib/app-events";
 
 type VideoMode = NonNullable<StudioControls["videoMode"]>;
 const MODE_ICON: Record<Exclude<VideoMode, "motion">, LucideIcon> = {
-  generate: Sparkles,
+  generate: Video,
   brand: Video,
   recap: ImageIcon,
   site: Globe,

@@ -13,10 +13,10 @@ import {
   Plus,
   ShoppingBag,
   Search,
-  Sparkles,
   Star,
   User,
   Video,
+  UserPlus,
 } from "@/components/icons";
 import { PlatformAppIcon } from "@/components/brand/PlatformAppIcon";
 import { Button } from "@/components/ui/button";
@@ -340,9 +340,6 @@ export function CreatorComposer({
                     : "bg-[var(--ds-well-bg)] text-muted-foreground hover:text-foreground",
                 )}
               >
-                {f.id === "suggested" ? (
-                  <Sparkles className="mr-1 inline size-3" aria-hidden />
-                ) : null}
                 {f.label}
               </button>
             ))}
@@ -374,7 +371,7 @@ export function CreatorComposer({
                     className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed border-[var(--ds-tile-border)] p-3 text-center text-muted-foreground transition-colors hover:border-primary/60 hover:bg-primary/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                   >
                     <span className="grid size-11 place-items-center rounded-full bg-primary/15 text-primary-ink">
-                      <Sparkles className="size-5" aria-hidden />
+                      <UserPlus className="size-5" aria-hidden />
                     </span>
                     <span className="text-[13px] font-semibold text-foreground">
                       Create your own
@@ -575,7 +572,6 @@ export function CreatorComposer({
                   onClick={onWrite}
                   title={product ? undefined : "Pick a product first"}
                 >
-                  {busy === "write" ? null : <Sparkles aria-hidden />}
                   {draft.scriptText.trim() ? "Write a new script" : "Write it for me"}
                   {conceptPrice > 0 ? (
                     <span className="text-muted-foreground tabular-nums">
@@ -859,7 +855,7 @@ function CreatorCard({
         </span>
       ) : suggested ? (
         <span className="absolute left-2 top-2 grid size-6 place-items-center rounded-full bg-black/45 text-white backdrop-blur">
-          <Sparkles className="size-3" aria-hidden />
+          <Star className="size-3" aria-hidden />
           <span className="sr-only">Suggested for your brand</span>
         </span>
       ) : null}
@@ -1015,7 +1011,6 @@ function CreatorMaker({
           Cancel
         </Button>
         <Button type="submit" className="studio-cta relative" disabled={!!problem} loading={busy}>
-          {busy ? null : <Sparkles aria-hidden />}
           Create creator
           <span className="tabular-nums opacity-70">· {formatCreditPrice(price)}</span>
         </Button>

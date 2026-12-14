@@ -2,21 +2,11 @@
 
 import { useEffect, useState, type Ref } from "react";
 import { motion, type Variants } from "framer-motion";
-import {
-  ArrowRight,
-  Compass,
-  Globe,
-  Megaphone,
-  Palette,
-  Sparkles,
-  Target,
-  Users,
-} from "@/components/icons";
+import { ArrowRight, Compass, Globe, Megaphone, Palette, Target, Users } from "@/components/icons";
 import { dsPrimaryBtn } from "@/components/app/surface/buttons";
 import { duration, ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { faviconFor } from "@/lib/site-screenshot";
-import { Eyebrow } from "./ui";
 import { hostOf, validUrl } from "./url";
 
 const LEARNS = [
@@ -75,7 +65,6 @@ export function UrlStep({
 
   return (
     <div>
-      <Eyebrow icon={Sparkles}>Brand DNA</Eyebrow>
       <h1
         ref={headingRef}
         tabIndex={-1}
