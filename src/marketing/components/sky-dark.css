@@ -6,8 +6,8 @@
 .marketing-v2:is(html[data-sky="night"] *) .sky-stage { background: linear-gradient(to bottom, #01040f, #040a1c 40%); }
 .marketing-v2:is(html[data-sky="dusk"] *) .sky-meadow { background-image: url("/Home/scene/meadow-dusk.webp"); }
 .marketing-v2:is(html[data-sky="night"] *) .sky-meadow { background-image: url("/Home/scene/meadow-night.webp"); }
-.marketing-v2:is(html[data-sky="dusk"] *) .sky-hills { background-image: url("/Home/scene/hills-dusk.webp"); }
-.marketing-v2:is(html[data-sky="night"] *) .sky-hills { background-image: url("/Home/scene/hills-night.webp"); }
+.marketing-v2:is(html[data-sky="dusk"] *) .sky-hills { background-image: url("/Home/scene/hills-dusk.avif"); }
+.marketing-v2:is(html[data-sky="night"] *) .sky-hills { background-image: url("/Home/scene/hills-night.avif"); }
 
 /* clouds: thin and tinted by the light, never bright white patches behind words */
 .marketing-v2:is(html[data-sky="dusk"] *) .sky-cloud :is(img, canvas) { filter: sepia(0.55) saturate(1.9) hue-rotate(-28deg) brightness(0.9); opacity: 0.4; }
@@ -53,10 +53,6 @@
 .marketing-v2:is(html[data-sky] *) .sky-dash .hero-dash { border-color: rgb(255 255 255 / 0.4); box-shadow: 0 0 0 6px rgb(255 255 255 / 0.1), 0 40px 120px -30px rgb(0 0 0 / 0.75); }
 
 /* the loading sky matches */
-.marketing-v2:is(html[data-sky="dusk"] *) .mx-pre .mx-pre-sky { background: linear-gradient(to bottom, #151c45, #3d3a72 60%, #a65c86); }
-.marketing-v2:is(html[data-sky="night"] *) .mx-pre .mx-pre-sky { background: linear-gradient(to bottom, #020612, #0a1737 65%, #1c3462); }
-.marketing-v2:is(html[data-sky] *) .mx-pre .mx-pre-sun { opacity: 0.12; }
-.marketing-v2:is(html[data-sky] *) .mx-pre .mx-pre-cloud img { opacity: 0.22; }
 
 /* the sun / moon switch in the top bar */
 .marketing-v2 .sky-switch { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 99px; color: rgb(var(--mx-w)); background: rgb(var(--mx-w) / 0.08); box-shadow: inset 0 0 0 1px rgb(var(--mx-w) / 0.16); transition: background 0.2s, transform 0.2s; }

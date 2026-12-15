@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const BUTTONS = ".ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta, .fc-btn, .hero-start button";
+const BUTTONS = ".ft-go, .ft-mail, .fq-cta, .tm-cta, .tr-cta, .fc-btn, .hero-start button, .mx-cta";
 
 /**
  * Glossy buttons: on hover the arrow circle slides out right and comes back in on the left (pure CSS). Moving away should play

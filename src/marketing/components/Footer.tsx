@@ -76,7 +76,7 @@ export default function Footer() {
           <div className="ft-main">
             <div className="ft-brand">
               <span className="ft-lockup">
-                <img src="/brand/mark-green.svg" alt="" width={38} height={20} />
+                <img loading="lazy" decoding="async" src="/brand/mark-green.svg" alt="" width={38} height={20} />
                 <b>Mellox AI</b>
               </span>
               <p>
@@ -126,7 +126,7 @@ export default function Footer() {
                     rel="noopener noreferrer"
                     aria-label={`${social.label} (opens in a new tab)`}
                   >
-                    <img src={`/llms/${social.icon}.svg`} alt="" width={16} height={16} />
+                    <img loading="lazy" decoding="async" src={`/llms/${social.icon}.svg`} alt="" width={16} height={16} />
                   </a>
                 </li>
               ))}

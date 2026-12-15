@@ -74,7 +74,7 @@
 .marketing-v2[data-night]:not([data-dawn]) .gm::after { background: linear-gradient(180deg, rgb(5 7 6 / 0), var(--night)); }
 
 /* testimonials: the meadow at night */
-.marketing-v2[data-night]:not([data-dawn]) .tm { color: var(--night-ink); background-color: var(--night); background-image: linear-gradient(rgb(4 12 24 / 0.62), rgb(4 12 24 / 0.62)), var(--tm-bg, url("/Home/night/testi-meadow.webp")); }
+.marketing-v2[data-night]:not([data-dawn]) .tm { color: var(--night-ink); background-color: var(--night); background-image: linear-gradient(rgb(4 12 24 / 0.62), rgb(4 12 24 / 0.62)), var(--tm-bg, url("/Home/night/testi-meadow.avif")); }
 .marketing-v2[data-night]:not([data-dawn]) .tm::before { background: linear-gradient(180deg, var(--night) 0, rgb(5 7 6 / 0.82) 45%, rgb(5 7 6 / 0.55)); }
 .marketing-v2[data-night]:not([data-dawn]) .tm::after { background: linear-gradient(180deg, rgb(5 7 6 / 0), var(--night)); }
 .marketing-v2[data-night]:not([data-dawn]) .tm-stats { color: var(--night-mut); }

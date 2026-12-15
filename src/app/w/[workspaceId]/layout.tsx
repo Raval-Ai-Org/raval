@@ -1,3 +1,4 @@
+import "@/styles.css";
 import { SessionGate } from "@/components/auth/SessionGate";
 import { PlanGate } from "@/components/auth/PlanGate";
 import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";

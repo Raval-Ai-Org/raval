@@ -21,10 +21,8 @@
 
 .marketing-v2 .ih-tiles { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
 .marketing-v2 .ih-rings { position: absolute; inset: 0; pointer-events: none; }
-.marketing-v2 .ih-rings i { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 1px solid rgb(20 83 45 / 0.1); background: radial-gradient(closest-side, rgb(203 233 96 / 0.1), transparent); }
+.marketing-v2 .ih-rings i { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 0; background: radial-gradient(closest-side, rgb(203 233 96 / 0.1), transparent); }
 .marketing-v2 .ih-rings i:nth-child(1) { width: 26%; animation: ih-pulse 6s ease-in-out infinite; }
-.marketing-v2 .ih-rings i:nth-child(2) { width: 48%; border-color: rgb(20 83 45 / 0.07); background: none; }
-.marketing-v2 .ih-rings i:nth-child(3) { width: 72%; border-color: rgb(20 83 45 / 0.045); background: none; }
 @keyframes ih-pulse { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 1.06; opacity: 0.55; } }
 .marketing-v2 .ih-lines { z-index: 1; }
 .marketing-v2 .ih-tiles { z-index: 3; }

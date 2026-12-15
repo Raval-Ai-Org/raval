@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isWeakDevice } from "@/marketing/lib/motion";
 import { usePathname } from "next/navigation";
 
 /**
@@ -13,16 +14,7 @@ export default function PerfGuard() {
   const path = usePathname();
 
   useEffect(() => {
-    const nav = navigator as Navigator & {
-      deviceMemory?: number;
-      connection?: { saveData?: boolean; effectiveType?: string };
-    };
-    const weak =
-      (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) ||
-      (nav.hardwareConcurrency !== undefined && nav.hardwareConcurrency <= 2) ||
-      !!nav.connection?.saveData ||
-      /2g/.test(nav.connection?.effectiveType ?? "");
-    document.querySelector<HTMLElement>(".marketing-v2")?.toggleAttribute("data-lite", weak);
+    document.querySelector<HTMLElement>(".marketing-v2")?.toggleAttribute("data-lite", isWeakDevice());
   }, []);
 
   useEffect(() => {
@@ -36,7 +28,7 @@ export default function PerfGuard() {
     );
     const watch = () =>
       document
-        .querySelectorAll<HTMLElement>("main > section, main > div > section, main section[class]")
+        .querySelectorAll<HTMLElement>("main > section, main > div > section, main section[class], footer")
         .forEach((s) => io.observe(s));
     watch();
     const t = window.setTimeout(watch, 1200);

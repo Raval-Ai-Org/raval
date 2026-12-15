@@ -55,7 +55,7 @@ export function BrandScreen() {
         <div className="bs-bgrid">
           <div className="bs-card bs-logo">
             <div>
-              <img decoding="async" src="/brand/mark-lime.svg" alt="" width={64} height={34} />
+              <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={64} height={34} />
             </div>
           </div>
           <div className="bs-card bs-fonts">
@@ -449,7 +449,7 @@ export function StrategyScreen() {
             {CHANNELS.map(([name, icon, text, fmt]) => (
               <div key={name} className="bs-chan">
                 <b>
-                  <img decoding="async" src={icon} alt="" width={14} height={14} /> {name}
+                  <img loading="lazy" decoding="async" src={icon} alt="" width={14} height={14} /> {name}
                 </b>
                 <span className="dots">
                   <i />

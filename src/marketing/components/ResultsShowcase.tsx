@@ -181,7 +181,7 @@ function Marker({ x, y }: { x: number; y: number }) {
   return (
     <span className="rs-mark" style={{ left: `${x * 100}%`, bottom: `${y}%` }}>
       <em>Started using Mellox</em>
-      <img src={brandIcon.src} alt="" width={26} height={26} />
+      <img loading="lazy" decoding="async" src={brandIcon.src} alt="" width={26} height={26} />
       <i />
     </span>
   );

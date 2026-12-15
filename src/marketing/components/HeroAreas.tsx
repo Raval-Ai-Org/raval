@@ -35,7 +35,7 @@ export default function HeroAreas() {
         })}
         {NETWORKS.map((n) => (
           <li key={n.name} className="hero-chip">
-            <img src={`/llms/${n.logo}.svg`} alt="" width={17} height={17} />
+            <img loading="lazy" decoding="async" src={`/llms/${n.logo}.svg`} alt="" width={17} height={17} />
             {n.name}
           </li>
         ))}

@@ -44,7 +44,7 @@ export default function ToolsRise() {
                 title={t.name}
               >
                 <span>
-                  <img src={t.src} alt={t.name} width={32} height={32} />
+                  <img loading="lazy" decoding="async" src={t.src} alt={t.name} width={32} height={32} />
                 </span>
               </li>
             ))}

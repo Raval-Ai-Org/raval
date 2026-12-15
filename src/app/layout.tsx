@@ -3,8 +3,7 @@ import { Google_Sans_Flex, Michroma } from "next/font/google";
 import { BASE_URL, BRAND_NAME } from "@/lib/seo";
 import { siteGraph, serializeJsonLd } from "@/marketing/lib/seo";
 import { Providers } from "@/app/providers";
-
-import "@/styles.css";
+import ButtonMotion from "@/marketing/components/ButtonMotion";
 
 import faviconAsset from "@/assets/Favicon-updated.png";
 
@@ -122,6 +121,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         <Providers>{children}</Providers>
+        <ButtonMotion />
       </body>
     </html>
   );

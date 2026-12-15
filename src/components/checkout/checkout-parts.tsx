@@ -226,7 +226,7 @@ export function CtaButton({
     <button
       type="button"
       className={cn(
-        "checkout-cta inline-flex items-center justify-center gap-2 rounded-full font-semibold shadow-[0_14px_30px_-14px_rgb(63_228_110/0.9)] transition-[transform,filter,opacity] duration-200 hover:brightness-[1.04] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55",
+        "checkout-cta mx-cta inline-flex items-center justify-center gap-2 rounded-full font-semibold shadow-[0_14px_30px_-14px_rgb(63_228_110/0.9)] transition-[transform,filter,opacity] duration-200 hover:brightness-[1.04] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-55",
         className,
       )}
       {...rest}

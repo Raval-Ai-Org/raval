@@ -23,9 +23,9 @@ function Mark({ it, size = 30 }: { it: Item; size?: number }) {
       title={it.name}
     >
       {it.image ? (
-        <img src={it.image} alt="" width={size} height={size} />
+        <img loading="lazy" decoding="async" src={it.image} alt="" width={size} height={size} />
       ) : it.logo ? (
-        <img src={`/llms/${it.logo}.svg`} alt="" width={size} height={size} />
+        <img loading="lazy" decoding="async" src={`/llms/${it.logo}.svg`} alt="" width={size} height={size} />
       ) : (
         <b aria-hidden="true">{initials(it.name)}</b>
       )}

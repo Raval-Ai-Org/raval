@@ -258,7 +258,7 @@ function PublishScene() {
         <div className="sc-nets">
           {NETWORKS.map((n, i) => (
             <span key={n.name} className="sc-net rv" style={d(3.4 + i * 0.18)} title={n.name}>
-              <img src={`/llms/${n.logo}.svg`} alt={n.name} width={20} height={20} />
+              <img loading="lazy" decoding="async" src={`/llms/${n.logo}.svg`} alt={n.name} width={20} height={20} />
             </span>
           ))}
         </div>
@@ -471,7 +471,7 @@ export default function MoxJourney({
               <div className="jn-track" aria-hidden="true">
                 <span ref={fillRef} className="jn-fill" />
                 <span ref={markRef} className="jn-mark">
-                  <img decoding="async" src="/mox/cut/face.webp" alt="" width={30} height={33} />
+                  <img loading="lazy" decoding="async" src="/mox/cut/face.webp" alt="" width={30} height={33} />
                 </span>
               </div>
             </div>

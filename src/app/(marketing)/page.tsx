@@ -1,5 +1,5 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ShieldCheck, Star, Headset, Play } from "lucide-react";
 import GlassFilter from "@/marketing/components/GlassFilter";
 import Clients from "@/marketing/components/Clients";
@@ -7,6 +7,7 @@ import MoxHQ from "@/marketing/components/MoxHQ";
 import NightScene from "@/marketing/components/NightScene";
 import ProofReel from "@/marketing/components/ProofReel";
 import HeroStart from "@/marketing/components/HeroStart";
+import Link from "next/link";
 import HeroHeadline from "@/marketing/components/HeroHeadline";
 import HeroSceneMotion from "@/marketing/components/HeroSceneMotion";
 import CloudParting from "@/marketing/components/CloudParting";
@@ -102,11 +103,11 @@ export default function Home() {
             <Navbar />
 
             <div className="sky-copy">
-              <Link href="/demo" className="hero-ann">
+              <Link href="/demo#watch" className="hero-ann">
                 <b className="hero-ann-play">
                   <Play size={11} fill="currentColor" aria-hidden="true" />
                 </b>
-                Watch a live demo <span aria-hidden="true">→</span>
+                Watch the video <span aria-hidden="true">→</span>
               </Link>
 
               <HeroHeadline />
@@ -122,10 +123,6 @@ export default function Home() {
               {/* three short trust points, after the one thing to do */}
               <ul className="hero-points" aria-label="Why brands pick Mellox">
                 <li>
-                  <Star className="hero-point-icon is-rating" aria-hidden="true" />
-                  4.9/5 Rating
-                </li>
-                <li>
                   <ShieldCheck className="hero-point-icon is-secure" aria-hidden="true" />
                   Private &amp; secure
                 </li>
@@ -137,12 +134,24 @@ export default function Home() {
 
               <div className="hero-proof">
                 <span className="hero-proof-faces" aria-hidden="true">
-                  <img src="/Home/avatar-1.webp" alt="" width={44} height={44} />
-                  <img src="/Home/avatar-2.webp" alt="" width={44} height={44} />
-                  <img src="/Home/avatar-3.webp" alt="" width={44} height={44} />
+                  <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&crop=faces&w=120&h=120&q=80" alt="" width={44} height={44} />
+                  <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&crop=faces&w=120&h=120&q=80" alt="" width={44} height={44} />
+                  <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&crop=faces&w=120&h=120&q=80" alt="" width={44} height={44} />
                 </span>
-                <span className="hero-proof-text">
-                  <span>350+ brands</span> <span>growing with Mellox</span>
+                {/* Five boxed stars; the fifth is 70% filled for 4.7. */}
+                <span className="rate-stars" role="img" aria-label="Rated 4.7 out of 5">
+                  {[100, 100, 100, 100, 70].map((fill, i) => (
+                    <span
+                      key={i}
+                      className="rate-star"
+                      style={{ "--fill": `${fill}%` } as CSSProperties}
+                    >
+                      <Star size={14} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                    </span>
+                  ))}
+                </span>
+                <span className="hero-proof-text" aria-hidden="true">
+                  4.7/5
                 </span>
               </div>
             </div>

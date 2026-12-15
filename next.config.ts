@@ -60,7 +60,7 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   `connect-src 'self' https://accounts.google.com/gsi/ ${supabaseOrigins().join(" ")} ${PDF_WORKER_CDN} ${CLARITY_HOSTS.join(" ")} https://c.bing.com ${STRIPE.connect}${isDev ? " ws: http://localhost:*" : ""}`,
-  `frame-src 'self' https://accounts.google.com${CAPTCHA_ORIGIN} ${STRIPE.frame}`,
+  `frame-src 'self' https://accounts.google.com https://www.youtube-nocookie.com${CAPTCHA_ORIGIN} ${STRIPE.frame}`,
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -162,7 +162,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       // The website's pictures and films: a returning visitor and a crawler reuse them for a day, then refresh quietly.
-      ...["/Home/:path*", "/brand/:path*", "/marketing/:path*", "/about/:path*"].map((source) => ({
+      ...["Home", "brand", "brains", "llms", "logos", "Clients", "mox", "creators", "marketing", "about"]
+        .map((folder) => `/${folder}/:file*`).map((source) => ({
         source,
         headers: [
           { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },

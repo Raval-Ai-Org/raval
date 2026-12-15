@@ -302,6 +302,7 @@ export default function FooterPile({ socials }: { socials: Social[] }) {
             style={{ "--r": "58px", "--c": COLORS[it.s.icon] ?? "#0d1114" } as React.CSSProperties}
           >
             <img
+              loading="lazy"
               decoding="async"
               src={`/llms/${it.s.icon}.svg`}
               alt=""

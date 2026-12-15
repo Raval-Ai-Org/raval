@@ -123,7 +123,7 @@ function CardArt({ art }: { art: Art }) {
     return (
       <div className="st-art st-faces" aria-hidden="true">
         {[1, 2, 3].map((n) => (
-          <img key={n} src={`/Home/avatar-${n}.webp`} alt="" width={40} height={40} />
+          <img loading="lazy" decoding="async" key={n} src={`/Home/avatar-${n}.webp`} alt="" width={40} height={40} />
         ))}
         <b>{art.extra}</b>
       </div>
@@ -148,7 +148,7 @@ function CardArt({ art }: { art: Art }) {
     <div className="st-art st-logos">
       {art.items.map((l) => (
         <span key={l.alt} title={l.alt} className={l.invert ? "is-invert" : undefined}>
-          <img src={l.src} alt={l.alt} width={20} height={20} />
+          <img loading="lazy" decoding="async" src={l.src} alt={l.alt} width={20} height={20} />
         </span>
       ))}
       {art.extra && <b>{art.extra}</b>}

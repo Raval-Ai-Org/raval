@@ -86,6 +86,7 @@ export default function Founders() {
                             title={label}
                           >
                             <img
+                              loading="lazy"
                               decoding="async"
                               src={ICON[x.network].src}
                               alt=""

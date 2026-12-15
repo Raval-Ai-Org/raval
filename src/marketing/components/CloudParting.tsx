@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { STATIC_MOTION_QUERY } from "@/marketing/lib/motion";
+import { isWeakDevice, STATIC_MOTION_QUERY } from "@/marketing/lib/motion";
 
 /**
  * The hero clouds stir like smoke where the mouse passes.
@@ -54,7 +54,7 @@ function makeSprite() {
 
 export default function CloudParting() {
   useEffect(() => {
-    if (window.matchMedia(STATIC_MOTION_QUERY).matches) return;
+    if (window.matchMedia(STATIC_MOTION_QUERY).matches || isWeakDevice()) return;
 
     const sprite = makeSprite();
     const clouds: Cloud[] = [];

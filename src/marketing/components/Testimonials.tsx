@@ -60,7 +60,7 @@ function Card({ t }: { t: (typeof testimonials)[number] }) {
       </div>
       <blockquote>{t.quote}</blockquote>
       <figcaption>
-        <img src={t.img} alt="" width={50} height={50} />
+        <img loading="lazy" decoding="async" src={t.img} alt="" width={50} height={50} />
         <span>
           <b>{t.name}</b>
           <small>{t.role}</small>

@@ -7,6 +7,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  ArrowRight,
   Check,
   ChevronLeft,
   ImagePlus,
@@ -798,13 +799,16 @@ export function CreatorComposer({
           </span>
           <Button
             size="lg"
-            className="studio-cta relative"
+            className="studio-cta mx-cta relative"
             disabled={!!missing || busy !== null}
             loading={busy === "generate"}
             onClick={onGenerate}
           >
             {busy === "generate" ? null : <Video aria-hidden />}
             {generateLabel}
+            <span className="mx-chip" aria-hidden>
+              <ArrowRight />
+            </span>
           </Button>
         </div>
       </div>

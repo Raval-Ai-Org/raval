@@ -94,7 +94,7 @@ const SOON = [
 ];
 
 function Img({ m, size = 30 }: { m: Mark; size?: number }) {
-  return <img src={m.src} alt="" width={size} height={size} />;
+  return <img loading="lazy" decoding="async" src={m.src} alt="" width={size} height={size} />;
 }
 
 function Ring({ marks, className }: { marks: Mark[]; className: string }) {
@@ -124,7 +124,7 @@ export default function IntegrationSections() {
           <Ring marks={OUTER} className="io-outer" />
           <Ring marks={INNER} className="io-inner" />
           <span className="io-core">
-            <img decoding="async" src="/brand/mark-green.svg" alt="" width={76} height={40} />
+            <img loading="lazy" decoding="async" src="/brand/mark-green.svg" alt="" width={76} height={40} />
           </span>
         </div>
       </section>
@@ -174,7 +174,7 @@ export default function IntegrationSections() {
           </i>
           <figure className="io-me">
             <span>
-              <img decoding="async" src="/brand/mark-green.svg" alt="" width={62} height={33} />
+              <img loading="lazy" decoding="async" src="/brand/mark-green.svg" alt="" width={62} height={33} />
             </span>
             <figcaption>Mellox</figcaption>
           </figure>

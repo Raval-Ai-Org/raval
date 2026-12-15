@@ -47,6 +47,7 @@ export default function WhatsNew({
                     {n.logos ? (
                       n.logos.map((l) => (
                         <img
+                          loading="lazy"
                           decoding="async"
                           key={l.alt}
                           src={l.src}

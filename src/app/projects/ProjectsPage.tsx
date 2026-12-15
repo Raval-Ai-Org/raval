@@ -3,7 +3,7 @@
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { useNavigate, Link } from "@/lib/navigation";
 import { useServerFn } from "@/lib/use-server-fn";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutAndRedirect } from "@/lib/auth";
@@ -449,9 +449,13 @@ function ProjectsPage() {
                   </div>
                   <Button
                     onClick={() => setDialogOpen(true)}
-                    className="btn-aura h-9 shrink-0 gap-1.5 rounded-full px-3.5 text-[13px]"
+                    className="mx-cta mx-cta-sm mx-cta-compact shrink-0"
+                    aria-label="New"
                   >
-                    <Plus className="h-3.5 w-3.5" /> <span className="hidden sm:inline">New</span>
+                    <span className="hidden sm:inline">New</span>
+                    <span className="mx-chip" aria-hidden>
+                      <Plus strokeWidth={2.4} />
+                    </span>
                   </Button>
                 </div>
               </div>
@@ -557,30 +561,20 @@ function AgencyHqLink({ waiting }: { waiting: number }) {
     <Link
       to="/agency"
       aria-label={`Open Command Center${waiting ? ` — ${waiting} waiting across your clients` : ""}`}
-      className="group relative inline-flex h-10 items-center gap-2 rounded-full bg-foreground pl-1.5 pr-2 text-[13px] font-semibold text-background shadow-[0_8px_24px_-12px_hsl(var(--foreground)/0.55)] transition-all duration-300 hover:-translate-y-px hover:text-background hover:shadow-[0_14px_34px_-14px_hsl(var(--primary)/0.9)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:pr-3"
+      className="mx-cta mx-cta-sm mx-cta-compact focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
-      {/* Lime halo that wakes on hover */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -inset-px rounded-full opacity-0 ring-1 ring-primary/70 transition-opacity duration-300 group-hover:opacity-100"
-      />
-      <span className="relative grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
-        <LayoutDashboard className="h-3.5 w-3.5" strokeWidth={2.2} />
-      </span>
-      <span className="relative hidden whitespace-nowrap tracking-tight sm:inline">
+      <span className="hidden items-center gap-2 sm:inline-flex">
         Command Center
+        {waiting > 0 && (
+          <span className="rounded-full bg-white/25 px-1.5 py-0.5 text-[11px] font-bold tabular-nums">
+            {waiting > 99 ? "99+" : waiting}
+          </span>
+        )}
       </span>
-      {waiting > 0 ? (
-        <span className="relative inline-flex h-5 min-w-5 sm:ml-0.5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold tabular-nums text-primary-foreground">
-          <span
-            aria-hidden
-            className="absolute inset-0 animate-ping rounded-full bg-primary/50 [animation-duration:2.4s] motion-reduce:hidden"
-          />
-          <span className="relative">{waiting > 99 ? "99+" : waiting}</span>
-        </span>
-      ) : (
-        <ArrowRight className="relative hidden h-3.5 w-3.5 opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100 sm:block" />
-      )}
+      <span className="mx-chip" aria-hidden>
+        <LayoutDashboard className="sm:hidden" strokeWidth={2.2} />
+        <ArrowRight className="hidden sm:block" strokeWidth={2.4} />
+      </span>
     </Link>
   );
 }
@@ -1121,83 +1115,64 @@ export function PasteLinkBar({
     }
   };
 
-  const onPasteShortcut = async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (text) setUrl(text.trim());
-    } catch {
-      toast.message("Paste your link into the field");
-    }
-  };
+  const inputRef = useRef<HTMLInputElement>(null);
+  const label = already ? "Open" : blocked ? "Upgrade" : "Get started";
 
   return (
     <div className="relative">
+      {/* Same bar as the public site's hero (HeroStart). */}
       <form
         data-no-rhythm
-        onSubmit={submit}
-        className={cn(
-          // Same shape as the website bar on the public site's hero.
-          "group relative flex h-14 items-center gap-1 rounded-full border border-border/70 bg-card/95 pl-1.5 pr-1.5 shadow-[0_18px_44px_-24px_hsl(var(--foreground)/0.4),0_1px_0_hsl(var(--foreground)/0.04)_inset] backdrop-blur-xl",
-          "transition-[border-color,box-shadow] duration-300 focus-within:border-primary/60 focus-within:shadow-[0_18px_44px_-24px_hsl(var(--foreground)/0.4),0_0_0_4px_hsl(var(--primary)/0.12)]",
-        )}
+        onSubmit={(e) => {
+          // The button stays green like the website's, so an empty press asks for the link.
+          if (!isValid) inputRef.current?.focus();
+          void submit(e);
+        }}
+        className="flex h-16 items-center gap-2 rounded-full bg-white p-[7px] shadow-[0_18px_44px_-18px_rgb(13_17_20/0.35)] transition-shadow duration-300 focus-within:shadow-[0_0_0_4px_rgb(255_255_255/0.85),0_18px_44px_-18px_rgb(13_17_20/0.35)]"
       >
-        <button
-          type="button"
-          onClick={onPasteShortcut}
-          aria-label="Paste from clipboard"
-          title="Paste from clipboard"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground group-focus-within:text-primary-ink"
-        >
-          <Globe className="h-[18px] w-[18px]" strokeWidth={1.8} />
-        </button>
-
         <input
+          ref={inputRef}
           type="text"
           inputMode="url"
           autoComplete="url"
           spellCheck={false}
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="Paste your website link"
-          className="!mt-0 h-11 min-w-0 flex-1 !border-0 !bg-transparent px-1 text-[15px] tracking-tight text-foreground !shadow-none outline-none placeholder:text-muted-foreground/70"
+          placeholder="Enter your brand website"
+          aria-label="Your website"
+          className="!mt-0 h-full min-w-0 flex-1 !border-0 !bg-transparent pl-4 text-[15px] text-[#0d1114] !shadow-none !outline-none placeholder:text-[rgb(13_17_20/0.45)]"
         />
-
-        {!url.trim() && (
-          <button
-            type="button"
-            onClick={() => void startManual()}
-            disabled={saving}
-            data-testid="no-website"
-            title="Set up your brand by hand, no scan"
-            className="!mt-0 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-background px-3 text-[13px] font-medium text-foreground/80 transition hover:border-border hover:bg-secondary hover:text-foreground disabled:opacity-60"
-          >
-            <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
-            <span className="sm:hidden">No site?</span>
-            <span className="hidden sm:inline">No website?</span>
-          </button>
-        )}
-
         <button
           type="submit"
-          disabled={!isValid || saving}
-          aria-label={already ? `Open ${already.domain}` : blocked ? "Upgrade now" : "Continue"}
-          title={blocked ? "Upgrade now" : undefined}
-          className={cn(
-            "!mt-0 grid h-11 w-11 shrink-0 place-items-center rounded-full transition",
-            isValid && !saving
-              ? "bg-primary text-primary-foreground shadow-[0_8px_24px_-10px_hsl(var(--primary)/0.7)] hover:scale-105"
-              : "bg-secondary text-muted-foreground",
-          )}
+          disabled={saving}
+          aria-label={already ? `Open ${already.domain}` : blocked ? "Upgrade now" : undefined}
+          className="mx-cta !mt-0 shrink-0"
         >
-          {saving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : blocked ? (
-            <Crown className="h-[18px] w-[18px]" strokeWidth={2.2} />
-          ) : (
-            <ArrowRight className={cn("h-[18px] w-[18px]", !isValid && "opacity-60")} />
-          )}
+          {label}
+          <span className="mx-chip">
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : blocked ? (
+              <Crown className="h-4 w-4" strokeWidth={2.2} />
+            ) : (
+              <ArrowRight strokeWidth={2.4} />
+            )}
+          </span>
         </button>
       </form>
+      {!url.trim() && (
+        <button
+          type="button"
+          onClick={() => void startManual()}
+          disabled={saving}
+          data-testid="no-website"
+          title="Set up your brand by hand, no scan"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3.5 py-1.5 text-[13px] font-medium text-[#16191b] transition hover:bg-white disabled:opacity-60"
+        >
+          <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
+          No website? Set up by hand
+        </button>
+      )}
       <AnimatePresence initial={false}>
         {blocked && (
           <motion.div
@@ -1335,7 +1310,7 @@ function NewProjectDialog({
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={saving || blocked} className="btn-aura gap-1.5">
+            <Button type="submit" disabled={saving || blocked} className="mx-cta gap-1.5">
               {saving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (

@@ -184,3 +184,8 @@
 
 /* the demo pill's round play button */
 .marketing-v2 .hero-sky .hero-ann b.hero-ann-play { display: grid; place-items: center; flex: none; width: 19px; height: 19px; border-radius: 50%; color: #15803d !important; background: #dcf8a8; }
+
+/* the rating: boxed stars, the last one part-filled */
+.marketing-v2 .rate-stars { display: inline-flex; flex: none; gap: 3px; }
+.marketing-v2 .rate-star { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; color: #fff; background: linear-gradient(90deg, #00b67a var(--fill), #c9ced6 var(--fill)); }
+@media (max-width: 520px) { .marketing-v2 .rate-stars { gap: 2px; } .marketing-v2 .rate-star { width: 19px; height: 19px; } }

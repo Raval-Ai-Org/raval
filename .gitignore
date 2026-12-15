@@ -78,3 +78,6 @@ public/promo-mox
 
 # rejected cut-outs, not used
 public/Home/mox-cut/
+
+# the brand kit as one file, to send (node scripts/brand-kit.mjs rebuilds the folder)
+Mellox Ai Brand kit/Web and Product Kit.zip

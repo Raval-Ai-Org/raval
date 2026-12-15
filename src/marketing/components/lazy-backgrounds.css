@@ -1,0 +1,4 @@
+/* held back until LazyBackgrounds marks the section as near (data-bg) */
+html.mx-defer-bg .marketing-v2 :is(.cc, .tm, .ct-hello, .tr-hills):not([data-bg]),
+html.mx-defer-bg .marketing-v2 :is(.fb-media, .tr-sky):not([data-bg])::before,
+html.mx-defer-bg .marketing-v2 .rs-scene:not([data-bg]) i { background-image: none !important; }

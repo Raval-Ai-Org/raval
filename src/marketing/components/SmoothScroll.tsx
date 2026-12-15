@@ -2,7 +2,7 @@
 
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
-import { isTouchFirst } from "@/marketing/lib/motion";
+import { isTouchFirst, isWeakDevice } from "@/marketing/lib/motion";
 import { setSmoothScroll } from "@/marketing/lib/smooth-scroll";
 
 /**
@@ -23,6 +23,8 @@ export default function SmoothScroll() {
     if (reduce.matches) return;
     // touch / coarse pointers keep native scrolling, so do not even download the library
     if (isTouchFirst()) return;
+    // a weak computer scrolls more smoothly natively than with a script driving every frame
+    if (isWeakDevice()) return;
 
     let disposed = false;
     let teardown: (() => void) | undefined;

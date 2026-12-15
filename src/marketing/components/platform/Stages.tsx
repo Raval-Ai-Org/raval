@@ -314,7 +314,7 @@ function Publishing() {
           })}
         </svg>
         <span className="sg-core">
-          <img decoding="async" src="/brand/mark-lime.svg" alt="" width={34} height={18} />
+          <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={34} height={18} />
         </span>
         {NETS.map((n, i) => {
           const a = (i / NETS.length) * Math.PI * 2 - Math.PI / 2;

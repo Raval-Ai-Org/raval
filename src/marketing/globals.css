@@ -1,4 +1,12 @@
-@import "tailwindcss";
+@import "./app-base.css";
+/* Utilities are built from the website's own files only (scanning the whole repo added the app's classes too). */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../app/(marketing)";
+/* The root layout's skip link and route progress bar are on website pages too. */
+@source "../app/layout.tsx";
+@source "../app/providers.tsx";
+@source "../mdx-components.tsx";
 
 html:has(#marketing-root),
 body:has(#marketing-root) {
@@ -67,6 +75,7 @@ body:has(#marketing-root) {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-ink: var(--ink);
+  --color-brand: hsl(77 87% 63%);
   --font-sans: var(--font-google-sans-flex), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-michroma), var(--font-google-sans-flex), sans-serif;
   --font-heading: var(--font-sans);

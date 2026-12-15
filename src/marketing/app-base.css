@@ -1,0 +1,442 @@
+/*
+ * The base rules the website took from the app's stylesheet (src/styles.css) while every page loaded it.
+ * The website no longer downloads that file, so the rules that shape how it looks live here, with the values
+ * they had on the site. Where an app rule used a colour that is invalid on the website (hsl() of an oklch
+ * value), the result it actually had is written out. Component styles (.marketing-v2 …) still win over these.
+ * Imported first by globals.css: the layer order and the place of these rules before Tailwind's matter.
+ */
+@layer theme, base, components, utilities;
+
+:root {
+  color-scheme: light;
+  /* Read by the site's own component styles. */
+  --font-display: var(--font-michroma), var(--font-google-sans-flex), sans-serif;
+  /* The route progress bar (src/app/providers.tsx). */
+  --motion-duration-base: 180ms;
+  --motion-duration-medium: 240ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  font-feature-settings:
+    "tnum" on,
+    "lnum" on,
+    "ss01" on,
+    "cv11" on;
+}
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  p,
+  li,
+  dd,
+  dt {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  small {
+    line-height: calc(1 / 0.75);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 0.75rem;
+  }
+  label {
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+  :where(
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+      textarea,
+      select
+    ):not(.prompt-pill *):not([class*="bg-transparent"]):not([class*="border-0"]):not(
+      [class*="border-none"]
+    ) {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: inherit;
+    box-shadow: none;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease;
+  }
+  :where(textarea):not(.prompt-pill *):not([class*="bg-transparent"]) {
+    min-height: 4.5rem;
+    line-height: 1.55;
+    border-radius: 16px;
+  }
+
+  body {
+    font-feature-settings:
+      "kern" 1,
+      "liga" 1,
+      "calt" 1,
+      "ss01" 1,
+      "cv11" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h3,
+  h4,
+  h5,
+  h6,
+  button,
+  input,
+  textarea,
+  select,
+  nav {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-feature-settings:
+      "kern" 1,
+      "liga" 1,
+      "calt" 1,
+      "tnum" 1;
+  }
+  label {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    font-feature-settings:
+      "kern" 1,
+      "liga" 1,
+      "calt" 1;
+  }
+  nav a,
+  nav button,
+  [role="tab"],
+  [role="navigation"] a {
+    letter-spacing: -0.01em;
+    font-feature-settings:
+      "kern" 1,
+      "liga" 1,
+      "calt" 1;
+  }
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    font-feature-settings: "ss01", "liga", "kern";
+  }
+  h1 em,
+  h2 em,
+  .font-display em {
+    font-style: italic;
+    color: hsl(128 80% 25%);
+  }
+  .dark h1 em,
+  .dark h2 em,
+  .dark .font-display em {
+    color: hsl(77 87% 63%);
+  }
+  h1.font-sans,
+  h2.font-sans,
+  .font-sans h1,
+  .font-sans h2 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-feature-settings:
+      "kern" 1,
+      "liga" 1,
+      "calt" 1,
+      "tnum" 1;
+  }
+}
+
+/* ---------- Page ---------- */
+html,
+body {
+  background-color: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+html {
+  scroll-behavior: smooth;
+}
+
+/* ---------- Controls ---------- */
+:where(
+  button,
+  a,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  input,
+  textarea,
+  select,
+  summary,
+  [tabindex]:not([tabindex="-1"])
+) {
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 240ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:where(
+  button,
+  a,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  summary,
+  [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-color: currentcolor;
+}
+:where(input, textarea, select):not(.prompt-pill *):focus,
+:where(input, textarea, select):not(.prompt-pill *):focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-color: currentcolor;
+  background-color: transparent;
+}
+:where(input, textarea, select):hover:not(:disabled):not(:focus-visible):not(.prompt-pill *):not(
+    [class*="bg-transparent"]
+  ) {
+  background-color: transparent;
+}
+:where(input, textarea, select):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+:where(input)::placeholder,
+:where(textarea)::placeholder {
+  color: inherit;
+}
+:where(button):not([class*="bg-"]):not([class*="btn-"]):not([data-slot]):not(:disabled):hover {
+  background-color: transparent;
+}
+:where(a[href]):not([class*="bg-"]):not([class*="btn-"]):not([class*="no-underline"]):not(
+    [data-slot]
+  ):hover {
+  color: inherit;
+}
+:where(button, [role="button"], a[href], [role="tab"], [role="menuitem"], summary):not(
+    :disabled
+  ):not([aria-disabled="true"]):active {
+  transform: translateY(0.5px);
+}
+:where(input, textarea, select):active {
+  transform: none;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.prompt-pill *),
+textarea:not(.prompt-pill *),
+select:not(.prompt-pill *) {
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.22s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.prompt-pill *):hover:not(
+    :disabled
+  ):not(:focus),
+textarea:not(.prompt-pill *):hover:not(:disabled):not(:focus),
+select:not(.prompt-pill *):hover:not(:disabled):not(:focus) {
+  border-color: currentcolor;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+    .prompt-pill *
+  ):focus-visible,
+textarea:not(.prompt-pill *):focus-visible,
+select:not(.prompt-pill *):focus-visible {
+  outline: none;
+  border-color: currentcolor;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+input:not(.prompt-pill *):not(:placeholder-shown):valid:not(:focus),
+textarea:not(.prompt-pill *):not(:placeholder-shown):valid:not(:focus) {
+  border-color: currentcolor;
+}
+input:not(.prompt-pill *):not(:placeholder-shown):invalid,
+textarea:not(.prompt-pill *):not(:placeholder-shown):invalid,
+[aria-invalid="true"]:not(.prompt-pill *) {
+  border-color: currentcolor;
+  box-shadow: none;
+}
+input:not(.prompt-pill *):not(:placeholder-shown):invalid:focus-visible,
+textarea:not(.prompt-pill *):not(:placeholder-shown):invalid:focus-visible,
+[aria-invalid="true"]:not(.prompt-pill *):focus-visible {
+  animation: field-shake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  border-color: currentcolor;
+  box-shadow: none;
+}
+@keyframes field-shake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-3px);
+  }
+  40%,
+  60% {
+    transform: translateX(3px);
+  }
+}
+input:disabled,
+textarea:disabled,
+select:disabled,
+button:disabled {
+  cursor: not-allowed;
+  filter: saturate(0.7);
+  opacity: 0.65;
+}
+table tbody tr {
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---------- Icons, scrollbars, selection ---------- */
+:where(svg.lucide) {
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:where(svg.lucide[width="12"], svg.lucide[width="14"], svg.lucide.h-3, svg.lucide.h-3\.5) {
+  stroke-width: 2;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: auto;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: background 0.2s ease;
+}
+::selection {
+  background: transparent;
+  color: inherit;
+}
+
+/* ---------- Overflow safeguards ---------- */
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  max-width: 100%;
+  height: auto;
+}
+p,
+li,
+dd,
+dt,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+span,
+a,
+button,
+label,
+td,
+th {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+input,
+textarea,
+select {
+  max-width: 100%;
+}
+table {
+  max-width: 100%;
+}
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 767px) {
+  :where([class~="truncate"]) {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :where([class~="whitespace-nowrap"]):not([data-slot="cost-chip"]) {
+    white-space: normal;
+  }
+  :where(
+    button:not([aria-label]),
+    [role="button"]:not([aria-label]),
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"]
+  ) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(
+    button:not([aria-label]):not([class*="size-"]),
+    [role="button"]:not([aria-label]),
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"]
+  ) {
+    height: auto;
+    min-height: 2.25rem;
+    line-height: 1.25;
+  }
+}
+
+/* The app's reduced-motion rules never applied inside #marketing-root; they did reach html, body and the skip link. */
+@media (prefers-reduced-motion: reduce) {
+  :where(:not(#marketing-root, #marketing-root *)) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+    will-change: auto !important;
+  }
+  :is(a, button):where(:not(#marketing-root *)) {
+    transition: none !important;
+    transform: none !important;
+  }
+}

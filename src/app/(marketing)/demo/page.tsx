@@ -5,6 +5,7 @@ import Link from "next/link";
 import ContactForm from "@/marketing/components/contact/ContactForm";
 import Footer from "@/marketing/components/Footer";
 import PricingReveal from "@/marketing/components/pricing/PricingReveal";
+import WatchVideo from "@/marketing/components/WatchVideo";
 import { DEMO_FORM, DEMO_INTERESTS } from "@/marketing/lib/contact";
 import "@/marketing/components/pricing/pricing.css";
 import "@/marketing/components/contact/contact.css";
@@ -68,6 +69,8 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
 
 
       <main>
+        <WatchVideo />
+
         <h2 className="sr-only">Book your Mellox demo</h2>
         <section className="px-section mx-lifted">
           <div className="px-inner dm-grid">

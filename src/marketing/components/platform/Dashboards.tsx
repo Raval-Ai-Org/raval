@@ -56,6 +56,7 @@ function Head({ tab }: { tab: string }) {
     <header className="dh" {...A("fade", 0, 0.08)}>
       <span className="dh-brand">
         <img
+          loading="lazy"
           decoding="async"
           className="dh-logo-d"
           src="/brand/mark-lime.svg"
@@ -64,6 +65,7 @@ function Head({ tab }: { tab: string }) {
           height={16}
         />
         <img
+          loading="lazy"
           decoding="async"
           className="dh-logo-l"
           src="/brand/mark-black.svg"
@@ -218,7 +220,7 @@ function MelloxMark({ a }: { a: number }) {
   return (
     <div className="dc-mark" style={{ left: `${xAt(MELLOX_START)}%` }} {...A("fade", a, a + 0.1)}>
       <span>
-        <img decoding="async" src="/brand/mark-lime.svg" alt="Mellox" width={26} height={14} />
+        <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="Mellox" width={26} height={14} />
       </span>
       <em>Mellox joins</em>
     </div>
@@ -258,7 +260,7 @@ export function SocialDash() {
             <ul className="dleg">
               {PLATFORMS.map((s) => (
                 <li key={s.name}>
-                  <img decoding="async" src={`/llms/${s.logo}.svg`} alt="" width={14} height={14} />
+                  <img loading="lazy" decoding="async" src={`/llms/${s.logo}.svg`} alt="" width={14} height={14} />
                   {s.name}
                 </li>
               ))}
@@ -357,7 +359,7 @@ export function SocialDash() {
           <ul className="dposts">
             {TOP_POSTS.map((p, i) => (
               <li key={p.title} {...A("fade", 0.42 + i * 0.07, 0.55 + i * 0.07)}>
-                <img decoding="async" src={`/llms/${p.net}.svg`} alt="" width={16} height={16} />
+                <img loading="lazy" decoding="async" src={`/llms/${p.net}.svg`} alt="" width={16} height={16} />
                 <span>{p.title}</span>
                 <span className="dbar">
                   <i
@@ -497,7 +499,7 @@ export function GrowthDash() {
           <ul className="dasst">
             {ASSISTANTS.map((s, i) => (
               <li key={s.name} {...A("fade", 0.22 + i * 0.07, 0.34 + i * 0.07)}>
-                <img decoding="async" src={`/llms/${s.logo}.svg`} alt="" width={20} height={20} />
+                <img loading="lazy" decoding="async" src={`/llms/${s.logo}.svg`} alt="" width={20} height={20} />
                 <span>{s.name}</span>
                 <span className="dbar">
                   <i

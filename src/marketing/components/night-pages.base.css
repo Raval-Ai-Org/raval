@@ -34,7 +34,7 @@
 /* the waving film on black: "lighten" lets the page show wherever the film is darker than it */
 .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-mox { mix-blend-mode: lighten; }
 /* the testimonials over their own meadow at night */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm { color: #f2f5f3; background-color: #050706; background-image: linear-gradient(rgb(4 10 22 / 0.35), rgb(4 10 22 / 0.35)), url("/Home/night/testi-meadow.webp"); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm { color: #f2f5f3; background-color: #050706; background-image: linear-gradient(rgb(4 10 22 / 0.35), rgb(4 10 22 / 0.35)), url("/Home/night/testi-meadow.avif"); }
 .marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm.tm-path { background-image: linear-gradient(rgb(4 10 22 / 0.25), rgb(4 10 22 / 0.25)), url("/Home/night/path-meadow.webp"); }
 .marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm::before { background: linear-gradient(180deg, #050706 0, rgb(5 7 6 / 0.82) 45%, rgb(5 7 6 / 0.4)); }
 .marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm::after { background: linear-gradient(180deg, rgb(5 7 6 / 0), #050706); }
@@ -70,8 +70,8 @@
 .marketing-v2:is(html[data-sky] *) .ck-banner .ck-btn.dark { color: #0d1114; background: #f2f5f3; }
 
 /* under the headings, the home page's night hills, whole: the box takes the picture's own shape, so no crest is sliced */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene:not(.has-night) { height: auto; aspect-ratio: 1953 / 767; min-height: 220px; margin-top: clamp(-90px, -4vw, -8px); background: url("/Home/scene/hills-night.webp") center bottom / cover no-repeat; }
-.marketing-v2:is(html[data-sky="dusk"] *) .px.min-h-screen .ph-scene:not(.has-night) { background-image: url("/Home/scene/hills-dusk.webp"); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene:not(.has-night) { height: auto; aspect-ratio: 1953 / 767; min-height: 220px; margin-top: clamp(-90px, -4vw, -8px); background: url("/Home/scene/hills-night.avif") center bottom / cover no-repeat; }
+.marketing-v2:is(html[data-sky="dusk"] *) .px.min-h-screen .ph-scene:not(.has-night) { background-image: url("/Home/scene/hills-dusk.avif"); }
 .marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene:not(.has-night) img { visibility: hidden; }
 .marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene::after { inset: 68% 0 -1px; background: linear-gradient(180deg, rgb(5 7 6 / 0), rgb(5 7 6 / 0.7) 62%, #050706); }
 

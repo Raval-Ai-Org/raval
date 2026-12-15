@@ -99,7 +99,7 @@ export default function AppMock() {
       {/* ---------------- sidebar ---------------- */}
       <aside className="am-side">
         <div className="am-logo">
-          <img src="/brand/mark-lime.svg" alt="" width={26} height={14} />
+          <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={26} height={14} />
           <b>Mellox</b>
           <PanelLeft size={16} />
         </div>
@@ -129,7 +129,7 @@ export default function AppMock() {
         })}
 
         <div className="am-credits">
-          <img src="/Home/app/visor.png" alt="" width={50} height={48} />
+          <img loading="lazy" decoding="async" src="/Home/app/visor.png" alt="" width={50} height={48} />
           <svg viewBox="0 0 94 100" aria-hidden="true">
             <defs>
               <linearGradient id="am-gauge" x1="0" y1="0" x2="1" y2="0">
@@ -162,7 +162,7 @@ export default function AppMock() {
       <main className="am-main">
         <span className="am-domain">
           <span className="am-dmark">
-            <img src="/brand/mark-lime.svg" alt="" width={16} height={9} />
+            <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={16} height={9} />
           </span>
           mellox.ai <ChevronDown size={13} />
         </span>
@@ -173,7 +173,7 @@ export default function AppMock() {
 
         {/* answers your comments */}
         <section className="am-card am-answers">
-          <img src="/Home/app/fbig.png" alt="" width={68} height={40} />
+          <img loading="lazy" decoding="async" src="/Home/app/fbig.png" alt="" width={68} height={40} />
           <div>
             <h3>Mellox answers your comments</h3>
             <p>Instagram and Facebook, day and night.</p>
@@ -187,7 +187,7 @@ export default function AppMock() {
           <span className="am-round">
             <ArrowRight size={14} />
           </span>
-          <img className="am-rocket" src="/Home/app/rocket.png" alt="" width={100} height={102} />
+          <img loading="lazy" decoding="async" className="am-rocket" src="/Home/app/rocket.png" alt="" width={100} height={102} />
         </section>
 
         <section className="am-card am-swipe">
@@ -195,11 +195,11 @@ export default function AppMock() {
           <h3>Swipe ideas</h3>
           <p>Keep the ones you like. Mellox writes them.</p>
           <span className="am-link">Create swipes →</span>
-          <img className="am-deck" src="/Home/app/deck.png" alt="" width={130} height={120} />
+          <img loading="lazy" decoding="async" className="am-deck" src="/Home/app/deck.png" alt="" width={130} height={120} />
         </section>
 
         <section className="am-card am-auto">
-          <img className="am-auto-mox" src="/Home/app/visor.png" alt="" width={62} height={60} />
+          <img loading="lazy" decoding="async" className="am-auto-mox" src="/Home/app/visor.png" alt="" width={62} height={60} />
           <div className="am-auto-copy">
             <span className="am-off">
               <span className="am-st-off">
@@ -248,7 +248,7 @@ export default function AppMock() {
         <div className="am-grid">
           {POPULAR.map((p) => (
             <div key={p.t} className="am-tile">
-              <img src={`/Home/app/${p.img}.png`} alt="" width={46} height={46} />
+              <img loading="lazy" decoding="async" src={`/Home/app/${p.img}.png`} alt="" width={46} height={46} />
               <div>
                 <b>
                   {p.t} {p.isNew && <i className="am-newtag">New</i>}
@@ -352,7 +352,7 @@ export default function AppMock() {
         <p className="am-wait">8 waiting for your approval</p>
 
         <article className="am-post am-post1">
-          <img src="/Home/app/post1.png" alt="" width={282} height={158} />
+          <img loading="lazy" decoding="async" src="/Home/app/post1.webp" alt="" width={282} height={158} />
           <div className="am-post-body">
             <div className="am-meta">
               <span>Image post</span>
@@ -378,7 +378,7 @@ export default function AppMock() {
         </article>
 
         <article className="am-post am-post2">
-          <img src="/Home/app/post2.png" alt="" width={282} height={156} />
+          <img loading="lazy" decoding="async" src="/Home/app/post2.webp" alt="" width={282} height={156} />
           <div className="am-post-body">
             <div className="am-meta">
               <span>Image post</span>

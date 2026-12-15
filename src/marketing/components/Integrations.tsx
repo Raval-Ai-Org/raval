@@ -120,8 +120,7 @@ export default function Integrations() {
 
       <div className="ih-stage">
         <div className="ih-rings" aria-hidden="true">
-          <i />
-          <i />
+          {/* only the soft glow behind the mark: no orbit circles */}
           <i />
         </div>
 
@@ -146,7 +145,7 @@ export default function Integrations() {
 
         <div className="ih-hub" aria-hidden="true">
           <div className="ih-hub-in">
-            <img decoding="async" src="/brand/mark-lime.svg" alt="" width={46} height={24} />
+            <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={46} height={24} />
           </div>
         </div>
 
@@ -165,7 +164,7 @@ export default function Integrations() {
               title={a.name}
             >
               <span>
-                <img src={a.src} alt={a.name} width={32} height={32} />
+                <img loading="lazy" decoding="async" src={a.src} alt={a.name} width={32} height={32} />
               </span>
             </li>
           ))}

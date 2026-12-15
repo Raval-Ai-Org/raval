@@ -126,9 +126,9 @@ function Logo({ name, logo, image }: { name: string; logo?: string; image?: stri
   return (
     <span className="m2-logo">
       {image ? (
-        <img decoding="async" src={image} alt="" width={34} height={34} />
+        <img loading="lazy" decoding="async" src={image} alt="" width={34} height={34} />
       ) : logo ? (
-        <img decoding="async" src={`/llms/${logo}.svg`} alt="" width={28} height={28} />
+        <img loading="lazy" decoding="async" src={`/llms/${logo}.svg`} alt="" width={28} height={28} />
       ) : (
         <span className="m2-mono" aria-hidden="true">
           {initials(name)}

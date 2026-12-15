@@ -8,6 +8,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Maximize2, Minimize2 } from "lucide-react";
 import {
+  ArrowRight,
   ArrowLeft,
   Check,
   ChevronDown,
@@ -1178,7 +1179,7 @@ export function IntentStep({
             onClick={submit}
             disabled={!ready || busy || pricing || writer.busy}
             size="lg"
-            className="studio-cta rounded-full px-6"
+            className="studio-cta mx-cta rounded-full px-6"
           >
             {busy ? <Spinner className="animate-spin" aria-hidden /> : null}
             {session.uploadingReference
@@ -1190,6 +1191,9 @@ export function IntentStep({
                   : session.lastGood
                     ? "Generate again"
                     : "Generate"}
+            <span className="mx-chip" aria-hidden>
+              <ArrowRight />
+            </span>
           </Button>
         </div>
       </footer>

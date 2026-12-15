@@ -17,7 +17,7 @@
  * scene for reduced motion.
  *
  * Mellox 2.0: both halves sit in the app's white frame on Mox's gradient,
- * with Mox above the form.
+ * with the Mellox logo above the form.
  */
 
 import { motion } from "framer-motion";
@@ -26,7 +26,6 @@ import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { Logo } from "@/components/brand/Logo";
 import { AuthShowcase } from "@/components/auth/AuthShowcase";
 import { AppFrame } from "@/components/app/shell/AppFrame";
-import { MoxFace } from "@/components/brand/mox/MoxFace";
 import { duration, ease } from "@/lib/motion";
 
 export function AuthShell({
@@ -53,13 +52,8 @@ export function AuthShell({
 
         <section className="relative flex items-center justify-center px-5 py-10 sm:px-8">
           <div className="w-full max-w-[380px]">
-            <div className="mb-6 flex flex-col items-center gap-4">
-              <span className="lg:hidden">
-                <Logo height={30} />
-              </span>
-              <span className="mox-float">
-                <MoxFace mood="happy" size={72} track />
-              </span>
+            <div className="mb-8 flex justify-center">
+              <Logo height={30} />
             </div>
 
             {/* One short entrance. The previous version chained a 0.7s card

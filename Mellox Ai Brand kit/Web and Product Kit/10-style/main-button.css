@@ -1,0 +1,200 @@
+/* The main button: <button class="mx-cta">Get started <span class="mx-chip">→</span></button> */
+/* ═══ The website's glossy green button, in the product ═════════════════════
+ * A one-to-one copy of the public site's button (src/marketing/theme.css):
+ * gradient, double glass ring, gloss on the top half, sweeping sheen, and the
+ * white arrow disc that hops across on hover (ButtonMotion plays it back).
+ * Keep the two the same. Opt-in with `mx-cta` + a child `mx-chip`, for a
+ * screen's ONE main action only; never on switches, tabs, chips or badges.
+ * `mx-cta-sm` is the header size. Unlayered, so it wins over utilities. */
+.mx-cta {
+  --chip: 36px;
+  --edge: 7px;
+  --gap: 12px;
+  --ring: 5px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--chip) + 2 * var(--edge));
+  padding: 0 26px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgb(4 70 30 / 0.4);
+  background: linear-gradient(180deg, #46df8c 0%, #1bb95c 50%, #0c8f40 100%);
+  border: 1px solid rgb(255 255 255 / 0.5);
+  box-shadow:
+    0 0 0 var(--ring) rgb(255 255 255 / 0.34),
+    0 0 0 calc(var(--ring) + 1px) rgb(52 211 120 / 0.18),
+    0 16px 30px -12px rgb(12 143 64 / 0.7),
+    inset 0 2px 1px rgb(255 255 255 / 0.65),
+    inset 0 -10px 16px rgb(4 80 36 / 0.32);
+  transition:
+    padding 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.25s ease,
+    filter 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.mx-cta-sm {
+  --chip: 28px;
+  --edge: 5px;
+  --gap: 10px;
+  --ring: 3px;
+  font-size: 13px;
+}
+/* gloss on the top half */
+.mx-cta::before {
+  content: "";
+  position: absolute;
+  inset: 1px 6px auto;
+  height: 48%;
+  z-index: -1;
+  border-radius: 999px 999px 60% 60% / 999px 999px 40% 40%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.04));
+  pointer-events: none;
+}
+/* the sheen: a soft bright band that passes over every few seconds */
+.mx-cta::after,
+.mx-cta.btn-aura::after,
+.mx-cta.studio-cta::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.55) 50%, transparent 62%)
+    130% 0 / 260% 100% no-repeat;
+  mix-blend-mode: soft-light;
+  filter: none;
+  opacity: 1;
+  transform: none;
+  pointer-events: none;
+  animation: mx-sheen 4s ease-in-out infinite;
+}
+:is(button, a).mx-cta:hover {
+  color: #fff;
+  transform: translateY(-2px);
+  filter: brightness(1.07) saturate(1.1);
+}
+:is(button, a).mx-cta:active {
+  transform: translateY(0) scale(0.98);
+}
+.mx-cta:is(:disabled, [aria-disabled="true"]) {
+  filter: grayscale(0.6) opacity(0.55);
+}
+.mx-cta [data-slot="cost-chip"] {
+  background: rgb(255 255 255 / 0.22);
+  color: #fff;
+}
+
+/* the white disc with a green arrow */
+.mx-cta:has(.mx-chip) {
+  padding-left: 26px;
+  padding-right: calc(var(--edge) + var(--chip) + var(--gap));
+}
+.mx-cta-sm:has(.mx-chip) {
+  padding-left: 16px;
+}
+.mx-cta .mx-chip {
+  position: absolute;
+  top: 50%;
+  left: calc(100% - var(--edge) - var(--chip));
+  width: var(--chip);
+  height: var(--chip);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #0f8f44;
+  text-shadow: none;
+  background: linear-gradient(180deg, #ffffff 0%, #eafff2 100%);
+  box-shadow:
+    0 3px 8px rgb(4 70 30 / 0.3),
+    inset 0 0 0 1px rgb(255 255 255 / 0.95),
+    inset 0 -3px 5px rgb(12 143 64 / 0.14);
+}
+.mx-cta .mx-chip svg {
+  width: 52%;
+  height: 52%;
+}
+:is(button, a).mx-cta:is(:hover, :focus-visible):not(:disabled):has(.mx-chip) {
+  padding-left: calc(var(--edge) + var(--chip) + var(--gap));
+  padding-right: 26px;
+}
+:is(button, a).mx-cta-sm:is(:hover, :focus-visible):not(:disabled):has(.mx-chip) {
+  padding-right: 16px;
+}
+:is(button, a).mx-cta:is(:hover, :focus-visible):not(:disabled) .mx-chip {
+  left: var(--edge);
+  animation: mx-chip-hop 0.7s linear both;
+}
+:is(button, a).mx-cta.mx-out .mx-chip {
+  animation: mx-chip-back 0.7s linear both;
+}
+/* phones: a header button is just its disc */
+@media (max-width: 639px) {
+  .mx-cta.mx-cta-compact {
+    width: calc(var(--chip) + 2 * var(--edge));
+    padding: 0 !important;
+  }
+  .mx-cta-compact .mx-chip {
+    left: var(--edge) !important;
+    animation: none !important;
+  }
+}
+@keyframes mx-sheen {
+  0% {
+    background-position: 130% 0;
+  }
+  45%,
+  100% {
+    background-position: -40% 0;
+  }
+}
+@keyframes mx-chip-hop {
+  0% {
+    left: calc(100% - var(--edge) - var(--chip));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.5);
+  }
+  44% {
+    left: calc(100% + 6px);
+  }
+  44.01% {
+    left: calc(-1 * var(--chip) - 6px);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+  }
+  100% {
+    left: var(--edge);
+  }
+}
+@keyframes mx-chip-back {
+  0% {
+    left: var(--edge);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.5);
+  }
+  44% {
+    left: calc(-1 * var(--chip) - 6px);
+  }
+  44.01% {
+    left: calc(100% + 6px);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+  }
+  100% {
+    left: calc(100% - var(--edge) - var(--chip));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx-cta::after,
+  .mx-cta .mx-chip {
+    animation: none !important;
+    transition: none;
+  }
+}

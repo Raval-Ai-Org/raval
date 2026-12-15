@@ -21,7 +21,7 @@ const CHANNELS = [
 ];
 
 function Icon({ name, size = 22 }: { name: string; size?: number }) {
-  return <img decoding="async" src={`/llms/${name}.svg`} alt="" width={size} height={size} />;
+  return <img loading="lazy" decoding="async" src={`/llms/${name}.svg`} alt="" width={size} height={size} />;
 }
 
 function BrandDna() {
@@ -104,7 +104,7 @@ function FourBrains() {
     <div className="ft-vis ft-vis-brains">
       {brains.map(([k, n, t, c]) => (
         <div key={k} className="ft-vcard ft-brain" style={{ ["--c" as string]: c }}>
-          <img decoding="async" src={`/brains/${k}.svg`} alt="" width={44} height={44} />
+          <img loading="lazy" decoding="async" src={`/brains/${k}.svg`} alt="" width={44} height={44} />
           <div>
             <h4>{n}</h4>
             <p>{t}</p>
@@ -272,7 +272,7 @@ function Connections() {
         <div className="cn-hub" style={{ left: `${hub.x}%`, top: `${hub.y}%` }}>
           <span className="cn-ring r1" />
           <span className="cn-ring r2" />
-          <img decoding="async" src="/brand/mark-lime.svg" alt="" width={54} height={28} />
+          <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={54} height={28} />
         </div>
 
         {nodes.map((n, i) => (
@@ -282,7 +282,7 @@ function Connections() {
             style={{ left: `${n.x}%`, top: `${n.y}%`, ["--i" as string]: i }}
           >
             <span className="cn-logo">
-              <img decoding="async" src={n.img} alt="" width={30} height={30} />
+              <img loading="lazy" decoding="async" src={n.img} alt="" width={30} height={30} />
             </span>
             <b>{n.name}</b>
             <em>{n.note}</em>

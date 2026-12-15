@@ -160,6 +160,7 @@
 .marketing-v2[data-lite] :where(main, nav, header, footer) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .marketing-v2[data-lite] .rv.rv { transition-duration: 0.4s; translate: 0 14px; }
 .marketing-v2[data-lite] .fc .bn { box-shadow: 0 6px 18px rgb(13 17 20 / 0.08); }
+.marketing-v2[data-lite] .sky-cloud :is(img, canvas), .marketing-v2[data-lite] .mx-sheen { animation: none; }
 
 /* ---------- professional polish (pointer devices only, never reduced motion) ---------- */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

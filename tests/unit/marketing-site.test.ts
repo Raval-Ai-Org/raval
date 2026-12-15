@@ -62,4 +62,33 @@ describe("public website", () => {
     }
     expect(bad).toEqual([]);
   });
+
+  // The app stylesheet is hundreds of KB the website doesn't use, so only app segments load it.
+  it("keeps the app stylesheet off website pages", () => {
+    const app = path.join(ROOT, "src/app");
+    const imports = /import\s+["']@\/styles\.css["']|from\s+["']@\/app\/AppStyles["']/;
+    const read = (f: string) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "");
+    // These are on every route: the root layout and boundaries, and the website's own files.
+    const shared = ["layout.tsx", "providers.tsx", "not-found.tsx", "error.tsx"].map((f) =>
+      path.join(app, f),
+    );
+    const website = ["src/marketing", "src/app/(marketing)"].flatMap((d) =>
+      files(path.join(ROOT, d), /\.tsx?$/),
+    );
+    expect([...shared, ...website].filter((f) => imports.test(read(f)))).toEqual([]);
+
+    // A new app segment needs a layout.tsx with: export { default } from "@/app/AppStyles";
+    const unstyled = fs
+      .readdirSync(app, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && e.name !== "(marketing)")
+      .map((e) => path.join(app, e.name))
+      .filter((dir) => files(dir, /^page\.tsx$/).length > 0)
+      .filter((dir) => {
+        const top = path.join(dir, "layout.tsx");
+        const nested = path.join(dir, "[workspaceId]", "layout.tsx");
+        return !imports.test(read(top)) && !imports.test(read(nested));
+      })
+      .map((dir) => path.basename(dir));
+    expect(unstyled).toEqual([]);
+  });
 });

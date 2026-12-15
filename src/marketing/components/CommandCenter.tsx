@@ -268,7 +268,7 @@ export default function CommandCenter() {
                 <ArrowLeft size={14} />
               </span>
               <div className="cc-brand">
-                <img decoding="async" src="/brand/mark-green.svg" alt="" width={28} height={15} />
+                <img loading="lazy" decoding="async" src="/brand/mark-green.svg" alt="" width={28} height={15} />
                 <b>Mellox</b>
                 <i />
                 <span>Command Center</span>
@@ -429,6 +429,7 @@ export default function CommandCenter() {
           <div className="cc-pv cc-pv-logos" aria-hidden="true">
             {LOGOS.map((n) => (
               <img
+                loading="lazy"
                 decoding="async"
                 key={n}
                 src={`/Home/clients/${n}.webp`}
@@ -448,7 +449,7 @@ export default function CommandCenter() {
           <div className="cc-pv cc-pv-team" aria-hidden="true">
             {TEAM.map(([src, name, role]) => (
               <span key={name}>
-                <img decoding="async" src={src} alt="" width={28} height={28} />
+                <img loading="lazy" decoding="async" src={src} alt="" width={28} height={28} />
                 <b>{name}</b>
                 <em>{role}</em>
               </span>

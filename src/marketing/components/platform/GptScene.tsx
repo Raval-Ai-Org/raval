@@ -187,6 +187,7 @@ export default function GptScene() {
                       <span className="gpt-tile" data-tile>
                         {it.us ? (
                           <img
+                            loading="lazy"
                             decoding="async"
                             src="/brand/mark-lime.svg"
                             alt=""

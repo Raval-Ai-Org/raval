@@ -96,7 +96,7 @@ function Mox({ n, w, h, className }: { n: string; w: number; h: number; classNam
   );
 }
 function Mark({ src, name }: { src: string; name: string }) {
-  return <img src={src} alt={name} width={18} height={18} />;
+  return <img loading="lazy" decoding="async" src={src} alt={name} width={18} height={18} />;
 }
 
 /**

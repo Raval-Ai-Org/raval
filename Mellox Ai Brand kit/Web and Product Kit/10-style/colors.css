@@ -1,0 +1,71 @@
+/* Official (Branding.pdf) */
+:root {
+  --brand-mellox-lime: #CBE960;
+  --brand-slate: #39444A;
+  --brand-white: #FFFFFF;
+  --brand-accent-violet: #B489D1;
+  --brand-accent-orange: #FE7032;
+  --brand-accent-blue: #0756E7;
+  --brand-accent-red: #EE3445;
+}
+
+/* Mox colours and gradients, from the product (src/styles.css) */
+:root {
+  --mox-lime: #c6f24e;
+  --mox-lime-deep: #7cc21a;
+  --mox-green: #2ee66b;
+  --mox-green-deep: #0f9a4a;
+  --mox-teal: #0e7f6e;
+  --mox-cyan: #19d6e6;
+  --mox-blue: #1e7bf5;
+  --mox-yellow: #f2f23a;
+  --mox-ink: #16191b;
+  --mox-gradient: linear-gradient(100deg, #d9f53a 0%, #9cf03f 28%, #3fe46e 58%, #1fd6c4 100%);
+  --mox-gradient-deep: linear-gradient(100deg, #5aa80c 0%, #0f9a4a 55%, #0b8a8a 100%);
+  --mox-visor: linear-gradient(110deg, #d9f53a 0%, #2ee66b 48%, #0e7f6e 100%);
+  --mox-backdrop: radial-gradient(60% 70% at 0% 100%, #f2f23a 0%, transparent 60%),
+    radial-gradient(55% 65% at 100% 0%, #1e7bf5 0%, transparent 62%),
+    linear-gradient(125deg, #e8f53c 0%, #7fee3c 24%, #2bea4e 42%, #19d6e6 72%, #1e7bf5 100%);
+}
+
+/* Website, light */
+.mellox-light {
+  --mx-bg: #ffffff;
+  --mx-bg0: #ffffff;
+  --mx-bg2: #ffffff;
+  --mx-bg3: #eef3f0;
+  --mx-bg-rgb: 255 255 255;
+  --mx-panel: #ffffff;
+  --mx-w: 13 17 20;
+  --mx-fg: #0d1114;
+  --mx-t1: #4d5780;
+  --mx-t2: #4a5578;
+  --mx-t3: #6b7494;
+  --mx-t4: #5a6485;
+  --mx-t5: #626c8f;
+  --mx-t6: #1c2440;
+  --mx-t7: #2a3354;
+  --mx-t8: #4a5578;
+  --mx-lime-text: #566f00;
+}
+
+/* Website, dark */
+.mellox-dark {
+  --mx-bg: #030405;
+  --mx-bg0: #05070a;
+  --mx-bg2: #0a0d12;
+  --mx-bg3: #0d1118;
+  --mx-bg-rgb: 3 4 5;
+  --mx-panel: #0b0d0e;
+  --mx-w: 255 255 255;
+  --mx-fg: #ffffff;
+  --mx-t1: #8b97c2;
+  --mx-t2: #9aa7cf;
+  --mx-t3: #6f7aa3;
+  --mx-t4: #8e98b8;
+  --mx-t5: #7f8ab3;
+  --mx-t6: #dfe6ff;
+  --mx-t7: #cfd7f5;
+  --mx-t8: #aab4dc;
+  --mx-lime-text: #cbe960;
+}

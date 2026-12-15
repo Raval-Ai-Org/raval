@@ -48,7 +48,7 @@ export default function Finale() {
           <ul className="pf-llms">
             {LLMS.map((l, i) => (
               <li key={l.name} style={{ transitionDelay: `${i * 70}ms` }}>
-                <img src={`/llms/${l.logo}.svg`} alt="" width={18} height={18} />
+                <img loading="lazy" decoding="async" src={`/llms/${l.logo}.svg`} alt="" width={18} height={18} />
                 <span>{l.name}</span>
                 <i aria-label="cites your brand">✓</i>
               </li>
@@ -69,7 +69,7 @@ export default function Finale() {
                 className={i === 0 ? "pf-boost-main" : undefined}
                 style={{ ["--i" as string]: i }}
               >
-                <img src={`/llms/${b.logo}.svg`} alt="" width={22} height={22} />
+                <img loading="lazy" decoding="async" src={`/llms/${b.logo}.svg`} alt="" width={22} height={22} />
                 <span className="pf-boost-name">{b.name}</span>
                 <span className="pf-bars" aria-hidden="true">
                   {b.bars.map((h, k) => (
@@ -83,6 +83,8 @@ export default function Finale() {
           <div className="pf-more-nets">
             {MORE.map((n) => (
               <img
+                loading="lazy"
+                decoding="async"
                 key={n.name}
                 src={`/llms/${n.logo}.svg`}
                 alt={n.name}

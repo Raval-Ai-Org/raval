@@ -24,7 +24,7 @@ function Row({ hidden = false }: { hidden?: boolean }) {
     <ul className="cl-row" aria-hidden={hidden || undefined}>
       {LOGOS.map((l) => (
         <li key={l.src} className="cl-cell">
-          <Image src={l.src} alt={hidden ? "" : l.alt} width={l.w} height={l.h} loading="eager" unoptimized={l.src.endsWith(".svg")} />
+          <Image src={l.src} alt={hidden ? "" : l.alt} width={l.w} height={l.h} loading="lazy" decoding="async" unoptimized={l.src.endsWith(".svg")} />
         </li>
       ))}
     </ul>

@@ -72,7 +72,7 @@ function Icons({ list }: { list: Icon[] }) {
     <span className="ba-icons">
       {list.map((i) => (
         <span key={i.name} className="ba-ico" title={i.name}>
-          <img src={i.src} alt={i.name} width={16} height={16} />
+          <img loading="lazy" decoding="async" src={i.src} alt={i.name} width={16} height={16} />
         </span>
       ))}
     </span>
@@ -266,7 +266,7 @@ export default function BeforeAfter() {
               <span className="ba-knob" aria-hidden="true">
                 <span className="ba-core ba-core-before" />
                 <span className="ba-core ba-core-after">
-                  <img decoding="async" src="/brand/mark-white.svg" alt="" width={44} height={23} />
+                  <img loading="lazy" decoding="async" src="/brand/mark-white.svg" alt="" width={44} height={23} />
                 </span>
               </span>
               <span className="ba-pointer" aria-hidden="true" />

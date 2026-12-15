@@ -13,6 +13,7 @@ import {
   Star,
   Wand2,
 } from "lucide-react";
+import InViewVideo from "./InViewVideo";
 
 /* Five screens of the Mellox app, drawn in code (no screenshots). Each is 760 px wide and scaled to fit by ProductTabs.
    Sample content only. Animations play while the panel is on show (.pt-panel.is-on). */
@@ -430,15 +431,10 @@ export function InspoScreen() {
         </div>
         <div className="ps-phone" aria-hidden="true">
           {/* a real Motion post Mellox made, playing like the preview in the app */}
-          <video
+          <InViewVideo
             className="ps-phone-art"
             src="/Home/wall/reel-4.mp4"
             poster="/Home/wall/reel-4.webp"
-            muted
-            loop
-            playsInline
-            autoPlay
-            preload="none"
           />
           <span>This is how it looks</span>
         </div>
@@ -560,7 +556,7 @@ export function VisibilityScreen() {
               className="ps-eng-row"
               style={{ "--d": `${0.3 + i * 0.15}s` } as React.CSSProperties}
             >
-              <img decoding="async" src={icon} alt="" width={16} height={16} />
+              <img loading="lazy" decoding="async" src={icon} alt="" width={16} height={16} />
               <span>{n}</span>
               <em>
                 <Check size={9} /> Allowed

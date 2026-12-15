@@ -223,13 +223,13 @@ function SignupPage() {
           <Button
             type="submit"
             size="xl"
-            className="group relative w-full overflow-hidden rounded-2xl text-base font-semibold transition-transform hover:-translate-y-[1px]"
+            className="mx-cta w-full"
             loading={emailLoading}
             disabled={emailLoading || googleLoading || resendLoading || !captcha.ready}
           >
-            <span className="relative z-10 inline-flex items-center gap-2">
-              Create account
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            <span className="relative z-10 inline-flex items-center gap-2">Create account</span>
+            <span className="mx-chip" aria-hidden>
+              <ArrowRight />
             </span>
           </Button>
         </motion.div>

@@ -33,6 +33,10 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
   provider returns to calls `finishConnectWindow`
   (`src/lib/connectors/connect-window.ts`). The result only means "re-read the
   connection from the server". Same-tab is the fallback when the window is blocked.
+- **Main buttons** (2026-12-14, owner's call): a screen's one main action wears
+  the website's glossy green pill, opt-in with `mx-cta` (with `mx-chip`, the
+  white arrow disc; end of `src/styles.css`). Never on switches, tabs, chips,
+  badges or every `Button`: those keep the styles below.
 - **Design:** icons from `@/components/icons` (bespoke Mellox set, lucide fallback);
   primary colour is Ultra Moss lime in both themes; use `EmptyState` /
   `ErrorState` / `Skeleton` for states; feature surfaces are `AppModalShell` modals.
@@ -109,6 +113,14 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
   `(marketing)` layout), so it can't leak into the app. A new or updated
   stylesheet from a design copy goes through `node scripts/scope-marketing-css.mjs <file>`;
   the same test fails on an unscoped selector.
+- **The website never loads the app stylesheet** (`src/styles.css`, about 500 KB).
+  The root layout doesn't import it: each app segment has a one-line
+  `layout.tsx` (`export { default } from "@/app/AppStyles"`), and a new app
+  segment needs one (the same test fails otherwise). `src/marketing/app-base.css`
+  holds the base rules the site inherited; `src/marketing/globals.css` scans only
+  website files, so app utilities and tokens don't exist on the site. Root
+  `not-found.tsx` / `error.tsx` load their views with `next/dynamic`, or their
+  CSS would be linked on every page.
 - **Facts come from this app, never the design copy:** prices and plans from
   the billing catalog (`src/marketing/lib/pricing.ts`), the use-case slugs
   (`in-house-teams`), legal and data-deletion pages, founder profiles. Links

@@ -21,6 +21,27 @@ export function prefersReducedMotion(): boolean {
   );
 }
 
+/**
+ * A device or connection that should get the lighter site: little memory or few cores, or "save data" / 2G.
+ * PerfGuard drops the costliest effects for it and SmoothScroll leaves scrolling to the browser.
+ */
+export function isWeakDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+  const memory = nav.deviceMemory ?? 8;
+  const cores = nav.hardwareConcurrency ?? 8;
+  return (
+    memory <= 2 ||
+    cores <= 2 ||
+    (memory <= 4 && cores <= 4) ||
+    !!nav.connection?.saveData ||
+    /2g/.test(nav.connection?.effectiveType ?? "")
+  );
+}
+
 export function isTouchFirst(): boolean {
   return typeof window !== "undefined" && window.matchMedia(COARSE_QUERY).matches;
 }

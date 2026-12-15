@@ -3,24 +3,33 @@
 /**
  * The product showcase on the left of the sign-in screens.
  *
- * A bright Mox stage (Mellox 2.0: the app's lime → green → cyan backdrop) that plays
- * four short scenes of Mellox at work, drawn as
- * interface cards rather than a video: write a post on brand, get found in AI
- * answers, schedule the week, see what grew. Each scene runs ~6.5s and hands
- * over with a soft blur, the way Apple and Lovable present product.
+ * The website's sky and hills (`public/Home/scene`: day art in light mode,
+ * the night hills, stars and moon in dark mode) with five short scenes of
+ * Mellox at work on top, drawn as interface cards around real Mellox posts
+ * (`public/Home/wall`, the website's wall): make a post, answer comments by
+ * itself, get found in AI answers, fill the week, see what grew. The team's
+ * cursors drift over the sky as they do on the website.
  *
- * Nothing is fetched. Reduced-motion users get the first scene, fully drawn,
- * with no cycling.
+ * Nothing is fetched beyond the pictures. Reduced-motion users get the first
+ * scene, fully drawn, with no cycling, drifting or cursors.
  */
 
 import { AnimatePresence, animate, motion, type TargetAndTransition } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandLogo, type BrandKey } from "@/components/brand/BrandLogo";
-import { ArrowUp, Calendar, Check, TrendingUp, PenLine } from "@/components/icons";
+import {
+  ArrowUp,
+  Calendar,
+  Check,
+  Heart,
+  MessageCircle,
+  PenLine,
+  Send,
+  TrendingUp,
+} from "@/components/icons";
 import { ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-const SCENE_MS = 6500;
 const EASE = [...ease.emphasized] as [number, number, number, number];
 
 /* Mox's palette (styles.css --mox-*): white glass cards on the Mox backdrop,
@@ -31,18 +40,29 @@ const LIME = "#c6f24e";
 const ON_LIME = "#16191b";
 const GREEN = "#2ee66b";
 const DEEP = "#0e7f6e";
-const CYAN = "#19d6e6";
 const BLUE = "#1e7bf5";
-const YELLOW = "#f2f23a";
 const GRAD = "linear-gradient(100deg, #d9f53a 0%, #9cf03f 28%, #3fe46e 58%, #1fd6c4 100%)";
+
+/** Real Mellox posts, the ones the website's wall shows. */
+const POST = {
+  burger: "/Home/wall/burger-1.webp",
+  sunscreen: "/Home/wall/sunscreen-1.webp",
+  swim: "/Home/wall/swim-1.webp",
+  finance: "/Home/wall/finance-2.webp",
+  shampoo: "/Home/wall/shampoo-1.webp",
+  wallet: "/Home/wall/wallet-1.webp",
+  milk: "/Home/wall/milk-1.webp",
+  classes: "/Home/wall/classes-1.webp",
+} as const;
 
 type SceneProps = { reduce: boolean };
 
-const SCENES: { label: string; Scene: (p: SceneProps) => ReactNode }[] = [
-  { label: "Create", Scene: CreateScene },
-  { label: "Get found", Scene: VisibilityScene },
-  { label: "Publish", Scene: PublishScene },
-  { label: "Grow", Scene: GrowScene },
+const SCENES: { label: string; ms: number; Scene: (p: SceneProps) => ReactNode }[] = [
+  { label: "Create", ms: 7000, Scene: CreateScene },
+  { label: "Reply", ms: 7600, Scene: ReplyScene },
+  { label: "Get found", ms: 6500, Scene: VisibilityScene },
+  { label: "Publish", ms: 6500, Scene: PublishScene },
+  { label: "Grow", ms: 6500, Scene: GrowScene },
 ];
 
 export function AuthShowcase({ reduce }: { reduce: boolean }) {
@@ -50,7 +70,7 @@ export function AuthShowcase({ reduce }: { reduce: boolean }) {
 
   useEffect(() => {
     if (reduce) return;
-    const id = window.setTimeout(() => setIndex((i) => (i + 1) % SCENES.length), SCENE_MS);
+    const id = window.setTimeout(() => setIndex((i) => (i + 1) % SCENES.length), SCENES[index].ms);
     return () => window.clearTimeout(id);
   }, [index, reduce]);
 
@@ -60,13 +80,12 @@ export function AuthShowcase({ reduce }: { reduce: boolean }) {
     <div
       aria-hidden
       className="absolute inset-3 isolate overflow-hidden rounded-[28px] text-[#16191b] ring-1 ring-inset ring-black/[0.04]"
-      style={{ backgroundImage: "var(--mox-backdrop)" }}
     >
-      <Glow reduce={reduce} />
+      <Sky reduce={reduce} />
 
       <div className="relative flex h-full items-center justify-center px-4 pb-14 sm:px-10 sm:pb-16">
         <motion.div
-          className="relative w-full max-w-[468px] origin-center scale-[0.62] sm:scale-[0.8] lg:scale-100"
+          className="relative w-full max-w-[468px] origin-center scale-[0.62] sm:scale-[0.8] lg:scale-[0.9] xl:scale-100"
           animate={reduce ? undefined : { y: [0, -6, 0] }}
           transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
         >
@@ -95,6 +114,7 @@ export function AuthShowcase({ reduce }: { reduce: boolean }) {
         </motion.div>
       </div>
 
+      {!reduce && <Cursors />}
       <Progress index={index} reduce={reduce} />
     </div>
   );
@@ -104,39 +124,214 @@ export function AuthShowcase({ reduce }: { reduce: boolean }) {
 /* Stage                                                               */
 /* ------------------------------------------------------------------ */
 
-/** Soft white light drifting over the backdrop, so the stage breathes. */
-function Glow({ reduce }: { reduce: boolean }) {
-  const drift = (x: number[], y: number[], seconds: number) =>
+/**
+ * The website's sky and hills (`public/Home/scene`), in both themes: a day sky
+ * with the sun and drifting clouds over the green hills, and at night (`.dark`)
+ * a deep blue sky with stars, a moon and the night hills. The hills rise in
+ * once; the clouds drift on the same slow loop as the website's hero.
+ */
+function Sky({ reduce }: { reduce: boolean }) {
+  const drift = (x: number[], seconds: number) =>
     reduce
       ? {}
       : {
-          animate: { x, y },
+          animate: { x, y: [0, -6, 0, 4, 0] },
           transition: { duration: seconds, repeat: Infinity, ease: "easeInOut" as const },
         };
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0">
-      <motion.span
-        className="absolute -left-[12%] -top-[14%] size-[62%] rounded-full bg-white/55 blur-3xl"
-        {...drift([0, 40, 0], [0, 30, 0], 16)}
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      {/* sky: matches the top row of the hills art by day, the website's dusk by night */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#6fa6de_0%,#90bbe6_45%,#c9e0f4_100%)] dark:bg-[linear-gradient(to_bottom,#060b22_0%,#0e1640_50%,#1a2456_100%)]" />
+
+      {/* the far meadow, as in the website's hero: its top row is the plain sky colour */}
+      <motion.div
+        className="absolute inset-0 bg-[url(/Home/scene/meadow.webp)] bg-cover bg-bottom dark:bg-[url(/Home/scene/meadow-night.webp)]"
+        style={{
+          maskImage: "linear-gradient(to bottom, transparent, #000 22%)",
+          WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 22%)",
+        }}
+        initial={reduce ? false : { scale: 1.08 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 2.4, ease: EASE }}
       />
-      <motion.span
-        className="absolute -bottom-[18%] -right-[10%] size-[58%] rounded-full bg-white/40 blur-3xl"
-        {...drift([0, -36, 0], [0, -24, 0], 19)}
+
+      {/* sun by day */}
+      <div className="absolute inset-0 bg-[radial-gradient(40%_32%_at_82%_6%,rgb(255_251_235/0.85),transparent_70%),radial-gradient(60%_36%_at_50%_30%,rgb(255_255_255/0.35),transparent_75%)] dark:hidden" />
+
+      {/* stars and moon by night */}
+      <motion.div
+        className="absolute inset-x-0 top-0 hidden h-[60%] dark:block"
+        style={{ backgroundImage: STARS }}
+        animate={reduce ? undefined : { opacity: [1, 0.55, 1] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       />
-      <span className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,rgb(255_255_255/0.35),transparent_70%)]" />
+      <span className="absolute right-[12%] top-[9%] hidden size-10 rounded-full bg-[linear-gradient(160deg,#fffbe9,#e3e6ff)] shadow-[0_0_30px_10px_rgb(200_210_255/0.25),0_0_120px_50px_rgb(120_140_255/0.12)] dark:block" />
+
+      {/* clouds */}
+      <motion.img
+        src="/Home/scene/cloud-1.webp"
+        alt=""
+        draggable={false}
+        className="absolute -left-[14%] top-[6%] w-[62%] opacity-95 dark:opacity-[0.16]"
+        {...drift([0, 26, 44, 18, 0], 22)}
+      />
+      <motion.img
+        src="/Home/scene/cloud-3.webp"
+        alt=""
+        draggable={false}
+        className="absolute -right-[16%] top-[30%] w-[54%] opacity-80 dark:opacity-[0.12]"
+        {...drift([0, -24, -40, -14, 0], 26)}
+      />
+      <motion.img
+        src="/Home/scene/cloud-1.webp"
+        alt=""
+        draggable={false}
+        className="absolute left-[34%] top-[-3%] w-[30%] -scale-x-100 opacity-55 dark:opacity-10"
+        {...drift([0, 18, 30, 10, 0], 30)}
+      />
+
+      {/* hills: rise into frame once */}
+      <motion.div
+        className="absolute inset-x-[-4%] bottom-0"
+        initial={reduce ? false : { y: "18%", opacity: 0 }}
+        animate={{ y: "0%", opacity: 1 }}
+        transition={{ duration: 1.6, ease: EASE }}
+      >
+        <img
+          src="/Home/scene/hills.webp"
+          alt=""
+          draggable={false}
+          className="block w-full dark:hidden"
+        />
+        <img
+          src="/Home/scene/hills-night.webp"
+          alt=""
+          draggable={false}
+          className="hidden w-full dark:block"
+        />
+      </motion.div>
+
+      {/* a soft haze over the hills keeps the cards and the progress pill readable */}
+      <div className="absolute inset-x-0 bottom-0 h-[45%] bg-[linear-gradient(to_top,rgb(255_255_255/0.18),transparent)] dark:bg-[linear-gradient(to_top,rgb(4_8_28/0.35),transparent)]" />
+    </div>
+  );
+}
+
+const STARS = [
+  [6, 12, 1.4],
+  [13, 31, 1],
+  [19, 8, 1],
+  [24, 44, 1.2],
+  [31, 17, 1],
+  [37, 5, 1.5],
+  [43, 29, 1],
+  [52, 11, 1],
+  [58, 37, 1.2],
+  [63, 6, 1],
+  [69, 23, 1.5],
+  [73, 46, 1],
+  [79, 4, 1.1],
+  [86, 34, 1.3],
+  [93, 19, 1],
+  [96, 48, 1.2],
+  [3, 52, 1],
+  [47, 51, 1],
+  [9, 66, 1],
+  [91, 63, 1],
+  [28, 58, 1],
+  [66, 56, 1],
+]
+  .map(
+    ([x, y, r]) =>
+      `radial-gradient(${r}px ${r}px at ${x}% ${y}%, rgb(255 255 255 / 0.95), transparent)`,
+  )
+  .join(", ");
+
+/** The team's cursors wandering the stage, as on the website's sky. */
+const CURSORS: {
+  name: string;
+  color: string;
+  x: string[];
+  y: string[];
+  seconds: number;
+  delay: number;
+}[] = [
+  {
+    name: "Mox",
+    color: "#16191b",
+    x: ["78%", "70%", "84%", "76%", "78%"],
+    y: ["20%", "30%", "38%", "26%", "20%"],
+    seconds: 18,
+    delay: 0,
+  },
+  {
+    name: "Maya",
+    color: BLUE,
+    x: ["9%", "16%", "7%", "12%", "9%"],
+    y: ["58%", "50%", "40%", "64%", "58%"],
+    seconds: 22,
+    delay: 1.5,
+  },
+  {
+    name: "Sam",
+    color: "#7c4dff",
+    x: ["80%", "86%", "74%", "82%", "80%"],
+    y: ["74%", "66%", "72%", "80%", "74%"],
+    seconds: 20,
+    delay: 3,
+  },
+];
+
+function Cursors() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 z-20 hidden sm:block">
+      {CURSORS.map((c) => (
+        <motion.div
+          key={c.name}
+          className="absolute left-0 top-0"
+          initial={{ left: c.x[0], top: c.y[0], opacity: 0 }}
+          animate={{ left: c.x, top: c.y, opacity: 1 }}
+          transition={{
+            left: { duration: c.seconds, repeat: Infinity, ease: "easeInOut", delay: c.delay },
+            top: { duration: c.seconds, repeat: Infinity, ease: "easeInOut", delay: c.delay },
+            opacity: { duration: 0.8, delay: 0.6 + c.delay },
+          }}
+        >
+          <svg
+            width="16"
+            height="18"
+            viewBox="0 0 16 18"
+            className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.25)]"
+          >
+            <path
+              d="M1.5 1.5 L14 8.6 L8.2 9.9 L5.6 15.8 Z"
+              fill={c.color}
+              stroke="#ffffff"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span
+            className="ml-3 mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-white shadow-[0_4px_10px_-4px_rgba(0,0,0,0.35)]"
+            style={{ background: c.color }}
+          >
+            {c.name}
+          </span>
+        </motion.div>
+      ))}
     </div>
   );
 }
 
 function Progress({ index, reduce }: { index: number; reduce: boolean }) {
   return (
-    <div className="absolute inset-x-0 bottom-5 flex justify-center sm:bottom-8">
-      <div className="flex items-center gap-3 rounded-full bg-white/80 px-4 py-2.5 shadow-[0_18px_50px_-22px_rgb(14_60_40/0.55)] ring-1 ring-white/70 backdrop-blur-xl sm:gap-5 sm:px-5">
+    <div className="absolute inset-x-0 bottom-5 z-20 flex justify-center sm:bottom-7">
+      <div className="flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-2.5 shadow-[0_18px_50px_-22px_rgb(14_60_40/0.55)] ring-1 ring-white/70 backdrop-blur-xl sm:gap-4 sm:px-5">
         {SCENES.map((s, i) => (
-          <div key={s.label} className="flex w-[56px] flex-col items-center gap-1.5 sm:w-[64px]">
+          <div key={s.label} className="flex w-[50px] flex-col items-center gap-1.5 sm:w-[58px]">
             <span
               className={cn(
-                "text-[11.5px] font-medium transition-colors duration-500",
+                "whitespace-nowrap text-[11px] font-medium transition-colors duration-500",
                 i === index ? INK : "text-[#16191b]/40",
               )}
             >
@@ -150,7 +345,7 @@ function Progress({ index, reduce }: { index: number; reduce: boolean }) {
                   style={{ background: GRAD }}
                   initial={{ width: reduce ? "100%" : "0%" }}
                   animate={{ width: "100%" }}
-                  transition={{ duration: reduce ? 0 : SCENE_MS / 1000, ease: "linear" }}
+                  transition={{ duration: reduce ? 0 : s.ms / 1000, ease: "linear" }}
                 />
               )}
               {i < index && <span className="absolute inset-0 rounded-full bg-[#16191b]/25" />}
@@ -171,7 +366,7 @@ function Card({ className, children }: { className?: string; children: ReactNode
     <div
       className={cn(
         // white glass on the Mox backdrop
-        "rounded-[20px] bg-white/[0.88] ring-1 ring-white/80 backdrop-blur-xl",
+        "rounded-[20px] bg-white/[0.9] ring-1 ring-white/80 backdrop-blur-xl",
         "shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_24px_60px_-24px_rgba(14,60,40,0.45)]",
         className,
       )}
@@ -229,6 +424,20 @@ function useTyped(text: string, startMs: number, perCharMs: number, reduce: bool
   return { typed: text.slice(0, count), done: count >= text.length };
 }
 
+/** True once `ms` has passed (or at once when reduced). */
+function useAfter(ms: number, reduce: boolean) {
+  const [on, setOn] = useState(reduce);
+  useEffect(() => {
+    if (reduce) {
+      setOn(true);
+      return;
+    }
+    const t = window.setTimeout(() => setOn(true), ms);
+    return () => window.clearTimeout(t);
+  }, [ms, reduce]);
+  return on;
+}
+
 function CountUp({
   to,
   delay = 0,
@@ -266,15 +475,43 @@ function Logo({ name, size = 14 }: { name: BrandKey; size?: number }) {
   );
 }
 
+/** Mellox's own reply avatar: the mark on ink. */
+function MelloxAvatar({ size = 26 }: { size?: number }) {
+  return (
+    <span
+      className="grid shrink-0 place-items-center rounded-full bg-[#16191b] ring-2 ring-white"
+      style={{ width: size, height: size }}
+    >
+      <img src="/brand/mark-lime.svg" alt="" style={{ height: size * 0.46 }} className="w-auto" />
+    </span>
+  );
+}
+
+function TypingDots() {
+  return (
+    <span className="inline-flex items-center gap-[3px] py-1">
+      {[0, 1, 2].map((i) => (
+        <motion.span
+          key={i}
+          className="size-[5px] rounded-full bg-[#16191b]/45"
+          animate={{ y: [0, -3, 0], opacity: [0.5, 1, 0.5] }}
+          transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.14 }}
+        />
+      ))}
+    </span>
+  );
+}
+
 /* ------------------------------------------------------------------ */
-/* Scene 1 — Create: a prompt becomes an on-brand post                 */
+/* Scene 1 — Create: a prompt becomes a real, on-brand post            */
 /* ------------------------------------------------------------------ */
 
-const PROMPT = "A launch post for our spring collection";
-const CAPTION = "Spring is here. Lighter fabrics, fresh colours, and 20% off everything this week.";
+const PROMPT = "A launch post for our new smash burger";
+const CAPTION =
+  "Fresh bun, real ingredients, pure satisfaction. Made for you, every day this week.";
 
 function CreateScene({ reduce }: SceneProps) {
-  const { typed, done } = useTyped(PROMPT, 450, 34, reduce);
+  const { typed, done } = useTyped(PROMPT, 400, 32, reduce);
   const words = CAPTION.split(" ");
 
   return (
@@ -303,10 +540,7 @@ function CreateScene({ reduce }: SceneProps) {
             animate={
               reduce
                 ? { backgroundColor: LIME }
-                : {
-                    backgroundColor: done ? LIME : "#e7ebe8",
-                    scale: done ? [1, 0.86, 1] : 1,
-                  }
+                : { backgroundColor: done ? LIME : "#e7ebe8", scale: done ? [1, 0.86, 1] : 1 }
             }
             transition={{ duration: 0.35, delay: done ? 0.15 : 0 }}
           >
@@ -315,49 +549,52 @@ function CreateScene({ reduce }: SceneProps) {
         </Card>
       </motion.div>
 
-      <motion.div {...enter(reduce, 2.2, { opacity: 0, y: 22, scale: 0.97 }, 0.8)}>
-        <Card className="p-3.5">
-          <div className="flex items-center gap-2.5">
-            <span className="size-8 rounded-full" style={{ background: GRAD }} />
-            <div className="flex-1 space-y-1.5">
-              <div className="h-2 w-24 rounded-full bg-black/[0.1]" />
-              <div className="h-2 w-14 rounded-full bg-black/[0.06]" />
+      <motion.div {...enter(reduce, 2.0, { opacity: 0, y: 22, scale: 0.97 }, 0.8)}>
+        <Card className="flex gap-4 p-3.5">
+          <RevealPost src={POST.burger} reduce={reduce} delay={2.3} />
+
+          <div className="flex min-w-0 flex-1 flex-col py-1">
+            <div className="flex items-center gap-2">
+              <MelloxAvatar size={24} />
+              <div className="min-w-0 flex-1">
+                <p className={cn("truncate text-[12px] font-semibold", INK)}>Smash & Co.</p>
+                <p className={cn("text-[10.5px]", MUTED)}>Image post · 4:5</p>
+              </div>
             </div>
-            <motion.span
-              {...pop(reduce, 4.1)}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium"
+
+            <p className={cn("mt-3 text-[12.5px] leading-[1.5]", INK)}>
+              {words.map((w, i) => (
+                <motion.span
+                  key={i}
+                  className="inline-block"
+                  {...enter(reduce, 3.4 + i * 0.05, { opacity: 0, y: 4, filter: "blur(4px)" }, 0.4)}
+                >
+                  {w}&nbsp;
+                </motion.span>
+              ))}
+            </p>
+
+            <motion.div
+              {...pop(reduce, 4.4)}
+              className="mt-3 inline-flex w-fit items-center gap-1 rounded-full px-2 py-1 text-[10.5px] font-semibold"
               style={{ background: `${GREEN}24`, color: DEEP }}
             >
-              <Check size={12} /> On brand
-            </motion.span>
-          </div>
+              <Check size={11} /> On brand · your fonts & colours
+            </motion.div>
 
-          <PostArt reduce={reduce} />
-
-          <p className={cn("mt-3 text-[13px] leading-[1.5]", INK)}>
-            {words.map((w, i) => (
+            <div className="mt-auto flex items-center gap-1.5 pt-3">
+              {(["instagram", "facebook", "linkedin", "tiktok"] as BrandKey[]).map((p, i) => (
+                <motion.span key={p} {...pop(reduce, 4.7 + i * 0.1)}>
+                  <Logo name={p} size={11} />
+                </motion.span>
+              ))}
               <motion.span
-                key={i}
-                className="inline-block"
-                {...enter(reduce, 2.75 + i * 0.045, { opacity: 0, y: 4, filter: "blur(4px)" }, 0.4)}
+                {...enter(reduce, 5.2, { opacity: 0, x: -6 })}
+                className={cn("ml-auto text-[11px]", MUTED)}
               >
-                {w}&nbsp;
+                4 channels
               </motion.span>
-            ))}
-          </p>
-
-          <div className="mt-3 flex items-center gap-1.5 border-t border-black/[0.06] pt-3">
-            {(["instagram", "linkedin", "x", "tiktok"] as BrandKey[]).map((p, i) => (
-              <motion.span key={p} {...pop(reduce, 3.7 + i * 0.1)}>
-                <Logo name={p} size={13} />
-              </motion.span>
-            ))}
-            <motion.span
-              {...enter(reduce, 4.2, { opacity: 0, x: -6 })}
-              className={cn("ml-auto text-[11.5px]", MUTED)}
-            >
-              Ready for 4 channels
-            </motion.span>
+            </div>
           </div>
         </Card>
       </motion.div>
@@ -365,46 +602,40 @@ function CreateScene({ reduce }: SceneProps) {
   );
 }
 
-/** Abstract product art for the generated post — soft shapes, slowly drifting. */
-function PostArt({ reduce }: { reduce: boolean }) {
-  const float = (y: number[], seconds: number) =>
-    reduce
-      ? {}
-      : {
-          animate: { y },
-          transition: { duration: seconds, repeat: Infinity, ease: "easeInOut" as const },
-        };
+/** The post appears: a shimmer while it is made, then the picture wipes in. */
+function RevealPost({ src, reduce, delay }: { src: string; reduce: boolean; delay: number }) {
   return (
-    <div
-      className="relative mt-3 aspect-[16/8] overflow-hidden rounded-[14px]"
-      style={{
-        background: `radial-gradient(70% 90% at 50% 110%, ${GREEN}40, transparent 70%), linear-gradient(140deg, #f6fbe6 0%, #e8faf1 55%, #e4f3fd 100%)`,
-      }}
-    >
-      <motion.div
-        className="absolute -left-6 top-6 size-28 rounded-full"
-        style={{ background: `radial-gradient(circle at 35% 35%, #f7ffd6, ${LIME} 55%, ${GREEN})` }}
-        {...float([0, -8, 0], 5)}
-      />
-      <motion.div
-        className="absolute right-10 top-4 size-20 rounded-[28%] rotate-12"
-        style={{ background: `linear-gradient(160deg, #d5fbff, ${CYAN} 55%, ${DEEP})` }}
-        {...float([0, 7, 0], 6)}
-      />
-      <motion.div
-        className="absolute bottom-[-18px] left-[42%] h-20 w-32 rounded-full"
-        style={{ background: `linear-gradient(90deg, ${CYAN}, ${BLUE})`, opacity: 0.85 }}
-        {...float([0, -5, 0], 7)}
+    <div className="relative aspect-[4/5] w-[168px] shrink-0 overflow-hidden rounded-[14px] bg-[#eef3ee] ring-1 ring-black/[0.05]">
+      {!reduce && (
+        <motion.div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.85) 50%, transparent 70%)",
+            backgroundSize: "220% 100%",
+          }}
+          animate={{ backgroundPositionX: ["120%", "-120%"] }}
+          transition={{ duration: 1.1, repeat: 2, ease: "linear", delay: delay - 0.2 }}
+        />
+      )}
+      <motion.img
+        src={src}
+        alt=""
+        draggable={false}
+        className="absolute inset-0 size-full object-cover"
+        initial={reduce ? false : { clipPath: "inset(100% 0 0 0)", scale: 1.08 }}
+        animate={{ clipPath: "inset(0% 0 0 0)", scale: 1 }}
+        transition={{ delay: delay + 0.9, duration: 1.1, ease: EASE }}
       />
       {!reduce && (
         <motion.div
-          className="absolute inset-y-0 w-1/3"
+          className="absolute inset-y-0 w-1/2"
           style={{
-            background: "linear-gradient(100deg, transparent, rgba(255,255,255,0.6), transparent)",
+            background: "linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent)",
           }}
-          initial={{ x: "-120%" }}
-          animate={{ x: "360%" }}
-          transition={{ delay: 2.5, duration: 1.4, ease: "easeInOut" }}
+          initial={{ x: "-130%" }}
+          animate={{ x: "260%" }}
+          transition={{ delay: delay + 2.1, duration: 1.2, ease: "easeInOut" }}
         />
       )}
     </div>
@@ -412,7 +643,180 @@ function PostArt({ reduce }: { reduce: boolean }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Scene 2 — Get found: AI visibility score and engine mentions         */
+/* Scene 2 — Reply: comments answered by themselves, in the brand's voice */
+/* ------------------------------------------------------------------ */
+
+const THREAD: {
+  handle: string;
+  initial: string;
+  tint: string;
+  comment: string;
+  reply: string;
+  /** When the comment lands; the reply follows. */
+  at: number;
+}[] = [
+  {
+    handle: "lina.k",
+    initial: "L",
+    tint: "#ffb38a",
+    comment: "Is this okay for sensitive skin?",
+    reply: "Yes! It's made for sensitive skin. The full ingredient list is in our bio.",
+    at: 0.7,
+  },
+  {
+    handle: "omar.builds",
+    initial: "O",
+    tint: "#8fc3ff",
+    comment: "Do you ship to Dubai?",
+    reply: "We do, delivery takes 3–5 days. Sent you the link in DMs.",
+    at: 3.1,
+  },
+];
+
+function ReplyScene({ reduce }: SceneProps) {
+  return (
+    <div className="relative">
+      <motion.div {...enter(reduce, 0.05)}>
+        <Card className="overflow-hidden">
+          {/* header: the post, the network, the switch */}
+          <div className="flex items-center gap-3 border-b border-black/[0.06] p-3.5">
+            <img
+              src={POST.sunscreen}
+              alt=""
+              draggable={false}
+              className="size-10 shrink-0 rounded-[10px] object-cover ring-1 ring-black/[0.06]"
+            />
+            <div className="min-w-0 flex-1">
+              <p className={cn("flex items-center gap-1.5 text-[13px] font-medium", INK)}>
+                Inbox
+                <BrandLogo name="instagram" brand size={12} />
+              </p>
+              <p className={cn("truncate text-[11px]", MUTED)}>Comments on “Skin tone, SPF 50”</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={cn("text-[11px] font-medium", INK)}>Auto-reply</span>
+              <span
+                className="relative h-[18px] w-[30px] rounded-full"
+                style={{ background: GRAD }}
+              >
+                <span className="absolute right-[2px] top-[2px] size-[14px] rounded-full bg-white shadow" />
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-3.5 p-3.5">
+            {THREAD.map((t) => (
+              <ThreadItem key={t.handle} item={t} reduce={reduce} />
+            ))}
+          </div>
+        </Card>
+      </motion.div>
+
+      <motion.div
+        {...enter(reduce, 6.0, { opacity: 0, y: 18, scale: 0.95 }, 0.6)}
+        className="absolute -bottom-6 left-1/2 z-10 -translate-x-1/2"
+      >
+        <div className="flex items-center gap-2.5 whitespace-nowrap rounded-full bg-[#16191b] py-2 pl-2 pr-4 text-[12.5px] font-medium text-white ring-1 ring-white/15 shadow-[0_14px_30px_-10px_rgba(14,60,40,0.6)]">
+          <span
+            className="grid size-6 place-items-center rounded-full"
+            style={{ background: LIME, color: ON_LIME }}
+          >
+            <MessageCircle size={13} />
+          </span>
+          <CountUp to={38} delay={6.1} duration={1} reduce={reduce} /> comments answered today
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+function ThreadItem({ item, reduce }: { item: (typeof THREAD)[number]; reduce: boolean }) {
+  const typing = useAfter((item.at + 0.9) * 1000, reduce);
+  const replied = useAfter((item.at + 2.0) * 1000, reduce);
+
+  return (
+    <div>
+      <motion.div
+        {...enter(reduce, item.at, { opacity: 0, x: -14 }, 0.5)}
+        className="flex items-start gap-2.5"
+      >
+        <span
+          className="grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-[#16191b]"
+          style={{ background: item.tint }}
+        >
+          {item.initial}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="inline-block rounded-2xl rounded-tl-md bg-black/[0.045] px-3 py-2">
+            <p className={cn("text-[11px] font-semibold", INK)}>@{item.handle}</p>
+            <p className={cn("text-[12.5px] leading-[1.4]", INK)}>{item.comment}</p>
+          </div>
+          <div className={cn("mt-1 flex items-center gap-3 pl-1 text-[10.5px]", MUTED)}>
+            <span>now</span>
+            <motion.span
+              className="inline-flex items-center gap-1"
+              animate={
+                replied && !reduce ? { color: ["#16191b8c", "#e0245e", "#e0245e"] } : undefined
+              }
+              transition={{ duration: 0.4 }}
+              style={reduce ? { color: "#e0245e" } : undefined}
+            >
+              <Heart size={11} /> Liked
+            </motion.span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Mellox's answer, nested under the comment */}
+      <div className="ml-9 mt-2 min-h-[30px]">
+        <AnimatePresence mode="wait" initial={false}>
+          {typing && !replied ? (
+            <motion.div
+              key="typing"
+              className="flex items-center gap-2"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            >
+              <MelloxAvatar size={22} />
+              <span className="rounded-2xl rounded-tl-md bg-white px-3 py-1.5 ring-1 ring-black/[0.06]">
+                <TypingDots />
+              </span>
+            </motion.div>
+          ) : replied ? (
+            <motion.div
+              key="reply"
+              className="flex items-start gap-2"
+              initial={reduce ? false : { opacity: 0, y: 8, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.45, ease: EASE }}
+            >
+              <MelloxAvatar size={22} />
+              <div className="min-w-0 flex-1">
+                <div
+                  className="inline-block rounded-2xl rounded-tl-md px-3 py-2 ring-1 ring-[#2ee66b]/30"
+                  style={{ background: "linear-gradient(135deg, #f4fde4, #e6fbf2)" }}
+                >
+                  <p className={cn("text-[12.5px] leading-[1.4]", INK)}>{item.reply}</p>
+                </div>
+                <motion.p
+                  {...pop(reduce, 0.35)}
+                  className="mt-1 inline-flex items-center gap-1 pl-1 text-[10.5px] font-semibold"
+                  style={{ color: DEEP }}
+                >
+                  <Send size={10} /> Replied in 4s · in your voice
+                </motion.p>
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Scene 3 — Get found: AI visibility score and engine mentions         */
 /* ------------------------------------------------------------------ */
 
 const ENGINES: { key: BrandKey; name: string; value: number }[] = [
@@ -520,29 +924,30 @@ function VisibilityScene({ reduce }: SceneProps) {
         </Card>
       </motion.div>
 
+      {/* An AI answer that names the brand */}
       <motion.div
-        {...enter(reduce, 3.0, { opacity: 0, y: 16, scale: 0.96 }, 0.7)}
-        className="relative z-10 -mt-3 ml-auto w-[82%]"
+        {...enter(reduce, 2.8, { opacity: 0, y: 16, scale: 0.96 }, 0.7)}
+        className="relative z-10 -mt-3 ml-auto w-[86%]"
       >
-        <Card className="flex items-center gap-3 p-3">
-          <span
-            className="grid size-8 shrink-0 place-items-center rounded-xl"
-            style={{ background: `${GREEN}24`, color: DEEP }}
-          >
-            <PenLine size={15} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className={cn("truncate text-[12.5px] font-medium", INK)}>Add answers to your FAQ</p>
-            <p className={cn("truncate text-[11px]", MUTED)}>Fix ready · 3 pages</p>
+        <Card className="p-3.5">
+          <div className="flex items-center gap-2">
+            <Logo name="openai" size={10} />
+            <span className={cn("text-[11px] font-medium", MUTED)}>
+              “best skincare for sensitive skin”
+            </span>
           </div>
-          <motion.span
-            className="rounded-full px-3 py-1.5 text-[11px] font-semibold"
-            style={{ background: LIME, color: ON_LIME }}
-            animate={reduce ? undefined : { scale: [1, 1, 0.92, 1] }}
-            transition={{ delay: 4.4, duration: 0.5, times: [0, 0.4, 0.7, 1] }}
-          >
-            Fix
-          </motion.span>
+          <p className={cn("mt-2 text-[12.5px] leading-[1.45]", INK)}>
+            A strong pick is{" "}
+            <motion.mark
+              className="rounded-[5px] px-1 font-semibold text-[#16191b]"
+              initial={reduce ? false : { backgroundColor: "rgba(198,242,78,0)" }}
+              animate={{ backgroundColor: "rgba(198,242,78,0.85)" }}
+              transition={{ delay: 3.8, duration: 0.6 }}
+            >
+              your brand
+            </motion.mark>
+            , known for gentle, fragrance-free formulas.
+          </p>
         </Card>
       </motion.div>
     </div>
@@ -550,19 +955,19 @@ function VisibilityScene({ reduce }: SceneProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Scene 3 — Publish: the week fills itself                            */
+/* Scene 4 — Publish: the week fills itself with real posts            */
 /* ------------------------------------------------------------------ */
 
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
-const POSTS: { day: number; slot: number; key: BrandKey; tint: string }[] = [
-  { day: 0, slot: 0, key: "instagram", tint: `${CYAN}33` },
-  { day: 1, slot: 1, key: "linkedin", tint: `${BLUE}2e` },
-  { day: 2, slot: 0, key: "x", tint: "rgba(22,25,27,0.06)" },
-  { day: 2, slot: 2, key: "tiktok", tint: `${GREEN}33` },
-  { day: 3, slot: 1, key: "instagram", tint: `${CYAN}33` },
-  { day: 4, slot: 0, key: "linkedin", tint: `${BLUE}2e` },
-  { day: 5, slot: 2, key: "youtube", tint: `${YELLOW}66` },
-  { day: 6, slot: 1, key: "x", tint: "rgba(22,25,27,0.06)" },
+const POSTS: { day: number; slot: number; key: BrandKey; src: string }[] = [
+  { day: 0, slot: 0, key: "instagram", src: POST.burger },
+  { day: 1, slot: 1, key: "linkedin", src: POST.finance },
+  { day: 2, slot: 0, key: "tiktok", src: POST.swim },
+  { day: 2, slot: 2, key: "facebook", src: POST.shampoo },
+  { day: 3, slot: 1, key: "instagram", src: POST.sunscreen },
+  { day: 4, slot: 0, key: "linkedin", src: POST.wallet },
+  { day: 5, slot: 2, key: "pinterest", src: POST.milk },
+  { day: 6, slot: 1, key: "instagram", src: POST.classes },
 ];
 
 function PublishScene({ reduce }: SceneProps) {
@@ -574,11 +979,7 @@ function PublishScene({ reduce }: SceneProps) {
             <span className={cn("inline-flex items-center gap-2 text-[13px] font-medium", INK)}>
               <Calendar size={15} /> This week
             </span>
-            <div className="flex gap-1">
-              <span className="size-1.5 rounded-full bg-black/15" />
-              <span className="size-1.5 rounded-full bg-black/15" />
-              <span className="size-1.5 rounded-full bg-black/15" />
-            </div>
+            <span className={cn("text-[11px]", MUTED)}>Best times picked for you</span>
           </div>
 
           <div className="mt-3.5 grid grid-cols-7 gap-1.5">
@@ -591,9 +992,9 @@ function PublishScene({ reduce }: SceneProps) {
                     i === 2 ? "bg-[#c6f24e] text-[#16191b]" : INK,
                   )}
                 >
-                  {12 + i}
+                  {14 + i}
                 </span>
-                <div className="relative grid h-[150px] w-full grid-rows-3 gap-1.5 rounded-xl bg-black/[0.03] p-1">
+                <div className="relative grid h-[186px] w-full grid-rows-3 gap-1.5 rounded-xl bg-black/[0.03] p-1">
                   {[0, 1, 2].map((slot) => {
                     const post = POSTS.find((p) => p.day === i && p.slot === slot);
                     const order = post ? POSTS.indexOf(post) : 0;
@@ -604,8 +1005,7 @@ function PublishScene({ reduce }: SceneProps) {
                       >
                         {post && (
                           <motion.div
-                            className="flex h-full flex-col items-center justify-center gap-1 rounded-lg ring-1 ring-white/80 shadow-[0_6px_14px_-8px_rgba(14,60,40,0.45)]"
-                            style={{ background: post.tint }}
+                            className="relative h-full overflow-hidden rounded-lg ring-1 ring-white/80 shadow-[0_6px_14px_-8px_rgba(14,60,40,0.55)]"
                             {...(reduce
                               ? { initial: false as const }
                               : {
@@ -619,8 +1019,15 @@ function PublishScene({ reduce }: SceneProps) {
                                   },
                                 })}
                           >
-                            <Logo name={post.key} size={10} />
-                            <span className="h-1 w-3/5 rounded-full bg-black/15" />
+                            <img
+                              src={post.src}
+                              alt=""
+                              draggable={false}
+                              className="absolute inset-0 size-full object-cover"
+                            />
+                            <span className="absolute bottom-0.5 right-0.5">
+                              <Logo name={post.key} size={6} />
+                            </span>
                           </motion.div>
                         )}
                       </div>
@@ -652,7 +1059,7 @@ function PublishScene({ reduce }: SceneProps) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Scene 4 — Grow: results come in                                     */
+/* Scene 5 — Grow: results come in                                     */
 /* ------------------------------------------------------------------ */
 
 const LINE = "M0 112 C 30 108, 50 96, 80 98 S 130 80, 160 74 S 210 58, 240 46 S 290 22, 320 14";
@@ -687,57 +1094,76 @@ function GrowScene({ reduce }: SceneProps) {
             </motion.span>
           </div>
 
-          <svg viewBox="0 0 320 140" className="mt-4 h-[140px] w-full overflow-visible">
-            <defs>
-              <linearGradient id="auth-area" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={GREEN} stopOpacity="0.55" />
-                <stop offset="100%" stopColor={GREEN} stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            {[35, 70, 105].map((y) => (
-              <line
-                key={y}
-                x1="0"
-                x2="320"
-                y1={y}
-                y2={y}
-                stroke="rgba(22,25,27,0.08)"
-                strokeDasharray="3 4"
-              />
-            ))}
-            <motion.path
-              d={AREA}
-              fill="url(#auth-area)"
-              initial={{ opacity: reduce ? 1 : 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.2, duration: 1 }}
-            />
-            <motion.path
-              d={LINE}
-              fill="none"
-              stroke={GREEN}
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              initial={{ pathLength: reduce ? 1 : 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ delay: 0.3, duration: 1.8, ease: EASE }}
-            />
-            <motion.g {...pop(reduce, 2.0)}>
-              {!reduce && (
-                <motion.circle
-                  cx="320"
-                  cy="14"
-                  r="6"
-                  fill={GREEN}
-                  style={{ transformBox: "fill-box", transformOrigin: "center" }}
-                  initial={{ scale: 1, opacity: 0 }}
-                  animate={{ scale: [1, 2.4], opacity: [0.7, 0] }}
-                  transition={{ delay: 2.1, duration: 1.6, repeat: Infinity }}
+          <div className="relative">
+            <svg viewBox="0 0 320 140" className="mt-4 h-[132px] w-full overflow-visible">
+              <defs>
+                <linearGradient id="auth-area" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={GREEN} stopOpacity="0.55" />
+                  <stop offset="100%" stopColor={GREEN} stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {[35, 70, 105].map((y) => (
+                <line
+                  key={y}
+                  x1="0"
+                  x2="320"
+                  y1={y}
+                  y2={y}
+                  stroke="rgba(22,25,27,0.08)"
+                  strokeDasharray="3 4"
                 />
-              )}
-              <circle cx="320" cy="14" r="5" fill="#ffffff" stroke={GREEN} strokeWidth="2.5" />
-            </motion.g>
-          </svg>
+              ))}
+              <motion.path
+                d={AREA}
+                fill="url(#auth-area)"
+                initial={{ opacity: reduce ? 1 : 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.2, duration: 1 }}
+              />
+              <motion.path
+                d={LINE}
+                fill="none"
+                stroke={GREEN}
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                initial={{ pathLength: reduce ? 1 : 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ delay: 0.3, duration: 1.8, ease: EASE }}
+              />
+              <motion.g {...pop(reduce, 2.0)}>
+                {!reduce && (
+                  <motion.circle
+                    cx="320"
+                    cy="14"
+                    r="6"
+                    fill={GREEN}
+                    style={{ transformBox: "fill-box", transformOrigin: "center" }}
+                    initial={{ scale: 1, opacity: 0 }}
+                    animate={{ scale: [1, 2.4], opacity: [0.7, 0] }}
+                    transition={{ delay: 2.1, duration: 1.6, repeat: Infinity }}
+                  />
+                )}
+                <circle cx="320" cy="14" r="5" fill="#ffffff" stroke={GREEN} strokeWidth="2.5" />
+              </motion.g>
+            </svg>
+
+            {/* the post that did best, pinned on the curve */}
+            <motion.div
+              {...enter(reduce, 2.4, { opacity: 0, y: 10, scale: 0.9 }, 0.6)}
+              className="absolute left-[34%] top-0 flex items-center gap-2 rounded-xl bg-white py-1.5 pl-1.5 pr-3 ring-1 ring-black/[0.06] shadow-[0_10px_24px_-12px_rgba(14,60,40,0.5)]"
+            >
+              <img
+                src={POST.swim}
+                alt=""
+                draggable={false}
+                className="size-8 rounded-lg object-cover"
+              />
+              <div>
+                <p className={cn("text-[10.5px] font-semibold leading-tight", INK)}>Top post</p>
+                <p className={cn("text-[10px] leading-tight", MUTED)}>12.4K views</p>
+              </div>
+            </motion.div>
+          </div>
         </Card>
       </motion.div>
 

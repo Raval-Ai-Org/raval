@@ -1,7 +1,7 @@
 /* Agency mode: the Command Center over a painted backdrop. Mellox palette. Always a light section. */
 .marketing-v2 .cc { position: relative; overflow-x: clip; --ink: #0d1114; --mut: rgb(13 17 20 / 0.66); padding: clamp(64px, 9vw, 120px) 20px 0; color: var(--ink);
   /* white at the top (from the section above); at the bottom a long, eased fade into the exact grey the Four Brains section starts with */
-  background: linear-gradient(180deg, #fff 0, rgb(255 255 255 / 0) 22%), linear-gradient(0deg, #eff1f3 0, rgb(239 241 243 / 0.96) 36px, rgb(239 241 243 / 0.84) 84px, rgb(239 241 243 / 0.62) 140px, rgb(239 241 243 / 0.38) 200px, rgb(239 241 243 / 0.18) 262px, rgb(239 241 243 / 0.05) 320px, rgb(239 241 243 / 0) 370px), url("/Home/agency-hills.webp") center bottom / cover no-repeat, #bcd3e6; }
+  background: linear-gradient(180deg, #fff 0, rgb(255 255 255 / 0) 22%), linear-gradient(0deg, #eff1f3 0, rgb(239 241 243 / 0.96) 36px, rgb(239 241 243 / 0.84) 84px, rgb(239 241 243 / 0.62) 140px, rgb(239 241 243 / 0.38) 200px, rgb(239 241 243 / 0.18) 262px, rgb(239 241 243 / 0.05) 320px, rgb(239 241 243 / 0) 370px), url("/Home/agency-hills.avif") center bottom / cover no-repeat, #bcd3e6; }
 .marketing-v2 .cc-head { max-width: 46rem; margin: 0 auto; text-align: center; }
 .marketing-v2 .cc-pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 99px; font-size: 14px; font-weight: 600; background: rgb(255 255 255 / 0.85); box-shadow: 0 0 0 1px rgb(20 83 45 / 0.12); }
 .marketing-v2 .cc-pill svg { color: #14532d; }

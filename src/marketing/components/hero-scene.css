@@ -47,6 +47,9 @@
   z-index: 1;
   pointer-events: none;
   background: url("/Home/scene/meadow.webp") center bottom / cover no-repeat;
+  /* the picture can start below the top of the page at rest: fade its top edge, or it shows as a line */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%);
+  mask-image: linear-gradient(to bottom, transparent, #000 18%);
   transform-origin: 50% 100%;
   /* at rest it is pushed down by half its own height: the horizon sits 42% up the picture (x1.14 scale), so the
      flowers and the path stay fully out of frame until you scroll, at any window shape */
@@ -177,7 +180,7 @@
   width: max(150vw, 1500px);
   aspect-ratio: 1960 / 767;
   pointer-events: none;
-  background: url("/Home/scene/hills.webp") center / 100% 100% no-repeat;
+  background: url("/Home/scene/hills.avif") center / 100% 100% no-repeat;
   transform-origin: 50% 100%;
   /* at rest only the top 36% of the screen height shows, so the hilltops start two thirds of the way down */
   --hills-y0: calc(100% - 36vh);
