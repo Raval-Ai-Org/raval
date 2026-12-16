@@ -27,6 +27,8 @@ const Schema = z.object({
     .or(z.literal("")),
   OPENROUTER_API_KEY: z.string().startsWith("sk-or-"),
   CRON_SECRET: z.string().min(16),
+  // Vercel AI Gateway, used for text when AI_PROVIDER=vercel.
+  AI_GATEWAY_API_KEY: z.string().optional(),
   // AI models: every text, vision and image call goes through OpenRouter
   // (src/server/ai/task-models.ts). Video runs on VIDEO_PROVIDER.
   OPENROUTER_WEBHOOK_SECRET: z.string().optional(),

@@ -36,7 +36,7 @@ export function imageProvider(): "kie" | "openrouter" {
   const chosen = process.env.IMAGE_PROVIDER?.trim().toLowerCase();
   if (chosen === "kie" || chosen === "openrouter") return chosen;
   // Unset: pictures follow the text provider (KIE whenever KIE_API_KEY is set).
-  return aiProvider();
+  return aiProvider() === "kie" ? "kie" : "openrouter";
 }
 
 /** The model KIE draws a request with (Recraft → Flare; KIE has no Recraft). */

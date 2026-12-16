@@ -1,16 +1,20 @@
 // ai-provider.server.ts — which provider serves text, vision and pictures.
 //
-// KIE (kie.ai) is the default whenever KIE_API_KEY is set (2026-11-25: the
-// OpenRouter account ran dry and Brand DNA scans failed). AI_PROVIDER=openrouter
-// is the instant rollback; IMAGE_PROVIDER still overrides pictures on its own.
+// Vercel AI Gateway is the default whenever AI_GATEWAY_API_KEY is set
+// (2026-12-17: OpenRouter refused our cards); without it KIE (kie.ai) is, when
+// KIE_API_KEY is set. AI_PROVIDER=openrouter is the instant rollback; IMAGE_PROVIDER still overrides pictures on its own.
+// AI_PROVIDER=vercel sends text, vision and tool calls through Vercel AI Gateway
+// with OpenRouter as the spare; pictures are not served there yet.
 import "server-only";
 
-export type AiProvider = "kie" | "openrouter";
+export type AiProvider = "kie" | "openrouter" | "vercel";
 
 export function aiProvider(): AiProvider {
   const chosen = process.env.AI_PROVIDER?.trim().toLowerCase();
   if (chosen === "openrouter") return "openrouter";
+  if (chosen === "vercel") return "vercel";
   if (chosen === "kie") return "kie";
+  if (process.env.AI_GATEWAY_API_KEY?.trim()) return "vercel";
   return process.env.KIE_API_KEY?.trim() ? "kie" : "openrouter";
 }
 
@@ -35,14 +39,16 @@ export function kieTextModels(): string[] {
 
 /** The provider a text request with this first model goes to. */
 export function textProviderFor(primaryModel: string | undefined): AiProvider {
-  if (aiProvider() === "kie") return "kie";
-  if (!primaryModel || !process.env.KIE_API_KEY?.trim()) return "openrouter";
-  return kieTextModels().includes(primaryModel) ? "kie" : "openrouter";
+  const main = aiProvider();
+  if (main === "kie") return "kie";
+  if (!primaryModel || !process.env.KIE_API_KEY?.trim()) return main;
+  return kieTextModels().includes(primaryModel) ? "kie" : main;
 }
 
 /** True when some text provider has a key (feature gates that need "AI is configured"). */
 export function textAiConfigured(): boolean {
-  return aiProvider() === "kie"
-    ? Boolean(process.env.KIE_API_KEY?.trim())
-    : Boolean(process.env.OPENROUTER_API_KEY?.trim());
+  const main = aiProvider();
+  if (main === "kie") return Boolean(process.env.KIE_API_KEY?.trim());
+  if (main === "vercel" && process.env.AI_GATEWAY_API_KEY?.trim()) return true;
+  return Boolean(process.env.OPENROUTER_API_KEY?.trim());
 }

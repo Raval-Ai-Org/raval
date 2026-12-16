@@ -16,7 +16,7 @@ export type UsageKind = "text" | "image" | "video" | "search" | "moderation";
 export type UsageStatus = "ok" | "error" | "blocked" | "degraded";
 
 export type UsageEvent = {
-  provider: "openrouter" | "kie" | "firecrawl" | "tavily" | "local";
+  provider: "openrouter" | "vercel" | "kie" | "firecrawl" | "tavily" | "local";
   model: string;
   kind?: UsageKind;
   inputTokens?: number;

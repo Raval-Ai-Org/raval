@@ -41,6 +41,7 @@ import { safeParseJson } from "@/lib/ai/json";
 import { logGuardrailEvent } from "@/server/guardrails/events";
 import { aiProvider, textProviderFor, type AiProvider } from "./ai-provider.server";
 import { completionAsSse, kieTransport } from "./kie-chat.server";
+import { melloxModelId, vercelCost, vercelStream, vercelTransport } from "./vercel-gateway.server";
 
 export const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
 
@@ -472,14 +473,12 @@ export async function sendCompletion(
     if (json && typeof json === "object") json._provider = provider;
     return json;
   };
-  const primary = Array.isArray(body.models) ? String(body.models[0] ?? "") : undefined;
-  const target = textProviderFor(primary);
-  if (target === "openrouter") {
+  // OpenRouter is fast (about 4x KIE, measured 2026-11-28) but its balance
+  // runs dry: a 402 sends the same request once to KIE, like pictures do.
+  const viaOpenRouter = async () => {
     try {
       return tag(await openRouterTransport(body, opts), "openrouter");
     } catch (error) {
-      // OpenRouter is fast (about 4x KIE, measured 2026-11-28) but its balance
-      // runs dry: a 402 sends the same request once to KIE, like pictures do.
       if (
         !(error instanceof AiGatewayError && error.code === "insufficient_credits") ||
         !process.env.KIE_API_KEY?.trim()
@@ -490,11 +489,39 @@ export async function sendCompletion(
       });
       return tag(await kieTransport(body, opts), "kie");
     }
+  };
+  // Vercel fails over once to OpenRouter, except for an answer that would be
+  // the same there, or a timeout the caller asked not to repeat.
+  const viaVercel = async () => {
+    try {
+      return tag(await vercelTransport(body, opts), "vercel");
+    } catch (error) {
+      const code = error instanceof AiGatewayError ? error.code : undefined;
+      if (
+        code === "context_exceeded" ||
+        (code === "timeout" && opts.retryOnTimeout === false) ||
+        !process.env.OPENROUTER_API_KEY?.trim()
+      )
+        throw error;
+      console.error("[ai] Vercel failed, answering through OpenRouter", {
+        route: opts.route,
+        code,
+      });
+      return viaOpenRouter();
+    }
+  };
+  const main = aiProvider();
+  const primary = Array.isArray(body.models) ? String(body.models[0] ?? "") : undefined;
+  const target = textProviderFor(primary);
+  // Vercel doesn't document sound input, so a transcription stays on OpenRouter.
+  if (target === "vercel") {
+    return hasAudio(body) && process.env.OPENROUTER_API_KEY?.trim() ? viaOpenRouter() : viaVercel();
   }
-  // A model kept on KIE for price while OpenRouter is the main provider:
-  // any KIE failure goes once to OpenRouter, except a timeout the caller
+  if (target === "openrouter") return viaOpenRouter();
+  // A model kept on KIE for price while another provider is the main one:
+  // any KIE failure goes once to the main one, except a timeout the caller
   // asked not to repeat (it may already be billed).
-  const keptOnKie = aiProvider() !== "kie";
+  const keptOnKie = main !== "kie";
   try {
     return tag(await kieTransport(body, opts), "kie");
   } catch (error) {
@@ -505,6 +532,7 @@ export async function sendCompletion(
           opts.retryOnTimeout === false
         )
       : kieAccountProblem(error);
+    if (moveOn && main === "vercel") return viaVercel();
     // An empty KIE balance must not stop every reply in the app: the same
     // request goes once to OpenRouter (same model ids) while someone tops up.
     if (!moveOn || !process.env.OPENROUTER_API_KEY?.trim()) throw error;
@@ -516,10 +544,21 @@ export async function sendCompletion(
   }
 }
 
+function hasAudio(body: Record<string, unknown>): boolean {
+  return (
+    Array.isArray(body.messages) &&
+    (body.messages as ChatMessage[]).some(
+      (m) => Array.isArray(m.content) && m.content.some((part) => part.type === "input_audio"),
+    )
+  );
+}
+
 /** The provider that answered (set by sendCompletion), else the configured one. */
 export function answeredBy(json: unknown, primary?: string): AiProvider {
   const provider = (json as { _provider?: unknown } | null)?._provider;
-  return provider === "kie" || provider === "openrouter" ? provider : textProviderFor(primary);
+  return provider === "kie" || provider === "openrouter" || provider === "vercel"
+    ? provider
+    : textProviderFor(primary);
 }
 
 /* ─────────────────────────────── request body ─────────────────────────────── */
@@ -905,6 +944,9 @@ export function meterSseStream(
         if (choice?.finish_reason) finishReason = choice.finish_reason;
         if (typeof choice?.delta?.content === "string") outputChars += choice.delta.content.length;
         if (payload?.usage) usage = payload.usage;
+        // Vercel sends the cost beside the usage block, not inside it.
+        const cost = vercelCost(payload);
+        if (cost != null) usage = { ...usage, cost };
         const delta = choice?.delta;
         if (delta && ("reasoning" in delta || "reasoning_details" in delta)) {
           delete delta.reasoning;
@@ -949,8 +991,10 @@ export function meterSseStream(
 
 /** Streaming chat completion. Passes through OpenAI-shape SSE, metered. */
 export async function chatCompletionStream(opts: ChatOptions): Promise<Response> {
-  const onKie = aiProvider() === "kie";
-  const key = onKie ? "" : getOpenRouterKey();
+  const main = aiProvider();
+  const onKie = main === "kie";
+  // Fail before any work when the only provider has no key.
+  if (main === "openrouter") getOpenRouterKey();
   const budget = await checkBudget("text");
   // Text is never blocked by an allowance (it degrades), so a block here is an admin's emergency switch.
   if (budget.mode === "block") {
@@ -1036,33 +1080,23 @@ export async function chatCompletionStream(opts: ChatOptions): Promise<Response>
     });
   }
 
-  // Time-to-first-byte timeout only — we don't want to cut a healthy long stream.
-  const upstream = await fetchWithTimeout(
-    `${OPENROUTER_BASE}/chat/completions`,
-    { method: "POST", headers: openRouterHeaders(key), body: JSON.stringify(body) },
-    {
-      timeoutMs: STREAM_TIMEOUT_MS,
-      onTransportError: transportError("AI provider did not respond in time. Please retry."),
-    },
-  );
-
-  if (!upstream.ok || !upstream.body) {
-    const text = await upstream.text().catch(() => "");
-    recordUsage({
-      provider: aiProvider(),
-      model: primary,
-      route,
-      status: "error",
-      workspaceId: scope.workspaceId ?? null,
-      userId: scope.userId ?? null,
-    });
-    throw mapOpenRouterError(upstream.status, text);
+  let provider: AiProvider = main;
+  let stream: ReadableStream<Uint8Array> | null = null;
+  if (main === "vercel") {
+    try {
+      stream = await vercelStream(body, STREAM_TIMEOUT_MS);
+    } catch (error) {
+      if (!process.env.OPENROUTER_API_KEY?.trim()) throw error;
+      console.error("[ai] Vercel stream failed, using OpenRouter", { route });
+      provider = "openrouter";
+    }
   }
+  if (!stream) stream = await openRouterStream();
 
-  const metered = meterSseStream(upstream.body, ({ usage, finishReason, outputChars, model }) => {
-    const answered = model ?? primary;
+  const metered = meterSseStream(stream, ({ usage, finishReason, outputChars, model }) => {
+    const answered = model ? melloxModelId(model) : primary;
     recordUsage({
-      provider: aiProvider(),
+      provider,
       model: answered,
       route,
       workspaceId: scope.workspaceId ?? null,
@@ -1085,6 +1119,35 @@ export async function chatCompletionStream(opts: ChatOptions): Promise<Response>
       ...(degraded ? { "X-Usage-Degraded": "1" } : {}),
     },
   });
+
+  // Time-to-first-byte timeout only — we don't want to cut a healthy long stream.
+  async function openRouterStream(): Promise<ReadableStream<Uint8Array>> {
+    const upstream = await fetchWithTimeout(
+      `${OPENROUTER_BASE}/chat/completions`,
+      {
+        method: "POST",
+        headers: openRouterHeaders(getOpenRouterKey()),
+        body: JSON.stringify(body),
+      },
+      {
+        timeoutMs: STREAM_TIMEOUT_MS,
+        onTransportError: transportError("AI provider did not respond in time. Please retry."),
+      },
+    );
+    if (!upstream.ok || !upstream.body) {
+      const text = await upstream.text().catch(() => "");
+      recordUsage({
+        provider: "openrouter",
+        model: primary,
+        route,
+        status: "error",
+        workspaceId: scope.workspaceId ?? null,
+        userId: scope.userId ?? null,
+      });
+      throw mapOpenRouterError(upstream.status, text);
+    }
+    return upstream.body;
+  }
 }
 
 /* ───────────────────── system + user prompts (llmText / llmJson) ───────────────────── */
