@@ -1,6 +1,6 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import { ShieldCheck, Star, Headset, Play } from "lucide-react";
+import { ShieldCheck, Star, Play } from "lucide-react";
+import HeroFlow from "@/marketing/components/HeroFlow";
 import GlassFilter from "@/marketing/components/GlassFilter";
 import Clients from "@/marketing/components/Clients";
 import MoxHQ from "@/marketing/components/MoxHQ";
@@ -112,48 +112,27 @@ export default function Home() {
 
               <HeroHeadline />
 
+              {/* two lines at most: what it is, and the promise behind the headline */}
               <p className="hero-sub">
-                Paste your website. Mellox plans and publishes your social posts, makes your ads,
-                answers comments and improves your SEO.{" "}
-                <strong>Your posts wait for your OK.</strong>
+                The AI marketing team that turns your website into posts, ads and replies.{" "}
+                <strong>Nothing goes out until you say yes.</strong>
               </p>
 
               <HeroStart />
 
-              {/* three short trust points, after the one thing to do */}
+              {/* one small line of reassurance, like an app's "available on" note */}
               <ul className="hero-points" aria-label="Why brands pick Mellox">
                 <li>
                   <ShieldCheck className="hero-point-icon is-secure" aria-hidden="true" />
                   Private &amp; secure
                 </li>
                 <li>
-                  <Headset className="hero-point-icon is-support" aria-hidden="true" />
-                  24/7 customer support
+                  <Star className="hero-point-icon is-rating" aria-hidden="true" />
+                  Rated 4.7/5
                 </li>
               </ul>
 
-              <div className="hero-proof">
-                <span className="hero-proof-faces" aria-hidden="true">
-                  <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&crop=faces&w=120&h=120&q=80" alt="" width={44} height={44} />
-                  <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&crop=faces&w=120&h=120&q=80" alt="" width={44} height={44} />
-                  <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&crop=faces&w=120&h=120&q=80" alt="" width={44} height={44} />
-                </span>
-                {/* Five boxed stars; the fifth is 70% filled for 4.7. */}
-                <span className="rate-stars" role="img" aria-label="Rated 4.7 out of 5">
-                  {[100, 100, 100, 100, 70].map((fill, i) => (
-                    <span
-                      key={i}
-                      className="rate-star"
-                      style={{ "--fill": `${fill}%` } as CSSProperties}
-                    >
-                      <Star size={14} fill="currentColor" strokeWidth={0} aria-hidden="true" />
-                    </span>
-                  ))}
-                </span>
-                <span className="hero-proof-text" aria-hidden="true">
-                  4.7/5
-                </span>
-              </div>
+              <HeroFlow />
             </div>
 
             <div className="sky-mist" aria-hidden="true" />
