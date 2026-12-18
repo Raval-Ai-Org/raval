@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { STATIC_MOTION_QUERY } from "@/marketing/lib/motion";
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 /** smoothstep between a and b: 0 before a, 1 after b, eased in between */
@@ -17,13 +16,13 @@ const phase = (a: number, b: number, x: number) => {
  *
  * It only writes CSS custom properties (0..1 per layer) on the scene; hero-scene.css turns them into transforms.
  * The value is eased towards the real scroll position, and the loop sleeps when nothing is moving.
- * Static visitors (reduced motion, touch-first) get the flat layout from CSS and no script work at all.
+ * Visitors who asked for reduced motion get the flat layout from CSS and no script work at all.
  */
 export default function HeroSceneMotion() {
   useEffect(() => {
     const scene = document.querySelector<HTMLElement>(".sky-scene");
     if (!scene) return;
-    const mq = window.matchMedia(STATIC_MOTION_QUERY);
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let target = 0;
     let current = 0;

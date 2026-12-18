@@ -22,6 +22,8 @@ export default function FooterEnding() {
   // On a night page the same film plays on black instead of white (night-pages.css blends the black away). The home
   // page ends in daylight, so it keeps the white one.
   const [night, setNight] = useState(false);
+  // until the right film is chosen the first paint would show the white one on a dark page: keep it hidden until then
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const sync = () =>
       setNight(
@@ -29,6 +31,7 @@ export default function FooterEnding() {
           !!video.current?.closest(".px.min-h-screen, .night-scope"),
       );
     sync();
+    setReady(true);
     window.addEventListener("mx-sky", sync);
     return () => window.removeEventListener("mx-sky", sync);
   }, []);
@@ -133,6 +136,7 @@ export default function FooterEnding() {
       <video
         ref={video}
         className="ft-mox"
+        style={{ opacity: ready ? 1 : 0, transition: "opacity 0.4s ease" }}
         src={night ? "/Home/ending/mox-peek-night.mp4" : "/Home/ending/mox-peek.mp4"}
         poster={night ? "/Home/ending/mox-peek-night.webp" : "/Home/ending/mox-peek.webp"}
         width={876}

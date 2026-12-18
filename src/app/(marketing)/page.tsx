@@ -1,6 +1,6 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { ShieldCheck, Star, Play } from "lucide-react";
-import HeroFlow from "@/marketing/components/HeroFlow";
 import GlassFilter from "@/marketing/components/GlassFilter";
 import Clients from "@/marketing/components/Clients";
 import MoxHQ from "@/marketing/components/MoxHQ";
@@ -68,37 +68,6 @@ export default function Home() {
             <div className="sky-cloud sky-cloud-4" aria-hidden="true">
               <img src="/Home/scene/cloud-3.webp" alt="" width={1192} height={714} />
             </div>
-            {/* live cursors: Mox and the team wandering the sky, hovering the clouds */}
-            <div className="sky-curs" aria-hidden="true">
-              {(
-                [
-                  ["a", "Mellox"],
-                  ["b", "Maya"],
-                  ["c", "Sam"],
-                ] as const
-              ).map(([k, name]) => (
-                <span key={k} className={`sky-cur sky-cur-${k}`}>
-                  <i />
-                  <svg viewBox="0 0 20 22">
-                    <path
-                      d="M2 1.6L16.6 13.6L7.4 13.6L2 20.4Z"
-                      fill="none"
-                      stroke="#fff"
-                      strokeWidth="3"
-                      strokeLinejoin="round"
-                    />
-                    <path
-                      d="M2 1.6L16.6 13.6L7.4 13.6L2 20.4Z"
-                      fill="var(--c)"
-                      stroke="var(--c)"
-                      strokeWidth="1"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  <em>{name}</em>
-                </span>
-              ))}
-            </div>
             <GlassFilter />
             <Navbar />
 
@@ -126,13 +95,18 @@ export default function Home() {
                   <ShieldCheck className="hero-point-icon is-secure" aria-hidden="true" />
                   Private &amp; secure
                 </li>
-                <li>
-                  <Star className="hero-point-icon is-rating" aria-hidden="true" />
-                  Rated 4.7/5
+                <li className="hero-rating">
+                  {/* five boxed stars; the fifth is 70% filled for 4.7 */}
+                  <span className="rate-stars" role="img" aria-label="Rated 4.7 out of 5">
+                    {[100, 100, 100, 100, 70].map((fill, i) => (
+                      <span key={i} className="rate-star" style={{ "--fill": `${fill}%` } as CSSProperties}>
+                        <Star size={14} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                      </span>
+                    ))}
+                  </span>
+                  <b>4.7/5</b>
                 </li>
               </ul>
-
-              <HeroFlow />
             </div>
 
             <div className="sky-mist" aria-hidden="true" />
