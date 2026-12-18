@@ -18,7 +18,7 @@ const COPIES = 6;
 
 // the story in order: read, make, then hand it to the person
 const CHIPS = ["Reading your site", "Post made", "Ad written", "Comment answered", "Waiting for your OK"];
-const POSES = ["magnifier", "thumbs", "megaphone", "chat", "calendar"];
+const POSES = ["magnifier", "thumbs", "hero-megaphone", "hero-chat", "hero-calendar"];
 const CHIP_MS = 2200;
 
 // px per second along each path
@@ -112,7 +112,7 @@ export default function HeroFlow() {
           {/* in: a loose curl hanging under the line, like a thought wandering in */}
           <path
             id="hf-in"
-            d="M -80 112 C 120 138, 250 30, 380 46 C 478 58, 488 150, 420 150 C 350 150, 352 52, 476 50 C 566 50, 600 64, 660 64"
+            d="M -80 138 C 60 146, 170 96, 290 78 C 390 63, 470 86, 540 70 C 580 63, 640 64, 730 64"
           />
           {/* out: a clean ribbon rising away to the right */}
           <path id="hf-out" d="M 780 64 C 900 64, 1000 58, 1120 46 C 1250 34, 1360 16, 1520 0" />

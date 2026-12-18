@@ -21,6 +21,9 @@
   height: 190svh;
 }
 
+/* dark mode hands over to a page that is already night: the hero's foot fades to that near-black, never to white */
+.marketing-v2:is(html[data-sky] *) .sky-scene { --page-bg: var(--dusk-bg, #050706); }
+
 .marketing-v2 .sky-stage {
   /* app window geometry: final resting place, and where it starts (peeking in below the copy) */
   --dash-top: clamp(96px, 12.5vh, 132px);
@@ -221,14 +224,20 @@
   content: "";
   position: absolute;
   inset: auto 0 -1px;
-  height: clamp(120px, 24%, 240px);
-  z-index: 9;
+  /* short and eased (smoothstep-like stops): the hills stay green and visible, and only the last stretch melts into
+     the page. It sits under the copy layer (z 9), so the flow strip is never washed out by it. */
+  height: clamp(72px, 13%, 130px);
+  z-index: 8;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--page-bg) 0%, transparent),
-    color-mix(in srgb, var(--page-bg) 22%, transparent) 38%,
-    color-mix(in srgb, var(--page-bg) 68%, transparent) 70%,
+    color-mix(in srgb, var(--page-bg) 3%, transparent) 15%,
+    color-mix(in srgb, var(--page-bg) 12%, transparent) 30%,
+    color-mix(in srgb, var(--page-bg) 30%, transparent) 46%,
+    color-mix(in srgb, var(--page-bg) 54%, transparent) 62%,
+    color-mix(in srgb, var(--page-bg) 78%, transparent) 78%,
+    color-mix(in srgb, var(--page-bg) 94%, transparent) 91%,
     var(--page-bg)
   );
 }

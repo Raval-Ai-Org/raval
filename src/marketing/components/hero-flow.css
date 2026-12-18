@@ -3,9 +3,9 @@
    sides are cut, so Mox always sits at the same point: 50% across, 64/170 down. --h is the strip's height. */
 .marketing-v2 .hf {
   --w: min(100vw, 1600px);
-  --h: max(150px, calc(var(--w) * 170 / 1440));
+  --h: clamp(132px, min(calc(var(--w) * 170 / 1440), 25svh), 300px);
   --ink: #0d1114;
-  --in: rgb(13 17 20 / 0.55);
+  --in: rgb(13 17 20 / 0.8);
   --ribbon: #0d1114;
   --ribbon-text: #ffffff;
   --tick: #a3e635;
@@ -24,7 +24,7 @@
 .marketing-v2 .hf-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .marketing-v2 :is(.hf-in, .hf-out) { white-space: pre; }
 .marketing-v2 .hf-tick { font-family: ui-sans-serif, system-ui, "Segoe UI Symbol", sans-serif; font-weight: 800; fill: var(--tick); }
-.marketing-v2 .hf-in { font: 500 17px var(--font-sans, ui-sans-serif, system-ui, sans-serif); fill: var(--in); letter-spacing: 0.01em; }
+.marketing-v2 .hf-in { font: 600 17px var(--font-sans, ui-sans-serif, system-ui, sans-serif); fill: var(--in); letter-spacing: 0.01em; stroke: var(--halo, rgb(255 255 255 / 0.7)); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
 .marketing-v2 .hf-ribbon { fill: none; stroke: var(--ribbon); stroke-width: 34; filter: drop-shadow(0 8px 10px rgb(13 30 20 / 0.22)); }
 .marketing-v2 .hf-out { font: 650 15.5px var(--font-sans, ui-sans-serif, system-ui, sans-serif); fill: var(--ribbon-text); letter-spacing: 0.005em; }
 
@@ -175,7 +175,7 @@
 }
 
 /* night sky: light words in, a white ribbon out */
-.marketing-v2:is(html[data-sky] *) .hf { --ink: #0d1114; --in: rgb(255 255 255 / 0.5); --ribbon: #ffffff; --ribbon-text: #0d1114; --tick: #15803d; --cap: rgb(255 255 255 / 0.7); }
+.marketing-v2:is(html[data-sky] *) .hf { --ink: #0d1114; --halo: rgb(5 7 6 / 0.55); --in: rgb(255 255 255 / 0.82); --ribbon: #ffffff; --ribbon-text: #0d1114; --tick: #15803d; --cap: rgb(255 255 255 / 0.7); }
 .marketing-v2:is(html[data-sky] *) .hf-pill { border-color: #ffffff; box-shadow: 0 0 0 4px rgb(255 255 255 / 0.14), 0 12px 30px -12px rgb(0 0 0 / 0.8); }
 
 @media (max-width: 640px) {
