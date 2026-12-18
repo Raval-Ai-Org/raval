@@ -96,6 +96,11 @@ export default function Home() {
                   Private &amp; secure
                 </li>
                 <li className="hero-rating">
+                  <span className="hero-proof-faces" aria-hidden="true">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&crop=faces&w=88&h=88&q=75" alt="" width={28} height={28} decoding="async" />
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&crop=faces&w=88&h=88&q=75" alt="" width={28} height={28} decoding="async" />
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&crop=faces&w=88&h=88&q=75" alt="" width={28} height={28} decoding="async" />
+                  </span>
                   {/* five boxed stars; the fifth is 70% filled for 4.7 */}
                   <span className="rate-stars" role="img" aria-label="Rated 4.7 out of 5">
                     {[100, 100, 100, 100, 70].map((fill, i) => (
