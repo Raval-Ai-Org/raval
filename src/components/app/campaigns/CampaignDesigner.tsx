@@ -39,7 +39,7 @@ import { buildCampaignSkeleton, takenBy, type TakenSlot } from "@/lib/campaigns/
 import { isStoryPlatform } from "@/lib/stories/placement";
 import { duration, ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { BackPill, GradProgress, StepPills } from "@/components/app/surface/MoxParts";
+import { BackPill, StepPills } from "@/components/app/surface/MoxParts";
 import { MoxFace, type MoxMood } from "@/components/brand/mox/MoxFace";
 import { Gallery } from "./Gallery";
 import { PlatformLogoGrid } from "@/components/studio/studio-ui";
@@ -68,7 +68,7 @@ const ROLE_LABELS: Record<MediaRole, string> = {
 };
 
 const input =
-  "h-10 w-full rounded-2xl border border-border/70 bg-[var(--ds-tile-bg)] px-3.5 text-[13.5px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary/50 focus:ring-2 focus:ring-primary/20";
+  "h-10 w-full rounded-2xl border border-border/70 bg-[var(--ds-tile-bg)] px-3.5 text-[13.5px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/20";
 const area = cn(input, "h-auto min-h-[84px] resize-y py-2.5 leading-relaxed");
 
 function freshBrief(
@@ -258,15 +258,10 @@ export function CampaignDesigner({
             onPick={(id) => go(STEPS.indexOf(id as (typeof STEPS)[number]))}
             className="max-w-full overflow-x-auto"
           />
-          <GradProgress
-            value={(step + 1) / STEPS.length}
-            className="w-full max-w-[320px]"
-            label="Campaign progress"
-          />
         </div>
         <div className="mx-auto w-full max-w-[920px] px-4 py-6 @3xl/campaigns:px-8">
           <div className="mb-1 flex justify-center">
-            <span className="mox-float">
+            <span>
               <MoxFace mood={MOODS[step]} size={44} track />
             </span>
           </div>
@@ -748,7 +743,7 @@ function Have({
               void add(Array.from(e.dataTransfer.files));
             }}
             className={cn(
-              "rounded-[20px] border border-dashed p-3 transition-colors",
+              "rounded-[14px] border border-dashed p-3 transition-colors",
               drag ? "border-primary/60 bg-primary/5" : "border-border/80",
             )}
           >
@@ -1109,11 +1104,11 @@ function PreviewChip({
           {shortDate(piece.date)} · {piece.time}
         </span>
         <span className="mt-0.5 flex items-center gap-1">
-          <FormatChip format={piece.format} className="h-5 px-1.5 text-[10px]" />
+          <FormatChip format={piece.format} className="h-5 px-1.5 text-[11px]" />
           {link === "caption" && (
-            <span className="text-[10px] font-medium text-primary-ink">link</span>
+            <span className="text-[11px] font-medium text-primary-ink">link</span>
           )}
-          {link === "bio" && <span className="text-[10px] text-muted-foreground">link in bio</span>}
+          {link === "bio" && <span className="text-[11px] text-muted-foreground">link in bio</span>}
         </span>
       </span>
     </div>

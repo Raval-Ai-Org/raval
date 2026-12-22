@@ -125,7 +125,7 @@ export function ScanProgress({
               </AnimatePresence>
             </div>
             <span
-              className="shrink-0 rounded-full bg-secondary/80 px-2 py-0.5 font-mono text-[10.5px] leading-4 tabular-nums text-muted-foreground"
+              className="shrink-0 rounded-full bg-secondary/80 px-2 py-0.5 font-mono text-[11px] leading-4 tabular-nums text-muted-foreground"
               title="Elapsed time"
             >
               {elapsed}
@@ -150,7 +150,7 @@ export function ScanProgress({
           <ProgressBar value={progress} />
           <Stepper phase={phase} />
 
-          <div className="mt-3 text-[10.5px] leading-relaxed text-muted-foreground/80">
+          <div className="mt-3 text-[11px] leading-relaxed text-muted-foreground/80">
             {copy.footnote}
           </div>
         </div>
@@ -180,10 +180,10 @@ function Stepper({ phase }: { phase: ScanPhase }) {
             )}
             <li
               className={cn(
-                "flex shrink-0 items-center gap-1.5 text-[10.5px] font-medium leading-4 transition-colors duration-500",
+                "flex shrink-0 items-center gap-1.5 text-[11px] font-medium leading-4 transition-colors duration-500",
                 done && "text-emerald-600 dark:text-emerald-400",
                 active && "text-foreground",
-                !done && !active && "text-muted-foreground/60",
+                !done && !active && "text-muted-foreground",
               )}
               aria-current={active ? "step" : undefined}
             >
@@ -240,9 +240,9 @@ function PulseOrb({ phase }: { phase: ScanPhase }) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={phase === "analyzing" ? "brain" : "search"}
-            initial={{ opacity: 0, rotate: -30, scale: 0.6 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, rotate: 30, scale: 0.6 }}
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.85 }}
             transition={{ duration: 0.25 }}
           >
             <Icon className="h-4 w-4" />

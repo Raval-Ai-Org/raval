@@ -7,13 +7,14 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SurfacePage, Tile } from "@/components/app/surface/SurfaceLayout";
+import { Tile } from "@/components/app/surface/SurfaceLayout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/lib/toast";
 import { FLAG_KEY_PATTERN } from "@/lib/flags/evaluate";
 import { hasPermission } from "@/lib/admin/permissions";
 import type { AdminFlag } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { adminApi, errorMessage, useAdminMe } from "./api";
 import { LoadError } from "./LoadError";
 import { ago, fmtDate } from "./format";
@@ -119,7 +120,7 @@ export function FlagsScreen() {
     ids.every((id) => UUID.test(id));
 
   return (
-    <SurfacePage
+    <AdminPage
       title="Feature flags"
       subtitle="Turn new features on gradually, for chosen workspaces, or for everyone"
       actions={
@@ -287,6 +288,6 @@ export function FlagsScreen() {
           </tbody>
         </TableFrame>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

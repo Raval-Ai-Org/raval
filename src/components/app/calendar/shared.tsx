@@ -63,7 +63,7 @@ export function StatusChip({ status, className }: { status: CalendarStatus; clas
   return (
     <span
       className={cn(
-        "shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-semibold",
+        "shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold",
         STATUS_STYLE[status],
         className,
       )}

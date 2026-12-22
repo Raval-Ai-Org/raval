@@ -75,13 +75,13 @@ export function PhoneFrame({
       layout={!reduce}
       transition={{ duration: duration.slow, ease: ease.emphasized }}
       className={cn(
-        "relative mx-auto w-full overflow-hidden rounded-[26px] bg-neutral-950 p-[5px] shadow-[0_24px_60px_-28px_hsl(var(--primary)/0.55),0_0_0_1px_hsl(var(--foreground)/0.08)]",
+        "relative mx-auto w-full overflow-hidden rounded-[var(--ds-radius-tile)] bg-neutral-950 p-[5px] shadow-[0_24px_60px_-28px_hsl(var(--primary)/0.55),0_0_0_1px_hsl(var(--foreground)/0.08)]",
         className,
       )}
     >
       <div
         className={cn(
-          "relative w-full overflow-hidden rounded-[21px] bg-neutral-900 text-white",
+          "relative w-full overflow-hidden rounded-[14px] bg-neutral-900 text-white",
           phoneAspect(ratio),
           screenClassName,
         )}
@@ -161,8 +161,8 @@ export function RenderStatusChip({
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center gap-1.5 rounded-full px-2 text-[10.5px] font-medium",
-        status === "succeeded" && "bg-primary text-primary-foreground",
+        "inline-flex h-5 items-center gap-1.5 rounded-full px-2 text-[11px] font-medium",
+        status === "succeeded" && "bg-success/12 text-success",
         (status === "failed" || status === "cancelled") && "bg-danger-surface text-danger",
         live && "bg-black/60 text-white backdrop-blur",
         className,

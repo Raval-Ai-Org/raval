@@ -89,6 +89,8 @@ export function LibraryTile(props: LibraryTileProps) {
               className={cn(
                 props.type ? `studio-tone-${props.type}` : "",
                 "absolute inset-0 flex flex-col bg-gradient-to-br from-[hsl(var(--tone,var(--primary))/0.18)] via-surface-2 to-surface-2 p-4",
+                // The status sits in the corner, so the words start under it.
+                (loved || props.flag || props.isNew) && "pt-11",
               )}
             >
               <span className="line-clamp-[8] text-[13px] font-medium leading-snug text-foreground/85">
@@ -119,7 +121,7 @@ export function LibraryTile(props: LibraryTileProps) {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.6 }}
                     transition={{ type: "spring", stiffness: 520, damping: 22 }}
-                    className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_6px_16px_-6px_hsl(var(--primary)/0.8)]"
+                    className="grid size-7 shrink-0 place-items-center rounded-full bg-foreground text-background"
                   >
                     <Heart className="size-3.5 fill-current" />
                   </motion.span>
@@ -179,7 +181,7 @@ export function LibraryTile(props: LibraryTileProps) {
                 title={loved ? "Loved: Mellox makes more like this" : "Love: make more like this"}
                 className={cn(
                   PIN_BUTTON,
-                  loved && "bg-primary text-primary-foreground hover:bg-primary",
+                  loved && "bg-foreground text-background hover:bg-primary",
                 )}
               >
                 <Heart className={cn("size-4", loved && "fill-current")} />

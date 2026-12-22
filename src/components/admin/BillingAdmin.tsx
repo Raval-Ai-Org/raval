@@ -1,57 +1,45 @@
 "use client";
 
-// Mellox admin console: approve "Upgrade now" requests, find an account,
-// activate a plan or pack paid offline, add or correct balances, and watch
-// billing health. Every action is checked and recorded on the server.
+// The billing desk, one page of the admin console: answer "Upgrade now"
+// requests, find an account, turn on a plan or pack paid offline, give credits,
+// and watch payment health. Looking needs billing.read; every change needs
+// billing.manage and a fresh code, and is written to the audit log. Balances are
+// stored in ledger units; this page always shows and asks for credits.
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
-import {
-  SurfaceLayout,
-  SurfacePage,
-  Tile,
-  GroupLabel,
-  Stat,
-} from "@/components/app/surface/SurfaceLayout";
+import { Tile, GroupLabel, Stat } from "@/components/app/surface/SurfaceLayout";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Activity, ArrowLeft, Inbox, Search, Shield, Users, Wallet } from "@/components/icons";
-import { authedFetch } from "@/lib/authed-fetch";
+import { Inbox, Search, Wallet } from "@/components/icons";
 import {
   CREDIT_PACKS,
   PLANS,
+  UNITS_PER_CREDIT,
   VIDEO_PACKS,
   type BillingInterval,
   type PaidPlanId,
 } from "@/lib/billing/catalog";
 import { formatMeter, formatNumber, formatUsd, ledgerLabel } from "@/lib/billing/present";
+import { hasPermission } from "@/lib/admin/permissions";
 import { GhostButton, PrimaryButton } from "@/components/app/billing/billing-ui";
 import { cn } from "@/lib/utils";
+import { AdminPage } from "./console/AdminPage";
+import { adminApi, useAdminMe } from "./console/api";
+import { LoadError } from "./console/LoadError";
+import { Pills, credits } from "./console/pulse-ui";
 
 type Tab = "requests" | "accounts" | "health";
 
-async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
-  const response = await authedFetch(path, {
-    method: init?.method ?? "GET",
-    ...(init?.body
-      ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(init.body) }
-      : {}),
-    workspaceId: null,
-  }).catch(() => {
-    throw new Error("Couldn't reach the server. Check your connection.");
-  });
-  const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!response.ok) {
-    const error = new Error(String(body.error ?? body.message ?? "Request failed.")) as Error & {
-      status?: number;
-    };
-    error.status = response.status;
-    throw error;
-  }
-  return body as T;
+/** Most credits one hand-made adjustment may add. */
+const CREDIT_MAX = 1000;
+
+function useCanManage(): boolean {
+  const me = useAdminMe();
+  return hasPermission(me.data?.permissions ?? [], "billing.manage");
 }
 
 const field =
@@ -83,99 +71,40 @@ export function BillingAdmin() {
     setTab("accounts");
     router.push(id ? `/admin/billing?account=${encodeURIComponent(id)}` : "/admin/billing");
   };
-  const check = useQuery({
-    queryKey: ["admin", "billing", "access"],
-    queryFn: () =>
-      api<{ report: Record<string, unknown>; creationCost?: CreationCostView[] | null }>(
-        "/api/admin/billing",
-      ),
-    retry: false,
-  });
-  const denied = (check.error as (Error & { status?: number }) | null)?.status === 403;
   const pending = useQuery({
     queryKey: ["admin", "billing", "requests", "pending"],
-    queryFn: () => api<{ requests: AdminRequest[] }>("/api/admin/billing/requests?status=pending"),
-    enabled: check.isSuccess,
+    queryFn: () =>
+      adminApi<{ requests: AdminRequest[] }>("/api/admin/billing/requests?status=pending"),
   });
+  const canManage = useCanManage();
 
-  const nav = [
-    {
-      id: "requests" as const,
-      label: "Requests",
-      icon: Inbox,
-      count: pending.data?.requests.length,
-      highlight: true,
-    },
-    { id: "accounts" as const, label: "Accounts", icon: Users },
-    { id: "health" as const, label: "Health", icon: Activity },
-  ];
-
+  if (accountId) {
+    return <AccountPage key={accountId} id={accountId} back={() => openAccount(null)} />;
+  }
   return (
-    <div data-mellox-app className="flex h-dvh flex-col bg-background">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/60 px-4 sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-primary/15 text-primary-ink">
-            <Shield className="h-4 w-4" />
-          </span>
-          <h1 className="text-[15px] font-semibold">Mellox admin</h1>
-        </div>
-        <Link
-          href="/projects"
-          className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back to app
-        </Link>
-      </header>
-      <div className="min-h-0 flex-1">
-        {check.isLoading ? (
-          <div className="mx-auto max-w-3xl space-y-3 p-6">
-            <Skeleton className="h-24 rounded-2xl" />
-            <Skeleton className="h-48 rounded-2xl" />
-          </div>
-        ) : denied ? (
-          <div className="grid h-full place-items-center p-6">
-            <EmptyState
-              icon={Shield}
-              title="Admins only"
-              description="Your account isn't on the Mellox admin list."
-            />
-          </div>
-        ) : check.error ? (
-          <div className="grid h-full place-items-center p-6">
-            <ErrorState
-              title="Admin console isn't available"
-              description={check.error.message}
-              onRetry={() => void check.refetch()}
-            />
-          </div>
-        ) : (
-          <SurfaceLayout
-            variant="rail"
-            items={nav}
-            value={accountId ? "accounts" : tab}
-            onChange={(next) => {
-              setTab(next);
-              if (accountId) router.push("/admin/billing");
-            }}
-            label="Admin sections"
-          >
-            {!accountId && tab === "requests" && <RequestsPage openAccount={openAccount} />}
-            {(accountId || tab === "accounts") &&
-              (accountId ? (
-                <AccountPage key={accountId} id={accountId} back={() => openAccount(null)} />
-              ) : (
-                <AccountsPage open={openAccount} />
-              ))}
-            {!accountId && tab === "health" && (
-              <HealthPage
-                report={check.data?.report ?? {}}
-                creationCost={check.data?.creationCost}
-              />
-            )}
-          </SurfaceLayout>
-        )}
+    <AdminPage
+      title="Billing desk"
+      subtitle={
+        canManage
+          ? "Upgrade requests, one account's plan and balance, and payment health."
+          : "Upgrade requests, accounts and payment health. Your role can look, not change."
+      }
+    >
+      <div className="mb-5">
+        <Pills<Tab>
+          value={tab}
+          onChange={setTab}
+          items={[
+            { id: "requests", label: "Requests", count: pending.data?.requests.length },
+            { id: "accounts", label: "Accounts" },
+            { id: "health", label: "Payment health" },
+          ]}
+        />
       </div>
-    </div>
+      {tab === "requests" && <RequestsPage openAccount={openAccount} />}
+      {tab === "accounts" && <AccountsPage open={openAccount} />}
+      {tab === "health" && <HealthPage />}
+    </AdminPage>
   );
 }
 
@@ -202,18 +131,20 @@ function RequestsPage({ openAccount }: { openAccount: (id: string) => void }) {
   const requests = useQuery({
     queryKey: ["admin", "billing", "requests", status],
     queryFn: () =>
-      api<{ requests: AdminRequest[] }>(`/api/admin/billing/requests?status=${status}`),
+      adminApi<{ requests: AdminRequest[] }>(`/api/admin/billing/requests?status=${status}`),
   });
   return (
-    <SurfacePage
-      title="Upgrade requests"
-      subtitle="People who clicked Upgrade now or asked for a pack"
-      actions={
+    <section>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[13px] text-muted-foreground">
+          People who clicked Upgrade now or asked for a pack
+        </p>
         <div className="inline-flex rounded-full bg-[var(--ds-well-bg)] p-1 text-[12.5px]">
           {(["pending", "all"] as const).map((option) => (
             <button
               key={option}
               type="button"
+              aria-pressed={status === option}
               onClick={() => setStatus(option)}
               className={cn(
                 "h-7 rounded-full px-3 font-medium",
@@ -224,8 +155,7 @@ function RequestsPage({ openAccount }: { openAccount: (id: string) => void }) {
             </button>
           ))}
         </div>
-      }
-    >
+      </div>
       {requests.isLoading && <Skeleton className="h-40 rounded-2xl" />}
       {requests.error && (
         <ErrorState description={requests.error.message} onRetry={() => void requests.refetch()} />
@@ -238,7 +168,7 @@ function RequestsPage({ openAccount }: { openAccount: (id: string) => void }) {
           <RequestRow key={request.id} request={request} openAccount={openAccount} />
         ))}
       </div>
-    </SurfacePage>
+    </section>
   );
 }
 
@@ -250,6 +180,7 @@ function RequestRow({
   openAccount: (id: string) => void;
 }) {
   const queryClient = useQueryClient();
+  const canManage = useCanManage();
   const [mode, setMode] = useState<"idle" | "approve" | "decline">("idle");
   const [operationId, setOperationId] = useState(() => crypto.randomUUID());
   const [months, setMonths] = useState(request.interval === "year" ? 12 : 1);
@@ -261,7 +192,7 @@ function RequestRow({
     setBusy(true);
     try {
       if (request.kind === "plan") {
-        await api("/api/admin/billing/manage", {
+        await adminApi("/api/admin/billing/manage", {
           method: "POST",
           body: {
             op: "activate_plan",
@@ -276,7 +207,7 @@ function RequestRow({
           },
         });
       } else {
-        await api("/api/admin/billing/manage", {
+        await adminApi("/api/admin/billing/manage", {
           method: "POST",
           body: {
             op: "grant_pack",
@@ -303,7 +234,7 @@ function RequestRow({
   async function decline() {
     setBusy(true);
     try {
-      await api("/api/admin/billing/manage", {
+      await adminApi("/api/admin/billing/manage", {
         method: "POST",
         body: { op: "decline_request", requestId: request.id, note: note || undefined },
       });
@@ -329,7 +260,7 @@ function RequestRow({
               </span>
             )}
           </p>
-          <p className="text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             <button
               type="button"
               className="underline-offset-4 hover:text-foreground hover:underline"
@@ -340,9 +271,9 @@ function RequestRow({
             {request.contact && ` · ${request.contact}`} ·{" "}
             {new Date(request.createdAt).toLocaleString()}
           </p>
-          {request.note && <p className="mt-1">“{request.note}”</p>}
+          {request.note && <p className="mt-1 text-[13px]">“{request.note}”</p>}
         </div>
-        {request.status === "pending" ? (
+        {request.status === "pending" && canManage ? (
           <div className="flex gap-2">
             <PrimaryButton className="h-9" onClick={() => setMode("approve")}>
               Activate
@@ -353,7 +284,7 @@ function RequestRow({
           </div>
         ) : (
           <span className="rounded-full bg-[var(--ds-well-bg)] px-2.5 py-1 text-[12px] capitalize">
-            {request.status}
+            {request.status === "pending" ? "Waiting" : request.status}
           </span>
         )}
       </div>
@@ -433,12 +364,12 @@ function AccountsPage({ open }: { open: (id: string) => void }) {
   const accounts = useQuery({
     queryKey: ["admin", "billing", "accounts", query],
     queryFn: () =>
-      api<{ accounts: AccountSummary[] }>(
+      adminApi<{ accounts: AccountSummary[] }>(
         `/api/admin/billing/accounts${query ? `?q=${encodeURIComponent(query)}` : ""}`,
       ),
   });
   return (
-    <SurfacePage title="Accounts">
+    <section>
       <div className="relative mb-4">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
@@ -484,7 +415,7 @@ function AccountsPage({ open }: { open: (id: string) => void }) {
           ))}
         </Tile>
       )}
-    </SurfacePage>
+    </section>
   );
 }
 
@@ -528,19 +459,18 @@ type AccountDetail = AccountSummary & {
 function AccountPage({ id, back }: { id: string; back: () => void }) {
   const detail = useQuery({
     queryKey: ["admin", "billing", "account", id],
-    queryFn: () => api<{ account: AccountDetail }>(`/api/admin/billing/accounts?id=${id}`),
+    queryFn: () => adminApi<{ account: AccountDetail }>(`/api/admin/billing/accounts?id=${id}`),
   });
   const account = detail.data?.account;
+  const canManage = useCanManage();
   return (
-    <SurfacePage
+    <AdminPage
       title={account?.email ?? "Account"}
-      subtitle={account ? `Account ${account.id}` : undefined}
+      subtitle={account ? `Billing account ${account.id}` : undefined}
       actions={<GhostButton onClick={back}>All accounts</GhostButton>}
     >
       {detail.isLoading && <Skeleton className="h-64 rounded-2xl" />}
-      {detail.error && (
-        <ErrorState description={detail.error.message} onRetry={() => void detail.refetch()} />
-      )}
+      {detail.error && <LoadError error={detail.error} onRetry={() => void detail.refetch()} />}
       {account && (
         <>
           <Tile className="mb-4 space-y-2">
@@ -552,7 +482,7 @@ function AccountPage({ id, back }: { id: string; back: () => void }) {
               View customer profile
             </Link>
           </Tile>
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-3">
             <Stat
               label="Plan"
               icon={Wallet}
@@ -566,20 +496,12 @@ function AccountPage({ id, back }: { id: string; back: () => void }) {
             />
             <Stat
               label="Credits"
-              value={formatNumber(account.wallet?.credits?.available ?? 0)}
+              value={credits(account.wallet?.credits?.available ?? 0)}
               hint={
                 account.wallet?.credits?.held
-                  ? `${formatNumber(account.wallet.credits.held)} held`
+                  ? `${credits(account.wallet.credits.held)} held for work in progress`
                   : undefined
               }
-            />
-            <Stat
-              label="Creation points"
-              value={formatNumber(account.wallet?.creation?.available ?? 0)}
-            />
-            <Stat
-              label="Videos"
-              value={formatMeter("video", account.wallet?.video?.available ?? 0)}
             />
             <Stat
               label="Pro / chat messages"
@@ -587,13 +509,17 @@ function AccountPage({ id, back }: { id: string; back: () => void }) {
             />
           </div>
 
-          <GroupLabel>Actions</GroupLabel>
-          <div className="grid gap-3 lg:grid-cols-2">
-            <ActivatePlanForm account={account} />
-            <GrantPackForm account={account} />
-            <AdjustForm account={account} />
-            <EnforcementForm account={account} />
-          </div>
+          {canManage && (
+            <>
+              <GroupLabel>Actions</GroupLabel>
+              <div className="grid gap-3 lg:grid-cols-2">
+                <ActivatePlanForm account={account} />
+                <GrantPackForm account={account} />
+                <AdjustForm account={account} />
+                <EnforcementForm account={account} />
+              </div>
+            </>
+          )}
 
           <GroupLabel>Brands</GroupLabel>
           <Tile className="divide-y divide-border/50 p-0 sm:p-0">
@@ -655,7 +581,7 @@ function AccountPage({ id, back }: { id: string; back: () => void }) {
           </Tile>
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }
 
@@ -675,7 +601,7 @@ function useAdminAction(accountId: string) {
   async function run(body: Record<string, unknown>, path = "/api/admin/billing/manage") {
     setBusy(true);
     try {
-      await api(path, { method: "POST", body });
+      await adminApi(path, { method: "POST", body });
       toast.success("Done.");
       setOperationId(crypto.randomUUID());
       await queryClient.invalidateQueries({ queryKey: ["admin", "billing"] });
@@ -789,27 +715,19 @@ function ActivatePlanForm({ account }: { account: AccountDetail }) {
 
 function GrantPackForm({ account }: { account: AccountDetail }) {
   const action = useAdminAction(account.id);
-  const packs = useMemo(
-    () => [
-      ...CREDIT_PACKS.map((pack) => ({ kind: "credit_pack", key: pack.key, usd: pack.usd })),
-      ...VIDEO_PACKS.map((pack) => ({ kind: "video_pack", key: pack.key, usd: pack.usd })),
-    ],
-    [],
-  );
-  const [key, setKey] = useState(packs[0].key);
+  const [key, setKey] = useState(CREDIT_PACKS[0].key);
   const [reference, setReference] = useState("");
-  const pack = packs.find((item) => item.key === key)!;
   return (
     <FormTile title="Add a paid pack">
       <select
         value={key}
-        onChange={(event) => setKey(event.target.value)}
+        onChange={(event) => setKey(event.target.value as typeof key)}
         className={field}
         aria-label="Pack"
       >
-        {packs.map((item) => (
+        {CREDIT_PACKS.map((item) => (
           <option key={item.key} value={item.key}>
-            {itemLabel(item.kind, item.key)} · {formatUsd(item.usd)}
+            {itemLabel("credit_pack", item.key)} · {formatUsd(item.usd)}
           </option>
         ))}
       </select>
@@ -827,8 +745,8 @@ function GrantPackForm({ account }: { account: AccountDetail }) {
             op: "grant_pack",
             operationId: action.operationId,
             accountId: account.id,
-            kind: pack.kind,
-            key: pack.key,
+            kind: "credit_pack",
+            key,
             reason: "Paid offline",
             reference: reference || undefined,
           })
@@ -842,12 +760,12 @@ function GrantPackForm({ account }: { account: AccountDetail }) {
 
 function AdjustForm({ account }: { account: AccountDetail }) {
   const action = useAdminAction(account.id);
-  const [meter, setMeter] = useState<
-    "credits" | "creation" | "video" | "pro_messages" | "flash_messages"
-  >("credits");
-  const [amount, setAmount] = useState(100);
+  const [meter, setMeter] = useState<"credits" | "pro_messages" | "flash_messages">("credits");
+  const [amount, setAmount] = useState(10);
   const [reason, setReason] = useState("");
-  const units = meter === "video" ? amount * 100 : amount;
+  // The ledger counts credits in units; messages are counted one by one.
+  const units = meter === "credits" ? amount * UNITS_PER_CREDIT : amount;
+  const max = meter === "credits" ? CREDIT_MAX : 10_000;
   return (
     <FormTile title="Give free credits">
       <div className="grid grid-cols-2 gap-2">
@@ -858,16 +776,17 @@ function AdjustForm({ account }: { account: AccountDetail }) {
           aria-label="Balance"
         >
           <option value="credits">Credits</option>
-          <option value="creation">Creation points</option>
-          <option value="video">Video Credits</option>
           <option value="pro_messages">Pro messages</option>
           <option value="flash_messages">Chat messages</option>
         </select>
         <input
           type="number"
           min={1}
+          max={max}
           value={amount}
-          onChange={(event) => setAmount(Math.max(1, Number(event.target.value)))}
+          onChange={(event) =>
+            setAmount(Math.max(1, Math.min(max, Math.round(Number(event.target.value) || 1))))
+          }
           className={field}
           aria-label="Amount"
         />
@@ -898,7 +817,7 @@ function AdjustForm({ account }: { account: AccountDetail }) {
         Give {formatMeter(meter, units)}
       </PrimaryButton>
       <p className="text-[12px] text-muted-foreground">
-        Free credits work for AI only, never for backlinks.
+        1 credit is 1 image post. Up to {CREDIT_MAX.toLocaleString()} at once.
       </p>
     </FormTile>
   );
@@ -964,50 +883,24 @@ const HEALTH_LABELS: Record<string, string> = {
   refunded_cents: "Refunded",
 };
 
-type CreationCostView = {
-  account_id: string;
-  provider_usd: number;
-  provider_limit_usd: number;
-  creation_points_spent: number;
-  calls: number;
-};
-function HealthPage({
-  report,
-  creationCost,
-}: {
-  report: Record<string, unknown>;
-  creationCost?: CreationCostView[] | null;
-}) {
+type FailedEvent = { id: string; type: string; error: string | null; received_at: string };
+
+function HealthPage() {
+  const health = useQuery({
+    queryKey: ["admin", "billing", "health"],
+    queryFn: () =>
+      adminApi<{ report: Record<string, unknown>; failedEvents: FailedEvent[] }>(
+        "/api/admin/billing",
+      ),
+  });
+  if (health.isLoading) return <Skeleton className="h-48 rounded-2xl" />;
+  if (health.error || !health.data) {
+    return <LoadError error={health.error} onRetry={() => void health.refetch()} />;
+  }
+  const { report, failedEvents } = health.data;
   const entries = Object.entries(HEALTH_LABELS).filter(([key]) => key in report);
   return (
-    <SurfacePage title="Health">
-      <GroupLabel>Recorded creation-account provider spending</GroupLabel>
-      <p className="mb-3 text-xs text-muted-foreground">
-        Includes recorded provider calls for all features and included edits. This is not profit or
-        an invoice reconciliation. The emergency ceiling uses monthly-equivalent revenue for annual
-        plans.
-      </p>
-      {creationCost == null ? (
-        <p className="text-sm text-muted-foreground">
-          Cost reporting is unavailable. Check the billing migration and worker.
-        </p>
-      ) : creationCost.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No active creation grant windows yet.</p>
-      ) : (
-        creationCost.map((row) => (
-          <Tile key={row.account_id} className="mb-3 text-sm">
-            <p className="break-all font-medium">{row.account_id}</p>
-            <p>
-              {formatUsd(row.provider_usd)} recorded provider cost /{" "}
-              {formatUsd(row.provider_limit_usd)} emergency ceiling
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {formatNumber(row.creation_points_spent)} points spent · {formatNumber(row.calls)}{" "}
-              recorded calls
-            </p>
-          </Tile>
-        ))
-      )}
+    <section>
       <div className="grid gap-3 sm:grid-cols-3">
         {entries.map(([key, label]) => {
           const raw = Number(report[key] ?? 0);
@@ -1021,6 +914,22 @@ function HealthPage({
         Global credits mode: <strong>{String(report.globalEnforcement ?? "unknown")}</strong>. Set{" "}
         <code>BILLING_ENFORCEMENT=on</code> in the deployment to charge completed work.
       </p>
-    </SurfacePage>
+      {failedEvents.length > 0 && (
+        <>
+          <GroupLabel>Payment messages from Stripe that failed</GroupLabel>
+          <Tile className="divide-y divide-border/50 p-0 sm:p-0">
+            {failedEvents.map((event) => (
+              <div key={event.id} className="px-4 py-2.5 text-[13px]">
+                <p className="font-medium">{event.type}</p>
+                <p className="break-words text-[12.5px] text-muted-foreground">
+                  {new Date(event.received_at).toLocaleString()} ·{" "}
+                  {event.error ?? "No reason given"}
+                </p>
+              </div>
+            ))}
+          </Tile>
+        </>
+      )}
+    </section>
   );
 }

@@ -120,16 +120,13 @@ export function SidebarNav({
   }
 
   return (
-    <nav aria-label="Workspace" className="flex flex-col gap-3.5">
+    <nav aria-label="Workspace" className="flex flex-col gap-4">
       {groups.map((group) => (
         <div key={group.id} role="group" aria-label={group.label}>
-          <p
-            aria-hidden
-            className="px-2.5 pb-1 text-[10.5px] font-semibold tracking-[0.02em] text-muted-foreground/75"
-          >
+          <p aria-hidden className="px-2.5 pb-1 text-[11px] font-medium text-muted-foreground">
             {group.label}
           </p>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-0.5">
             {group.items.map((item) => {
               const Icon = ICONS[item.icon];
               const active = activeId === item.id;
@@ -179,15 +176,8 @@ export function SidebarNav({
                   />
                   <span className="relative min-w-0 flex-1 truncate">{item.label}</span>
                   {item.badge && !lock && !hint ? (
-                    // Holo: a tiny pill riding the row's top-right corner.
-                    <span
-                      className={cn(
-                        "pointer-events-none absolute -top-1.5 right-1 z-10 rounded-full px-1.5 py-px text-[9px] font-bold leading-[14px] shadow-[0_3px_8px_-3px_rgb(0_0_0/0.35)]",
-                        item.badge === "Beta"
-                          ? "bg-[#8B7CF6] text-white"
-                          : "bg-[#FF5C7A] text-white",
-                      )}
-                    >
+                    // A quiet word at the end of the row, not a sticker on it.
+                    <span className="pointer-events-none relative shrink-0 text-[11px] font-medium text-muted-foreground">
                       {item.badge}
                     </span>
                   ) : null}
@@ -197,7 +187,7 @@ export function SidebarNav({
                     </span>
                   ) : (
                     hint && (
-                      <span className="relative rounded-full bg-[var(--mox-lime)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[var(--mox-ink)]">
+                      <span className="relative rounded-full bg-foreground px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums text-background">
                         {hint}
                       </span>
                     )

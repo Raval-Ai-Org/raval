@@ -58,7 +58,7 @@ export function DraftWeekDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !running && onOpenChange(o)}>
-      <DialogContent className="max-w-md rounded-[28px] p-0">
+      <DialogContent className="max-w-md rounded-[var(--ds-radius-tile)] p-0">
         <DialogHeader className="p-5 pb-2">
           <span className="mb-2 grid h-10 w-10 place-items-center rounded-full bg-primary/15">
             <CalendarDays className="h-5 w-5" />
@@ -108,7 +108,7 @@ export function DraftWeekDialog({
                           className={cn(
                             "grid h-5 w-5 place-items-center rounded-full border transition",
                             on
-                              ? "border-primary bg-primary text-primary-foreground"
+                              ? "border-foreground bg-foreground text-background"
                               : "border-border",
                           )}
                         >

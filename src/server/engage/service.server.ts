@@ -47,6 +47,11 @@ import {
   type IgComment,
   type IgMedia,
 } from "@/lib/engage/sync";
+import {
+  exchangeInstagramCode,
+  instagramConfigured,
+  refreshInstagramToken,
+} from "./meta/instagram.server";
 import { metaConfig, metaConfigured } from "./meta/config.server";
 import {
   GraphError,
@@ -55,6 +60,7 @@ import {
   graphGet,
   graphPost,
   type GraphList,
+  type MetaLogin,
 } from "./meta/graph.server";
 import { consumeMetaState } from "./meta/oauth.server";
 
@@ -70,6 +76,7 @@ export type PageRow = {
   page_name: string;
   ig_user_id: string | null;
   ig_username: string | null;
+  login: MetaLogin;
   synced_at: string | null;
   last_error: string | null;
 };
@@ -107,7 +114,7 @@ export const COMMENT_COLUMNS =
   "id,kind,sender_id,page_row_id,platform,external_id,post_id,author_name,body,commented_at,post_caption,post_permalink,status,draft,reply_text,replied_at,last_error,rule_id,matched_keyword,auto_sent,dm_status,dm_text,dm_error,mox_state,mox_note,question_id";
 
 export const PAGE_COLUMNS =
-  "id,workspace_id,page_id,page_name,ig_user_id,ig_username,synced_at,last_error";
+  "id,workspace_id,page_id,page_name,ig_user_id,ig_username,login,synced_at,last_error";
 
 export const RULE_COLUMNS =
   "id,name,status,platforms,post_scope,post_ids,match,keywords,whole_word,reply_mode,replies,mox_guidance,dm_enabled,dm_message,dm_link,send_mode,position,live_since,matched_count,sent_count,dm_count,last_matched_at";
@@ -170,7 +177,9 @@ export function messagingFrom(scopes: unknown): { instagram: boolean; facebook: 
     ? scopes.filter((s): s is string => typeof s === "string")
     : [];
   return {
-    instagram: list.includes("instagram_manage_messages"),
+    instagram:
+      list.includes("instagram_manage_messages") ||
+      list.includes("instagram_business_manage_messages"),
     facebook: list.includes("pages_messaging"),
   };
 }
@@ -321,6 +330,7 @@ export async function getEngageHome(
     : null;
   return {
     configured: metaConfigured(),
+    instagramConfigured: instagramConfigured(),
     voice,
     connection: c
       ? {
@@ -336,6 +346,7 @@ export async function getEngageHome(
       pageName: p.page_name,
       igUsername: p.ig_username,
       hasInstagram: !!p.ig_user_id,
+      viaInstagram: p.login === "instagram",
       syncedAt: p.synced_at,
       lastError: p.last_error,
     })),
@@ -440,7 +451,7 @@ export async function completeMetaOAuth(args: { state: string; code: string }) {
     last_error: pages.length
       ? null
       : "No Facebook Page was shared. Connect again and choose your Page.",
-    permissions: { scopes },
+    permissions: { scopes: [...scopes, ...instagramScopes(old?.permissions?.scopes)] },
     updated_at: new Date().toISOString(),
   };
   let connectionId = old?.id;
@@ -516,8 +527,23 @@ export async function completeMetaOAuth(args: { state: string; code: string }) {
       ),
     );
   }
-  const stale = db.from("meta_pages").delete().eq("workspace_id", txn.workspaceId);
+  const stale = db
+    .from("meta_pages")
+    .delete()
+    .eq("workspace_id", txn.workspaceId)
+    .eq("login", "facebook");
   await (keep.length ? stale.not("id", "in", `(${keep.join(",")})`) : stale);
+  // An account now read through its Page isn't read a second time by itself.
+  const linked = pages
+    .map((p) => p.instagram_business_account?.id)
+    .filter((id): id is string => !!id && /^[0-9]{1,32}$/.test(id));
+  if (linked.length)
+    await db
+      .from("meta_pages")
+      .delete()
+      .eq("workspace_id", txn.workspaceId)
+      .eq("login", "instagram")
+      .in("ig_user_id", linked);
 
   await recordAudit({
     workspaceId: txn.workspaceId,
@@ -536,6 +562,179 @@ export async function completeMetaOAuth(args: { state: string; code: string }) {
   return { workspaceId: txn.workspaceId, pages: keep.length };
 }
 
+const instagramScopes = (scopes: unknown): string[] =>
+  Array.isArray(scopes)
+    ? scopes.filter(
+        (s): s is string => typeof s === "string" && s.startsWith("instagram_business_"),
+      )
+    : [];
+
+/** "Connect with Instagram": the account signs in itself, with no Facebook Page. */
+export async function completeInstagramOAuth(args: { state: string; code: string }) {
+  const txn = await consumeMetaState(args.state);
+  const { data: member } = await db
+    .from("workspace_members")
+    .select("role")
+    .eq("workspace_id", txn.workspaceId)
+    .eq("user_id", txn.userId)
+    .maybeSingle();
+  if (!member || !["owner", "admin", "editor"].includes(member.role))
+    throw new HttpError(403, "Workspace access changed. Start again.");
+
+  const config = metaConfig();
+  const { token, expiresAt, scopes } = await exchangeInstagramCode(args.code);
+  const me = await graphGet<{ id: string; user_id?: string; username?: string }>(
+    "me",
+    token,
+    { fields: "id,user_id,username" },
+    "instagram",
+  );
+  const igId = String(me.user_id ?? me.id);
+  if (!/^[0-9]{1,32}$/.test(igId)) throw new HttpError(502, "Instagram didn't name the account.");
+
+  const old = await activeConnection(txn.workspaceId);
+  const before = Array.isArray(old?.permissions?.scopes)
+    ? (old.permissions.scopes as string[])
+    : [];
+  const merged = [
+    ...new Set([...before.filter((s) => !s.startsWith("instagram_business_")), ...scopes]),
+  ];
+  let connectionId = old?.id;
+  if (connectionId) {
+    const { error } = await db
+      .from("workspace_connections")
+      .update({
+        status: "active",
+        last_error: null,
+        permissions: { scopes: merged },
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", connectionId)
+      .eq("workspace_id", txn.workspaceId);
+    if (error) throw new HttpError(500, "Could not save the Instagram connection.");
+  } else {
+    const { data, error } = await db
+      .from("workspace_connections")
+      .upsert(
+        {
+          workspace_id: txn.workspaceId,
+          provider: "meta",
+          status: "active",
+          external_account_id: igId,
+          account_login: (me.username ?? "Instagram account").slice(0, 200),
+          verification: "oauth",
+          connected_by: txn.userId,
+          revoked_at: null,
+          last_error: null,
+          permissions: { scopes: merged },
+        },
+        { onConflict: "workspace_id,provider,external_account_id" },
+      )
+      .select("id")
+      .single();
+    if (error || !data) throw new HttpError(500, "Could not save the Instagram connection.");
+    connectionId = data.id as string;
+  }
+
+  // Already read through a Facebook Page: one row is enough.
+  const { data: viaPage } = await db
+    .from("meta_pages")
+    .select("id")
+    .eq("workspace_id", txn.workspaceId)
+    .eq("login", "facebook")
+    .eq("ig_user_id", igId);
+  if (!viaPage?.length) {
+    const { data: row, error } = await db
+      .from("meta_pages")
+      .upsert(
+        {
+          workspace_id: txn.workspaceId,
+          connection_id: connectionId,
+          page_id: igId,
+          page_name: `@${me.username ?? "instagram"}`.slice(0, 200),
+          ig_user_id: igId,
+          ig_username: me.username?.slice(0, 100) ?? null,
+          login: "instagram",
+          login_user_id: /^[0-9]{1,40}$/.test(String(me.id)) ? String(me.id) : null,
+          last_error: null,
+        },
+        { onConflict: "workspace_id,page_id" },
+      )
+      .select("id")
+      .single();
+    if (error || !row) throw new HttpError(500, "Could not save the Instagram account.");
+    const { error: tokenError } = await db.from("meta_page_tokens").upsert(
+      {
+        page_row_id: row.id,
+        workspace_id: txn.workspaceId,
+        page_token_enc: encryptWithKey(token, config.key),
+        expires_at: expiresAt,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "page_row_id" },
+    );
+    if (tokenError) throw new HttpError(500, "Could not save the Instagram connection.");
+    await graphPost(
+      `${igId}/subscribed_apps`,
+      token,
+      { subscribed_fields: "comments,messages" },
+      "instagram",
+    ).catch((error: unknown) =>
+      console.warn(
+        "[engage] instagram webhook subscribe skipped",
+        error instanceof Error ? error.message : error,
+      ),
+    );
+  }
+
+  await recordAudit({
+    workspaceId: txn.workspaceId,
+    userId: txn.userId,
+    action: "engage.instagram.connected",
+    entity: `workspace_connections:${connectionId}`,
+    payload: { scopes },
+  });
+  await db
+    .from("engage_settings")
+    .upsert(
+      { workspace_id: txn.workspaceId },
+      { onConflict: "workspace_id", ignoreDuplicates: true },
+    );
+  return { workspaceId: txn.workspaceId };
+}
+
+/** A 60-day Instagram token is renewed in its last ten days. Best effort. */
+async function keepTokenFresh(page: PageRow) {
+  if (page.login !== "instagram") return;
+  const { data } = await db
+    .from("meta_page_tokens")
+    .select("expires_at,updated_at")
+    .eq("workspace_id", page.workspace_id)
+    .eq("page_row_id", page.id)
+    .maybeSingle();
+  const row = data as { expires_at: string | null; updated_at: string } | null;
+  if (!row?.expires_at || Date.parse(row.expires_at) - Date.now() > 10 * 86_400_000) return;
+  // Instagram refuses to renew a token younger than a day.
+  if (Date.now() - Date.parse(row.updated_at) < 86_400_000) return;
+  try {
+    const next = await refreshInstagramToken(await pageToken(page.workspace_id, page.id));
+    await db
+      .from("meta_page_tokens")
+      .update({
+        page_token_enc: encryptWithKey(next.token, metaConfig().key),
+        expires_at: next.expiresAt,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("workspace_id", page.workspace_id)
+      .eq("page_row_id", page.id);
+  } catch (error) {
+    console.warn(
+      "[engage] instagram token refresh failed",
+      error instanceof Error ? error.message : error,
+    );
+  }
+}
+
 export async function disconnectMeta(workspaceId: string, userId: string): Promise<void> {
   const conn = await activeConnection(workspaceId);
   if (!conn) return;
@@ -544,11 +743,15 @@ export async function disconnectMeta(workspaceId: string, userId: string): Promi
   // Meta drops the subscription itself when the app is removed.
   const { data: pages } = await db
     .from("meta_pages")
-    .select("id,page_id")
+    .select("id,page_id,login")
     .eq("workspace_id", workspaceId);
-  for (const p of (pages ?? []) as { id: string; page_id: string }[]) {
+  for (const p of (pages ?? []) as { id: string; page_id: string; login: MetaLogin }[]) {
     try {
-      await graphDelete(`${p.page_id}/subscribed_apps`, await pageToken(workspaceId, p.id));
+      await graphDelete(
+        `${p.page_id}/subscribed_apps`,
+        await pageToken(workspaceId, p.id),
+        p.login,
+      );
     } catch (error) {
       console.warn(
         "[engage] page webhook unsubscribe skipped",
@@ -619,19 +822,30 @@ export async function pagesFor(workspaceId: string): Promise<PageRow[]> {
 
 async function readPage(page: PageRow, token: string): Promise<CommentRow[]> {
   const rows: CommentRow[] = [];
+  const login = page.login;
   if (page.ig_user_id) {
-    const media = await graphGet<GraphList<IgMedia>>(`${page.ig_user_id}/media`, token, {
-      fields: "id,caption,permalink,timestamp,comments_count",
-      limit: String(POSTS_PER_SYNC),
-    });
+    const media = await graphGet<GraphList<IgMedia>>(
+      `${page.ig_user_id}/media`,
+      token,
+      {
+        fields: "id,caption,permalink,timestamp,comments_count",
+        limit: String(POSTS_PER_SYNC),
+      },
+      login,
+    );
     for (const m of media.data ?? []) {
       if (!/^[0-9]{1,40}$/.test(m.id)) continue;
       // No comments, no read: keeps every brand well inside Instagram's rate limit.
       if (!hasComments(m.comments_count)) continue;
-      const comments = await graphGet<GraphList<IgComment>>(`${m.id}/comments`, token, {
-        fields: "id,text,timestamp,username,from{id,username},replies{id,username,from{id}}",
-        limit: String(COMMENTS_PER_POST),
-      });
+      const comments = await graphGet<GraphList<IgComment>>(
+        `${m.id}/comments`,
+        token,
+        {
+          fields: "id,text,timestamp,username,from{id,username},replies{id,username,from{id}}",
+          limit: String(COMMENTS_PER_POST),
+        },
+        login,
+      );
       rows.push(
         ...igCommentRows(m, comments.data ?? [], {
           igUserId: page.ig_user_id,
@@ -640,6 +854,8 @@ async function readPage(page: PageRow, token: string): Promise<CommentRow[]> {
       );
     }
   }
+  // An Instagram sign-in has no Facebook Page to read.
+  if (login === "instagram") return rows;
   const posts = await graphGet<GraphList<FbPost>>(`${page.page_id}/posts`, token, {
     fields: "id,message,permalink_url,created_time,comments.summary(true).limit(0)",
     limit: String(POSTS_PER_SYNC),
@@ -667,7 +883,7 @@ async function readMessages(
   const reads: DmRead[] = [];
   const fields = `id,updated_time,messages.limit(${MESSAGES_PER_CONVERSATION}){id,message,created_time,from}`;
   const channels: { platform: EngagePlatform; meta: string; own: string[] }[] = [];
-  if (allowed.facebook)
+  if (allowed.facebook && page.login !== "instagram")
     channels.push({ platform: "facebook", meta: "messenger", own: [page.page_id] });
   if (allowed.instagram && page.ig_user_id)
     channels.push({
@@ -684,6 +900,7 @@ async function readMessages(
         fields,
         limit: String(CONVERSATIONS_PER_SYNC),
       },
+      page.login,
     );
     for (const conv of list.data ?? []) reads.push(readConversation(ch.platform, conv, ch.own));
   }
@@ -755,6 +972,7 @@ export async function syncEngage(
   const allowed = messagingFrom(conn.permissions?.scopes);
   for (const page of pages) {
     try {
+      await keepTokenFresh(page);
       const rows = await readPage(page, await pageToken(workspaceId, page.id));
       if (rows.length) {
         const { data: inserted, error: insertError } = await db
@@ -884,6 +1102,7 @@ async function findOwnReply(page: PageRow, comment: CommentDbRow, token: string,
       `${comment.external_id}/replies`,
       token,
       { fields: "id,text,username", limit: "50" },
+      page.login,
     );
     return (replies.data ?? []).find(
       (r) =>
@@ -906,7 +1125,12 @@ async function findOwnMessage(page: PageRow, comment: CommentDbRow, token: strin
     messages?: {
       data?: { id: string; message?: string; created_time?: string; from?: { id?: string } }[];
     };
-  }>(comment.post_id, token, { fields: "messages.limit(10){id,message,created_time,from}" });
+  }>(
+    comment.post_id,
+    token,
+    { fields: "messages.limit(10){id,message,created_time,from}" },
+    page.login,
+  );
   const own = [page.page_id, page.ig_user_id].filter(Boolean);
   return (conv.messages?.data ?? []).find(
     (m) =>
@@ -1000,18 +1224,23 @@ export async function deliverReply(args: {
     }
     if (dm) {
       // Send API: the person who wrote, as a response inside Meta's 24-hour window.
-      const res = await graphPost<{ message_id?: string }>(`${page.page_id}/messages`, token, {
-        recipient: JSON.stringify({ id: comment.sender_id }),
-        messaging_type: "RESPONSE",
-        message: JSON.stringify({ text: ok.text }),
-      });
+      const res = await graphPost<{ message_id?: string }>(
+        `${page.page_id}/messages`,
+        token,
+        {
+          recipient: JSON.stringify({ id: comment.sender_id }),
+          messaging_type: "RESPONSE",
+          message: JSON.stringify({ text: ok.text }),
+        },
+        page.login,
+      );
       return await done(typeof res.message_id === "string" ? res.message_id.slice(0, 100) : "");
     }
     const path =
       comment.platform === "instagram"
         ? `${comment.external_id}/replies`
         : `${comment.external_id}/comments`;
-    const res = await graphPost<{ id?: string }>(path, token, { message: ok.text });
+    const res = await graphPost<{ id?: string }>(path, token, { message: ok.text }, page.login);
     return await done(typeof res.id === "string" ? res.id.slice(0, 100) : "");
   } catch (error) {
     const unknown = error instanceof GraphError && error.kind === "unknown";
@@ -1098,10 +1327,15 @@ export async function sendPrivateReply(
   try {
     const token = await pageToken(workspaceId, page.id);
     // Private replies: one message to the person who wrote the comment.
-    await graphPost<{ message_id?: string }>(`${page.page_id}/messages`, token, {
-      recipient: JSON.stringify({ comment_id: comment.external_id }),
-      message: JSON.stringify({ text: comment.dm_text.slice(0, 1_000) }),
-    });
+    await graphPost<{ message_id?: string }>(
+      `${page.page_id}/messages`,
+      token,
+      {
+        recipient: JSON.stringify({ comment_id: comment.external_id }),
+        message: JSON.stringify({ text: comment.dm_text.slice(0, 1_000) }),
+      },
+      page.login,
+    );
     await set("sent", null);
     if (comment.rule_id)
       await db.rpc("engage_rule_bump", {

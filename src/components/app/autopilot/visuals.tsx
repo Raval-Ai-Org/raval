@@ -97,7 +97,7 @@ export function Pipeline({ view, onApprove }: { view: AutopilotView; onApprove: 
             <span
               className={cn(
                 "mt-2.5 block text-[22px] font-semibold leading-none tabular-nums",
-                !count && "text-muted-foreground/50",
+                !count && "text-muted-foreground",
               )}
             >
               {count}

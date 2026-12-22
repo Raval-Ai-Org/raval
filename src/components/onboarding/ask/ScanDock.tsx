@@ -72,7 +72,7 @@ export function ScanDock({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 340, damping: 28 }}
-            className="ob-glass absolute bottom-[calc(100%+10px)] left-1/2 z-30 w-[min(92vw,360px)] -translate-x-1/2 rounded-[24px] p-3"
+            className="ob-glass absolute bottom-[calc(100%+10px)] left-1/2 z-30 w-[min(92vw,360px)] -translate-x-1/2 rounded-[var(--ds-radius-tile)] p-3"
           >
             <p className="px-1 pb-2 text-[12px] font-semibold text-muted-foreground">
               What Mox is learning about {name}
@@ -118,7 +118,7 @@ export function ScanDock({
           "ob-glass relative block overflow-hidden text-left",
           done
             ? "w-auto max-w-[min(92vw,360px)] rounded-full py-2 pl-2 pr-4"
-            : "w-[min(92vw,440px)] rounded-[22px] px-3 pb-3 pt-2.5 sm:px-3.5",
+            : "w-[min(92vw,440px)] rounded-[var(--ds-radius-tile)] px-3 pb-3 pt-2.5 sm:px-3.5",
           flashing && "ob-glass-flash",
         )}
       >

@@ -111,7 +111,7 @@ export function CommandPalette({
                 placeholder="Search clients, actions…"
                 className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
               />
-              <kbd className="hidden h-5 items-center rounded-md border border-border/60 px-1.5 text-[10.5px] font-semibold text-muted-foreground sm:inline-flex">
+              <kbd className="hidden h-5 items-center rounded-md border border-border/60 px-1.5 text-[11px] font-semibold text-muted-foreground sm:inline-flex">
                 Esc
               </kbd>
             </div>

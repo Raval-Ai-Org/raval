@@ -55,7 +55,7 @@ export function DirectionArt({
   return (
     <div
       className={cn(
-        "relative flex aspect-square overflow-hidden rounded-[18px] [container-type:inline-size]",
+        "relative flex aspect-square overflow-hidden rounded-[14px] [container-type:inline-size]",
         direction.layout === "frame" ? "flex-col-reverse" : "flex-col",
         soft && "p-[3%]",
       )}

@@ -341,7 +341,7 @@ import {
 /** The media slot of a connected carousel's one background picture. */
 const BACKDROP_SLOT = "backdrop";
 import { messageForFailure, userSafeMessage } from "@/lib/user-errors";
-import { PICTURES_PAUSED } from "@/server/ai/image-funds.server";
+import { PICTURES_PAUSED, VIDEOS_PAUSED } from "@/server/ai/image-funds.server";
 import {
   archetypeById,
   recentLayouts,
@@ -2862,7 +2862,7 @@ async function keepSourcePhoto(args: {
   ratio: AspectRatio;
   logoUrl?: string | null;
 }): Promise<MediaOutput> {
-  const { client, job, input, output, reference, ratio } = args;
+  const { client, job, input, reference, ratio } = args;
   await assertSafeMediaPrompt(input.intent.brief);
   await assertSafeMediaImages([reference.url], { stage: "source" });
   // Words or design on the photo are a photo design (resolvePhotoMode); here
@@ -5681,7 +5681,9 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
             category: safetyRefusal ? "safety" : "provider",
             message:
               check.code === "insufficient_credits"
-                ? PICTURES_PAUSED
+                ? task.kind === "video"
+                  ? VIDEOS_PAUSED
+                  : PICTURES_PAUSED
                 : userSafeMessage(check.message, "The render failed. Please try again."),
             retryable: check.retryable ?? true,
           };

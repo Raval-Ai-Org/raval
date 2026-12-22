@@ -55,8 +55,22 @@ describe("buildPulse", () => {
   const pulse = buildPulse({
     now,
     users: [
-      { id: "u1", name: "Ayesha", email: "a@x.com", createdAt: at(60 * 24 * 30) },
-      { id: "u2", name: "Bilal", email: "b@x.com", createdAt: at(60) },
+      {
+        id: "u1",
+        name: "Ayesha",
+        email: "a@x.com",
+        createdAt: at(60 * 24 * 30),
+        emailConfirmed: true,
+        suspended: false,
+      },
+      {
+        id: "u2",
+        name: "Bilal",
+        email: "b@x.com",
+        createdAt: at(60),
+        emailConfirmed: false,
+        suspended: false,
+      },
     ],
     accounts: [
       {

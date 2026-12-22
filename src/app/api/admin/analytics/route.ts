@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defineAdminRoute } from "@/server/admin/route";
-import { getAnalytics } from "@/server/admin/insight.server";
+import { getGrowth } from "@/server/admin/growth.server";
 
 export const dynamic = "force-dynamic";
 
@@ -10,5 +10,5 @@ export const GET = defineAdminRoute({
   name: "admin.analytics",
   permission: "analytics.read",
   query: Query,
-  handler: ({ query }) => getAnalytics(query.days),
+  handler: ({ query }) => getGrowth(query.days),
 });

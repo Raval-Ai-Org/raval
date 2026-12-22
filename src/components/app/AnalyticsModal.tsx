@@ -50,7 +50,7 @@ function StatusStrip() {
   return (
     <div className="hidden items-center gap-2 md:flex">
       <div className="flex items-center gap-1.5 rounded-full bg-[var(--ds-well-bg)] py-1 pl-1.5 pr-2.5">
-        <span className="flex -space-x-1.5">
+        <span className="flex gap-0.5">
           {marks.map(({ key, Mark, name }) => (
             <span
               key={key}

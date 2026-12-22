@@ -15,7 +15,7 @@ const Body = z.object({
   returnPath: z
     .string()
     .max(300)
-    .regex(/^\/[A-Za-z0-9\-._~/]*$/, "returnPath must be a relative path")
+    .regex(/^\/(?!\/)[A-Za-z0-9\-._~/]*$/, "returnPath must be a relative path")
     .optional(),
   /** "elements": Mellox's own /checkout page renders the payment form. */
   ui: z.enum(["hosted", "elements"]).optional(),

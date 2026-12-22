@@ -98,7 +98,7 @@ export function WixConnectCallback() {
             <Globe className="size-5" />
           </span>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Wix</p>
+            <p className="text-xs font-medium text-muted-foreground">Wix</p>
             <h1 className="text-base font-semibold">
               {error ? "Couldn't connect Wix" : result ? "Wix connected" : "Connecting Wix"}
             </h1>

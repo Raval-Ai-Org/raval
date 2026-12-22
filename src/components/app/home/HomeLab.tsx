@@ -148,22 +148,18 @@ function labBrain(done: boolean): BrainOverview {
   };
 }
 
-/** Sample Library pictures, drawn so the lab needs no network. */
+/** Sample Library pictures: real ones Mellox already ships. */
 const LAB_PICTURES: AnimatePicture[] = [
-  ["#1F4D3A", "#F2C14E", "Drink of the summer"],
-  ["#E9A23B", "#2F6B4F", "Feel good all summer"],
-  ["#2E5E4E", "#F6D58E", "Crisp and cold"],
-  ["#F4B6A6", "#3B2F6B", "New flavour"],
-  ["#3D5AFE", "#FFE082", "Pool day"],
-  ["#6D4C41", "#FFCC80", "Morning roast"],
-  ["#00897B", "#FFF59D", "Iced latte"],
-].map(([bg, fg, words], i) => ({
+  ["burger-4", "On the move"],
+  ["wagashi-sweet-1", "Seasonal sweet"],
+  ["sunscreen-5", "Sunscreen for you"],
+  ["nail-fit-1", "A set that fits"],
+  ["burger-1", "Made for you"],
+  ["swim-1", "Pool day"],
+  ["wagashi-box-1", "Made by hand"],
+].map(([file, words], i) => ({
   assetId: `lab-${i}`,
-  url:
-    "data:image/svg+xml;utf8," +
-    encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="${bg}"/><circle cx="200" cy="300" r="120" fill="${fg}" opacity="0.9"/><rect x="160" y="230" width="80" height="150" rx="18" fill="#fff" opacity="0.92"/><text x="200" y="96" text-anchor="middle" font-family="Georgia" font-size="34" font-weight="700" fill="${fg}" textLength="340" lengthAdjust="spacingAndGlyphs">${words}</text></svg>`,
-    ),
+  url: `/Home/wall/${file}.webp`,
   title: words,
   postId: i % 2 ? null : `post-${i}`,
   type: "image" as const,
@@ -393,7 +389,6 @@ export function HomeLab({ scene }: { scene?: string }) {
                   create={create}
                   brain={labBrain(done)}
                   onAsk={(t) => setDraft(t)}
-                  onCommunities={() => toast("Opens Communities")}
                   comingUp={labComingUp(new Date(), { country: "AE", count: 3, withinDays: 90 })}
                   inbox={({ variant }) => {
                     const state: InboxHomeState =

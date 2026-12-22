@@ -31,7 +31,7 @@ export default function AboutPage() {
         <Navbar />
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="pz-sky pz-sky-about" aria-labelledby="ab-title">
           <div className="pz-clouds" aria-hidden="true" />
           <div className="pz-head">

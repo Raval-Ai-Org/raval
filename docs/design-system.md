@@ -19,30 +19,33 @@ must not change when the app's styling does (see "Scope" below).
    each page answers one thing and has one heading.
 2. **Show, don't explain.** Numbers, rings, logos and status dots instead of
    paragraphs. Copy is plain and short (see `plain-user-facing-copy`).
-3. **One primary action per screen.** Lime pill. Everything else is a quiet
+3. **One primary action per screen.** Gradient pill. Everything else is a quiet
    outlined pill or an icon button.
 4. **Soft, not boxed.** Tiles have a hairline and a faint fill; no heavy
-   borders and no shadows at rest. A tile that opens something lifts a
-   little on hover, like a pin; windows carry the only standing depth.
+   borders and no shadows at rest. A tile that opens something lifts 1px on
+   hover; windows carry the only standing depth. Several short items are one
+   panel with hairlines between the rows, not a grid of boxes.
 5. **Pictures first.** Anything visual is a pin in a masonry wall, never a
    cropped thumbnail in a fixed grid.
-6. **Alive, not busy.** Pages fade up; cards rise in a short stagger and tilt
-   up to 4° toward the pointer; windows ease open; Mox blinks,
-   floats and looks at the pointer. Reduced motion turns all of it off.
+6. **Alive, not busy.** Pages fade up once; windows ease open; Mox blinks.
+   Nothing tilts, pulses, drifts or loops for decoration. Reduced motion
+   turns all of it off.
+7. **No generic cards.** Never a pastel icon square over a title and a line.
+   See "Cards" below.
 
 ## Tokens (`src/styles.css`, "Mellox surface system")
 
-| Token                                 | Use                                                  |
-| ------------------------------------- | ---------------------------------------------------- |
-| `--ds-radius-window` 28px             | popup windows                                        |
-| `--ds-radius-tile` 20px               | tiles and cards                                      |
-| `--ds-radius-well` 16px               | soft fills                                           |
-| `--ds-tile-bg` / `--ds-tile-border`   | tile surface, per theme                              |
-| `--ds-well-bg` / `--ds-well-bg-hover` | segmented controls, quiet rows, fields               |
-| `--ds-window-shadow`                  | the only elevation in the system                     |
-| `--ds-glow`                           | the lime halo                                        |
+| Token                                 | Use                                                   |
+| ------------------------------------- | ----------------------------------------------------- |
+| `--ds-radius-window` 22px             | popup windows                                         |
+| `--ds-radius-tile` 16px               | tiles and cards                                       |
+| `--ds-radius-well` 12px               | soft fills                                            |
+| `--ds-tile-bg` / `--ds-tile-border`   | tile surface, per theme                               |
+| `--ds-well-bg` / `--ds-well-bg-hover` | segmented controls, quiet rows, fields                |
+| `--ds-window-shadow`                  | the only elevation in the system                      |
+| `--ds-glow`                           | the lime halo                                         |
 | `--ds-ease`                           | `cubic-bezier(0.22, 1, 0.36, 1)` for every transition |
-| `--ds-dur-enter` / `-exit` / `-hover` | 240ms / 150ms / 200ms                                |
+| `--ds-dur-enter` / `-exit` / `-hover` | 240ms / 150ms / 200ms                                 |
 
 ## Utilities
 
@@ -61,6 +64,30 @@ must not change when the app's styling does (see "Scope" below).
 | `ds-scrim`      | the backdrop behind a hand-made pop-up       |
 | `ds-pop`        | a floating window; on an icon, a small tick  |
 | `ds-sheet-r`    | a panel from the right edge                  |
+
+## Cards
+
+A card earns its box by showing something real. Pick one of these:
+
+- **Poster:** a whole, upright picture with the name under it (Home's Create
+  row, Library, Projects).
+- **Picture card:** the picture runs to the card's edge, the words sit beside
+  or under it (Create window, Autopilot goals). `FormatArt`
+  (`src/components/studio/FormatArt.tsx`) draws every kind of post this way:
+  a shipped sample plus one sign (play mark, slide dots, Story bars, button).
+- **Panel of rows:** one tile, hairlines between rows, the state in plain
+  words on each row (Autopilot's approval step, Home's brain panel).
+- **The Brain wheel** (`BrainRing`): the one round chart, 344px at most, four
+  quarters in the brains' own colours, a thin score line, Mox in the middle.
+  Keep it (owner's call, 2026-12-22): soft settle on hover, no bounce.
+- **Ruled sheet:** many small numbers in one box with hairlines (`KpiSheet` in
+  Analytics), never a wall of separate boxes.
+- **App row:** the real logo, the name, and Connected / Reconnect / Connect
+  (Social accounts, Connectors).
+
+Never: tilted, fanned or overlapping pictures; drawn stand-in art where a real
+picture fits; a faint colour behind an icon; coloured borders to show state.
+With no picture yet, show one plain icon and one line, not a mock-up.
 
 ## Motion
 
@@ -81,15 +108,15 @@ must not change when the app's styling does (see "Scope" below).
 | Pinterest trait                 | Mellox rule                                                                                    |
 | ------------------------------- | ---------------------------------------------------------------------------------------------- |
 | The content is the interface    | Light theme is a white canvas with neutral greys (in-app only); dark stays black               |
-| Pins at their true shape        | `Masonry` + `PinCard`, 20px radius, `object-contain`, 12px gutters, columns by container width |
+| Pins at their true shape        | `Masonry` + `PinCard`, 16px radius, `object-contain`, 12px gutters, columns by container width |
 | Hover reveals actions           | White round `PinButton`s on a bottom gradient; always visible on touch                         |
 | Boards                          | `BoardCover` (one large + two small pictures), a 13px title and one 11px meta line             |
 | Everything is a pill            | Buttons, fields, selects, tabs, chips and nav rows are round; menus are `rounded-2xl`          |
 | Search and chips above the wall | `SearchPill`, `PillTabs`, `PILL_SELECT`, `Chip` / `ChipRow` (scrolls sideways)                 |
 | Very little text                | One title per screen, labels of one to three words, no subtitles or description paragraphs     |
 
-Type scale: 11px meta · 12px controls · 13px card titles · 15px window title ·
-20px page title.
+Type scale: 11px meta (the smallest text anywhere) · 12px controls · 13px card
+titles · 15px window title · 20px page title.
 
 ### The pin kit (`src/components/app/pins/`)
 
@@ -127,11 +154,13 @@ Type scale: 11px meta · 12px controls · 13px card titles · 15px window title 
 
 ## Colour
 
-- Lime (`--primary`) for the active item, focus and the glow.
+- **Picked, ticked and counted things are ink** (`bg-foreground`
+  `text-background`, or a `border-foreground` ring): cards, ticks, step pills,
+  count badges. Green is for focus, switches and "connected".
 - Mox's gradient (lime → green → cyan → blue) only on: the frame backdrop,
   the primary pill (`ds-grad-pill`, ink text), progress bars
-  (`ds-grad-bar`), Mox's visor, and gradient headline words
-  (`ds-grad-text`). Nowhere else.
+  (`ds-grad-bar`) and Mox's visor. Nowhere else. Headlines are one ink colour
+  (`ds-grad-text` now inherits it).
 - Status colours (`success`, `warning`, `destructive`, `info`) only for state.
 - Colour that carries meaning stays: brand marks of other companies, persona
   accents, status chips, charts.
@@ -159,8 +188,8 @@ does not, so it renders exactly as before.
   sleep, excited, scanning; `visor`, `track`) for avatars, loaders, empty
   states, the tour and toasts. `MoxSpeech` is Mox with a speech bubble.
 - **Home** is `HomeBento` (`src/components/app/home/`) above the docked
-  message box: greeting, Start here, Swipe ideas, Autopilot, Most popular and
-  Post / Video / Article cards with glass `Illustration`s. Every card opens an
+  message box: Start here, Swipe ideas, Autopilot and one Create row of
+  posters (`FormatArt`). Every card opens an
   existing place through `useOpenCreate`; nothing paid starts from a card.
   `/home-lab` renders it (scenes `done`, `waiting`, `modal`, `language`,
   `states`, `faces`).
@@ -178,5 +207,6 @@ does not, so it renders exactly as before.
 - [ ] One `ds-page-title` per page, no subtitles or explanatory paragraphs
 - [ ] Pictures are pins (`PinCard` in `Masonry`), never cropped thumbnails
 - [ ] One primary action (gradient pill)
+- [ ] Cards are one of the four kinds under "Cards"
 - [ ] Tiles are `Tile` / `ds-tile`; no ad-hoc borders or shadows
 - [ ] Works at 390px wide and in light and dark

@@ -45,7 +45,11 @@
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  /* Google Sans Flex is variable: 650 is a firm title that doesn't shout. */
+  --font-weight-bold: 650;
+
+  /* A status halo breathes out slowly; Tailwind's default ping reads as an alarm. */
+  --animate-ping: mx-halo 2.4s var(--ds-ease) infinite;
 
   /* Tracking presets */
   --tracking-tighter: -0.03em;
@@ -243,15 +247,15 @@
      needs no rotation — the swatch is already legible on black. */
   --brand: 77 87% 63%; /* Ultra Moss */
 
-  /* Fills (buttons, send, highlights): bright Mox green #23FD36 with dark
-     ink on top (white on it would be ~1.4:1). Green used AS TEXT on white
+  /* Fills (dots, switches, tints, rings): Mox green, a step deeper than the
+     gradient's middle so it never glares on white. Ink goes on top. Green used AS TEXT on white
      uses --primary-ink (text-primary-ink), the deep moss that reads 7:1. */
-  --primary: 125 98% 56%; /* #23FD36 */
+  --primary: 143 72% 47%; /* #22CE61 */
   --primary-foreground: 130 60% 7%;
-  --primary-ink: 128 80% 25%;
-  --primary-surface: 128 60% 93%; /* tinted plate — a real green wash, not a hint */
-  --primary-border: 128 45% 74%;
-  --accent: 125 98% 56%;
+  --primary-ink: 146 78% 24%;
+  --primary-surface: 143 50% 94%; /* tinted plate */
+  --primary-border: 143 38% 78%;
+  --accent: 143 72% 47%;
   --accent-foreground: 130 60% 7%;
 
   /* ── Lines & focus ────────────────────────────────────────────────── */
@@ -260,7 +264,7 @@
   --border: 220 16% 83%; /* hairline — visible, never a divider wall */
   --border-strong: 220 14% 72%; /* emphasis: table rules, active outlines */
   --input: 220 16% 78%;
-  --ring: 125 85% 42%;
+  --ring: 143 72% 38%;
 
   /* ── Status ───────────────────────────────────────────────────────── */
   /* Full-saturation ink plus richer tinted surfaces (was a near-white hint
@@ -291,7 +295,7 @@
      rail reads as its own zone the way Lovable's does. */
   --sidebar-background: 220 18% 93%;
   --sidebar-foreground: 220 20% 12%;
-  --sidebar-primary: 125 98% 56%;
+  --sidebar-primary: 143 72% 47%;
   --sidebar-primary-foreground: 130 60% 7%;
   --sidebar-accent: 220 18% 87%;
   --sidebar-accent-foreground: 0 0% 0%;
@@ -423,7 +427,7 @@
   --info-border: 213 35% 28%;
 
   --destructive: 0 78% 66%;
-  --destructive-foreground: 0 0% 100%;
+  --destructive-foreground: 0 75% 8%; /* 6:1 on the lighter dark-theme red; white was 3.2:1 */
 
   --sidebar-background: 0 0% 0%;
   --sidebar-foreground: 0 0% 68%;
@@ -644,12 +648,13 @@ body {
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-tight);
   }
+  /* Text takes its container's size: a card set in 12px stays 12px. */
   p,
   li,
   dd,
   dt {
-    font-size: var(--text-base);
-    line-height: var(--text-base--line-height);
+    font-size: inherit;
+    line-height: inherit;
   }
   small,
   .text-eyebrow {
@@ -879,8 +884,18 @@ h6 {
     font-feature-settings:
       "kern" 1,
       "liga" 1,
-      "calt" 1,
-      "tnum" 1;
+      "calt" 1;
+  }
+  /* Most cards are buttons: only what asks for weight gets it. What a person
+     types reads as plain text. */
+  button,
+  nav,
+  select {
+    font-weight: 500;
+  }
+  input,
+  textarea {
+    font-weight: 400;
   }
 
   /* Labels need slightly more air than buttons for readability at small sizes */
@@ -940,8 +955,6 @@ h6 {
       "calt" 1,
       "tnum" 1;
   }
-
-
 }
 
 @layer components {
@@ -3329,16 +3342,21 @@ body,
   max-width: 100vw;
   overflow-x: hidden;
 }
-img,
-svg,
-video,
-canvas,
-audio,
-iframe,
-embed,
-object {
-  max-width: 100%;
-  height: auto;
+/* In the base layer, so a size a component sets (h-10, size-full) always wins.
+   Outside it, this beat every height class and pictures were never cropped or
+   sized as asked. */
+@layer base {
+  img,
+  svg,
+  video,
+  canvas,
+  audio,
+  iframe,
+  embed,
+  object {
+    max-width: 100%;
+    height: auto;
+  }
 }
 /* Long words / URLs shouldn't blow out narrow containers */
 p,
@@ -3744,12 +3762,11 @@ pre {
 
 @layer components {
   .studio-glyph {
-    background-image: linear-gradient(145deg, hsl(var(--tone) / 0.2), hsl(var(--tone) / 0.06));
-    color: hsl(var(--tone));
-    box-shadow: inset 0 0 0 1px hsl(var(--tone) / 0.24);
+    background-color: var(--ds-well-bg);
+    color: hsl(var(--foreground) / 0.8);
   }
 
-  /* Primary Studio actions (Mellox 2.0): the Mox gradient pill with a sheen on hover. */
+  /* Primary Studio actions (Mellox 2.0): the Mox gradient pill. */
   .studio-cta {
     background-image: var(--mox-gradient);
     color: var(--mox-ink);
@@ -3757,25 +3774,11 @@ pre {
     border-radius: 9999px;
     box-shadow:
       0 1px 0 hsl(0 0% 100% / 0.6) inset,
-      0 10px 24px -12px hsl(150 90% 30% / 0.75);
+      0 6px 16px -10px hsl(150 90% 26% / 0.6);
     overflow: hidden;
   }
-  .studio-cta::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      110deg,
-      transparent 30%,
-      rgb(255 255 255 / 0.38) 50%,
-      transparent 70%
-    );
-    transform: translateX(-130%);
-    transition: transform 800ms var(--motion-ease-emphasized);
-    pointer-events: none;
-  }
-  .studio-cta:hover::after {
-    transform: translateX(130%);
+  .studio-cta:hover {
+    filter: brightness(1.03);
   }
 }
 
@@ -4009,9 +4012,6 @@ pre {
   .studio-gradient-text,
   .studio-shine::after {
     animation: none;
-  }
-  .studio-cta::after {
-    display: none;
   }
 }
 
@@ -4538,7 +4538,11 @@ pre {
     bottom: 100%;
     height: 2rem;
     pointer-events: none;
-    background: linear-gradient(to bottom, transparent, var(--ds-canvas-bg, hsl(var(--background))));
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--ds-canvas-bg, hsl(var(--background)))
+    );
   }
   .mx-jump {
     position: absolute;
@@ -4924,7 +4928,7 @@ pre {
   .mx-skel {
     position: relative;
     overflow: hidden;
-    background-color: hsl(var(--foreground) / 0.06);
+    background-color: hsl(var(--foreground) / 0.045);
   }
 }
 .mx-skel::after {
@@ -4932,15 +4936,8 @@ pre {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    hsl(var(--foreground) / 0.07) 40%,
-    hsl(var(--primary) / 0.1) 50%,
-    hsl(var(--foreground) / 0.07) 60%,
-    transparent
-  );
-  animation: mx-skel-sweep 1.5s ease-in-out infinite;
+  background: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.035) 50%, transparent);
+  animation: mx-skel-sweep 1.8s ease-in-out infinite;
   animation-delay: var(--mx-skel-delay, 0s);
   will-change: transform;
 }
@@ -5027,9 +5024,9 @@ pre {
  * scoped to pages that render [data-mellox-app], so it is never affected.
  * ═══════════════════════════════════════════════════════════════════════════ */
 :root {
-  --ds-radius-window: 28px;
-  --ds-radius-tile: 20px;
-  --ds-radius-well: 16px;
+  --ds-radius-window: 22px;
+  --ds-radius-tile: 16px;
+  --ds-radius-well: 12px;
   --ds-tile-bg: hsl(0 0% 100%);
   --ds-tile-border: hsl(220 16% 83% / 0.65);
   --ds-tile-border-hover: hsl(var(--primary) / 0.45);
@@ -5058,7 +5055,7 @@ pre {
   --secondary: 0 0% 91%;
   --border: 0 0% 87%;
   --border-strong: 0 0% 74%;
-  --input: 0 0% 80%;
+  --input: 0 0% 88%;
   --sidebar-background: 0 0% 100%;
   --sidebar-foreground: 0 0% 12%;
   --sidebar-accent: 0 0% 94%;
@@ -5095,7 +5092,9 @@ pre {
   border: 1px solid var(--ds-card-border, var(--ds-tile-border));
   background-color: var(--ds-card-bg, var(--ds-tile-bg));
   /* Mellox 2.0: Holo cards rest on a whisper of shadow. */
-  box-shadow: 0 1px 2px hsl(160 20% 10% / 0.04), 0 6px 18px -14px hsl(160 30% 12% / 0.14);
+  box-shadow:
+    0 1px 2px hsl(160 20% 10% / 0.04),
+    0 6px 18px -14px hsl(160 30% 12% / 0.14);
 }
 /* A tile that opens something lifts a little on hover, the way a pin does. */
 @utility ds-tile-hover {
@@ -5118,17 +5117,17 @@ pre {
   background-color: var(--ds-well-bg);
 }
 @utility ds-page-title {
-  font-size: 26px;
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.022em;
   color: hsl(var(--foreground));
 }
 /* A plain sentence-case heading over a group, not an uppercase eyebrow. */
 @utility ds-label {
   font-size: 13px;
-  line-height: 1.25;
-  font-weight: 700;
+  line-height: 1.3;
+  font-weight: 600;
   letter-spacing: -0.005em;
   color: hsl(var(--foreground) / 0.8);
 }
@@ -5838,10 +5837,10 @@ pre {
  *   ds-frame         the floating white window
  *   ds-aurora        the faint lime / cyan wash inside the window
  *   ds-card          a Holo card: white, hairline, soft resting shadow
- *   ds-card-hover    a card that opens something: lift, sheen, arrow nudge
+ *   ds-card-hover    a card that opens something: a quiet lift, arrow nudge
  *   ds-grad-pill     the primary action (ink text on the Mox gradient)
  *   ds-grad-bar      a progress fill
- *   ds-grad-text     gradient words (headlines only)
+ *   ds-grad-text     a headline's key word (plain ink, never gradient letters)
  *   ds-glass         the frosted surface used by popovers over the backdrop
  *   mox-float        a render bobbing gently
  * ═══════════════════════════════════════════════════════════════════════════ */
@@ -5869,7 +5868,7 @@ pre {
   --ds-frame-bg: #ffffff;
   --ds-frame-shadow: none;
   /* Pop-ups: floating white windows with a soft, deep shadow. */
-  --ds-pop-radius: 28px;
+  --ds-pop-radius: 22px;
   --ds-pop-shadow:
     0 1px 0 hsl(0 0% 100% / 0.9) inset, 0 0 0 1px hsl(160 12% 18% / 0.07),
     0 32px 80px -24px hsl(160 45% 10% / 0.38), 0 12px 28px -18px hsl(160 30% 10% / 0.22);
@@ -5879,22 +5878,21 @@ pre {
 
   --ds-card-bg: #ffffff;
   --ds-card-border: hsl(160 10% 20% / 0.07);
-  --ds-card-shadow: 0 1px 2px hsl(160 20% 10% / 0.04), 0 10px 28px -16px hsl(160 30% 12% / 0.16);
+  --ds-card-shadow: 0 1px 2px hsl(160 20% 10% / 0.05);
   --ds-card-shadow-hover:
-    0 2px 4px hsl(160 20% 10% / 0.05), 0 22px 44px -20px hsl(160 40% 14% / 0.28);
+    0 1px 2px hsl(160 20% 10% / 0.05), 0 12px 28px -14px hsl(160 30% 12% / 0.2);
   --ds-glass-bg: hsl(0 0% 100% / 0.78);
-  --ds-canvas-radius: 28px;
-  --ds-canvas-bg: #f5f8f6;
-  --ds-canvas-warm: hsl(74 96% 60% / 0.58);
-  --ds-canvas-mint: hsl(162 85% 58% / 0.26);
-  --ds-canvas-cool: hsl(190 85% 66% / 0.16);
+  --ds-canvas-radius: 20px;
+  --ds-canvas-bg: #f6f8f7;
+  --ds-canvas-warm: hsl(84 80% 62% / 0.15);
+  --ds-canvas-mint: hsl(158 60% 60% / 0.08);
+  --ds-canvas-cool: hsl(190 70% 68% / 0.08);
   --ds-canvas-edge: hsl(160 12% 20% / 0.06);
 }
 .dark {
   --ds-frame-bg: #0c0e0d;
   --ds-frame-shadow: none;
-  --ds-pop-shadow:
-    0 0 0 1px hsl(0 0% 100% / 0.08), 0 32px 80px -24px hsl(0 0% 0% / 0.85);
+  --ds-pop-shadow: 0 0 0 1px hsl(0 0% 100% / 0.08), 0 32px 80px -24px hsl(0 0% 0% / 0.85);
   --ds-aurora-cool: hsl(188 92% 50% / 0.08);
   --ds-aurora-warm: hsl(78 95% 55% / 0.09);
   --ds-aurora-mint: hsl(145 85% 50% / 0.06);
@@ -6026,52 +6024,26 @@ pre {
   position: relative;
   overflow: hidden;
   transition:
-    transform 320ms var(--ds-ease),
-    box-shadow 320ms var(--ds-ease),
-    border-color 320ms var(--ds-ease);
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      105deg,
-      transparent 35%,
-      hsl(0 0% 100% / 0.55) 50%,
-      transparent 65%
-    );
-    transform: translateX(-120%);
-    transition: transform 700ms var(--ds-ease);
-  }
+    transform var(--ds-dur-hover) var(--ds-ease),
+    box-shadow var(--ds-dur-hover) var(--ds-ease),
+    border-color var(--ds-dur-hover) var(--ds-ease);
   & [data-arrow] {
-    transition: transform 320ms var(--ds-ease);
-  }
-  & [data-illo] {
-    transition: transform 520ms var(--ds-ease);
+    transition: transform var(--ds-dur-hover) var(--ds-ease);
   }
   /* Hover only where a pointer hovers: on a phone a tap left the card lifted. */
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      transform: translateY(-2px);
+      transform: translateY(-1px);
       box-shadow: var(--ds-card-shadow-hover);
-      border-color: hsl(var(--primary) / 0.22);
-    }
-    &:hover::after {
-      transform: translateX(120%);
+      border-color: hsl(var(--foreground) / 0.14);
     }
     &:hover [data-arrow] {
       transform: translateX(2px);
     }
-    &:hover [data-illo] {
-      transform: translateY(-4px) rotate(-2deg) scale(1.03);
-    }
   }
   &:active {
-    transform: translateY(0) scale(0.985);
+    transform: translateY(0) scale(0.99);
   }
-}
-.dark .ds-card-hover::after {
-  background: linear-gradient(105deg, transparent 35%, hsl(0 0% 100% / 0.07) 50%, transparent 65%);
 }
 @utility ds-grad-pill {
   position: relative;
@@ -6081,27 +6053,16 @@ pre {
   font-weight: 650;
   box-shadow:
     0 1px 0 hsl(0 0% 100% / 0.6) inset,
-    0 10px 24px -12px hsl(150 90% 30% / 0.75);
+    0 6px 16px -10px hsl(150 90% 26% / 0.6);
   transition:
     transform 160ms var(--ds-ease),
-    box-shadow 240ms var(--ds-ease),
-    filter 240ms var(--ds-ease);
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(100deg, transparent 30%, hsl(0 0% 100% / 0.6) 50%, transparent 70%);
-    transform: translateX(-130%);
-  }
+    box-shadow var(--ds-dur-hover) var(--ds-ease),
+    filter var(--ds-dur-hover) var(--ds-ease);
   &:hover {
-    filter: saturate(1.12) brightness(1.03);
+    filter: brightness(1.03);
     box-shadow:
       0 1px 0 hsl(0 0% 100% / 0.6) inset,
-      0 14px 30px -12px hsl(150 90% 30% / 0.85);
-  }
-  &:hover::after {
-    animation: ds-grad-sheen 900ms var(--ds-ease);
+      0 8px 20px -10px hsl(150 90% 26% / 0.7);
   }
   &:active {
     transform: scale(0.97);
@@ -6112,37 +6073,31 @@ pre {
     box-shadow: none;
   }
 }
-@keyframes ds-grad-sheen {
-  to {
-    transform: translateX(130%);
-  }
-}
 @utility ds-grad-bar {
   background-image: var(--mox-gradient);
-  background-size: 200% 100%;
-  animation: ds-grad-flow 3.5s linear infinite;
-}
-@keyframes ds-grad-flow {
-  to {
-    background-position: -200% 0;
-  }
 }
 @utility ds-grad-text {
-  background-image: var(--mox-gradient-deep);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  .dark & {
-    background-image: var(--mox-gradient);
-  }
+  /* Headlines are one ink. The class stays as the marker for a headline's key word. */
+  color: inherit;
 }
 @utility ds-glass {
   background-color: var(--ds-glass-bg);
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
 }
+@keyframes mx-halo {
+  from {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  70%,
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
 @utility mox-float {
-  animation: mox-float 4.2s ease-in-out infinite;
+  animation: mox-float 6s ease-in-out infinite;
 }
 @keyframes mox-float {
   0%,
@@ -6150,7 +6105,7 @@ pre {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-2px);
   }
 }
 @keyframes mox-shadow {
@@ -6224,10 +6179,14 @@ pre {
 @keyframes mox-hold-idle {
   0%,
   100% {
-    box-shadow: 0 18px 40px -18px rgb(22 25 27 / 0.7), 0 0 0 0 rgb(46 230 107 / 0.35);
+    box-shadow:
+      0 18px 40px -18px rgb(22 25 27 / 0.7),
+      0 0 0 0 rgb(46 230 107 / 0.35);
   }
   50% {
-    box-shadow: 0 18px 40px -18px rgb(22 25 27 / 0.7), 0 0 0 10px rgb(46 230 107 / 0);
+    box-shadow:
+      0 18px 40px -18px rgb(22 25 27 / 0.7),
+      0 0 0 10px rgb(46 230 107 / 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -6375,13 +6334,13 @@ pre {
 }
 /* Cards arrive in a short stagger: set --i on each one. */
 @utility ds-rise {
-  animation: ds-rise 280ms var(--ds-ease) backwards;
-  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+  animation: ds-rise 260ms var(--ds-ease) backwards;
+  animation-delay: calc(min(var(--i, 0), 6) * 25ms);
 }
 @keyframes ds-rise {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -6394,10 +6353,6 @@ pre {
   .ds-rise {
     animation: none;
   }
-  .ds-card-hover::after,
-  .ds-grad-pill::after {
-    display: none;
-  }
 }
 :root[data-chat-motion="reduced"] .ds-backdrop,
 :root[data-chat-motion="reduced"] .mox-float,
@@ -6406,77 +6361,9 @@ pre {
 }
 
 /* ═══ Home's moving pictures (HomeExplore) ═══════════════════════════════
- *   home-beam    a light that travels a flow track, on a loop
- *   home-node    a flow stop that lights as the beam passes (--d delay)
- *   home-dash    a line that flows toward Mox (SVG stroke)
- *   home-blink   a soft on/off, staggered with --d
- *   home-breathe a bar that rises and settles
  *   home-hook    a caption that slides in, holds and leaves
  *   home-play    a video's progress bar filling
  * Decoration only: never a number. All off for reduced motion. */
-.home-beam {
-  animation: home-beam 4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-@keyframes home-beam {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(520%);
-  }
-}
-.home-node {
-  animation: home-node 4s var(--ds-ease) infinite;
-  animation-delay: var(--d, 0s);
-}
-@keyframes home-node {
-  0%,
-  30%,
-  100% {
-    transform: none;
-    box-shadow: 0 0 0 0 hsl(140 80% 50% / 0);
-  }
-  10% {
-    transform: scale(1.12);
-    box-shadow: 0 0 0 7px hsl(140 80% 50% / 0.16);
-  }
-}
-.home-dash {
-  stroke-dasharray: 4 7;
-  animation: home-dash 1.6s linear infinite;
-}
-@keyframes home-dash {
-  to {
-    stroke-dashoffset: -22;
-  }
-}
-.home-blink {
-  animation: home-blink 2.8s ease-in-out infinite;
-  animation-delay: var(--d, 0s);
-}
-@keyframes home-blink {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-.home-breathe {
-  transform-origin: bottom;
-  animation: home-breathe 2.6s ease-in-out infinite;
-  animation-delay: var(--d, 0s);
-}
-@keyframes home-breathe {
-  0%,
-  100% {
-    transform: scaleY(0.82);
-  }
-  50% {
-    transform: scaleY(1.05);
-  }
-}
 .home-hook {
   animation: home-hook 4.5s var(--ds-ease) infinite;
 }
@@ -6510,25 +6397,13 @@ pre {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-beam,
-  .home-node,
-  .home-dash,
-  .home-blink,
-  .home-breathe,
   .home-hook,
   .home-play {
     animation: none;
   }
-  .home-beam {
-    display: none;
-  }
 }
-:root[data-chat-motion="reduced"] :is(.home-beam, .home-node, .home-dash, .home-blink, .home-breathe, .home-hook, .home-play) {
+:root[data-chat-motion="reduced"] :is(.home-hook, .home-play) {
   animation: none;
-}
-/* A progress bar is a "working" cue, so it keeps flowing (slower). */
-:root[data-chat-motion="reduced"] .ds-grad-bar {
-  animation: ds-grad-flow 7s linear infinite !important;
 }
 
 /* ═══ Pop-ups (Mellox 2.0) ═══════════════════════════════════════════════
@@ -6538,8 +6413,8 @@ pre {
  * ═══════════════════════════════════════════════════════════════════════ */
 @utility ds-scrim {
   background-color: rgb(22 25 27 / 0.3);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   animation: ds-scrim-in 200ms ease-out backwards;
   .dark & {
     background-color: rgb(0 0 0 / 0.6);
@@ -6572,7 +6447,7 @@ pre {
 @keyframes ds-pop-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.96);
+    transform: translateY(6px) scale(0.985);
   }
 }
 @keyframes ds-sheet-r-in {
@@ -6674,9 +6549,10 @@ pre {
 }
 
 /* Mellox 2.0: inside the app a solid primary fill is never flat neon lime.
-   Every `bg-primary text-primary-foreground` (main pills, picked chips,
-   ticks, today's date, the default Badge) paints the Mox gradient with ink
-   text, the same as `ds-grad-pill`. Only an image is added, so hover and
+   Every `bg-primary text-primary-foreground` (the main pills) paints the Mox gradient with ink
+   text, the same as `ds-grad-pill`. Picked tabs, chips, ticks and counts are
+   ink (`bg-foreground text-background`), so the gradient always means "the
+   main action". Only an image is added, so hover and
    opacity utilities on the colour still work. The landing page uses no
    solid primary fill, so it is untouched. */
 .bg-primary.text-primary-foreground {
@@ -6729,46 +6605,11 @@ pre {
 
 /* =========================================================
    Autopilot on Home and its screen (Holo style). The card
-   carries a soft wash that follows the state; the flow line
-   fills with the Mox gradient (a progress bar); the stage a
-   piece is being written in breathes; the one that waits for
-   a person glows. Placeholders shimmer while Mox writes.
+   carries a soft wash that follows the state. Placeholders shimmer while Mox writes.
    ========================================================= */
-@keyframes ap-flow-run {
-  to {
-    background-position: 200% 0;
-  }
-}
-@keyframes ap-node-breathe {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.35);
-  }
-  50% {
-    box-shadow: 0 0 0 7px hsl(var(--primary) / 0);
-  }
-}
-@keyframes ap-node-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 hsl(48 100% 60% / 0.55);
-  }
-  50% {
-    box-shadow: 0 0 0 8px hsl(48 100% 60% / 0);
-  }
-}
 @keyframes ap-orb-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-@keyframes ap-wash-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-3%, 2%, 0) scale(1.06);
   }
 }
 
@@ -6776,32 +6617,16 @@ pre {
   .ap-home {
     isolation: isolate;
   }
-  .ap-home__wash {
-    position: absolute;
-    inset: -30% -10% auto auto;
-    z-index: -1;
-    width: 70%;
-    height: 160%;
-    pointer-events: none;
-    background:
-      radial-gradient(45% 40% at 70% 35%, hsl(150 90% 55% / 0.13), transparent 70%),
-      radial-gradient(40% 35% at 95% 70%, hsl(185 90% 55% / 0.12), transparent 70%);
-    animation: ap-wash-drift 14s ease-in-out infinite;
-  }
-  .ap-home[data-state="paused"] .ap-home__wash {
-    background: radial-gradient(45% 40% at 75% 40%, hsl(42 100% 60% / 0.14), transparent 70%);
-  }
-  .ap-home[data-state="off"] .ap-home__wash {
-    background:
-      radial-gradient(40% 40% at 80% 30%, hsl(75 95% 60% / 0.12), transparent 70%),
-      radial-gradient(35% 35% at 60% 80%, hsl(195 95% 60% / 0.1), transparent 70%);
-  }
 
   /* Running: a slow ring turns around the orb. */
   .ap-home[data-state="on"] .ap-orb__ring {
     border-color: transparent;
-    background:
-      conic-gradient(from 0deg, transparent 0 55%, hsl(150 90% 50% / 0.85), transparent 85%)
+    background: conic-gradient(
+        from 0deg,
+        transparent 0 55%,
+        hsl(150 90% 50% / 0.85),
+        transparent 85%
+      )
       border-box;
     -webkit-mask:
       linear-gradient(#000 0 0) padding-box exclude,
@@ -6811,22 +6636,6 @@ pre {
       linear-gradient(#000 0 0);
     border: 2px solid transparent;
     animation: ap-orb-spin 3.2s linear infinite;
-  }
-
-  .ap-flow-fill {
-    background: var(--mox-gradient);
-    background-size: 200% 100%;
-    animation: ap-flow-run 3s linear infinite;
-  }
-  .ap-flow-node--lit {
-    background: hsl(var(--primary) / 0.22);
-    box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.45);
-  }
-  .ap-flow-node[data-live] {
-    animation: ap-node-breathe 1.8s ease-in-out infinite;
-  }
-  .ap-flow-node[data-waits] {
-    animation: ap-node-glow 1.8s ease-in-out infinite;
   }
 
   .ap-shimmer-tile {
@@ -6853,41 +6662,23 @@ pre {
   .group\/ap:hover .ap-step-bubble {
     transform: translateY(-2px);
   }
-  .group\/ap:hover .ap-step-bubble:nth-child(2n) {
-    transform: translateY(-4px);
-  }
-
-  /* A chosen card in the setup: an ink ring (Holo), never a lime one. */
-  .ap-choice[data-on] {
-    box-shadow:
-      0 0 0 2px hsl(var(--foreground)),
-      var(--ds-card-shadow-hover);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ap-home__wash,
   .ap-home .ap-orb__ring,
-  .ap-flow-node,
   .ap-shimmer-tile,
   .ap-live-dot {
     animation: none !important;
   }
 }
-:root[data-chat-motion="reduced"] .ap-home__wash,
-:root[data-chat-motion="reduced"] .ap-home .ap-orb__ring,
-:root[data-chat-motion="reduced"] .ap-flow-node {
+:root[data-chat-motion="reduced"] .ap-home .ap-orb__ring {
   animation: none !important;
-}
-/* The flow line is a progress bar, so it keeps moving (slower). */
-:root[data-chat-motion="reduced"] .ap-flow-fill {
-  animation-duration: 7s;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * One-question onboarding (ADR-0049) — `ob-*`
  *   ob-root / ob-stage   the no-scroll shell; the stage is a size container
- *   ob-wash / ob-orb     the soft Mox wash behind the questions
+ *   ob-wash              the soft Mox wash behind the questions
  *   ob-card              a big answer card; ob-card-on when chosen
  *   ob-glass             frosted pills (scan dock, Back, trail chips)
  *   ob-title             one centred question line
@@ -6907,8 +6698,8 @@ pre {
 }
 .ob-wash {
   background:
-    radial-gradient(55% 45% at 12% 105%, rgb(198 242 78 / 0.42), transparent 70%),
-    radial-gradient(45% 40% at 95% -5%, rgb(25 214 230 / 0.22), transparent 70%),
+    radial-gradient(55% 45% at 12% 105%, rgb(198 242 78 / 0.14), transparent 70%),
+    radial-gradient(45% 40% at 95% -5%, rgb(25 214 230 / 0.08), transparent 70%),
     linear-gradient(180deg, rgb(255 255 255 / 0.72), rgb(250 252 247 / 0.9));
 }
 .dark .ob-wash {
@@ -6917,34 +6708,6 @@ pre {
     radial-gradient(45% 40% at 95% -5%, rgb(14 127 110 / 0.24), transparent 70%),
     linear-gradient(180deg, rgb(14 16 15 / 0.82), rgb(14 16 15 / 0.92));
 }
-.ob-orb {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(60px);
-  opacity: 0.45;
-  animation: ob-drift 18s ease-in-out infinite alternate;
-}
-.ob-orb-a {
-  width: 38vmax;
-  height: 38vmax;
-  left: -10vmax;
-  bottom: -14vmax;
-  background: radial-gradient(closest-side, #d9f53a, transparent);
-}
-.ob-orb-b {
-  width: 30vmax;
-  height: 30vmax;
-  right: -8vmax;
-  top: -10vmax;
-  background: radial-gradient(closest-side, #19d6e6, transparent);
-  animation-duration: 23s;
-  animation-direction: alternate-reverse;
-}
-@keyframes ob-drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(6vmax, -4vmax, 0) scale(1.15); }
-}
-
 .ob-title {
   font-size: clamp(1.35rem, 3.4vw, 2.25rem);
   font-weight: 600;
@@ -6952,9 +6715,13 @@ pre {
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
-.ob-title-xl { font-size: clamp(1.5rem, 4.4vw, 2.75rem); }
+.ob-title-xl {
+  font-size: clamp(1.5rem, 4.4vw, 2.75rem);
+}
 @container ob-stage (max-height: 420px) {
-  .ob-title { font-size: clamp(1.1rem, 2.6vw, 1.5rem); }
+  .ob-title {
+    font-size: clamp(1.1rem, 2.6vw, 1.5rem);
+  }
 }
 
 .ob-glass {
@@ -6971,7 +6738,11 @@ pre {
   border-color: rgb(255 255 255 / 0.08);
   box-shadow: 0 12px 32px -18px rgb(0 0 0 / 0.6);
 }
-.ob-glass-flash { box-shadow: 0 0 0 2px rgb(46 230 107 / 0.55), 0 12px 32px -18px rgb(15 23 20 / 0.35); }
+.ob-glass-flash {
+  box-shadow:
+    0 0 0 2px rgb(46 230 107 / 0.55),
+    0 12px 32px -18px rgb(15 23 20 / 0.35);
+}
 
 /* Answer cards: they size to the stage, never past it (no scrolling). */
 .ob-grid {
@@ -6993,34 +6764,42 @@ pre {
   box-shadow: 0 14px 34px -24px rgb(15 23 20 / 0.4);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  transition:
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
-.ob-card:hover { box-shadow: 0 22px 44px -24px rgb(15 23 20 / 0.45); }
-.ob-card:focus-visible { outline: 2px solid var(--mox-green); outline-offset: 3px; }
+.ob-card:hover {
+  box-shadow: 0 22px 44px -24px rgb(15 23 20 / 0.45);
+}
+.ob-card:focus-visible {
+  outline: 2px solid var(--mox-green);
+  outline-offset: 3px;
+}
 .ob-card-on {
   border-color: transparent;
   box-shadow:
-    0 0 0 2.5px var(--mox-green),
-    0 22px 48px -24px rgb(46 230 107 / 0.55);
+    0 0 0 2px hsl(var(--foreground)),
+    0 14px 34px -24px rgb(15 23 20 / 0.4);
 }
-.ob-card-sheen {
-  background: radial-gradient(120% 80% at 50% 120%, rgb(198 242 78 / 0.35), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-.ob-card:hover .ob-card-sheen,
-.ob-card-on .ob-card-sheen { opacity: 1; }
 .ob-card-art {
   border-radius: 18px;
   overflow: hidden;
   background: linear-gradient(180deg, rgb(244 248 238), rgb(236 243 228));
 }
-.dark .ob-card-art { background: linear-gradient(180deg, rgb(38 44 40), rgb(30 35 32)); }
-.ob-art-img { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-.ob-card:hover .ob-art-img { transform: scale(1.05) translateY(-2px); }
+.dark .ob-card-art {
+  background: linear-gradient(180deg, rgb(38 44 40), rgb(30 35 32));
+}
+.ob-art-img {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ob-card:hover .ob-art-img {
+  transform: scale(1.02);
+}
 /* Short stages: the hint line goes, the cards keep their pictures. */
 @container ob-stage (max-height: 470px) {
-  .ob-card-hint { display: none; }
+  .ob-card-hint {
+    display: none;
+  }
 }
 
 .ob-caret {
@@ -7032,7 +6811,11 @@ pre {
   background: var(--mox-green);
   animation: ob-blink 0.8s steps(1) infinite;
 }
-@keyframes ob-blink { 50% { opacity: 0; } }
+@keyframes ob-blink {
+  50% {
+    opacity: 0;
+  }
+}
 .ob-kbd {
   display: inline-grid;
   place-items: center;
@@ -7042,39 +6825,86 @@ pre {
   border-radius: 9999px;
   border: 1px solid rgb(15 23 20 / 0.12);
   background: rgb(255 255 255 / 0.8);
-  font: 600 10.5px/1 ui-sans-serif, system-ui, sans-serif;
+  font:
+    600 10.5px/1 ui-sans-serif,
+    system-ui,
+    sans-serif;
   box-shadow: 0 1px 0 rgb(15 23 20 / 0.12);
 }
-.ob-mox-idle { animation: ob-float 4.2s ease-in-out 0.8s infinite; }
-@keyframes ob-float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-8px) rotate(-1deg); }
+.ob-mox-idle {
+  animation: ob-float 4.2s ease-in-out 0.8s infinite;
 }
-.ob-team { animation: ob-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes ob-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-1deg);
+  }
+}
+.ob-team {
+  animation: ob-pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
 .ob-day-on {
   background: var(--mox-gradient);
   animation: ob-pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
-.ob-line { transform-origin: left; animation: ob-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.ob-pop { animation: ob-pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.ob-line {
+  transform-origin: left;
+  animation: ob-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.ob-pop {
+  animation: ob-pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
 @keyframes ob-pop-in {
-  from { transform: scale(0.3); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 @keyframes ob-grow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
-.ob-spark { animation: ob-spark 0.95s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.ob-spark {
+  animation: ob-spark 0.95s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 @keyframes ob-spark {
-  0% { transform: translate(0, 0) rotate(0deg) scale(0.4); opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--r)) scale(1); opacity: 0; }
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.4);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--r)) scale(1);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ob-orb, .ob-mox-idle, .ob-team, .ob-day-on, .ob-line, .ob-pop, .ob-spark, .ob-caret { animation: none; }
-  .ob-art-img { transition: none; }
+  .ob-mox-idle,
+  .ob-team,
+  .ob-day-on,
+  .ob-line,
+  .ob-pop,
+  .ob-spark,
+  .ob-caret {
+    animation: none;
+  }
+  .ob-art-img {
+    transition: none;
+  }
 }
 
 /* ── Onboarding scenes: Mox in the picture, the content beside him ──────
@@ -7085,14 +6915,30 @@ pre {
   filter: blur(28px) saturate(1.1);
   transform: scale(1.12);
 }
-.ob-scene-wrap { height: 100%; }
-.ob-scene-wrap[data-side="left"] .ob-scene { object-position: 18% 50%; }
-.ob-scene-wrap[data-side="right"] .ob-scene { object-position: 74% 50%; }
+.ob-scene-wrap {
+  height: 100%;
+}
+.ob-scene-wrap[data-side="left"] .ob-scene {
+  object-position: 18% 50%;
+}
+.ob-scene-wrap[data-side="right"] .ob-scene {
+  object-position: 74% 50%;
+}
 .ob-scene-wrap[data-side="right"] .ob-scene-scrim {
-  background: linear-gradient(90deg, rgb(255 255 255 / 0.62) 0%, rgb(255 255 255 / 0.3) 36%, transparent 56%);
+  background: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.62) 0%,
+    rgb(255 255 255 / 0.3) 36%,
+    transparent 56%
+  );
 }
 .ob-scene-wrap[data-side="left"] .ob-scene-scrim {
-  background: linear-gradient(270deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.18) 40%, transparent 60%);
+  background: linear-gradient(
+    270deg,
+    rgb(255 255 255 / 0.5) 0%,
+    rgb(255 255 255 / 0.18) 40%,
+    transparent 60%
+  );
 }
 .ob-scene-content {
   display: flex;
@@ -7111,10 +6957,20 @@ pre {
   align-items: center;
 }
 @media (min-aspect-ratio: 13/10) and (min-width: 820px) {
-  .ob-scene-content { justify-content: center; text-align: left; }
-  .ob-scene-content[data-side="left"] { align-items: flex-start; }
-  .ob-scene-content[data-side="right"] { align-items: flex-end; }
-  .ob-scene-panel { width: min(48%, 520px); align-items: flex-start; }
+  .ob-scene-content {
+    justify-content: center;
+    text-align: left;
+  }
+  .ob-scene-content[data-side="left"] {
+    align-items: flex-start;
+  }
+  .ob-scene-content[data-side="right"] {
+    align-items: flex-end;
+  }
+  .ob-scene-panel {
+    width: min(48%, 520px);
+    align-items: flex-start;
+  }
 }
 @media (max-aspect-ratio: 13/10), (max-width: 819px) {
   [data-ob-stage][data-scene="world"] {
@@ -7128,15 +6984,25 @@ pre {
     -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent);
     mask-image: linear-gradient(180deg, #000 68%, transparent);
   }
-  .ob-scene-wrap[data-side="left"] .ob-scene { object-position: 22% 45%; }
-  .ob-scene-wrap[data-side="right"] .ob-scene { object-position: 68% 45%; }
-  .ob-scene-scrim { display: none; }
+  .ob-scene-wrap[data-side="left"] .ob-scene {
+    object-position: 22% 45%;
+  }
+  .ob-scene-wrap[data-side="right"] .ob-scene {
+    object-position: 68% 45%;
+  }
+  .ob-scene-scrim {
+    display: none;
+  }
 }
 @media (max-height: 640px) {
-  .ob-hide-short { display: none; }
+  .ob-hide-short {
+    display: none;
+  }
 }
 .dark [data-ob-stage][data-scene="world"] .ob-scene-content,
-.dark [data-ob-stage][data-scene="finish"] .ob-scene-content { color: var(--mox-ink); }
+.dark [data-ob-stage][data-scene="finish"] .ob-scene-content {
+  color: var(--mox-ink);
+}
 /* The no-scroll stage sizes its pictures and single lines exactly: take back
    the global narrow-screen rules (img height:auto, truncate wraps) here. */
 [data-ob-stage] img {
@@ -7149,8 +7015,24 @@ pre {
   white-space: nowrap;
   overflow-wrap: normal;
 }
-/* The Mox pictures sit on white; multiply melts that into the card's wash. */
-:root:not(.dark) .ob-card-art .ob-art-img { mix-blend-mode: multiply; }
+/* The Mox pictures sit on their own pale ground: the edges fade out, so no
+   seam shows against the card. */
+.ob-art-paper {
+  isolation: isolate;
+  background: linear-gradient(180deg, rgb(244 248 238), rgb(236 243 228));
+}
+.dark .ob-art-paper {
+  background: linear-gradient(180deg, rgb(226 232 219), rgb(212 221 203));
+}
+.ob-art-paper .ob-art-img {
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+.ob-art-paper .ob-art-img {
+  mix-blend-mode: multiply;
+}
 
 /* ── Projects: Mox's world hero ─────────────────────────────────────────
  * The same 3D scene as onboarding (world-day: Mox on the left). Wide screens
@@ -7259,39 +7141,82 @@ pre {
    Decoration only: Mox floats, cards rise in, the primary pill shines once in
    a while, confetti on Launch. All of it stops under reduced motion. */
 @keyframes checkout-float {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-10px) rotate(2deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
 }
 @keyframes checkout-rise {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes checkout-shine {
-  0%, 70% { transform: translateX(-120%) skewX(-18deg); }
-  100% { transform: translateX(220%) skewX(-18deg); }
+  0%,
+  70% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
 }
 @keyframes checkout-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(3%, -4%, 0) scale(1.06); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -4%, 0) scale(1.06);
+  }
 }
 @keyframes checkout-confetti {
-  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate3d(var(--dx, 0), 105vh, 0) rotate(720deg); opacity: 0.9; }
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx, 0), 105vh, 0) rotate(720deg);
+    opacity: 0.9;
+  }
 }
 @keyframes checkout-pop {
-  0% { transform: scale(0.6); opacity: 0; }
-  60% { transform: scale(1.06); opacity: 1; }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
 }
-.checkout-float { animation: checkout-float 5.5s ease-in-out infinite; }
+.checkout-float {
+  animation: checkout-float 5.5s ease-in-out infinite;
+}
 /* Mox's body leaves the frame at the bottom, as on Holo's pricing film. */
 .mox-loop {
   -webkit-mask-image: linear-gradient(to bottom, #000 90%, rgb(0 0 0 / 0.6) 96%, transparent);
   mask-image: linear-gradient(to bottom, #000 90%, rgb(0 0 0 / 0.6) 96%, transparent);
 }
-.checkout-rise { animation: checkout-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.checkout-drift { animation: checkout-drift 14s ease-in-out infinite; }
-.checkout-pop { animation: checkout-pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.checkout-rise {
+  animation: checkout-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.checkout-drift {
+  animation: checkout-drift 14s ease-in-out infinite;
+}
+.checkout-pop {
+  animation: checkout-pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 .checkout-cta {
   position: relative;
   overflow: hidden;
@@ -7307,7 +7232,9 @@ pre {
   animation: checkout-shine 3.6s ease-in-out infinite;
   pointer-events: none;
 }
-.checkout-cta:disabled::after { animation: none; }
+.checkout-cta:disabled::after {
+  animation: none;
+}
 .checkout-frame {
   background:
     linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box,
@@ -7331,15 +7258,24 @@ pre {
   .checkout-confetti > i {
     animation: none !important;
   }
-  .checkout-confetti { display: none; }
+  .checkout-confetti {
+    display: none;
+  }
 }
 .checkout-card-sheen {
-  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.45) 45%, transparent 60%);
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.45) 45%,
+    transparent 60%
+  );
   transform: translateX(-120%);
   animation: checkout-shine 5s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .checkout-card-sheen { animation: none; }
+  .checkout-card-sheen {
+    animation: none;
+  }
 }
 
 /* ═══ The website's glossy green button, in the product ═════════════════════

@@ -243,7 +243,7 @@ function SettingsDialog({
                       aria-checked={selected}
                       onClick={() => setPreference(t.id)}
                       className={cn(
-                        "flex flex-col items-center gap-2 rounded-[20px] border px-3 py-4 text-[13px] font-medium transition-colors",
+                        "flex flex-col items-center gap-2 rounded-[14px] border px-3 py-4 text-[13px] font-medium transition-colors",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                         selected
                           ? "border-primary/50 bg-primary/[0.08] text-foreground"

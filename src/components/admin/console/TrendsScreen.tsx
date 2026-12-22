@@ -8,13 +8,14 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SurfacePage, Tile } from "@/components/app/surface/SurfaceLayout";
+import { Tile } from "@/components/app/surface/SurfaceLayout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/lib/toast";
 import { authedFetch } from "@/lib/authed-fetch";
 import type { AdminTrend } from "@/lib/admin/types";
 import { INDUSTRIES } from "@/lib/studio/knowledge/industries";
+import { AdminPage } from "./AdminPage";
 import { adminApi, errorMessage } from "./api";
 import { LoadError } from "./LoadError";
 import { fmtDateTime } from "./format";
@@ -248,7 +249,7 @@ export function TrendsScreen() {
   const canPublish = valid && aimed && !!draft && draft.brief.trim().length > 0;
 
   return (
-    <SurfacePage
+    <AdminPage
       title="Trend Radar"
       subtitle="Post a moment once; every brand it fits gets ideas and posts about it in its own style"
       actions={
@@ -612,6 +613,6 @@ export function TrendsScreen() {
           </Tile>
         ))}
       </div>
-    </SurfacePage>
+    </AdminPage>
   );
 }

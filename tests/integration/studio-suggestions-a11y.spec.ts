@@ -137,8 +137,6 @@ async function readCards(page: import("@playwright/test").Page) {
       const bodyBtn = card?.querySelector<HTMLButtonElement>('button[title*="—"]') ?? null;
       const dismissBtn =
         card?.querySelector<HTMLButtonElement>('button[aria-label="Dismiss suggestion"]') ?? null;
-      const labelSpan =
-        bodyBtn?.querySelector<HTMLSpanElement>("span[title]:not([title=''])") ?? null;
       const spans = bodyBtn ? [...bodyBtn.querySelectorAll<HTMLSpanElement>("span[title]")] : [];
       return {
         label: tryBtn.getAttribute("aria-label")!.replace(/^Run suggestion: /, ""),

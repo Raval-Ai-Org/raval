@@ -53,7 +53,7 @@ export function DiscoverTab({
     <div className="space-y-6">
       <div className="grid gap-3 lg:grid-cols-2">
         <Card className="flex flex-wrap items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/12 text-primary-ink">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--ds-well-bg)] text-foreground/80">
             <Compass className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1 basis-24">
@@ -90,7 +90,7 @@ export function DiscoverTab({
                 onChange={(event) => setUrl(event.target.value)}
                 placeholder="competitor.com"
                 aria-label="Competitor website"
-                className="h-10 w-full rounded-full bg-foreground/[0.05] pl-10 pr-4 text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-primary/30"
+                className="h-10 w-full rounded-full bg-foreground/[0.05] pl-10 pr-4 text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/30"
               />
             </label>
             <button
@@ -111,7 +111,7 @@ export function DiscoverTab({
 
       {suggestions.length ? (
         <section>
-          <h4 className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <h4 className="mb-2 px-1 text-[12px] font-semibold text-muted-foreground">
             Suggested · {suggestions.length}
           </h4>
           <ul className="space-y-2">

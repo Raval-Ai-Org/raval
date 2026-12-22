@@ -25,6 +25,7 @@ const columns: { title: string; links: { label: string; href: string; external?:
       { label: "Agencies", href: "/use-cases/agencies" },
       { label: "Startups", href: "/use-cases/startups" },
       { label: "Businesses", href: "/use-cases/in-house-teams" },
+      { label: "Cities and regions", href: "/locations" },
     ],
   },
   {

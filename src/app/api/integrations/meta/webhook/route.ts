@@ -41,7 +41,12 @@ export async function POST(request: Request) {
   // Capped while streaming, before the signature can be checked.
   const raw = await readWebhookBody(request, MAX_BODY);
   if (raw instanceof Response) return raw;
-  if (!validWebhookSignature(raw, request.headers.get("x-hub-signature-256"), appSecret))
+  // Instagram Login deliveries are signed with the Instagram app's secret.
+  const signature = request.headers.get("x-hub-signature-256");
+  const secrets = [appSecret, process.env.INSTAGRAM_APP_SECRET?.trim()].filter(
+    (s): s is string => !!s,
+  );
+  if (!secrets.some((secret) => validWebhookSignature(raw, signature, secret)))
     return new Response("bad signature", { status: 401 });
   let body: unknown;
   try {

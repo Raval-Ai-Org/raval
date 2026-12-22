@@ -259,7 +259,7 @@ export function StoryboardView({
             )}
           >
             <FrameArt board={board} index={i} frames={frames} />
-            <span className="absolute bottom-1.5 left-1 rounded-full bg-background/90 px-1.5 text-[10px] font-bold tabular-nums text-foreground">
+            <span className="absolute bottom-1.5 left-1 rounded-full bg-background/90 px-1.5 text-[11px] font-bold tabular-nums text-foreground">
               {s.number}
             </span>
             {active === i ? (
@@ -363,7 +363,7 @@ function FrameArt({
           loading="lazy"
         />
         {!own && large ? (
-          <span className="absolute left-1/2 top-12 -translate-x-1/2 whitespace-nowrap rounded-full bg-background/85 px-2.5 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
+          <span className="absolute left-1/2 top-12 -translate-x-1/2 whitespace-nowrap rounded-full bg-background/85 px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
             Continues the key frame before
           </span>
         ) : null}
@@ -408,7 +408,7 @@ function ScriptRow({
         {scene.number}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-muted-foreground">
           <span className="normal-case tabular-nums tracking-normal">
             {timecode(scene.start)}–{timecode(scene.end)}
           </span>

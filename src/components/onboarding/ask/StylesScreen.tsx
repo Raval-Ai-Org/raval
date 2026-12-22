@@ -86,11 +86,11 @@ function Tile({
         <AnimatePresence>
           {on && (
             <motion.span
-              initial={{ scale: 0, rotate: -40 }}
-              animate={{ scale: 1, rotate: 0 }}
-              exit={{ scale: 0 }}
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
               transition={{ type: "spring", stiffness: 460, damping: 20 }}
-              className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-primary text-[10.5px] font-bold text-primary-foreground shadow"
+              className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-foreground text-[11px] font-semibold text-background"
             >
               {order}
             </motion.span>
@@ -178,7 +178,7 @@ export function StylesScreen({
             aria-hidden
             className={cn(
               "absolute right-2 top-2 grid size-5 place-items-center rounded-full transition-all duration-300",
-              auto ? "scale-100 bg-primary text-primary-foreground" : "scale-0",
+              auto ? "scale-100 bg-foreground text-background" : "scale-0",
             )}
           >
             <Check className="size-3" strokeWidth={3} />

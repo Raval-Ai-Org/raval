@@ -1455,7 +1455,7 @@ export function ReviewPanel({
                 type="button"
                 onClick={() => setExpanded(true)}
                 aria-label="Open full size"
-                className="block overflow-hidden rounded-[18px] shadow-[0_34px_80px_-34px_rgb(0_0_0/0.5)] transition-transform duration-300 hover:scale-[1.01]"
+                className="block overflow-hidden rounded-[14px] shadow-[0_34px_80px_-34px_rgb(0_0_0/0.5)] transition-transform duration-300 hover:scale-[1.01]"
               >
                 <img
                   src={media!.url!}

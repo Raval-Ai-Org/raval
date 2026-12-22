@@ -4,6 +4,7 @@
 // and a per-IP rate limit. Never echoes anything back.
 import { z } from "zod";
 import { createHash } from "node:crypto";
+import { clientIp } from "@/server/client-ip";
 import { consumeRateLimit } from "@/server/rate-limit";
 import { reportError } from "@/server/observability/errors";
 import { readWebhookBody } from "@/server/request-body";
@@ -18,7 +19,7 @@ const Body = z.object({
 });
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(request) ?? "unknown";
   const subject = createHash("sha256").update(ip).digest("hex").slice(0, 24);
   const limit = await consumeRateLimit("share-password", `client-error:${subject}`);
   if (!limit.ok) return new Response(null, { status: 204 });

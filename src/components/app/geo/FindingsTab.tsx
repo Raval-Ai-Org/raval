@@ -657,7 +657,7 @@ export function FindingsTab({
               <li
                 key={g.ruleId}
                 className={cn(
-                  "overflow-hidden rounded-[18px] border bg-surface-3 dark:bg-white/[0.035]",
+                  "overflow-hidden rounded-[14px] border bg-surface-3 dark:bg-white/[0.035]",
                   open ? "border-primary/30" : "border-border/50 dark:border-white/[0.06]",
                 )}
               >

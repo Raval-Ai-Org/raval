@@ -47,7 +47,7 @@ export function DoneStep({
         <Confetti fire={reduce ? 0 : 1} />
         <motion.p
           {...rise(0.1)}
-          className="ob-hide-short text-[12px] font-semibold uppercase tracking-[0.14em] text-[rgb(22_25_27/0.6)]"
+          className="ob-hide-short text-[12px] font-semibold text-[rgb(22_25_27/0.6)]"
         >
           You're all set
         </motion.p>

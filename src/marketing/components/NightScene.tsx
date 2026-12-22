@@ -159,29 +159,21 @@ export default function NightScene() {
       set("--n", smooth(0.3, 0.7, p)); // 0 = daylight, 1 = night
       set("--t", smooth(0.28, 0.5, p)); // text turns white a little before the sky is dark
       const c = clockText(p);
-      if (time.current) time.current.textContent = c.time;
-      if (ampm.current) ampm.current.textContent = c.ampm;
+      if (time.current && time.current.textContent !== c.time) time.current.textContent = c.time;
+      if (ampm.current && ampm.current.textContent !== c.ampm) ampm.current.textContent = c.ampm;
       chips.forEach((chip, i) => chip.classList.toggle("is-on", p >= STOPS[i].at));
       const now = SKY.reduce((at, s, i) => (p >= s.from ? i : at), 0);
       skies.forEach((sky, i) => sky.classList.toggle("is-now", i === now));
     };
 
-    const page = document.querySelector<HTMLElement>(".marketing-v2");
-
-    // dusk: the band sits right under the top picture, so the page stays light while that is pinned and turns
-    // to night as the band comes up. The words wait (--w) so they are never grey on grey
+    // dusk: this band and one dark layer over the picture above it fade together (hero-scene.css .sky-dusk), so the
+    // whole view turns to night at once. Nothing else is touched: the sections below are already dark (night.css).
+    // The words wait (--w) so they are never grey on grey
+    const veil = document.querySelector<HTMLElement>(".sky-dusk");
     const paint = (d: number) => {
       el.style.setProperty("--d", d.toFixed(4));
       el.style.setProperty("--w", smooth(0.55, 0.95, d).toFixed(4));
-      if (!page) return;
-      const mix = (day: number, night: number) => Math.round(day + (night - day) * d);
-      const dusk = d > 0 && d < 1 ? `rgb(${mix(255, 5)} ${mix(255, 7)} ${mix(255, 6)})` : "";
-      page.style.backgroundColor = dusk;
-      page.style.transition = dusk ? "none" : ""; // eased here already; a CSS fade on top would trail the hero's edge
-      // the hero's lower edge fades into the page, so it has to know the colour the page is at
-      if (dusk) page.style.setProperty("--dusk-bg", dusk);
-      else page.style.removeProperty("--dusk-bg");
-      page.toggleAttribute("data-night", d >= 0.5); // halfway, the sections take their night colours
+      if (veil) veil.style.opacity = d.toFixed(4);
     };
 
     // Where the scroll says the day is. The clock waits at 9:41 until the band is high on the screen, so the whole
@@ -245,13 +237,6 @@ export default function NightScene() {
     };
     write(p);
     paint(d);
-    // a reload part-way down the page must open in the right colour at once, not fade in from white
-    if (page) {
-      page.style.transition = "none";
-      raf = requestAnimationFrame(() => {
-        raf = requestAnimationFrame(frame);
-      });
-    }
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     window.addEventListener("mx-sky", onSky);
@@ -260,9 +245,6 @@ export default function NightScene() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("mx-sky", onSky);
-      page?.removeAttribute("data-night");
-      if (page) page.style.backgroundColor = page.style.transition = "";
-      page?.style.removeProperty("--dusk-bg");
     };
   }, []);
 

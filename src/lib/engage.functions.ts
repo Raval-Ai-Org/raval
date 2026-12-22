@@ -32,6 +32,9 @@ export const dismissEngageComment = serverFn<typeof Handlers.dismissEngageCommen
 );
 export const startMetaConnect =
   serverFn<typeof Handlers.startMetaConnect>("engage/startMetaConnect");
+export const startInstagramConnect = serverFn<typeof Handlers.startInstagramConnect>(
+  "engage/startInstagramConnect",
+);
 export const disconnectMeta = serverFn<typeof Handlers.disconnectMeta>("engage/disconnectMeta");
 export const listEngagePosts = serverFn<typeof Handlers.listEngagePosts>("engage/listEngagePosts");
 export const saveEngageRule = serverFn<typeof Handlers.saveEngageRule>("engage/saveEngageRule");

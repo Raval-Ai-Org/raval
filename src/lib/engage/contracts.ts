@@ -19,6 +19,8 @@ export type EngagePage = {
   pageName: string;
   igUsername: string | null;
   hasInstagram: boolean;
+  /** Signed in with Instagram itself: there is no Facebook Page behind it. */
+  viaInstagram?: boolean;
   syncedAt: string | null;
   lastError: string | null;
 };
@@ -69,6 +71,8 @@ export type EngageQuestion = {
 export type EngageHome = {
   /** Meta keys are set on this server. */
   configured: boolean;
+  /** Instagram Login keys are set too: an account can connect without a Page. */
+  instagramConfigured?: boolean;
   connection: {
     status: "active" | "error" | "suspended";
     accountName: string;

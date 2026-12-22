@@ -1,22 +1,13 @@
 "use client";
 
-// Overview — the admin home. Money first (Stripe, OpenRouter, KIE and the
-// credits customers still hold), then who is here, a 14-day picture, the plan
-// mix, who uses Mellox most, what needs attention and the live feed. Pictures
-// first, few words; every number links to the page with the detail.
+// Home — what needs a person comes first, then who is here (counts, a 14-day
+// picture, the plan mix), then the money (Stripe, OpenRouter, KIE and the credits
+// customers still hold), then the latest. Every number links to its page.
 
-import { useMemo, useState, type ComponentType } from "react";
+import { useMemo, type ComponentType } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { SurfacePage } from "@/components/app/surface/SurfaceLayout";
+import { useQuery } from "@tanstack/react-query";
 import { dsGhostBtn } from "@/components/app/surface/buttons";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -38,9 +29,11 @@ import {
   TrendingUp,
 } from "@/components/icons";
 import type { AdminBalances, AdminProviderBalance, AdminPulse } from "@/lib/admin/types";
+import { filterCustomers } from "@/lib/admin/customers";
 import { hasPermission } from "@/lib/admin/permissions";
 import { cn } from "@/lib/utils";
-import { useAdminMe } from "./api";
+import { AdminPage } from "./AdminPage";
+import { adminApi, useAdminMe } from "./api";
 import { LoadError } from "./LoadError";
 import { ago } from "./format";
 import {
@@ -50,19 +43,17 @@ import {
   CountUp,
   Kpi,
   PlanDonut,
-  Pills,
   Ring,
   SERIES,
   cents,
   credits,
   minutes,
   personName,
-  shortDay,
   usd,
   useBalances,
   usePulse,
-  type SeriesKey,
 } from "./pulse-ui";
+import { TrendCard } from "./TrendCard";
 
 // ── Money ──────────────────────────────────────────────────────────────────
 
@@ -221,7 +212,7 @@ function StripeCard({
       }
     >
       {!canSee ? (
-        <p className="text-[12.5px] text-muted-foreground">For billing admins only.</p>
+        <p className="text-[12.5px] text-muted-foreground">Your role can't see Stripe figures.</p>
       ) : !stripe || !stripe.configured ? (
         <p className="text-[12.5px] text-muted-foreground">
           Stripe isn&apos;t connected on the server.
@@ -280,83 +271,30 @@ function CustomerCreditsCard({ pulse }: { pulse: AdminPulse | undefined }) {
   );
 }
 
-// ── Trend ──────────────────────────────────────────────────────────────────
-
-function TrendCard({ days }: { days: AdminPulse["days"] }) {
-  const [shown, setShown] = useState<SeriesKey>("activeUsers");
-  const data = days.map((day) => ({ ...day, label: shortDay(day.day) }));
-  const total = days.reduce((sum, day) => sum + day[shown], 0);
-  const series = SERIES[shown];
-  return (
-    <Card title="Last 14 days" icon={Activity} className="lg:col-span-2">
-      <Pills
-        value={shown}
-        onChange={setShown}
-        items={(Object.keys(SERIES) as SeriesKey[]).map((key) => ({
-          id: key,
-          label: SERIES[key].label,
-          color: SERIES[key].color,
-        }))}
-      />
-      <div className="mt-2 flex items-baseline gap-2">
-        <span className="text-[28px] font-semibold leading-none tabular-nums">
-          <CountUp value={total} />
-        </span>
-        <span className="text-[12px] text-muted-foreground">
-          {shown === "activeUsers" ? "person-days active" : series.label.toLowerCase()} in 14 days
-        </span>
-      </div>
-      <div className="mt-3 h-[220px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -24 }}>
-            <defs>
-              <linearGradient id={`trend-${shown}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={series.color} stopOpacity={0.45} />
-                <stop offset="100%" stopColor={series.color} stopOpacity={0.02} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid vertical={false} strokeDasharray="3 6" className="stroke-border" />
-            <XAxis
-              dataKey="label"
-              tickLine={false}
-              axisLine={false}
-              interval="preserveStartEnd"
-              tick={{ fontSize: 11, fill: "currentColor" }}
-              className="text-muted-foreground"
-            />
-            <YAxis
-              allowDecimals={false}
-              tickLine={false}
-              axisLine={false}
-              width={44}
-              tick={{ fontSize: 11, fill: "currentColor" }}
-              className="text-muted-foreground"
-            />
-            <Tooltip
-              contentStyle={{ borderRadius: 12, fontSize: 12 }}
-              formatter={(value: number) => [value, series.label]}
-            />
-            <Area
-              type="monotone"
-              dataKey={shown}
-              stroke={series.color}
-              strokeWidth={2.5}
-              fill={`url(#trend-${shown})`}
-              animationDuration={700}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    </Card>
-  );
-}
-
 // ── Attention and feed ─────────────────────────────────────────────────────
+
+const TREND = {
+  ...SERIES,
+  activeUsers: { ...SERIES.activeUsers, total: "days a person was active" },
+};
 
 type Alert = { id: string; tone: "danger" | "warning"; text: string; href: string };
 
-function alertsFor(pulse: AdminPulse, balances: AdminBalances | undefined): Alert[] {
+function alertsFor(
+  pulse: AdminPulse,
+  balances: AdminBalances | undefined,
+  requests: number,
+): Alert[] {
   const out: Alert[] = [];
+  const now = Date.parse(pulse.generatedAt);
+  if (requests > 0) {
+    out.push({
+      id: "requests",
+      tone: "danger",
+      text: `${requests} ${requests === 1 ? "person is" : "people are"} waiting for an upgrade`,
+      href: "/admin/billing",
+    });
+  }
   for (const provider of balances?.providers ?? []) {
     if (provider.balanceUsd !== null && provider.balanceUsd < provider.reserveUsd) {
       out.push({
@@ -382,10 +320,7 @@ function alertsFor(pulse: AdminPulse, balances: AdminBalances | undefined): Aler
       href: "/admin/errors",
     });
   }
-  const low = pulse.customers.filter(
-    (c) =>
-      c.planId !== "free" && c.creditsAllowance > 0 && c.creditsLeft / c.creditsAllowance < 0.1,
-  );
+  const low = filterCustomers(pulse.customers, { view: "low" }, now);
   if (low.length) {
     out.push({
       id: "low-credits",
@@ -394,11 +329,7 @@ function alertsFor(pulse: AdminPulse, balances: AdminBalances | undefined): Aler
       href: "/admin/customers?view=low",
     });
   }
-  const quiet = pulse.customers.filter(
-    (c) =>
-      c.planId !== "free" &&
-      (!c.lastActiveAt || Date.now() - Date.parse(c.lastActiveAt) > 7 * 86_400_000),
-  );
+  const quiet = filterCustomers(pulse.customers, { view: "quiet" }, now);
   if (quiet.length) {
     out.push({
       id: "quiet",
@@ -408,6 +339,48 @@ function alertsFor(pulse: AdminPulse, balances: AdminBalances | undefined): Aler
     });
   }
   return out;
+}
+
+/** The first thing on Home: what a person should do, or that nothing is waiting. */
+function NeedsYou({ alerts }: { alerts: Alert[] }) {
+  if (alerts.length === 0) {
+    return (
+      <div className="ds-enter flex items-center gap-3 rounded-[20px] border border-success/25 bg-success/[0.07] px-4 py-3">
+        <CheckCircle2 className="size-5 shrink-0 text-success" />
+        <p className="text-[13.5px] font-medium">Nothing needs you right now.</p>
+      </div>
+    );
+  }
+  return (
+    <Card title={`Needs you (${alerts.length})`} icon={AlertTriangle}>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {alerts.map((alert) => (
+          <li key={alert.id}>
+            <Link
+              href={alert.href}
+              className={cn(
+                "flex h-full w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-[13px] font-medium transition-colors",
+                alert.tone === "danger"
+                  ? "border-destructive/25 bg-destructive/[0.06] hover:bg-destructive/[0.1]"
+                  : "border-warning/25 bg-warning/[0.06] hover:bg-warning/[0.1]",
+              )}
+            >
+              <AlertTriangle
+                className={cn(
+                  "size-4 shrink-0",
+                  alert.tone === "danger" ? "text-destructive" : "text-warning",
+                )}
+              />
+              <span className="min-w-0 flex-1">{alert.text}</span>
+              <span aria-hidden className="text-muted-foreground">
+                ›
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
 }
 
 const FEED_ICONS: Record<
@@ -495,14 +468,25 @@ export function OverviewScreen() {
         .slice(0, 6),
     [data],
   );
-  const alerts = useMemo(() => (data ? alertsFor(data, balances.data) : []), [data, balances.data]);
+  const canSeeBilling = me.data ? hasPermission(me.data.permissions, "billing.read") : false;
+  // The same read as the billing desk's own count, so the two agree.
+  const requests = useQuery({
+    queryKey: ["admin", "billing", "requests", "pending"],
+    queryFn: () => adminApi<{ requests: unknown[] }>("/api/admin/billing/requests?status=pending"),
+    enabled: canSeeBilling,
+  });
+  const waiting = requests.data?.requests.length ?? 0;
+  const alerts = useMemo(
+    () => (data ? alertsFor(data, balances.data, waiting) : []),
+    [data, balances.data, waiting],
+  );
   const openRouter = balances.data?.providers.find((p) => p.id === "openrouter");
   const kie = balances.data?.providers.find((p) => p.id === "kie");
 
   return (
-    <SurfacePage
-      title="Overview"
-      subtitle="Money, people and what needs you"
+    <AdminPage
+      title="Home"
+      subtitle="What needs you, who is here and the money."
       actions={
         <>
           {data && (
@@ -525,43 +509,6 @@ export function OverviewScreen() {
         </>
       }
     >
-      {/* Money */}
-      <div className="mb-2.5 flex items-center justify-between gap-3">
-        <h4 className="ds-label">Money</h4>
-        <button
-          type="button"
-          onClick={() => void balances.refetch()}
-          disabled={balances.isFetching}
-          className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-[12px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-60"
-        >
-          <RefreshCw className={cn("size-3.5", balances.isFetching && "animate-spin")} />
-          {balances.isFetching ? "Checking balances…" : "Fetch balances"}
-        </button>
-      </div>
-      {balances.error && (
-        <LoadError error={balances.error} onRetry={() => void balances.refetch()} />
-      )}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StripeCard
-          stripe={balances.data?.stripe}
-          loading={balances.isLoading}
-          canSee={me.data?.billing === true}
-        />
-        <ProviderCard
-          provider={openRouter}
-          color="#4f8ef7"
-          icon={Bot}
-          loading={balances.isLoading}
-        />
-        <ProviderCard provider={kie} color="#e86fb1" icon={Video} loading={balances.isLoading} />
-        <CustomerCreditsCard pulse={data} />
-      </div>
-      {balances.data && (
-        <p className="mt-1.5 text-right text-[11px] text-muted-foreground">
-          Balances checked {ago(balances.data.fetchedAt)}
-        </p>
-      )}
-
       {pulse.error && (
         <div className="mt-6">
           <LoadError error={pulse.error} onRetry={() => void pulse.refetch()} />
@@ -576,7 +523,8 @@ export function OverviewScreen() {
 
       {data && (
         <>
-          {/* People */}
+          <NeedsYou alerts={alerts} />
+
           <h4 className="ds-label mb-2.5 mt-7">People</h4>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             <Kpi
@@ -631,7 +579,12 @@ export function OverviewScreen() {
 
           {/* Trend + plans */}
           <div className="mt-3 grid gap-3 lg:grid-cols-3">
-            <TrendCard days={data.days} />
+            <TrendCard
+              title="Last 14 days"
+              days={data.days}
+              series={TREND}
+              className="lg:col-span-2"
+            />
             <Card
               title="Customers by plan"
               icon={Users}
@@ -653,8 +606,43 @@ export function OverviewScreen() {
             </Card>
           </div>
 
-          {/* Who + attention */}
-          <div className="mt-3 grid gap-3 lg:grid-cols-2">
+          {/* Money */}
+          <h4 className="ds-label mb-2.5 mt-7">Money</h4>
+          {balances.error && (
+            <LoadError error={balances.error} onRetry={() => void balances.refetch()} />
+          )}
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <StripeCard
+              stripe={balances.data?.stripe}
+              loading={balances.isLoading}
+              canSee={me.data ? hasPermission(me.data.permissions, "revenue.read") : false}
+            />
+            <ProviderCard
+              provider={openRouter}
+              color="#4f8ef7"
+              icon={Bot}
+              loading={balances.isLoading}
+            />
+            <ProviderCard
+              provider={kie}
+              color="#e86fb1"
+              icon={Video}
+              loading={balances.isLoading}
+            />
+            <CustomerCreditsCard pulse={data} />
+          </div>
+          {balances.data && (
+            <p className="mt-1.5 text-right text-[11px] text-muted-foreground">
+              Balances checked {ago(balances.data.fetchedAt)}
+            </p>
+          )}
+
+          {/* Who and what */}
+          <h4 className="ds-label mb-2.5 mt-7">Latest</h4>
+          <div className="grid gap-3 lg:grid-cols-3">
+            <Card title="What's happening" icon={Activity} className="lg:col-span-2 lg:row-span-2">
+              <Feed items={data.feed} />
+            </Card>
             <Card
               title="Most time in Mellox · 7 days"
               icon={Clock}
@@ -701,49 +689,6 @@ export function OverviewScreen() {
               </p>
             </Card>
 
-            <Card title="Needs you" icon={AlertTriangle}>
-              {alerts.length === 0 ? (
-                <div className="grid place-items-center gap-2 py-6 text-center">
-                  <span className="grid size-11 place-items-center rounded-full bg-success/12 text-success">
-                    <CheckCircle2 className="size-5" />
-                  </span>
-                  <p className="text-[13px] font-medium">All clear</p>
-                </div>
-              ) : (
-                <ul className="grid gap-2">
-                  {alerts.map((alert) => (
-                    <li key={alert.id}>
-                      <button
-                        type="button"
-                        onClick={() => router.push(alert.href)}
-                        className={cn(
-                          "flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-[12.5px] font-medium transition-colors",
-                          alert.tone === "danger"
-                            ? "border-destructive/25 bg-destructive/[0.06] hover:bg-destructive/[0.1]"
-                            : "border-warning/25 bg-warning/[0.06] hover:bg-warning/[0.1]",
-                        )}
-                      >
-                        <span
-                          className={cn(
-                            "size-2 shrink-0 rounded-full",
-                            alert.tone === "danger" ? "bg-destructive" : "bg-warning",
-                          )}
-                        />
-                        <span className="min-w-0 flex-1">{alert.text}</span>
-                        <span className="text-muted-foreground">›</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-          </div>
-
-          {/* Feed */}
-          <div className="mt-3 grid gap-3 lg:grid-cols-3">
-            <Card title="What's happening" icon={Activity} className="lg:col-span-2">
-              <Feed items={data.feed} />
-            </Card>
             <Card title="New workspaces" icon={Building2}>
               {data.newWorkspaces.length === 0 ? (
                 <p className="py-6 text-center text-[12.5px] text-muted-foreground">
@@ -777,6 +722,6 @@ export function OverviewScreen() {
           )}
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

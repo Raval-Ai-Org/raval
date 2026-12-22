@@ -193,7 +193,7 @@ export function HistoryTab({
       />
       <div className="overflow-x-auto rounded-xl border border-border/60">
         <table className="w-full min-w-[620px] text-left text-[12.5px]">
-          <thead className="bg-card/70 text-[11px] uppercase tracking-wider text-muted-foreground">
+          <thead className="bg-card/70 text-[11px] text-muted-foreground">
             <tr>
               <th className="w-8 px-3 py-2" />
               <th className="px-3 py-2 font-medium">When</th>

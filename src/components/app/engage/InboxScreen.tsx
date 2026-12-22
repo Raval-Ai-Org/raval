@@ -89,6 +89,7 @@ export type InboxScreenProps = {
   waiting: boolean;
   onSync: () => void;
   onConnect: () => void;
+  onConnectInstagram?: () => void;
   onDisconnect: () => void;
   onChanged: () => void;
   /** Opens Studio with a brief about what customers ask (nothing is made until Generate). */
@@ -181,6 +182,7 @@ export function InboxScreen(props: InboxScreenProps) {
             canEdit={canEdit}
             waitingForMeta={props.waiting}
             onConnect={props.onConnect}
+            onConnectInstagram={props.onConnectInstagram}
             onDisconnect={props.onDisconnect}
             checked={data.pages[0]?.syncedAt ? ago(data.pages[0].syncedAt) : null}
           />
@@ -240,7 +242,7 @@ export function InboxScreen(props: InboxScreenProps) {
             )}
             <span className="relative">{t.label}</span>
             {!!t.badge && (
-              <span className="relative grid h-[18px] min-w-[18px] place-items-center rounded-full bg-foreground px-1 text-[10.5px] font-bold tabular-nums text-background">
+              <span className="relative grid h-[18px] min-w-[18px] place-items-center rounded-full bg-foreground px-1 text-[11px] font-bold tabular-nums text-background">
                 {t.badge}
               </span>
             )}
@@ -415,7 +417,7 @@ export function InboxScreen(props: InboxScreenProps) {
 /** Nothing to show: Mox says so with a picture, not a paragraph. */
 function CaughtUp({ waiting, autoReply }: { waiting: boolean; autoReply: boolean }) {
   return (
-    <div className="flex flex-col items-center rounded-[24px] border border-dashed border-[var(--ds-card-border)] px-6 py-10 text-center">
+    <div className="flex flex-col items-center rounded-[var(--ds-radius-tile)] border border-dashed border-[var(--ds-card-border)] px-6 py-10 text-center">
       <MoxFace mood={waiting ? (autoReply ? "happy" : "sleep") : "thinking"} size={56} />
       <p className="mt-3 text-[15px] font-bold">
         {waiting ? "All caught up" : "Nothing answered yet"}
@@ -439,9 +441,9 @@ function QuestionsTile(props: {
 }) {
   const n = props.questions.length;
   return (
-    <div className="ds-tile space-y-3 p-4 ring-1 ring-primary/25" data-testid="inbox-questions">
+    <div className="ds-tile space-y-3 p-4" data-testid="inbox-questions">
       <div className="flex items-start gap-3">
-        <span className="ds-grad-pill grid size-9 shrink-0 place-items-center rounded-full text-[var(--mox-ink)]">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-background">
           <Brain className="size-4" />
         </span>
         <div className="min-w-0">
@@ -783,7 +785,7 @@ function CommentCard(props: {
                 {c.autoSent && !c.ruleName ? (
                   <MoxFace mood="happy" size={22} className="shrink-0" />
                 ) : (
-                  <span className="grid h-[22px] shrink-0 place-items-center rounded-full bg-foreground px-1.5 text-[9.5px] font-bold text-background">
+                  <span className="grid h-[22px] shrink-0 place-items-center rounded-full bg-foreground px-1.5 text-[11px] font-bold text-background">
                     {c.ruleName ? <Zap className="size-3" /> : "You"}
                   </span>
                 )}
@@ -1397,7 +1399,7 @@ function QuickReplyDialog(props: {
 
   return (
     <Dialog open onOpenChange={(open) => !open && props.onClose()}>
-      <DialogContent className="max-w-[460px] gap-4 rounded-[28px]">
+      <DialogContent className="max-w-[460px] gap-4 rounded-[var(--ds-radius-tile)]">
         <DialogHeader>
           <DialogTitle>{props.id ? "Edit quick reply" : "New quick reply"}</DialogTitle>
           <DialogDescription>

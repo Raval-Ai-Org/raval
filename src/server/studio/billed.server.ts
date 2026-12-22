@@ -33,7 +33,8 @@ import {
   settleCaptionEdit,
 } from "@/server/billing/creation.server";
 import { HttpError } from "@/server/http-error";
-import { imageFundsPaused, PICTURES_PAUSED } from "@/server/ai/image-funds.server";
+import { imageFundsPaused, PICTURES_PAUSED, WRITING_PAUSED } from "@/server/ai/image-funds.server";
+import { textFundsOut } from "@/server/ai/provider-funds.server";
 import { quoteStudioVideo, shortClipCreditsForRecap } from "./video-quote.server";
 import { MOTION_MAX_SECONDS, MOTION_MIN_SECONDS } from "@/lib/studio/motion/document";
 
@@ -106,9 +107,9 @@ export async function createBilledStudioJob(args: {
   background?: boolean;
 }): Promise<BilledStudioJob> {
   const { client, workspaceId, userId, role, input } = args;
-  // No OpenRouter money for pictures right now: say so at once, before any
-  // hold or writer spend, instead of failing the job ~40 s later. Videos run
-  // on KIE and are left alone.
+  // No money for words or pictures at any provider right now: say so at once,
+  // before any hold or writer spend, instead of failing the job ~40 s later.
+  if (await textFundsOut()) throw new HttpError(503, WRITING_PAUSED);
   const drawsPicture =
     studioJobRenders(input) &&
     input.type !== "video" &&

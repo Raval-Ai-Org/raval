@@ -128,8 +128,6 @@ export function Stage({
             </motion.div>
           )}
         </AnimatePresence>
-        {!reduce && scene === "wash" && <span className="ob-orb ob-orb-a" />}
-        {!reduce && scene === "wash" && <span className="ob-orb ob-orb-b" />}
       </div>
 
       <header

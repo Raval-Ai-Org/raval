@@ -305,9 +305,7 @@ export function CreatorComposer({
                       : "bg-[var(--ds-well-bg)] text-foreground",
                   )}
                 >
-                  <span className="text-[10.5px] uppercase tracking-wide opacity-70">
-                    {s.title}
-                  </span>
+                  <span className="text-[11px] opacity-70">{s.title}</span>
                   <span className="max-w-full truncate text-sm font-semibold">{s.name}</span>
                 </button>
               ))}
@@ -346,7 +344,7 @@ export function CreatorComposer({
             ))}
           </div>
 
-          <div className="rounded-[22px] border border-[var(--ds-tile-border)] bg-background/70 p-2.5">
+          <div className="rounded-[var(--ds-radius-tile)] border border-[var(--ds-tile-border)] bg-background/70 p-2.5">
             {making ? (
               <CreatorMaker
                 price={creatorPrice}
@@ -369,9 +367,9 @@ export function CreatorComposer({
                   <button
                     type="button"
                     onClick={() => setMaking(true)}
-                    className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed border-[var(--ds-tile-border)] p-3 text-center text-muted-foreground transition-colors hover:border-primary/60 hover:bg-primary/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                    className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-[14px] border-2 border-dashed border-[var(--ds-tile-border)] p-3 text-center text-muted-foreground transition-colors hover:border-primary/60 hover:bg-primary/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
                   >
-                    <span className="grid size-11 place-items-center rounded-full bg-primary/15 text-primary-ink">
+                    <span className="grid size-11 place-items-center rounded-full bg-[var(--ds-well-bg)] text-foreground/80">
                       <UserPlus className="size-5" aria-hidden />
                     </span>
                     <span className="text-[13px] font-semibold text-foreground">
@@ -385,7 +383,7 @@ export function CreatorComposer({
                     <button
                       type="button"
                       onClick={onAddPeople}
-                      className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed border-[var(--ds-tile-border)] p-3 text-center text-muted-foreground transition-colors hover:text-foreground"
+                      className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-[14px] border-2 border-dashed border-[var(--ds-tile-border)] p-3 text-center text-muted-foreground transition-colors hover:text-foreground"
                     >
                       <ImagePlus className="size-5" aria-hidden />
                       <span className="text-[13px] font-semibold text-foreground">
@@ -488,7 +486,7 @@ export function CreatorComposer({
                         className={cn(
                           "flex w-[84px] flex-col items-center gap-1.5 rounded-2xl p-1.5 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                           on
-                            ? "bg-primary/10 ring-2 ring-primary"
+                            ? "bg-[var(--ds-well-bg)] ring-2 ring-foreground"
                             : "ring-1 ring-[var(--ds-tile-border)] hover:bg-[var(--ds-well-bg)]",
                         )}
                       >
@@ -554,7 +552,7 @@ export function CreatorComposer({
                 {words} / {budget} words
               </span>
             </div>
-            <div className="rounded-[20px] border border-[var(--ds-tile-border)] bg-background focus-within:ring-2 focus-within:ring-ring/40">
+            <div className="rounded-[14px] border border-[var(--ds-tile-border)] bg-background focus-within:ring-2 focus-within:ring-ring/40">
               <Textarea
                 id="creator-script"
                 value={draft.scriptText}
@@ -660,8 +658,8 @@ export function CreatorComposer({
                           title={p.hint}
                           onClick={() => onDraft({ hookPreset: p.id })}
                           className={cn(
-                            "flex w-full flex-col items-center gap-1 rounded-xl p-1 text-[10px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-                            on ? "ring-2 ring-primary" : "ring-1 ring-[var(--ds-tile-border)]",
+                            "flex w-full flex-col items-center gap-1 rounded-xl p-1 text-[11px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                            on ? "ring-2 ring-foreground" : "ring-1 ring-[var(--ds-tile-border)]",
                           )}
                         >
                           <span className="flex h-[52px] w-full items-center justify-center overflow-hidden rounded-lg bg-gradient-to-b from-[#3d4652] to-[#7d8796] px-1">
@@ -703,7 +701,7 @@ export function CreatorComposer({
                   className={cn(
                     "grid size-10 place-items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                     draft.platform === p.id
-                      ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
+                      ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
                       : "opacity-60 hover:opacity-100",
                   )}
                 >
@@ -734,7 +732,7 @@ export function CreatorComposer({
           </div>
 
           {/* The chosen creator, like Holo's "Select an Influencer" card. */}
-          <div className="rounded-[20px] bg-[var(--ds-well-bg)] p-3.5">
+          <div className="rounded-[14px] bg-[var(--ds-well-bg)] p-3.5">
             {chosenStock || chosenPerson ? (
               <div className="flex items-center gap-3">
                 <span className="size-14 shrink-0 overflow-hidden rounded-2xl bg-background">
@@ -790,7 +788,7 @@ export function CreatorComposer({
 
       {/* Generate floats bottom right. */}
       <div className="pointer-events-none sticky bottom-3 z-10 mt-6 flex justify-end">
-        <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-1.5 rounded-[28px] bg-background/85 py-1.5 pl-4 pr-1.5 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.5)] ring-1 ring-[var(--ds-tile-border)] backdrop-blur">
+        <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-1.5 rounded-[var(--ds-radius-tile)] bg-background/85 py-1.5 pl-4 pr-1.5 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.5)] ring-1 ring-[var(--ds-tile-border)] backdrop-blur">
           <span className="text-xs text-muted-foreground tabular-nums">
             {missing ??
               (videosLeft === 0
@@ -840,8 +838,8 @@ function CreatorCard({
       aria-label={`${name}, ${meta}`}
       onClick={onSelect}
       className={cn(
-        "group relative block aspect-[4/5] w-full overflow-hidden rounded-[18px] bg-[var(--ds-well-bg)] text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-        selected ? "ring-[3px] ring-primary" : "hover:-translate-y-0.5",
+        "group relative block aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-[var(--ds-well-bg)] text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+        selected ? "ring-2 ring-foreground" : "",
       )}
     >
       {/* One row the card's height, so a photo fills the card instead of
@@ -851,10 +849,10 @@ function CreatorCard({
       </span>
       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-2.5 pb-2 pt-8 text-white">
         <span className="block truncate text-[13px] font-semibold">{name}</span>
-        <span className="block truncate text-[10.5px] text-white/75">{meta}</span>
+        <span className="block truncate text-[11px] text-white/75">{meta}</span>
       </span>
       {brand ? (
-        <span className="absolute left-2 top-2 inline-flex h-6 items-center gap-1 rounded-full bg-black/55 px-2 text-[10.5px] font-medium text-white backdrop-blur">
+        <span className="absolute left-2 top-2 inline-flex h-6 items-center gap-1 rounded-full bg-black/55 px-2 text-[11px] font-medium text-white backdrop-blur">
           <Star className="size-3 fill-current" aria-hidden /> Brand face
         </span>
       ) : suggested ? (
@@ -864,7 +862,7 @@ function CreatorCard({
         </span>
       ) : null}
       {selected ? (
-        <span className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
+        <span className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-foreground text-background">
           <Check className="size-3.5" aria-hidden />
         </span>
       ) : null}
@@ -998,7 +996,7 @@ function CreatorMaker({
           onChange={(e) => setLook(e.target.value)}
           maxLength={400}
           placeholder="Curly dark hair, warm smile, freckles, oversized denim jacket, gold hoops…"
-          className="min-h-[90px] resize-none rounded-[18px]"
+          className="min-h-[90px] resize-none rounded-[14px]"
         />
       </label>
       <Picker

@@ -24,6 +24,7 @@ export function BrainMark({
   delay = 0,
   className,
   color,
+  still = false,
 }: {
   brain: BrainId;
   size?: number;
@@ -36,6 +37,8 @@ export function BrainMark({
   className?: string;
   /** Override the brain's own colour (e.g. `currentColor`). */
   color?: string;
+  /** Drawn at once, with no entrance: an icon is never a gap while a page loads. */
+  still?: boolean;
 }) {
   const reduce = useReducedMotionSafe();
   const url = `url(${LOGO[brain]})`;
@@ -60,7 +63,7 @@ export function BrainMark({
         WebkitMaskPosition: "center",
         maskPosition: "center",
       }}
-      initial={reduce ? false : { opacity: 0, scale: 0.6 }}
+      initial={reduce || still ? false : { opacity: 0, scale: 0.6 }}
       animate={
         active && !reduce
           ? { opacity: [1, 0.55, 1], scale: [1, 0.86, 1] }
@@ -106,6 +109,7 @@ export function BrainIcon({
           size={size ? cell : 8}
           delay={i * 0.06}
           active={!!news?.[brain]}
+          still
         />
       ))}
     </span>

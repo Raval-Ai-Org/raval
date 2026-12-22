@@ -1,6 +1,6 @@
 // Money Mellox can spend right now: the OpenRouter and KIE balances (read live
 // from each provider, with the reserve its paying customers could still use)
-// and, for billing admins, the Stripe balance. Read only when an admin asks.
+// and, with revenue.read, the Stripe balance. Read only when an admin asks.
 import "server-only";
 
 import type { AdminBalances } from "@/lib/admin/types";

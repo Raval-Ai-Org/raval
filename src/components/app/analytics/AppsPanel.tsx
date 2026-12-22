@@ -86,7 +86,7 @@ function Stat({
         <Icon className="size-3.5" aria-hidden />
         {label}
       </p>
-      <p className="mt-1 truncate text-[20px] font-semibold tabular-nums tracking-tight text-foreground">
+      <p className="mt-1 truncate text-[20px] font-semibold tracking-[-0.02em] text-foreground">
         {value}
       </p>
       {hint ? <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p> : null}
@@ -208,7 +208,7 @@ function AdsCard({
                   <tr key={c.id}>
                     <td className="max-w-[240px] py-2 pr-3">
                       <span className="block truncate font-medium text-foreground">{c.name}</span>
-                      <span className="text-[10.5px] uppercase tracking-wide text-muted-foreground">
+                      <span className="text-[11px] text-muted-foreground">
                         {c.status.toLowerCase()}
                       </span>
                     </td>

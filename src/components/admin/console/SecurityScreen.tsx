@@ -4,11 +4,12 @@
 // refused attempts and sensitive changes of the admin team.
 
 import { useQuery } from "@tanstack/react-query";
-import { SurfacePage, GroupLabel, Stat, Tile } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Stat, Tile } from "@/components/app/surface/SurfaceLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ShieldCheck, Users } from "@/components/icons";
 import { ROLE_PRESETS, isAdminRoleKey } from "@/lib/admin/permissions";
 import type { AdminSecurity } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { adminApi } from "./api";
 import { LoadError } from "./LoadError";
 import { AuditList } from "./AuditList";
@@ -23,16 +24,16 @@ export function SecurityScreen() {
 
   if (security.isLoading) {
     return (
-      <SurfacePage title="Security">
+      <AdminPage title="Security">
         <Skeleton className="h-64 rounded-2xl" />
-      </SurfacePage>
+      </AdminPage>
     );
   }
   if (security.error || !security.data) {
     return (
-      <SurfacePage title="Security">
+      <AdminPage title="Security">
         <LoadError error={security.error} onRetry={() => void security.refetch()} />
-      </SurfacePage>
+      </AdminPage>
     );
   }
 
@@ -41,7 +42,7 @@ export function SecurityScreen() {
   const withoutFactor = active.filter((admin) => admin.mfaFactors === 0);
 
   return (
-    <SurfacePage title="Security" subtitle="Admin access and recent sensitive activity">
+    <AdminPage title="Security" subtitle="Admin access and recent sensitive activity">
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat
           label="Second factor required"
@@ -95,6 +96,6 @@ export function SecurityScreen() {
       ) : (
         <AuditList rows={events} />
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

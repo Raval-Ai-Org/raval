@@ -3,7 +3,7 @@
 // Inspo → Board: everything the brand likes and wants to avoid, as one wall.
 import * as React from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { ArrowRight, Check, Globe, Monitor, Spinner } from "@/components/icons";
+import { ArrowRight, Check, Globe, Monitor, Spinner, X } from "@/components/icons";
 import { dsFocus, dsGhostBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
 import {
   BOARD_CHIPS,
@@ -48,7 +48,7 @@ function AdherencePill({
           className={cn(
             "h-7 rounded-full px-3 text-[12px] font-semibold transition-colors",
             value === level
-              ? "bg-[var(--ds-tile-bg)] text-foreground shadow-sm ring-1 ring-primary/30"
+              ? "bg-[var(--ds-tile-bg)] text-foreground shadow-sm ring-1 ring-[var(--ds-tile-border)]"
               : "text-muted-foreground hover:text-foreground",
             dsFocus,
           )}
@@ -83,79 +83,92 @@ function SiteDesignStrip({
   if (!cards.length) return null;
   return (
     <div
-      className="rounded-[28px] bg-[var(--ds-tile-bg)] p-4 ring-1 ring-[var(--ds-tile-border)] sm:p-5"
+      className="grid gap-5 rounded-[var(--ds-radius-tile)] bg-[var(--ds-tile-bg)] p-4 ring-1 ring-[var(--ds-tile-border)] sm:p-5 md:grid-cols-[230px_minmax(0,1fr)] md:items-center md:gap-7"
       data-testid="inspo-site-design"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col items-start gap-4">
         <div className="min-w-0">
-          <span className="flex items-center gap-2 text-[14px] font-semibold">
-            <Monitor className="h-4 w-4 text-muted-foreground" /> Your website&rsquo;s design
+          <span className="block text-[17px] font-semibold tracking-[-0.015em]">
+            Your website&rsquo;s design
           </span>
-          <span className="block text-[12px] text-muted-foreground">
+          <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">
             {following
               ? "Mox makes your pictures in this design: its world, art, type and layout."
               : "Screenshots of your site. Mox learns your design from them."}
           </span>
         </div>
         {following && (
-          <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-primary/12 px-3 text-[11.5px] font-semibold ring-1 ring-primary/25">
-            <Check className="h-3.5 w-3.5" /> Custom look on
+          <span className="inline-flex h-7 items-center gap-1.5 text-[12.5px] font-medium">
+            <Check className="size-4 text-primary-ink" /> Custom look on
           </span>
         )}
       </div>
-      <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
-        {cards.map((card, i) => (
-          <motion.figure
-            key={card.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: Math.min(i, 8) * 0.04, ease: EASE }}
-            className={cn(
-              "group relative shrink-0 overflow-hidden rounded-[18px] bg-[var(--ds-well-bg)] ring-1 ring-[var(--ds-tile-border)]",
-              card.capture ? "h-56 w-40" : "h-56 w-72",
-            )}
-          >
-            {card.thumbUrl && (
+      <div className="-mx-1 flex gap-3.5 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+        {cards.map((card, i) => {
+          const name = card.capture ? "Whole page" : card.label.split(" · ").pop();
+          return (
+            <motion.figure
+              key={card.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, delay: Math.min(i, 6) * 0.03, ease: EASE }}
+              className="group relative shrink-0"
+            >
+              {/* A small browser: the page as it is, from its top. A long page
+                  scrolls to its end while you point at it. */}
               <a
-                href={card.url ?? card.thumbUrl}
+                href={card.url ?? card.thumbUrl ?? undefined}
                 target="_blank"
                 rel="noreferrer"
-                className={dsFocus}
-              >
-                <img
-                  src={card.thumbUrl}
-                  alt={card.label}
-                  loading="lazy"
-                  decoding="async"
-                  className={cn(
-                    "size-full transition-[object-position] duration-[2400ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
-                    card.capture
-                      ? "object-cover object-top group-hover:object-bottom"
-                      : "object-cover object-top",
-                  )}
-                />
-              </a>
-            )}
-            <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-2.5 pb-2 pt-6 text-[11px] font-semibold text-white">
-              <span className="block truncate">
-                {card.capture ? "Whole page" : card.label.split(" · ").pop()}
-              </span>
-            </figcaption>
-            {canEdit && !card.capture && (
-              <button
-                type="button"
-                aria-label="Don't use this screenshot"
-                onClick={() => onRemove(card)}
+                aria-label={`Open ${name}`}
                 className={cn(
-                  "absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-black/45 text-[13px] font-semibold text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100",
+                  "block overflow-hidden rounded-[12px] bg-white shadow-[var(--ds-card-shadow)] ring-1 ring-black/[0.08] dark:ring-white/10",
                   dsFocus,
                 )}
               >
-                ×
-              </button>
-            )}
-          </motion.figure>
-        ))}
+                <span aria-hidden className="flex h-5 items-center gap-1 bg-[#f1f2f1] px-2.5">
+                  <span className="size-1.5 rounded-full bg-black/15" />
+                  <span className="size-1.5 rounded-full bg-black/15" />
+                  <span className="size-1.5 rounded-full bg-black/15" />
+                </span>
+                {card.thumbUrl ? (
+                  <img
+                    src={card.thumbUrl}
+                    alt={card.label}
+                    loading="lazy"
+                    decoding="async"
+                    className={cn(
+                      "h-[172px]",
+                      card.capture
+                        ? "w-[260px] object-cover object-top transition-[object-position] duration-[2400ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:object-bottom motion-reduce:transition-none"
+                        : "w-auto min-w-[120px] max-w-[320px] object-contain",
+                    )}
+                  />
+                ) : (
+                  <span className="grid h-[172px] w-[260px] place-items-center bg-[var(--ds-well-bg)]">
+                    <Monitor className="size-5 text-muted-foreground" />
+                  </span>
+                )}
+              </a>
+              <figcaption className="mt-2 max-w-[260px] truncate px-0.5 text-[12px] font-medium text-muted-foreground">
+                {name}
+              </figcaption>
+              {canEdit && !card.capture && (
+                <button
+                  type="button"
+                  aria-label="Don't use this screenshot"
+                  onClick={() => onRemove(card)}
+                  className={cn(
+                    "absolute right-2 top-7 grid size-7 place-items-center rounded-full bg-black/55 text-white opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100",
+                    dsFocus,
+                  )}
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </motion.figure>
+          );
+        })}
       </div>
     </div>
   );
@@ -224,7 +237,7 @@ export function Board({
                     {addAs === chip && (
                       <motion.span
                         layoutId="inspo-add-as-pill"
-                        className="absolute inset-0 rounded-full bg-[var(--ds-tile-bg)] shadow-sm ring-1 ring-primary/30"
+                        className="absolute inset-0 rounded-full bg-[var(--ds-tile-bg)] shadow-sm ring-1 ring-[var(--ds-tile-border)]"
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
                       />
                     )}
@@ -236,7 +249,7 @@ export function Board({
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-4 rounded-[28px] bg-[var(--ds-tile-bg)] p-5 ring-1 ring-[var(--ds-tile-border)]">
+        <div className="flex flex-col gap-3 rounded-[var(--ds-radius-tile)] bg-[var(--ds-tile-bg)] p-5 ring-1 ring-[var(--ds-tile-border)]">
           {/* The rail shows the ring on wide screens; here it leads on phones. */}
           <div className="lg:hidden">
             <StrengthRing score={strength.score} level={strength.level} />
@@ -362,7 +375,7 @@ export function Board({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.4, ease: EASE }}
-            className="rounded-[28px] bg-[var(--ds-tile-bg)] p-4 ring-1 ring-primary/30 sm:p-5"
+            className="rounded-[var(--ds-radius-tile)] bg-[var(--ds-tile-bg)] p-4 ring-1 ring-primary/30 sm:p-5"
             data-testid="inspo-directions"
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -422,7 +435,7 @@ export function Board({
                     animate={{ opacity: 1, y: 0, scale: on ? 1 : 0.985 }}
                     transition={{ duration: 0.35, delay: i * 0.06, ease: EASE }}
                     className={cn(
-                      "min-w-0 rounded-[22px] bg-[var(--ds-well-bg)] p-2.5 text-left ring-1 transition-shadow",
+                      "min-w-0 rounded-[var(--ds-radius-tile)] bg-[var(--ds-well-bg)] p-2.5 text-left ring-1 transition-shadow",
                       on ? "ring-2 ring-primary" : "ring-transparent hover:ring-primary/30",
                       dsFocus,
                     )}

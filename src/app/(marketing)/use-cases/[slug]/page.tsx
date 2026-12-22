@@ -80,7 +80,7 @@ export default async function UseCasePage({ params }: Props) {
       </PageHero>
 
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="px-section mx-lifted">
           <div className="px-inner">
             <div className="ft-stage" data-reveal>

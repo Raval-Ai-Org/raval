@@ -1,6 +1,7 @@
 "use client";
 
 import { type ComponentProps, useEffect, useRef } from "react";
+import { savesData } from "@/marketing/lib/motion";
 
 /**
  * A muted loop that downloads and plays only while it is on screen. `autoPlay` would fetch and decode it
@@ -11,7 +12,7 @@ export default function InViewVideo(props: ComponentProps<"video">) {
 
   useEffect(() => {
     const video = ref.current;
-    if (!video) return;
+    if (!video || savesData()) return; // the poster stays
     const play = () => void video.play().catch(() => {});
     if (typeof IntersectionObserver === "undefined") return play();
     const io = new IntersectionObserver(([entry]) =>

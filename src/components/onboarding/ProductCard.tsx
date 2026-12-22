@@ -229,14 +229,14 @@ export function ProductDetail({
       <p className="ds-label">Photos</p>
       <div className="mt-2 flex flex-wrap items-start gap-2.5">
         {primary?.url ? (
-          <div className="relative size-36 overflow-hidden rounded-[18px] border border-[var(--ds-card-border)] bg-[var(--ds-well-bg)] sm:size-40">
+          <div className="relative size-36 overflow-hidden rounded-[14px] border border-[var(--ds-card-border)] bg-[var(--ds-well-bg)] sm:size-40">
             <img
               src={primary.url}
               alt={product.name}
               className="h-full w-full object-contain p-2"
               draggable={false}
             />
-            <span className="ds-grad-pill absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold">
+            <span className="absolute left-2 top-2 rounded-full bg-foreground/85 px-2 py-0.5 text-[11px] font-semibold text-background">
               Main
             </span>
           </div>
@@ -248,7 +248,7 @@ export function ProductDetail({
             disabled={readOnly}
             aria-label="Use this photo"
             onClick={() => onPrimary(img.assetId)}
-            className="size-[4.5rem] overflow-hidden rounded-[14px] border border-[var(--ds-card-border)] bg-[var(--ds-well-bg)] transition hover:-translate-y-0.5 hover:shadow-[var(--ds-card-shadow)]"
+            className="size-[4.5rem] overflow-hidden rounded-[14px] border border-[var(--ds-card-border)] bg-[var(--ds-well-bg)] transition hover:shadow-[var(--ds-card-shadow)]"
           >
             {img.url && <img src={img.url} alt="" className="h-full w-full object-contain p-1" />}
           </button>

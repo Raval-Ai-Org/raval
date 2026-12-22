@@ -15,7 +15,7 @@ const Body = z.object({
 export const POST = defineAdminRoute({
   name: "admin.users.suspend",
   permission: "users.suspend",
-  write: true,
+  stepUp: true,
   body: Body,
   handler: ({ body, admin, audit }) =>
     setUserSuspended(

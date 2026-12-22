@@ -174,7 +174,7 @@ export function ScheduleView({
       )}
 
       <AlertDialog open={!!cancelling} onOpenChange={(o) => !o && setCancelling(null)}>
-        <AlertDialogContent className="rounded-[28px]">
+        <AlertDialogContent className="rounded-[var(--ds-radius-tile)]">
           <AlertDialogHeader>
             <AlertDialogTitle>Cancel this post?</AlertDialogTitle>
             <AlertDialogDescription>

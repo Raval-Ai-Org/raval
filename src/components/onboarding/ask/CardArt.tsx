@@ -24,12 +24,14 @@ export function CardArt({ art, active }: { art: Art; active?: boolean }) {
     case "image": {
       const src = onboardingArt(art.id);
       return src ? (
-        <img
-          src={src}
-          alt=""
-          draggable={false}
-          className="ob-art-img h-full w-full object-contain"
-        />
+        <span className="ob-art-paper absolute inset-0">
+          <img
+            src={src}
+            alt=""
+            draggable={false}
+            className="ob-art-img absolute inset-0 m-auto max-h-full max-w-full"
+          />
+        </span>
       ) : (
         <span className="grid h-full w-full place-items-center">
           <MoxFace mood="happy" size={64} />

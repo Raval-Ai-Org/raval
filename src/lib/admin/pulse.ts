@@ -98,7 +98,14 @@ export function dayRange(now: Date, days = PULSE_DAYS): string[] {
 
 export type PulseInput = {
   now: Date;
-  users: Array<{ id: string; name: string | null; email: string | null; createdAt: string }>;
+  users: Array<{
+    id: string;
+    name: string | null;
+    email: string | null;
+    createdAt: string;
+    emailConfirmed: boolean;
+    suspended: boolean;
+  }>;
   accounts: Array<{
     ownerUserId: string;
     planId: string;
@@ -285,6 +292,8 @@ export function buildPulse(
       name: user.name,
       email: user.email,
       joinedAt: user.createdAt,
+      emailConfirmed: user.emailConfirmed,
+      suspended: user.suspended,
       planId: account?.planId ?? "free",
       planLabel: account?.planLabel ?? input.planLabels.free ?? "No plan",
       status: account?.status ?? "none",

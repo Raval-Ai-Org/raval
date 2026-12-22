@@ -47,6 +47,19 @@ describe("public website", () => {
     expect(leaks).toEqual([]);
   });
 
+  // One :has() on the page root made the browser re-check every element on every frame: scrolling fell to 3 frames a second
+  // on a normal laptop (December 2026). Give the element a class in its component instead.
+  it("keeps :has() out of the website's styles", () => {
+    const slow: string[] = [];
+    for (const f of files(path.join(ROOT, "src/marketing"), /\.css$/)) {
+      postcss.parse(fs.readFileSync(f, "utf8")).walkRules((rule) => {
+        if (rule.selector.includes(":has("))
+          slow.push(`${path.relative(ROOT, f)}: ${rule.selector}`);
+      });
+    }
+    expect(slow).toEqual([]);
+  });
+
   it("imports website code only from the website's own folders", () => {
     const bad: string[] = [];
     const dirs = ["src/marketing/components", "src/app/(marketing)"];

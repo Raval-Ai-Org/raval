@@ -206,9 +206,7 @@ export function SocialConnectCallback() {
             {meta ? <BrandLogo name={meta.logo} brand size={20} /> : null}
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Connect account
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">Connect account</p>
             <h1 className="truncate text-base font-semibold">{label}</h1>
           </div>
         </div>

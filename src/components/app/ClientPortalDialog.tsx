@@ -217,7 +217,7 @@ export function ClientPortalDialog({ workspaceId }: { workspaceId: string | null
           <TabsTrigger value="inbox">
             Inbox
             {waiting > 0 && (
-              <span className="ml-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground">
+              <span className="ml-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold tabular-nums text-primary-foreground">
                 {waiting}
               </span>
             )}
@@ -985,7 +985,7 @@ function ManageView({ portal, onNew }: { portal: Portal; onNew: () => void }) {
                   {(expired || !on) && (
                     <span
                       className={cn(
-                        "shrink-0 rounded-full px-1.5 py-px text-[10.5px] font-medium",
+                        "shrink-0 rounded-full px-1.5 py-px text-[11px] font-medium",
                         expired
                           ? "bg-warning/15 text-warning"
                           : "bg-[var(--ds-well-bg)] text-muted-foreground",

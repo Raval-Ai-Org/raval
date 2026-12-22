@@ -34,7 +34,7 @@ export default function ContactPage() {
         scene="valley"
       />
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <h2 className="sr-only">Ways to contact Mellox</h2>
         <ContactPaths />
         <section id="contact" className="px-section">

@@ -208,9 +208,9 @@ function CreateButton() {
       type="button"
       onClick={() => emitAppEvent("open:create-launcher")}
       aria-label="Create something new"
-      className="group flex min-h-14 w-full items-center gap-3 rounded-xl border border-border bg-surface-3 px-3 text-left shadow-1 relative overflow-hidden transition-[border-color,box-shadow,translate] duration-[--motion-duration-base] hover:-translate-y-px hover:border-primary-border hover:shadow-[0_14px_34px_-18px_hsl(var(--primary)/0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55"
+      className="group flex min-h-14 w-full items-center gap-3 rounded-xl border border-border bg-surface-3 px-3 text-left shadow-1 relative overflow-hidden transition-[border-color,box-shadow,translate] duration-[--motion-duration-base] hover:border-primary-border hover:shadow-[0_14px_34px_-18px_hsl(var(--primary)/0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55"
     >
-      <span className="studio-cta relative grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground transition-transform duration-[--motion-duration-slow] ease-[--motion-ease-spring] group-hover:rotate-90 group-hover:scale-110">
+      <span className="studio-cta relative grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground transition-transform duration-[--motion-duration-slow] ease-[--motion-ease-spring] group-hover:rotate-90">
         <Plus className="size-4" strokeWidth={2.5} />
       </span>
       <span className="min-w-0 flex-1">
@@ -219,7 +219,7 @@ function CreateButton() {
           Video, pictures, text, ads
         </span>
       </span>
-      <kbd className="hidden rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground ring-1 ring-border sm:inline">
+      <kbd className="hidden rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground ring-1 ring-border sm:inline">
         ⌘J
       </kbd>
     </button>
@@ -450,7 +450,7 @@ function ActiveJobRow({
                           ? "font-medium text-foreground"
                           : done
                             ? "text-muted-foreground"
-                            : "text-muted-foreground/60",
+                            : "text-muted-foreground",
                       )}
                     >
                       {step.label}
@@ -854,7 +854,7 @@ export function PipelineSection({
                 className={cn(
                   "relative grid size-9 place-items-center rounded-full ring-1 transition-[background-color,box-shadow,color] duration-[--motion-duration-base]",
                   on
-                    ? "bg-primary text-primary-foreground shadow-[0_8px_20px_-8px_hsl(var(--primary)/0.75)] ring-primary"
+                    ? "bg-foreground text-background ring-foreground"
                     : count
                       ? "bg-surface-3 text-foreground ring-border-strong group-hover:ring-primary-border"
                       : "bg-surface-2 text-muted-foreground ring-border/70 group-hover:text-foreground",
@@ -875,7 +875,7 @@ export function PipelineSection({
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ type: "spring", stiffness: 520, damping: 20 }}
                     className={cn(
-                      "absolute -right-1.5 -top-1 min-w-[18px] rounded-full px-1 text-center text-[10px] font-bold leading-[18px] tabular-nums ring-2 ring-surface-1",
+                      "absolute -right-1.5 -top-1 min-w-[18px] rounded-full px-1 text-center text-[11px] font-bold leading-[18px] tabular-nums ring-2 ring-surface-1",
                       attention
                         ? "bg-warning text-white"
                         : on
@@ -1217,7 +1217,7 @@ export function ApprovalCard({
         ease: ease.emphasized,
       }}
       className={cn(
-        `studio-tone-${legacy ? "article" : group.type} group relative overflow-hidden rounded-2xl bg-surface-3 shadow-1 ring-1 transition-[box-shadow,translate] duration-[--motion-duration-slow] ease-[--motion-ease-emphasized] hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-18px_hsl(var(--tone)/0.5)]`,
+        `studio-tone-${legacy ? "article" : group.type} group relative overflow-hidden rounded-2xl bg-surface-3 shadow-1 ring-1 transition-[box-shadow,translate] duration-[--motion-duration-slow] ease-[--motion-ease-emphasized] hover:shadow-[0_16px_36px_-18px_hsl(var(--tone)/0.5)]`,
         highlight
           ? "shadow-[0_0_0_4px_hsl(var(--primary)/0.14)] ring-primary"
           : group.problem
@@ -1266,7 +1266,7 @@ export function ApprovalCard({
             />
           ) : null}
           {media === "video" ? (
-            <span className="absolute right-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur">
+            <span className="absolute right-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur">
               Video
             </span>
           ) : null}
@@ -1290,7 +1290,7 @@ export function ApprovalCard({
           <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <span className="truncate">{label}</span>
             {group.source !== "studio" && group.source !== "other" ? (
-              <span className="shrink-0 rounded-full bg-surface-2 px-1.5 py-px text-[10px] font-medium text-muted-foreground">
+              <span className="shrink-0 rounded-full bg-surface-2 px-1.5 py-px text-[11px] font-medium text-muted-foreground">
                 {SOURCE_LABEL[group.source]}
               </span>
             ) : null}
@@ -1312,7 +1312,7 @@ export function ApprovalCard({
 
       {stage === "published" ? (
         <div className="flex items-center gap-1 px-3 pb-3 pt-1">
-          <span className="inline-flex items-center gap-1 rounded-full bg-success-surface px-2 py-0.5 text-[10px] font-semibold text-success ring-1 ring-success-border">
+          <span className="inline-flex items-center gap-1 rounded-full bg-success-surface px-2 py-0.5 text-[11px] font-semibold text-success ring-1 ring-success-border">
             {group.status === "publishing" ? (
               <Spinner className="size-3 animate-spin" aria-hidden />
             ) : (
@@ -1331,7 +1331,7 @@ export function ApprovalCard({
         </div>
       ) : stage === "scheduled" ? (
         <div className="flex items-center gap-1 px-3 pb-3 pt-1">
-          <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-success-surface px-2 py-0.5 text-[10px] font-semibold text-success ring-1 ring-success-border">
+          <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-success-surface px-2 py-0.5 text-[11px] font-semibold text-success ring-1 ring-success-border">
             <CalendarClock className="size-3 shrink-0" />
             <span className="truncate">{when(group.scheduledAt)}</span>
           </span>
@@ -1373,7 +1373,7 @@ export function ApprovalCard({
         </div>
       ) : group.problem ? (
         <div className="flex items-center gap-1 px-3 pb-3 pt-1">
-          <span className="inline-flex items-center gap-1 rounded-full bg-danger-surface px-2 py-0.5 text-[10px] font-semibold text-danger ring-1 ring-danger-border">
+          <span className="inline-flex items-center gap-1 rounded-full bg-danger-surface px-2 py-0.5 text-[11px] font-semibold text-danger ring-1 ring-danger-border">
             <AlertTriangle className="size-3" />
             {group.status === "partial_failed" ? "Didn't fully publish" : "Didn't publish"}
           </span>
@@ -1385,7 +1385,7 @@ export function ApprovalCard({
         <div className="flex items-center gap-1 px-3 pb-3 pt-1">
           {needsPost ? (
             <span
-              className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+              className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
               title="Approving creates the visual and captions for you"
             >
               <FileText className="size-3" />
@@ -1447,7 +1447,7 @@ export function ApprovalCard({
                 className={cn(
                   "relative grid size-10 place-items-center rounded-full",
                   decided === "approved"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-foreground text-background"
                     : "bg-surface-2 text-muted-foreground ring-1 ring-border",
                 )}
               >
@@ -1582,7 +1582,7 @@ function SuggestionsSection() {
                       style={clampStyle(2)}
                       className={cn(
                         SUGGESTION_TEXT_BASE,
-                        "mt-0.5 text-[10.5px] leading-snug text-muted-foreground",
+                        "mt-0.5 text-[11px] leading-snug text-muted-foreground",
                       )}
                     >
                       {s.hint}
@@ -1592,7 +1592,7 @@ function SuggestionsSection() {
                     <button
                       onClick={s.run}
                       aria-label={`Run suggestion: ${s.label}`}
-                      className="rounded-full bg-primary-surface px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-foreground ring-1 ring-primary-border transition hover:border-primary"
+                      className="rounded-full bg-primary-surface px-2 py-0.5 text-[11px] font-semibold text-foreground ring-1 ring-primary-border transition hover:border-primary"
                     >
                       Try
                     </button>

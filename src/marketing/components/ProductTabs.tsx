@@ -66,6 +66,7 @@ const SCALE_DROP = 0.035; // how far a card steps back for every card that has s
 const DIM = 0.07; // and how much it darkens
 const STICKY_TOP = 90; // px from the top of the screen where the deck pins
 const PER_CARD = 0.6; // screens of scrolling it takes one card to slide into place
+const SPRING = 15; // how quickly a card follows the scroll, per second; lower is softer
 const HOLD = 0.2; // screens of scrolling the finished deck stays pinned before the section moves on
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -100,10 +101,7 @@ export default function ProductTabs() {
       if (!live) {
         track.style.height = "";
         cardRefs.current.forEach((c) => {
-          if (c) {
-            c.style.transform = "";
-            c.classList.add("is-on");
-          }
+          if (c) c.style.transform = "";
         });
         return;
       }
@@ -135,16 +133,24 @@ export default function ProductTabs() {
       }
     };
 
-    const frame = () => {
-      // a spring: it accelerates towards the scroll position and settles without wobbling
-      vel += (target - pos) * 0.16;
-      vel *= 0.76;
-      pos += vel;
+    let last = 0;
+    const frame = (now: number) => {
+      // a spring with no wobble, worked out from the time that has passed: the same feel at 30, 60 or 144 frames a second
+      const dt = Math.min(0.1, last ? Math.max(0, now - last) / 1000 : 0.016);
+      last = now;
+      const gap = pos - target;
+      const pull = vel + SPRING * gap;
+      const decay = Math.exp(-SPRING * dt);
+      pos = target + (gap + pull * dt) * decay;
+      vel = (vel - SPRING * pull * dt) * decay;
+      const moving = Math.abs(target - pos) > 0.0005 || Math.abs(vel) > 0.005;
+      if (!moving) {
+        pos = target;
+        vel = 0;
+        last = 0;
+      }
       paint();
-      raf =
-        Math.abs(target - pos) > 0.0005 || Math.abs(vel) > 0.0005
-          ? requestAnimationFrame(frame)
-          : 0;
+      raf = moving ? requestAnimationFrame(frame) : 0;
     };
 
     const kick = () => {
@@ -160,6 +166,21 @@ export default function ProductTabs() {
       layout();
       kick();
     };
+    // stacked down the page (phones, narrow windows): a screen plays its animation when it arrives, not all at once on load
+    const seen =
+      "IntersectionObserver" in window
+        ? new IntersectionObserver(
+            (es) => {
+              for (const e of es)
+                if (e.isIntersecting && !live) {
+                  e.target.classList.add("is-on");
+                  seen?.unobserve(e.target);
+                }
+            },
+            { threshold: 0.35 },
+          )
+        : null;
+    cardRefs.current.forEach((c) => c && seen?.observe(c));
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", onResize);
     const ro = new ResizeObserver(onResize);
@@ -168,6 +189,7 @@ export default function ProductTabs() {
       window.removeEventListener("scroll", kick);
       window.removeEventListener("resize", onResize);
       ro.disconnect();
+      seen?.disconnect();
       cancelAnimationFrame(raf);
     };
   }, []);
@@ -185,7 +207,6 @@ export default function ProductTabs() {
         <div className="pt-sticky" ref={stickyRef}>
           {CARDS.map((t, i) => {
             const Screen = t.Screen;
-            const Behind = CARDS[(i + 1) % N].Screen;
             return (
               <div
                 key={t.key}
@@ -204,11 +225,7 @@ export default function ProductTabs() {
                     </a>
                   )}
                 </div>
-                <div className="pt-ghost" aria-hidden="true">
-                  <div className="pt-ghost-scale" style={{ height: CARDS[(i + 1) % N].h }}>
-                    <Behind />
-                  </div>
-                </div>
+                <div className="pt-ghost" aria-hidden="true" />
                 <div className="pt-shade" aria-hidden="true" />
                 <div className="pt-stage" aria-hidden="true">
                   <div className="pt-scale" style={{ height: t.h }}>

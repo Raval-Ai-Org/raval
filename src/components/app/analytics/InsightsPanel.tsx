@@ -55,7 +55,7 @@ function InsightCard({ item, signals }: { item: InsightItem; signals: Signal[] }
   return (
     <li className="rounded-2xl border border-border bg-card/70 p-4">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className={cn("rounded-full px-2 py-0.5 text-[10.5px] font-medium ring-1", sev.cls)}>
+        <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium ring-1", sev.cls)}>
           {sev.label}
         </span>
         <SourceBadge source={item.source} />
@@ -168,7 +168,7 @@ export function InsightsPanel() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[10.5px] text-muted-foreground">
+          <p className="mt-3 text-[11px] text-muted-foreground">
             Compared with {formatWindow(data.window.previous)}. Only changes big enough to matter
             are listed.
           </p>

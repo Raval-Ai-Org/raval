@@ -17,7 +17,7 @@ import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { authedFetch } from "@/lib/authed-fetch";
 import { useNavigate } from "@/lib/navigation";
-import { campaignsPath, communitiesPath, workspacePath } from "@/lib/workspace/paths";
+import { campaignsPath, workspacePath } from "@/lib/workspace/paths";
 import { useBrainOverview } from "./brain/use-brain";
 import { waitingPlace } from "@/lib/pulse/pulse";
 import { ArrowDown } from "@/components/icons";
@@ -1831,7 +1831,6 @@ export function ChatPanel({
                   setInput(text);
                   composerRef.current?.focus();
                 }}
-                onCommunities={() => navigate({ to: communitiesPath(workspaceId) })}
                 autopilot={<HomeAutopilot workspaceId={workspaceId} campaigns={pulse?.campaigns} />}
                 inbox={(v) => <HomeInbox workspaceId={workspaceId} {...v} />}
                 comingUp={comingUp}

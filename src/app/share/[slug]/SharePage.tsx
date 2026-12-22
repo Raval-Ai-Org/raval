@@ -32,7 +32,6 @@ type ShareInfo = {
   id: string;
   title: string;
   clientName?: string | null;
-  clientEmail?: string | null;
   allowComments?: boolean;
   allowApprovals?: boolean;
   allowDownload?: boolean;

@@ -7,10 +7,11 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { SurfacePage, GroupLabel, Stat } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Stat } from "@/components/app/surface/SurfaceLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plug } from "@/components/icons";
 import type { AdminIntegrations } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { adminApi } from "./api";
 import { LoadError } from "./LoadError";
 import { ago, fmtNumber } from "./format";
@@ -29,8 +30,8 @@ export function IntegrationsScreen() {
   const connections = data?.connections.reduce((sum, row) => sum + row.connections, 0) ?? 0;
 
   return (
-    <SurfacePage
-      title="Integrations"
+    <AdminPage
+      title="Connected apps"
       subtitle={data ? `Updated ${ago(data.generatedAt)} · state only` : "Connected accounts"}
     >
       {integrations.isLoading && <Skeleton className="h-64 rounded-2xl" />}
@@ -143,6 +144,6 @@ export function IntegrationsScreen() {
           )}
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

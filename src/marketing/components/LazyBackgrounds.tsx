@@ -7,9 +7,10 @@ import "./lazy-backgrounds.css";
 /** The large painted backgrounds below the first screen. CSS pictures have no `loading="lazy"` of their own. */
 const DEFERRED = ".cc, .fb-media, .tm, .rs-scene, .tr-sky, .tr-hills, .ct-hello";
 
-/** Runs before the first paint. Without JavaScript it never runs, so every picture still shows. */
+/** Runs before the first paint: marks the page as the website (.mx-site, globals.css) and holds the pictures back.
+    Without JavaScript it never runs, so every picture still shows. */
 export const DEFER_BACKGROUNDS_SCRIPT =
-  "if('IntersectionObserver' in window)document.documentElement.classList.add('mx-defer-bg')";
+  "document.documentElement.classList.add('mx-site');if('IntersectionObserver' in window)document.documentElement.classList.add('mx-defer-bg')";
 
 /** Lets each one load when it is about two screens away. */
 export default function LazyBackgrounds() {

@@ -75,7 +75,6 @@ export type RateLimitTier =
   | "billing-promo"
   | "billing-read"
   | "billing-request"
-  | "billing-admin"
   | "experiment-propose"
   | "experiment-action"
   | "mcp-read"
@@ -210,7 +209,6 @@ const TIERS: Record<RateLimitTier, TierConfig> = {
   // "Upgrade now" / "Ask the owner" requests: people, not scripts, send these.
   "billing-request": { limit: 20, windowSeconds: 3600, label: "upgrade request" },
   // The admin console (a short, audited list of Mellox staff).
-  "billing-admin": { limit: 240, windowSeconds: 60, label: "billing admin" },
   // Proof Engine: change proposals and per-page copy — paid model calls.
   "experiment-propose": { limit: 10, windowSeconds: 3600, label: "experiment proposal" },
   // Creating, assigning, cancelling experiments (database work, some reads of

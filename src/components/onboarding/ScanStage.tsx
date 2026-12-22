@@ -88,7 +88,7 @@ export function ScanStage({
         {failed ? `Scan failed. ${error ?? ""}` : complete ? "Scan complete." : title}
       </p>
 
-      <div className="rounded-[28px] border border-border bg-card px-6 pb-6 pt-5 shadow-[0_32px_80px_-48px_hsl(var(--foreground)/0.45)] sm:px-8">
+      <div className="rounded-[var(--ds-radius-tile)] border border-border bg-card px-6 pb-6 pt-5 shadow-[0_32px_80px_-48px_hsl(var(--foreground)/0.45)] sm:px-8">
         <motion.div
           layoutId="site-address"
           transition={{ duration: duration.xslow, ease: ease.emphasized }}
@@ -441,12 +441,10 @@ function Findings({ discoveries, reduce }: { discoveries: Discoveries; reduce: b
 
   return (
     <div className="mt-5 border-t border-border pt-4">
-      <p className="text-center text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        Discovered
-      </p>
+      <p className="text-center text-[11px] font-semibold text-muted-foreground">Discovered</p>
       <ul className="mt-2.5 flex min-h-[64px] flex-wrap content-start justify-center gap-1.5">
         {items.length === 0 ? (
-          <li className="pt-1.5 text-[12px] text-muted-foreground/70">
+          <li className="pt-1.5 text-[12px] text-muted-foreground">
             Findings appear here as Mellox reads your site
           </li>
         ) : (

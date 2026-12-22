@@ -22,13 +22,16 @@ export default function ScrollbarTint() {
     const el = thumb.current;
     const sheet = style.current;
     if (!el || !sheet) return;
+    // phones and tablets draw their own thin bar while a finger scrolls; a second one beside it only looks like a fault
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     sheet.textContent = HIDE;
 
     let frame = 0;
+    let page = 0; // the page's height, read again only when it changes: reading it on every scroll step forces a layout
     const place = () => {
       frame = 0;
       const view = window.innerHeight;
-      const page = document.documentElement.scrollHeight;
+      if (!page) page = document.documentElement.scrollHeight;
       if (page <= view + 4) {
         el.style.display = "none";
         return;
@@ -41,6 +44,10 @@ export default function ScrollbarTint() {
     };
     const later = () => {
       if (!frame) frame = requestAnimationFrame(place);
+    };
+    const resized = () => {
+      page = 0;
+      later();
     };
 
     // dragging the handle moves the page by the same share of its length
@@ -66,14 +73,14 @@ export default function ScrollbarTint() {
     place();
     el.addEventListener("pointerdown", grab);
     window.addEventListener("scroll", later, { passive: true });
-    window.addEventListener("resize", later);
+    window.addEventListener("resize", resized);
     // the page grows as pictures and sections arrive
-    const grow = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(later);
+    const grow = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resized);
     grow?.observe(document.body);
     return () => {
       el.removeEventListener("pointerdown", grab);
       window.removeEventListener("scroll", later);
-      window.removeEventListener("resize", later);
+      window.removeEventListener("resize", resized);
       grow?.disconnect();
       cancelAnimationFrame(frame);
       sheet.textContent = "";

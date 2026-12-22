@@ -35,6 +35,12 @@ export const PERMISSIONS = [
   "health.read",
   /** AI calls, cost and errors by model, route and workspace. */
   "usage.read",
+  /** Stripe money: what came in, fees, refunds and the Stripe balance. */
+  "revenue.read",
+  /** Open the billing desk: accounts, balances, upgrade requests, billing health. */
+  "billing.read",
+  /** Activate plans, add packs and credits, and change limits from the billing desk. */
+  "billing.manage",
   /** Stop or restart a paid area of the platform (text, images, video, search). */
   "emergency.manage",
   "flags.read",
@@ -149,7 +155,7 @@ export const ROLE_PRESETS: Record<AdminRoleKey, AdminRolePreset> = {
   },
   finance: {
     label: "Finance admin",
-    description: "Reads accounts and the audit trail. Billing has its own console.",
+    description: "Reads revenue, the billing desk and accounts. Can give credits, not plans.",
     permissions: [
       "overview.read",
       "users.read",
@@ -158,7 +164,11 @@ export const ROLE_PRESETS: Record<AdminRoleKey, AdminRolePreset> = {
       "audit.read",
       "data.export",
       "usage.read",
+      "revenue.read",
+      "billing.read",
       "analytics.read",
+      "integrations.read",
+      "lookup.read",
       "credits.grant",
       "ai.read",
       "ai.caps.manage",
@@ -204,10 +214,97 @@ export const ROLE_PRESETS: Record<AdminRoleKey, AdminRolePreset> = {
       "flags.read",
       "analytics.read",
       "integrations.read",
+      "lookup.read",
       "ai.read",
       "jobs.read",
       "abuse.read",
     ],
+  },
+};
+
+/* ───────────────────────────── plain names ───────────────────────────── */
+
+export const PERMISSION_GROUPS = [
+  "Customers",
+  "Money",
+  "Product",
+  "System",
+  "Team and security",
+] as const;
+export type PermissionGroup = (typeof PERMISSION_GROUPS)[number];
+
+/**
+ * What each permission means in plain words. The admin team screen shows these,
+ * never the ids: someone giving access should not have to read code. `changes`
+ * marks the ones that can alter something.
+ */
+export const PERMISSION_INFO: Record<
+  Permission,
+  { label: string; group: PermissionGroup; changes?: true }
+> = {
+  "overview.read": { label: "See Home, customers, activity and errors", group: "Customers" },
+  "users.read": { label: "Open a customer's page", group: "Customers" },
+  "users.pii.read": { label: "See full email addresses", group: "Customers" },
+  "users.suspend": { label: "Suspend or restore an account", group: "Customers", changes: true },
+  "users.sessions.revoke": {
+    label: "Sign someone out everywhere",
+    group: "Customers",
+    changes: true,
+  },
+  "users.notes.write": { label: "Write internal notes", group: "Customers", changes: true },
+  "workspaces.read": { label: "See workspaces", group: "Customers" },
+  "workspaces.suspend": {
+    label: "Pause or restore a workspace",
+    group: "Customers",
+    changes: true,
+  },
+  "support.impersonate": {
+    label: "Open a 30-minute read-only support view",
+    group: "Customers",
+    changes: true,
+  },
+  "lookup.read": { label: "Use the search box", group: "Customers" },
+  "analytics.read": { label: "See growth and analytics", group: "Customers" },
+  "revenue.read": { label: "See Stripe revenue and balance", group: "Money" },
+  "billing.read": { label: "See the billing desk", group: "Money" },
+  "billing.manage": {
+    label: "Activate plans, add packs and change limits",
+    group: "Money",
+    changes: true,
+  },
+  "entitlements.read": { label: "See plans, limits and trial codes", group: "Money" },
+  "entitlements.override": {
+    label: "Give access, plans and trial codes",
+    group: "Money",
+    changes: true,
+  },
+  "credits.grant": { label: "Give credits", group: "Money", changes: true },
+  "usage.read": { label: "See AI cost and picture quality", group: "Money" },
+  "flags.read": { label: "See feature flags", group: "Product" },
+  "flags.manage": { label: "Turn features on and off", group: "Product", changes: true },
+  "announcements.manage": { label: "Write announcements", group: "Product", changes: true },
+  "trends.manage": { label: "Run Trend Radar", group: "Product", changes: true },
+  "ai.read": { label: "See AI models and spend caps", group: "Product" },
+  "ai.routing.manage": {
+    label: "Change which AI model a feature uses",
+    group: "Product",
+    changes: true,
+  },
+  "ai.caps.manage": { label: "Change AI spend caps", group: "Product", changes: true },
+  "health.read": { label: "See system health", group: "System" },
+  "integrations.read": { label: "See connected apps", group: "System" },
+  "jobs.read": { label: "See background jobs", group: "System" },
+  "jobs.manage": { label: "Cancel or nudge a job", group: "System", changes: true },
+  "emergency.manage": { label: "Use the emergency stop", group: "System", changes: true },
+  "abuse.read": { label: "See abuse signals", group: "Team and security" },
+  "security.read": { label: "See the security page", group: "Team and security" },
+  "audit.read": { label: "Read the audit log", group: "Team and security" },
+  "data.export": { label: "Download lists as a file", group: "Team and security", changes: true },
+  "admins.read": { label: "See the admin team", group: "Team and security" },
+  "admins.manage": {
+    label: "Add, change and remove admins",
+    group: "Team and security",
+    changes: true,
   },
 };
 

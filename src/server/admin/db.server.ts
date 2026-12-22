@@ -24,6 +24,10 @@ export function httpErrorFromPg(error: PgError, fallback: string): HttpError {
       return new HttpError(409, error.message || "That change is not allowed.");
     case "22023":
       return new HttpError(400, error.message || "Invalid request.");
+    case "PGRST202":
+      // The code is newer than the database: a migration hasn't been applied.
+      console.error("[admin] missing database function", error.message);
+      return new HttpError(503, "This page needs a database update that isn't applied yet.");
     default:
       console.error("[admin] database error", error.code, error.message);
       return new HttpError(503, fallback);

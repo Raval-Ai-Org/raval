@@ -81,6 +81,7 @@ for (const vp of VIEWPORTS) {
       await expect(sample).toBeVisible();
       await frame.getByRole("radio", { name: "I", exact: true }).click();
       await expect(sample).toHaveText(/^I /);
+      await frame.getByRole("button", { name: "Fine-tune" }).click();
       await frame.getByLabel("Example post").fill("Fresh beans every Friday.");
       await frame.getByRole("button", { name: "Add", exact: true }).click();
       await expect(frame.getByText("Fresh beans every Friday.")).toBeVisible();
@@ -89,8 +90,8 @@ for (const vp of VIEWPORTS) {
 
     test("media holds product and people photos", async ({ page }) => {
       const frame = await open(page, "media");
-      await expect(frame.getByTestId("inspo-media").getByTestId("inspo-card")).toHaveCount(2);
-      await frame.getByRole("button", { name: /Products/ }).click();
+      await expect(frame.getByTestId("inspo-media").getByTestId("inspo-card")).toHaveCount(5);
+      await frame.getByRole("button", { name: "Products", exact: true }).last().click();
       await expect(page.getByTestId("lab-last")).toHaveText("brand:products");
       await noSidewaysScroll(page);
     });

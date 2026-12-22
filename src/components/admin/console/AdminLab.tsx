@@ -6,7 +6,7 @@
 // needed. The role switch (?role=support) shows how the same screens look for
 // each role, including the "your role can't do that" answers.
 //
-//   /admin-lab?s=overview|customers|activity|errors|revenue|users|user|workspaces|workspace|audit|security|team|plans
+//   /admin-lab?s=overview|customers|analytics|activity|errors|revenue|billing|user|workspaces|workspace|audit|security|team|plans
 //   /admin-lab?s=workspace&role=analyst
 
 import { useEffect, useState } from "react";
@@ -24,7 +24,6 @@ import {
   LAB_JOBS,
   LAB_AI,
   labSupportView,
-  LAB_ANALYTICS,
   LAB_ANNOUNCEMENTS,
   LAB_TRENDS,
   LAB_INTEGRATIONS,
@@ -42,11 +41,12 @@ import {
   labSwitches,
   labTeam,
   labUserDetail,
-  labUsers,
   labWorkspaceDetail,
   labWorkspaces,
 } from "./AdminLab.fixtures";
+import { labBilling, labGrowth, labUserActivity } from "./AdminLab.growth";
 import { labBalances, labPulse } from "./AdminLab.pulse";
+import { BillingAdmin } from "../BillingAdmin";
 import { ActivityScreen } from "./ActivityScreen";
 import { AuditScreen } from "./AuditScreen";
 import { CustomersScreen } from "./CustomersScreen";
@@ -67,11 +67,9 @@ import { PlansScreen } from "./PlansScreen";
 import { SecurityScreen } from "./SecurityScreen";
 import { TeamScreen } from "./TeamScreen";
 import { SupportViewScreen } from "./SupportViewScreen";
-import { SupportScreen } from "./SupportScreen";
 import { UsageScreen } from "./UsageScreen";
 import { QualityScreen } from "./QualityScreen";
 import { UserDetailScreen } from "./UserDetailScreen";
-import { UsersScreen } from "./UsersScreen";
 import { WorkspaceDetailScreen } from "./WorkspaceDetailScreen";
 import { WorkspacesScreen } from "./WorkspacesScreen";
 
@@ -82,10 +80,14 @@ const WORKSPACE_ID = "20000001-0000-4000-8000-000000000001";
 const NEEDS: Record<string, Permission | "any"> = {
   "/api/admin/me": "any",
   "/api/admin/overview": "overview.read",
-  "/api/admin/finance": "any",
+  "/api/admin/finance": "revenue.read",
+  "/api/admin/billing": "billing.read",
+  "/api/admin/billing/requests": "billing.read",
+  "/api/admin/billing/accounts": "billing.read",
+  "/api/admin/customers/export": "data.export",
   "/api/admin/pulse": "overview.read",
   "/api/admin/balances": "overview.read",
-  "/api/admin/users": "users.read",
+  "/api/admin/users/activity": "users.read",
   "/api/admin/users/detail": "users.read",
   "/api/admin/users/suspend": "users.suspend",
   "/api/admin/users/sessions": "users.sessions.revoke",
@@ -118,7 +120,6 @@ const NEEDS: Record<string, Permission | "any"> = {
   "/api/admin/ai/caps": "ai.caps.manage",
   "/api/admin/integrations": "integrations.read",
   "/api/admin/lookup": "lookup.read",
-  "/api/admin/credits": "credits.grant",
   "/api/admin/users/gift-credits": "credits.grant",
   "/api/admin/users/gift-plan": "entitlements.override",
   "/api/admin/users/access-pass": "entitlements.override",
@@ -150,6 +151,10 @@ function install(role: AdminRoleKey): () => void {
     }
     const post = (init?.method ?? "GET").toUpperCase() === "POST";
     await new Promise((resolve) => setTimeout(resolve, 120));
+    // ?code=1 makes every change ask for a fresh code, to look at that box.
+    if (post && new URLSearchParams(window.location.search).get("code") === "1") {
+      return json({ error: "Confirm it's you with a fresh code.", code: "reauth_required" }, 403);
+    }
 
     switch (url.pathname) {
       case "/api/admin/me":
@@ -159,13 +164,17 @@ function install(role: AdminRoleKey): () => void {
       case "/api/admin/pulse":
         return json(labPulse(pii));
       case "/api/admin/balances":
-        return json(labBalances(me.billing));
+        return json(labBalances(hasPermission(me.permissions, "revenue.read")));
       case "/api/admin/finance":
-        return me.billing
-          ? json(LAB_FINANCE)
-          : json({ error: "Billing administrator access required." }, 403);
-      case "/api/admin/users":
-        return json(labUsers(pii));
+        return json(LAB_FINANCE);
+      case "/api/admin/billing":
+      case "/api/admin/billing/requests":
+      case "/api/admin/billing/accounts":
+        return json(labBilling(url.pathname, url.searchParams, pii));
+      case "/api/admin/customers/export":
+        return json({ filename: "sample.csv", csv: "Name\r\n", rows: 0, truncated: false });
+      case "/api/admin/users/activity":
+        return json(labUserActivity(pii));
       case "/api/admin/users/detail":
         return json(labUserDetail(pii));
       case "/api/admin/workspaces":
@@ -203,13 +212,11 @@ function install(role: AdminRoleKey): () => void {
           expiresAt: new Date(Date.now() + 1_800_000).toISOString(),
         });
       case "/api/admin/analytics":
-        return json(LAB_ANALYTICS);
+        return json(labGrowth(Number(url.searchParams.get("days") ?? 30)));
       case "/api/admin/integrations":
         return json(LAB_INTEGRATIONS);
       case "/api/admin/lookup":
         return json(labLookup(pii));
-      case "/api/admin/credits":
-        return json({ replayed: false });
       case "/api/admin/flags":
         return post ? json({ key: "lab" }) : json(LAB_FLAGS);
       case "/api/admin/announcements":
@@ -232,6 +239,15 @@ function install(role: AdminRoleKey): () => void {
   return () => {
     window.fetch = original;
   };
+}
+
+/** The real address of a lab section, so the rail and tabs look as they would. */
+function labPath(section: string): string {
+  if (section === "overview") return "/admin";
+  if (section === "user") return `/admin/users/${USER_ID}`;
+  if (section === "workspace") return `/admin/workspaces/${WORKSPACE_ID}`;
+  if (section === "view") return `/admin/view/${USER_ID}`;
+  return `/admin/${section}`;
 }
 
 export function AdminLab() {
@@ -266,8 +282,8 @@ export function AdminLab() {
     case "revenue":
       screen = <RevenueScreen />;
       break;
-    case "users":
-      screen = <UsersScreen />;
+    case "billing":
+      screen = <BillingAdmin />;
       break;
     case "user":
       screen = <UserDetailScreen id={USER_ID} />;
@@ -317,9 +333,6 @@ export function AdminLab() {
     case "integrations":
       screen = <IntegrationsScreen />;
       break;
-    case "support":
-      screen = <SupportScreen />;
-      break;
     case "flags":
       screen = <FlagsScreen />;
       break;
@@ -338,7 +351,11 @@ export function AdminLab() {
 
   return (
     <div data-testid="admin-lab-frame" data-ready={ready ? "true" : "false"} data-role={role}>
-      {ready ? <AdminShell key={`${role}-${section}`}>{screen}</AdminShell> : null}
+      {ready ? (
+        <AdminShell key={`${role}-${section}`} path={labPath(section)}>
+          {screen}
+        </AdminShell>
+      ) : null}
     </div>
   );
 }

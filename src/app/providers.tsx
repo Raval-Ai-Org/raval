@@ -20,6 +20,10 @@ const PUBLIC_PAGES = new Set([
   "/terms",
   "/cookies",
   "/integrations",
+  "/features",
+  "/mox",
+  "/solutions",
+  "/locations",
 ]);
 const PUBLIC_PREFIXES = [
   "/features/",
@@ -29,6 +33,10 @@ const PUBLIC_PREFIXES = [
   "/about/",
   "/contact/",
   "/compare/",
+  "/markets/",
+  "/solutions/",
+  "/locations/",
+  "/data-deletion",
 ];
 
 function RouteProgress() {
@@ -103,9 +111,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <>
       <RouteProgress />
       {publicPage ? (
-        <main id="main-content" tabIndex={-1}>
-          {children}
-        </main>
+        // a website page draws its own <main id="main-content">: one per page, after the menu
+        children
       ) : (
         <AppProviders>{children}</AppProviders>
       )}

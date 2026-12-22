@@ -11,8 +11,7 @@ import { PlanLock } from "@/components/app/billing/billing-ui";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AppModalShell } from "@/components/app/AppModalShell";
-import { Illustration, type IlloKind } from "@/components/app/home/illustrations";
-import { ArrowRight, Search, X, PenLine } from "@/components/icons";
+import { Search, X, PenLine } from "@/components/icons";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import {
   addAppEventListener,
@@ -26,10 +25,10 @@ import { STUDIO_FORMATS, type StudioType } from "@/lib/studio/formats";
 import type { StudioControls } from "@/lib/studio/jobs";
 import { needsLine, startIdFor } from "@/lib/studio/start";
 import { UGC_ENTRY } from "@/lib/studio/ugc-entry";
+import { FormatArt, type FormatArtKind } from "./FormatArt";
 import { useOpenCreate } from "./use-open-create";
 import { UploadCreationFlow } from "./UploadCreationFlow";
-import { GradProgress, StepPills } from "@/components/app/surface/MoxParts";
-import { MoxFace } from "@/components/brand/mox/MoxFace";
+import { StepPills } from "@/components/app/surface/MoxParts";
 
 const CREATE_STEPS = [
   { id: "kind", label: "Kind" },
@@ -49,7 +48,7 @@ type Option = {
   id: string;
   label: string;
   line: string;
-  illo: IlloKind;
+  art: FormatArtKind;
   badge?: string;
   /** What the person brings ("You add: 2 to 6 photos"). */
   needs: string;
@@ -67,29 +66,27 @@ type Category = {
   label: string;
   /** One short line on the card and under the heading. */
   line: string;
-  illo: IlloKind;
-  /** A creator's face instead of the illustration. */
-  photo?: string;
+  art: FormatArtKind;
   badge?: string;
   /** Spans both columns on the first screen. */
   wide?: boolean;
   options: Option[];
 };
 
-const TYPE_ILLO: Record<StudioType, IlloKind> = {
-  video: "video",
-  script: "animate",
+const TYPE_ART: Record<StudioType, FormatArtKind> = {
+  video: "idea",
+  script: "script",
   story: "story",
   image: "post",
   carousel: "carousel",
-  social: "swipe",
+  social: "text",
   article: "article",
   ad: "ad",
 };
 
 const studio = (
   type: StudioType,
-  extra: Partial<Pick<Option, "id" | "label" | "line" | "illo" | "badge" | "keywords">> & {
+  extra: Partial<Pick<Option, "id" | "label" | "line" | "art" | "badge" | "keywords">> & {
     controls?: Partial<StartControls>;
   } = {},
 ): Option => {
@@ -100,7 +97,7 @@ const studio = (
     type,
     label: extra.label ?? STUDIO_FORMATS[type].label,
     line: extra.line ?? STUDIO_FORMATS[type].tagline,
-    illo: extra.illo ?? TYPE_ILLO[type],
+    art: extra.art ?? TYPE_ART[type],
     badge: extra.badge,
     keywords: extra.keywords,
     needs: start ? needsLine(start) : "Just describe it",
@@ -113,7 +110,7 @@ const UGC_OPTION: Option = {
   kind: "ugc",
   label: "AI creator video",
   line: "A creator talks about your product, like a real UGC Reel",
-  illo: "video",
+  art: "creator",
   badge: UGC_ENTRY.badge,
   needs: "You pick: creator, product",
   keywords: "ugc creator influencer testimonial review talking person actor reel tiktok ad",
@@ -132,7 +129,7 @@ export const CREATE_CATEGORIES: Category[] = [
     id: "image",
     label: "Image post",
     line: "One designed picture, caption included",
-    illo: "post",
+    art: "post",
     options: [
       studio("image", {
         label: "Image post",
@@ -145,7 +142,7 @@ export const CREATE_CATEGORIES: Category[] = [
     id: "carousel",
     label: "Carousel",
     line: "Swipeable slides, one story",
-    illo: "carousel",
+    art: "carousel",
     options: [
       studio("carousel", {
         label: "Carousel",
@@ -158,7 +155,7 @@ export const CREATE_CATEGORIES: Category[] = [
     id: "story",
     label: "Story",
     line: "Full-screen frames, 9:16",
-    illo: "story",
+    art: "story",
     options: [
       studio("story", {
         label: "Story",
@@ -171,8 +168,7 @@ export const CREATE_CATEGORIES: Category[] = [
     id: "creator",
     label: "Creator video",
     line: "A creator talks up your product (UGC)",
-    illo: "video",
-    photo: "/creators/amara.jpg",
+    art: "creator",
     badge: "Most used",
     options: [UGC_OPTION],
   },
@@ -180,13 +176,13 @@ export const CREATE_CATEGORIES: Category[] = [
     id: "product",
     label: "Product video",
     line: "Your product, animated",
-    illo: "poster",
+    art: "product",
     options: [
       studio("video", {
         id: "product-motion",
         label: "Product video",
         line: "Your product turning, pouring, opening, no people",
-        illo: "poster",
+        art: "product",
         keywords: "product animation animate packshot spin showcase demo",
         controls: { videoKind: "product-motion" },
       }),
@@ -196,7 +192,7 @@ export const CREATE_CATEGORIES: Category[] = [
     id: "post-video",
     label: "Post to video",
     line: "A post or photo, set in motion",
-    illo: "animate",
+    art: "animate",
     badge: "New",
     options: [
       {
@@ -204,7 +200,7 @@ export const CREATE_CATEGORIES: Category[] = [
         kind: "animate",
         label: "Post to video ad",
         line: "Pick a post or photo, then how it moves",
-        illo: "animate",
+        art: "animate",
         needs: "You add: a post or photo",
         keywords: "animate photo image to video bring to life move motion reel loop",
       },
@@ -214,7 +210,7 @@ export const CREATE_CATEGORIES: Category[] = [
     id: "ads",
     label: "Ads",
     line: "Creator, product and image ads",
-    illo: "ad",
+    art: "ad",
     options: [
       {
         ...UGC_OPTION,
@@ -226,7 +222,7 @@ export const CREATE_CATEGORIES: Category[] = [
         id: "ad-product-video",
         label: "Product video ad",
         line: "Your product in motion, ending on your offer",
-        illo: "poster",
+        art: "product",
         keywords: "product video ad commercial offer",
         controls: { videoKind: "offer-teaser" },
       }),
@@ -241,7 +237,7 @@ export const CREATE_CATEGORIES: Category[] = [
     id: "text",
     label: "Text post",
     line: "Just the words, per platform",
-    illo: "swipe",
+    art: "text",
     options: [
       studio("social", {
         label: "Text post",
@@ -254,13 +250,13 @@ export const CREATE_CATEGORIES: Category[] = [
     id: "more",
     label: "More to make",
     line: "Clips, slideshows, website, writing",
-    illo: "versions",
+    art: "more",
     options: [
       studio("video", {
         id: "clips",
         label: "Edit my clips",
         line: "The best parts cut together, with captions",
-        illo: "video",
+        art: "clips",
         keywords: "footage edit cut captions subtitles titles logo reel",
         controls: { videoMode: "brand" },
       }),
@@ -268,7 +264,7 @@ export const CREATE_CATEGORIES: Category[] = [
         id: "recap",
         label: "Photo slideshow",
         line: "Your photos edited into one short video",
-        illo: "story",
+        art: "slideshow",
         keywords: "recap slideshow montage photos to video",
         controls: { videoMode: "recap", recapMotion: "camera" },
       }),
@@ -277,7 +273,7 @@ export const CREATE_CATEGORIES: Category[] = [
         kind: "upload",
         label: "Design with my photo",
         line: "Upload a photo, Mox designs the post around it",
-        illo: "website",
+        art: "photo",
         needs: "You add: 1 photo",
         keywords: "upload my picture own photo post design",
       },
@@ -285,7 +281,7 @@ export const CREATE_CATEGORIES: Category[] = [
         id: "site",
         label: "Website tour",
         line: "Your site scrolling in a phone or laptop",
-        illo: "website",
+        art: "website",
         keywords: "website scroll screen recording demo",
         controls: { videoMode: "site" },
       }),
@@ -298,7 +294,7 @@ export const CREATE_CATEGORIES: Category[] = [
         id: "motion-graphics",
         label: "Motion graphics",
         line: "Animated words and shapes in your look",
-        illo: "poster",
+        art: "motion",
         keywords: "animation kinetic text typography sale",
         controls: { videoKind: "motion-graphics", videoMode: "motion" },
       }),
@@ -338,13 +334,12 @@ export function searchCreateOptions(query: string): Option[] {
 
 const rise = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
 
-/** A Holo method card: picture on the left, bold title, one grey line. */
+/** One way to make something: its picture fills the card's left edge. */
 function MethodCard({
   label,
   line,
   needs,
-  illo,
-  photo,
+  art,
   badge,
   lock,
   index,
@@ -353,10 +348,9 @@ function MethodCard({
 }: {
   label: string;
   line: string;
-  /** What the person brings, as a small tag under the line. */
+  /** What the person brings, as a quiet last line. */
   needs?: string;
-  illo: IlloKind;
-  photo?: string;
+  art: FormatArtKind;
   badge?: string;
   lock?: React.ReactNode;
   index: number;
@@ -369,56 +363,40 @@ function MethodCard({
       type="button"
       onClick={onClick}
       style={rise(index)}
-      className={`${wide === "roomy" ? "min-[420px]:[@media(min-height:501px)]:col-span-2 " : wide ? "col-span-2 " : ""}ds-card ds-card-hover ds-rise group relative flex min-h-[84px] min-w-0 items-center gap-3.5 p-2.5 pr-4 text-left active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-[419px]:min-h-0 max-[419px]:flex-col max-[419px]:items-start max-[419px]:gap-1.5 max-[419px]:pr-2.5 [@media(max-height:500px)]:min-h-0 [@media(max-height:500px)]:p-1.5`}
+      className={`${wide === "roomy" ? "min-[420px]:[@media(min-height:501px)]:col-span-2 " : wide ? "col-span-2 " : ""}ds-card ds-card-hover ds-rise group relative flex min-h-[116px] min-w-0 items-stretch text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-[419px]:min-h-0 max-[419px]:flex-col [@media(max-height:760px)]:min-h-[92px] [@media(max-height:500px)]:min-h-[52px] [@media(max-height:500px)]:flex-row max-[419px]:[@media(max-height:760px)]:min-h-[68px]! max-[419px]:[@media(max-height:760px)]:flex-row!`}
     >
       <span className="sr-only">
         {label}. {line}
         {needs ? `. ${needs}` : ""}
       </span>
+      <FormatArt
+        kind={art}
+        className="w-[92px] shrink-0 max-[419px]:h-[68px] max-[419px]:w-full [@media(max-height:500px)]:h-auto [@media(max-height:500px)]:w-12 max-[419px]:[@media(max-height:760px)]:h-auto! max-[419px]:[@media(max-height:760px)]:w-11!"
+      />
       <span
         aria-hidden
-        className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-[18px] bg-[var(--ds-well-bg)] transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 max-[419px]:size-12 max-[419px]:rounded-[14px] [@media(max-height:500px)]:size-10"
+        className="flex min-w-0 flex-1 flex-col justify-center px-4 py-3 max-[419px]:px-3 max-[419px]:py-2.5 [@media(max-height:500px)]:px-2.5 [@media(max-height:500px)]:py-1.5 max-[419px]:[@media(max-height:760px)]:px-2.5!"
       >
-        {photo ? (
-          <img src={photo} alt="" className="size-full object-cover object-top" />
-        ) : (
-          <Illustration
-            kind={illo}
-            className="size-16 max-[419px]:size-12 [@media(max-height:500px)]:size-10"
-          />
-        )}
-      </span>
-      <span
-        aria-hidden
-        className={`min-w-0 flex-1 max-[419px]:w-full${badge ? " pr-10 max-[419px]:pr-0" : ""}`}
-      >
-        <span className="flex items-center gap-1.5 text-[16px] font-bold tracking-[-0.015em] max-[419px]:text-[14px]">
-          <span className="truncate">{label}</span>
+        {badge ? (
+          <span className="mb-0.5 text-[11px] font-medium text-muted-foreground max-[419px]:hidden">
+            {badge}
+          </span>
+        ) : null}
+        <span className="flex items-center gap-1.5 text-[15px] font-semibold tracking-[-0.012em] max-[419px]:text-[14px] max-[419px]:[@media(max-height:760px)]:text-[13px]! max-[419px]:[@media(max-height:760px)]:leading-[1.2]!">
+          <span className="truncate max-[419px]:[@media(max-height:760px)]:whitespace-normal!">
+            {label}
+          </span>
           {lock}
         </span>
-        <span className="mt-0.5 line-clamp-2 block text-[12px] leading-snug text-muted-foreground max-[419px]:text-[11px] [@media(max-height:500px)]:line-clamp-1">
+        <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-muted-foreground max-[419px]:line-clamp-1 max-[419px]:text-[12px] [@media(max-height:500px)]:line-clamp-1 max-[419px]:[@media(max-height:760px)]:hidden!">
           {line}
         </span>
         {needs ? (
-          <span className="mt-1.5 inline-flex max-w-full rounded-full bg-[var(--ds-well-bg)] px-2 py-0.5 text-[10.5px] font-semibold text-foreground/75 [@media(max-height:500px)]:hidden">
-            <span className="truncate">{needs}</span>
+          <span className="mt-1.5 truncate text-[11.5px] font-medium text-foreground/70 [@media(max-height:500px)]:hidden">
+            {needs}
           </span>
         ) : null}
       </span>
-      {badge ? (
-        // Holo's sticker: a tilted pill in the card's corner (inside it: the
-        // hover card clips what overhangs).
-        <span
-          aria-hidden
-          className="ds-grad-pill absolute right-2 top-2 rotate-[6deg] rounded-full px-2.5 py-0.5 text-[10.5px] font-bold shadow-[0_6px_14px_-6px_rgb(46_230_107/0.9)] transition-transform group-hover:rotate-0"
-        >
-          {badge}
-        </span>
-      ) : null}
-      <ArrowRight
-        aria-hidden
-        className="size-4 shrink-0 text-muted-foreground opacity-0 transition-[opacity,transform] group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 max-[419px]:hidden"
-      />
     </button>
   );
 }
@@ -489,7 +467,7 @@ export function CreateLauncher() {
   const group = searching ? null : (CREATE_CATEGORIES.find((g) => g.id === groupId) ?? null);
   // Forward slides in from the right, Back from the left.
   const dir = group ? 1 : -1;
-  const shift = reduce ? 0 : 36;
+  const shift = reduce ? 0 : 12;
 
   const optionGrid = (options: Option[]) => (
     <div
@@ -505,7 +483,7 @@ export function CreateLauncher() {
             label={o.label}
             line={o.line}
             needs={o.needs}
-            illo={o.illo}
+            art={o.art}
             badge={lock ? undefined : o.badge}
             lock={lock ? <PlanLock plan={lock} /> : undefined}
             onClick={() => pick(o)}
@@ -544,11 +522,6 @@ export function CreateLauncher() {
                 }}
                 className="max-w-full overflow-x-auto"
               />
-              <GradProgress
-                value={group || searching ? 2 / 3 : 1 / 3}
-                className="w-full max-w-[240px]"
-                label="Create progress"
-              />
             </div>
             <AnimatePresence mode="wait" initial={false} custom={dir}>
               <motion.div
@@ -562,28 +535,12 @@ export function CreateLauncher() {
                 initial="in"
                 animate="show"
                 exit="out"
-                transition={{ type: "spring", stiffness: 460, damping: 38, mass: 0.7 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="mb-4 flex flex-col items-center text-center max-[419px]:mb-3 [@media(max-height:500px)]:hidden">
-                  <span className="mox-float mb-1.5 max-[419px]:hidden [@media(max-height:820px)]:hidden">
-                    <MoxFace mood={group ? "excited" : "happy"} size={44} track />
-                  </span>
-                  <h3 className="text-[24px] font-bold leading-tight tracking-[-0.025em] max-[419px]:text-[21px] sm:text-[28px]">
-                    {group ? (
-                      <>
-                        Choose a <span className="ds-grad-text">format</span>
-                      </>
-                    ) : (
-                      <>
-                        What do you want to <span className="ds-grad-text">make</span>?
-                      </>
-                    )}
+                  <h3 className="text-[24px] font-semibold leading-tight tracking-[-0.022em] max-[419px]:text-[21px]">
+                    {group ? "Choose a format" : "What do you want to make?"}
                   </h3>
-                  <p className="mt-1.5 text-[13px] text-muted-foreground max-[419px]:hidden">
-                    {group
-                      ? `${group.line}. Each one says what you add.`
-                      : "Pick a starting point, or search for a format."}
-                  </p>
                 </div>
 
                 {!group ? (
@@ -633,8 +590,7 @@ export function CreateLauncher() {
                           index={i}
                           label={g.label}
                           line={g.line}
-                          illo={g.illo}
-                          photo={g.photo}
+                          art={g.art}
                           wide={g.wide ? "roomy" : undefined}
                           badge={lock ? undefined : g.badge}
                           lock={lock ? <PlanLock plan={lock} /> : undefined}

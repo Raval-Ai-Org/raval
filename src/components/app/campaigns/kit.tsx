@@ -126,19 +126,19 @@ const STATE_TONE: Record<PieceState, string> = {
   idea: "bg-[var(--ds-well-bg)] text-muted-foreground",
   planned: "bg-[var(--ds-well-bg)] text-foreground/70",
   making: "bg-primary/12 text-primary-ink",
-  waiting: "bg-primary text-primary-foreground shadow-[0_6px_16px_-8px_hsl(var(--primary)/0.8)]",
+  waiting: "bg-foreground text-background",
   scheduled: "bg-primary/15 text-foreground",
   out: "bg-foreground text-background",
   missed: "bg-[var(--ds-well-bg)] text-muted-foreground line-through",
   failed: "bg-destructive/12 text-destructive",
-  cancelled: "bg-[var(--ds-well-bg)] text-muted-foreground/70",
+  cancelled: "bg-[var(--ds-well-bg)] text-muted-foreground",
 };
 
 export function StatePill({ state, className }: { state: PieceState; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center gap-1 rounded-full px-2 text-[10.5px] font-semibold",
+        "inline-flex h-5 items-center gap-1 rounded-full px-2 text-[11px] font-semibold",
         STATE_TONE[state],
         className,
       )}
@@ -165,7 +165,7 @@ export function StatusPill({ status }: { status: string }) {
       className={cn(
         "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold",
         live
-          ? "bg-primary/15 text-foreground ring-1 ring-primary/30"
+          ? "bg-success/10 text-success"
           : status === "ready"
             ? "bg-foreground text-background"
             : "bg-[var(--ds-well-bg)] text-muted-foreground",
@@ -173,7 +173,6 @@ export function StatusPill({ status }: { status: string }) {
     >
       {live && (
         <span className="relative flex h-1.5 w-1.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
         </span>
       )}
@@ -236,7 +235,7 @@ export function PhaseRail({
               <span
                 key={p.id}
                 className={cn(
-                  "min-w-0 truncate text-[10.5px] font-medium",
+                  "min-w-0 truncate text-[11px] font-medium",
                   current ? "text-foreground" : "text-muted-foreground",
                 )}
                 style={{ width: `${width}%` }}

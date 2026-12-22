@@ -364,10 +364,6 @@ function CampaignCard({
       data-testid="campaign-card"
       className="ds-tile ds-tile-hover group relative flex w-full flex-col gap-4 overflow-hidden p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-primary/10 blur-2xl transition-opacity duration-500 group-hover:opacity-100 @md:opacity-70"
-      />
       <div className="relative flex items-start gap-3">
         <CampaignArt title={c.name} type={c.type} size="tile" />
         <div className="min-w-0 flex-1">
@@ -399,13 +395,13 @@ function CampaignCard({
           </p>
         </div>
         {thumbs.length > 0 ? (
-          <div className="flex -space-x-3">
+          <div className="flex shrink-0 gap-1">
             {thumbs.map((p) => (
               <img
                 key={p.id}
                 src={p.thumb!}
                 alt=""
-                className="size-10 rounded-xl object-cover ring-2 ring-[var(--ds-tile-bg)]"
+                className="size-9 rounded-[10px] object-cover"
               />
             ))}
           </div>

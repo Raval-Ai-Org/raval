@@ -2,7 +2,7 @@
 // Uses the MockSDR + the handlers + target-gating, simulating the account
 // lifecycle the SDR reports via GET /accounts (status active/expired).
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { MockSDR, type MockAccount } from "../fixtures/mock-sdr";
+import { MockSDR } from "../fixtures/mock-sdr";
 import { listAccountsHandler, oauthStartHandler } from "@/lib/sdr.handlers";
 import { getPublishableAccounts } from "@/lib/sdr.targets";
 import type { ConnectedAccount } from "@/lib/sdr.handlers";
@@ -32,7 +32,6 @@ describe("connect → appear → expire → reconnect flow", () => {
   });
 
   it("an expired account is still listed but NOT publishable (FR-004)", async () => {
-    const acc = sdr.getAccounts?.() ?? [];
     // mark the linkedin account expired as the SDR would on token expiry
     const listed = (await listAccountsHandler(deps())).body as ConnectedAccount[];
     const target = listed.find((a) => a.accountId === "li-1")!;

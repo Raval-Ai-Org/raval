@@ -134,7 +134,7 @@ const HEADINGS: Record<ManualPart, string> = {
 };
 
 const field =
-  "w-full rounded-[var(--ds-radius-well)] border border-border/70 bg-[var(--ds-well-bg)] px-4 text-[15px] outline-none transition placeholder:text-muted-foreground/70 focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/20";
+  "w-full rounded-[var(--ds-radius-well)] border border-border/70 bg-[var(--ds-well-bg)] px-4 text-[15px] outline-none transition placeholder:text-muted-foreground focus:border-primary/50 focus:bg-card focus:ring-2 focus:ring-primary/20";
 
 export type ManualBrandStepProps = {
   value: ManualBrand;
@@ -337,8 +337,8 @@ function PartTabs({
                 )}
                 <span
                   className={cn(
-                    "relative grid h-4 w-4 place-items-center rounded-full text-[10px] font-semibold",
-                    filled[part] ? "bg-primary text-primary-foreground" : "bg-[var(--ds-well-bg)]",
+                    "relative grid h-4 w-4 place-items-center rounded-full text-[11px] font-semibold",
+                    filled[part] ? "bg-foreground text-background" : "bg-[var(--ds-well-bg)]",
                   )}
                 >
                   {filled[part] ? <Check className="h-2.5 w-2.5" aria-hidden /> : i + 1}
@@ -362,7 +362,7 @@ function Counter({ value, max }: { value: string; max: number }) {
     <span
       className={cn(
         "text-[11px] tabular-nums",
-        near ? "text-foreground/70" : "text-muted-foreground/70",
+        near ? "text-foreground/70" : "text-muted-foreground",
       )}
     >
       {value.length}/{max}
@@ -444,7 +444,7 @@ function BasicsPart({
                 <span
                   className={cn(
                     "grid h-8 w-8 place-items-center rounded-full transition-colors",
-                    on ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary-ink",
+                    on ? "bg-foreground text-background" : "bg-primary/10 text-primary-ink",
                   )}
                 >
                   <Icon className="h-4 w-4" aria-hidden />
@@ -734,15 +734,15 @@ function LookPart({
                   onClick={() => onChange({ colors: makePrimary(value.colors, c) })}
                   aria-label={`${colorRole(i)} ${c}${i ? ", make primary" : ""}`}
                   className={cn(
-                    "flex h-16 w-16 flex-col items-start justify-end rounded-2xl p-1.5 text-left shadow-[inset_0_0_0_1px_hsl(var(--foreground)/0.08)] transition-transform hover:-translate-y-0.5",
+                    "flex h-16 w-16 flex-col items-start justify-end rounded-2xl p-1.5 text-left shadow-[inset_0_0_0_1px_hsl(var(--foreground)/0.08)] transition-transform",
                     i === 0 && "h-16 w-24",
                   )}
                   style={{ background: c, color: inkOn(c) }}
                 >
-                  <span className="text-[9.5px] font-semibold uppercase leading-none opacity-80">
+                  <span className="text-[11px] font-semibold uppercase leading-none opacity-80">
                     {colorRole(i)}
                   </span>
-                  <span className="mt-0.5 font-mono text-[10px] leading-none opacity-90">{c}</span>
+                  <span className="mt-0.5 font-mono text-[11px] leading-none opacity-90">{c}</span>
                 </button>
                 <button
                   type="button"
@@ -787,7 +787,7 @@ function LookPart({
                     }
                   }}
                   placeholder="1F3B2D"
-                  className="w-[68px] bg-transparent font-mono text-[13px] uppercase outline-none placeholder:normal-case placeholder:text-muted-foreground/60"
+                  className="w-[68px] bg-transparent font-mono text-[13px] uppercase outline-none placeholder:normal-case placeholder:text-muted-foreground"
                 />
                 <button
                   type="button"
@@ -885,7 +885,7 @@ function LookPart({
                 className={cn(
                   "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-all disabled:opacity-40",
                   on
-                    ? "border-transparent bg-primary text-primary-foreground"
+                    ? "border-transparent bg-foreground text-background"
                     : "border-border/70 bg-card text-foreground/80 hover:border-foreground/25",
                 )}
               >
@@ -1042,7 +1042,7 @@ function InspirationPart({
                 {item.status === "error" && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-card p-2 text-center">
                     <AlertTriangle className="h-4 w-4 text-destructive" aria-hidden />
-                    <span className="line-clamp-3 text-[10.5px] leading-tight text-destructive">
+                    <span className="line-clamp-3 text-[11px] leading-tight text-destructive">
                       {item.error}
                     </span>
                     {item.link && (
@@ -1235,7 +1235,7 @@ function BrandPreview({
     : { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 } };
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]">
+    <div className="overflow-hidden rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]">
       {/* Cover in the brand's colours */}
       <motion.div
         className="relative h-24"
@@ -1247,13 +1247,13 @@ function BrandPreview({
         transition={{ duration: reduce ? 0 : 0.5 }}
       >
         {!primary && (
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-card/80 px-2 py-0.5 text-[10.5px] text-muted-foreground">
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-card/80 px-2 py-0.5 text-[11px] text-muted-foreground">
             Live preview
           </span>
         )}
       </motion.div>
       <div className="relative px-5 pb-5">
-        <div className="-mt-9 grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-[20px] border-4 border-[var(--ds-card-bg)] bg-card shadow-sm">
+        <div className="-mt-9 grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-[14px] border-4 border-[var(--ds-card-bg)] bg-card shadow-sm">
           <AnimatePresence mode="wait" initial={false}>
             {value.logo ? (
               <motion.img
@@ -1283,7 +1283,7 @@ function BrandPreview({
         <p
           className={cn(
             "mt-3 truncate text-[19px] font-semibold tracking-[-0.02em]",
-            !name && "text-muted-foreground/60",
+            !name && "text-muted-foreground",
           )}
         >
           {name || "Your brand"}
@@ -1291,7 +1291,7 @@ function BrandPreview({
         <p
           className={cn(
             "mt-1 line-clamp-3 text-[13px] leading-snug",
-            value.oneLiner.trim() ? "text-foreground/75" : "text-muted-foreground/60",
+            value.oneLiner.trim() ? "text-foreground/75" : "text-muted-foreground",
           )}
         >
           {value.oneLiner.trim() || "What you do, in one line."}
@@ -1364,7 +1364,7 @@ function BrandPreview({
                 ),
               )}
               {saved.length > 5 && (
-                <span className="grid h-8 w-8 place-items-center rounded-lg border-2 border-[var(--ds-card-bg)] bg-[var(--ds-well-bg)] text-[10.5px] font-semibold">
+                <span className="grid h-8 w-8 place-items-center rounded-lg border-2 border-[var(--ds-card-bg)] bg-[var(--ds-well-bg)] text-[11px] font-semibold">
                   +{saved.length - 5}
                 </span>
               )}
@@ -1409,9 +1409,7 @@ function BrandPreview({
 function PreviewRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="mt-3 grid grid-cols-[96px_minmax(0,1fr)] items-center gap-2 border-t border-border/50 pt-3">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {label}
-      </span>
+      <span className="text-[11px] font-semibold text-muted-foreground">{label}</span>
       {children ?? (
         <span className="h-2 w-16 rounded-full bg-[var(--ds-well-bg)]" aria-label="Not added yet" />
       )}

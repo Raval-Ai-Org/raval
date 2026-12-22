@@ -192,7 +192,7 @@ export function PostRow({ post }: { post: SocialPostRow }) {
             <span>No numbers yet</span>
           )}
           {!post.madeInMellox ? (
-            <span className="rounded-full border border-border/70 px-1.5 py-px text-[10px]">
+            <span className="rounded-full border border-border/70 px-1.5 py-px text-[11px]">
               Posted outside Mellox
             </span>
           ) : null}
@@ -233,7 +233,7 @@ function GroupBars({
               <span className="truncate">{label(r.key)}</span>
               <span className="shrink-0 tabular-nums text-muted-foreground">
                 {v === null ? "Too few posts" : `${fmt.count(Math.round(v))} per post`}
-                <span className="ml-1.5 text-[10.5px]">({r.posts})</span>
+                <span className="ml-1.5 text-[11px]">({r.posts})</span>
               </span>
             </div>
             <div className="mt-1 h-1.5 rounded-full bg-muted/60">
@@ -338,7 +338,7 @@ export function SocialPanel() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[320px] text-[12px]">
                 <thead>
-                  <tr className="text-left text-[10.5px] text-muted-foreground">
+                  <tr className="text-left text-[11px] text-muted-foreground">
                     <th className="py-1.5 pr-3 font-medium">Network</th>
                     <th className="py-1.5 pr-3 text-right font-medium">Posts</th>
                     <th className="py-1.5 pr-3 text-right font-medium">Views</th>
@@ -419,7 +419,7 @@ export function SocialPanel() {
         </Card>
       )}
 
-      <p className={cn("px-1 text-[10.5px] text-muted-foreground")}>
+      <p className={cn("px-1 text-[11px] text-muted-foreground")}>
         A post&apos;s numbers count on the day it went out. Each network reports different numbers;
         one it doesn&apos;t report is left blank, never guessed.
       </p>

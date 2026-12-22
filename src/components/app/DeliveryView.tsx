@@ -183,9 +183,7 @@ export function DeliveryView({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2 px-1">
-        <h4 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Delivery
-        </h4>
+        <h4 className="text-[11px] font-semibold text-muted-foreground">Delivery</h4>
         {canRetry ? (
           <Button
             size="sm"
@@ -220,7 +218,7 @@ export function DeliveryView({
                   </span>
                   <span
                     className={cn(
-                      "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide ring-1",
+                      "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1",
                       STATUS_STYLE[row.status] ?? "bg-secondary text-muted-foreground ring-border",
                     )}
                   >

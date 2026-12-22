@@ -410,7 +410,7 @@ export function AppTour({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          "ds-window ds-glow absolute left-0 top-0 flex flex-col overflow-hidden rounded-[22px] outline-none",
+          "ds-window ds-glow absolute left-0 top-0 flex flex-col overflow-hidden rounded-[var(--ds-radius-tile)] outline-none",
           phase === "stop" ? "w-[min(360px,calc(100vw-24px))]" : "w-[min(440px,calc(100vw-24px))]",
           settled &&
             cn(
@@ -429,7 +429,7 @@ export function AppTour({
             <div className="flex items-center gap-3">
               <span className="relative shrink-0">
                 <MoxFace mood="happy" size={40} />
-                <span className="ds-grad-pill absolute -bottom-1 -right-1.5 grid h-5 w-5 place-items-center rounded-full text-[var(--mox-ink)]">
+                <span className="absolute -bottom-1 -right-1.5 grid h-5 w-5 place-items-center rounded-full bg-foreground text-background">
                   <Icon className="h-3 w-3" aria-hidden />
                 </span>
               </span>

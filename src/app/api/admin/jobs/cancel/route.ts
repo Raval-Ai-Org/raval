@@ -14,7 +14,7 @@ const Body = z.object({
 export const POST = defineAdminRoute({
   name: "admin.jobs.cancel",
   permission: "jobs.manage",
-  write: true,
+  stepUp: true,
   body: Body,
   handler: ({ body, admin, audit }) =>
     cancelStudio({ actorId: admin.userId, actorRole: admin.role, audit }, body.jobId, body.reason),

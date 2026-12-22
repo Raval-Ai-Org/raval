@@ -200,7 +200,7 @@
 @media (max-width: 860px) { .marketing-v2 .ft-steps { grid-template-columns: 1fr; } }
 .marketing-v2 .ft-step { gap: 10px; }
 .marketing-v2 .ft-num { font-size: 15px; font-weight: 600; letter-spacing: 0.1em; color: var(--accent); }
-.marketing-v2 .ft-step h3 { font-size: clamp(1.4rem, 2vw, 1.8rem); font-weight: 500; letter-spacing: -0.035em; color: var(--mx-fg); }
+.marketing-v2 .ft-step h2 { font-size: clamp(1.4rem, 2vw, 1.8rem); font-weight: 500; letter-spacing: -0.035em; color: var(--mx-fg); }
 .marketing-v2 .ft-step p { font-size: 16.5px; line-height: 1.6; color: var(--mx-t2); }
 
 /* ---------- Section heading + item grid ---------- */

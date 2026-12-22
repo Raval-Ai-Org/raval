@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const POST = defineAdminRoute({
   name: "admin.entitlements.override-revoke",
   permission: "entitlements.override",
-  write: true,
+  stepUp: true,
   body: z.object({ id: z.string().uuid(), reason: z.string().trim().min(10).max(300) }),
   handler: async ({ body, admin, audit }) => {
     await revokeOverride(

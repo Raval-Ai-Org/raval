@@ -254,7 +254,6 @@ export function AskLab({
             <div className="ob-scene-panel ob-glass rounded-[32px] p-5 sm:p-7">
               <UrlStep
                 value={site}
-                reduce={reduce}
                 headingRef={headingRef}
                 onChange={setSite}
                 onSubmit={() => onLast("website:scan")}

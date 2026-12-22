@@ -9,16 +9,17 @@
 //   });
 //
 // Fixed order, each step independent of the browser:
-//   authenticate → is this person an admin (else 404) → second factor
-//   (if required) → permission (a refusal is audited) → rate limit →
-//   [danger: a recent second-factor check] → validate input → handler.
+//   authenticate → is this person an admin (else 404) → second factor from
+//   the last 12 hours (if required) → permission (a refusal is audited) →
+//   rate limit → [stepUp / danger: a check from the last 10 minutes] →
+//   validate input → handler.
 //
 // Input is validated AFTER the admin check, so someone who is not an admin
 // cannot tell a real admin route from a missing one by the error it returns.
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { z, ZodError, type ZodType } from "zod";
-import { assuranceOf, isFreshMfa } from "@/lib/admin/assurance";
+import { ADMIN_SESSION_SECONDS, assuranceOf, isFreshMfa } from "@/lib/admin/assurance";
 import { hasPermission, type Permission } from "@/lib/admin/permissions";
 import { jsonError, requireUserId } from "@/server/api-auth";
 import { enforceRateLimit, type RateLimitTier } from "@/server/rate-limit";
@@ -53,6 +54,12 @@ export type AdminRouteOptions<TBody, TQuery> = {
   /** The route changes something (its own, stricter rate limit). */
   write?: boolean;
   /**
+   * An everyday change that affects a customer or money (suspend, plans, flags).
+   * Needs a second-factor check from the last few minutes, with the normal
+   * change rate limit.
+   */
+  stepUp?: boolean;
+  /**
    * A sensitive change (who is an admin, deletions). Needs a second-factor
    * check from the last few minutes, and gets the slowest rate limit.
    */
@@ -67,11 +74,13 @@ export const registeredAdminRoutes: Array<{
   name: string;
   permission: Permission | "any";
   write: boolean;
+  /** Asks for a second-factor check from the last few minutes. */
+  fresh: boolean;
 }> = [];
 
-function tierFor(opts: { write?: boolean; danger?: boolean }): RateLimitTier {
+function tierFor(opts: { write?: boolean; stepUp?: boolean; danger?: boolean }): RateLimitTier {
   if (opts.danger) return "admin-danger";
-  return opts.write ? "admin-write" : "admin-read";
+  return opts.write || opts.stepUp ? "admin-write" : "admin-read";
 }
 
 function codedError(status: number, code: string, message: string): Response {
@@ -94,7 +103,8 @@ export function defineAdminRoute<TBody = undefined, TQuery = undefined>(
   registeredAdminRoutes.push({
     name: opts.name,
     permission: opts.permission,
-    write: Boolean(opts.write || opts.danger),
+    write: Boolean(opts.write || opts.stepUp || opts.danger),
+    fresh: Boolean(opts.stepUp || opts.danger),
   });
   return (request: Request) => runWithRequest(request, () => handle(opts, request));
 }
@@ -114,7 +124,10 @@ async function handle<TBody, TQuery>(
     const audit = auditContext(request, randomUUID());
     const assurance = assuranceOf(auth.claims);
 
-    if (adminMfaRequired() && !assurance.mfa) {
+    if (
+      adminMfaRequired() &&
+      (!assurance.mfa || !isFreshMfa(assurance, undefined, ADMIN_SESSION_SECONDS))
+    ) {
       return codedError(403, "mfa_required", "Verify your second factor to use the admin console.");
     }
 
@@ -138,7 +151,7 @@ async function handle<TBody, TQuery>(
     const limited = await enforceRateLimit(tierFor(opts), admin.userId);
     if (limited) return limited;
 
-    if (opts.danger && adminMfaRequired() && !isFreshMfa(assurance)) {
+    if ((opts.danger || opts.stepUp) && adminMfaRequired() && !isFreshMfa(assurance)) {
       return codedError(403, "reauth_required", "Confirm with your second factor to continue.");
     }
 

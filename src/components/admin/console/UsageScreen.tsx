@@ -7,10 +7,11 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { SurfacePage, GroupLabel, Stat } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Stat } from "@/components/app/surface/SurfaceLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Activity, Wallet } from "@/components/icons";
 import type { AdminUsage, AdminUsageRow } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { adminApi } from "./api";
 import { LoadError } from "./LoadError";
 import { ago, fmtNumber, fmtUsd } from "./format";
@@ -68,8 +69,8 @@ export function UsageScreen() {
   const errorRate = data && data.totals.calls > 0 ? data.totals.errors / data.totals.calls : 0;
 
   return (
-    <SurfacePage
-      title="Usage & cost"
+    <AdminPage
+      title="AI cost"
       subtitle={
         data
           ? `Last ${days} day${days === 1 ? "" : "s"} · updated ${ago(data.generatedAt)} · costs are estimates from provider-reported usage`
@@ -152,6 +153,6 @@ export function UsageScreen() {
           <Breakdown label="Day (UTC)" rows={[...data.byDay].reverse()} name={(r) => r.day} />
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

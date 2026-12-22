@@ -5,15 +5,15 @@
 
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { SurfacePage } from "@/components/app/surface/SurfaceLayout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Activity } from "@/components/icons";
 import type { AdminAuditRow, Paged } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { adminApi, query, useAdminMe } from "./api";
 import { LoadError } from "./LoadError";
-import { AuditExportPanel } from "./AuditExportPanel";
+import { ExportPanel } from "./ExportPanel";
 import { AuditList } from "./AuditList";
 import { hasPermission } from "@/lib/admin/permissions";
 import { Pager, SearchField } from "./parts";
@@ -50,30 +50,34 @@ export function AuditScreen() {
   });
 
   return (
-    <SurfacePage
+    <AdminPage
       title="Audit log"
       subtitle="Every admin action and refused attempt, newest first. It can't be edited."
       actions={
-        <SearchField
-          label="Find by target id"
-          placeholder="User or workspace id"
-          value={target}
-          onChange={(next) => {
-            setTarget(next.trim());
-            setPage(1);
-          }}
-        />
+        <>
+          <SearchField
+            label="Find by target id"
+            placeholder="User or workspace id"
+            value={target}
+            onChange={(next) => {
+              setTarget(next.trim());
+              setPage(1);
+            }}
+          />
+          {canExport && (
+            <ExportPanel
+              path="/api/admin/audit/export"
+              what="the rows that match your filters (5,000 at most)"
+              filter={{
+                ...(area ? { action: area } : {}),
+                ...(target ? { targetId: target } : {}),
+                ...(failed === "failed" ? { failedOnly: true } : {}),
+              }}
+            />
+          )}
+        </>
       }
     >
-      {canExport && (
-        <AuditExportPanel
-          filter={{
-            action: area || undefined,
-            targetId: target || undefined,
-            failedOnly: failed === "failed",
-          }}
-        />
-      )}
       <div className="mb-4 flex flex-wrap gap-3 overflow-x-auto">
         <SegmentedControl
           label="Area"
@@ -113,6 +117,6 @@ export function AuditScreen() {
           <Pager page={page} pageSize={PAGE_SIZE} total={audit.data.total} onPage={setPage} />
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

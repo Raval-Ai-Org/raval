@@ -87,7 +87,7 @@ export function CreditsPanel({
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 pb-8">
       <Rise>
-        <div className="rounded-[20px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035] p-6 shadow-1 sm:p-7">
+        <div className="rounded-[14px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035] p-6 shadow-1 sm:p-7">
           <p className="text-[13px] font-medium text-muted-foreground">Available</p>
           <Money
             usd={availableUsd}
@@ -139,7 +139,7 @@ export function CreditsPanel({
             <Rise key={pack.id} index={index}>
               <div
                 className={cn(
-                  "flex h-full flex-col rounded-[20px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035] p-5 shadow-1 transition-shadow",
+                  "flex h-full flex-col rounded-[14px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035] p-5 shadow-1 transition-shadow",
                   canBuy && "hover:shadow-2",
                 )}
               >
@@ -182,11 +182,11 @@ export function CreditsPanel({
         {history.isLoading ? (
           <ListSkeleton rows={3} />
         ) : (history.data ?? []).length === 0 ? (
-          <p className="rounded-[20px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035] p-5 text-[13.5px] text-muted-foreground">
+          <p className="rounded-[14px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035] p-5 text-[13.5px] text-muted-foreground">
             Nothing yet.
           </p>
         ) : (
-          <ul className="overflow-hidden rounded-[20px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035]">
+          <ul className="overflow-hidden rounded-[14px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035]">
             {(history.data ?? []).map((entry) => (
               <li
                 key={entry.id}

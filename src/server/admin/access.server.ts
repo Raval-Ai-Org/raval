@@ -22,8 +22,6 @@ export type AdminIdentity = {
   permissions: Permission[];
   /** Where the access comes from. */
   source: "team" | "environment";
-  /** May open the existing billing console (it has its own allowlist check). */
-  billing: boolean;
 };
 
 const SEEN_EVERY_MS = 5 * 60_000;
@@ -67,7 +65,6 @@ export async function resolveAdmin(userId: string): Promise<AdminIdentity | null
         row.denied_permissions ?? [],
       ),
       source: "team",
-      billing: environmentBilling || row.role === "super_admin",
     };
   }
 
@@ -77,7 +74,6 @@ export async function resolveAdmin(userId: string): Promise<AdminIdentity | null
       role: "super_admin",
       permissions: effectivePermissions("super_admin"),
       source: "environment",
-      billing: environmentBilling,
     };
   }
   return null;

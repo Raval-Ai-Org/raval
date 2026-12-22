@@ -50,7 +50,7 @@ export function SayScreen({
             src={poseSrc(screen.pose)}
             alt=""
             draggable={false}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -60, scale: 0.85, rotate: -4 }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.97 }}
             animate={
               reduce
                 ? { opacity: 1 }

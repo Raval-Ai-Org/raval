@@ -19,7 +19,7 @@ describeLive("brand extraction across sites (live)", () => {
       const { runBrandExtraction } = await import("@/lib/brand-extract.server");
       const { setUsageSink } = await import("@/server/ai/metering");
       const usage: string[] = [];
-      const restore = setUsageSink(async (r) => {
+      setUsageSink(async (r) => {
         usage.push(`   usage ${r.route} ${r.model} ${r.status} ${r.latencyMs ?? ""}ms`);
       });
       const started = Date.now();

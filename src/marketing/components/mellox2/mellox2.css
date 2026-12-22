@@ -83,7 +83,7 @@
 
 /* feature rows */
 .marketing-v2 .m2-row { display: grid; grid-template-columns: 1fr 0.8fr; align-items: center; gap: 48px; }
-.marketing-v2 .m2-row:not(:has(.m2-row-art)) { grid-template-columns: minmax(0, 860px); }
+.marketing-v2 .m2-row.is-plain { grid-template-columns: minmax(0, 860px); }
 .marketing-v2 .m2-flip .m2-row-art { order: -1; }
 .marketing-v2 .m2-row h2 { margin-top: 18px; font-size: clamp(28px, 3.4vw, 42px); font-weight: 500; line-height: 1.1; letter-spacing: -0.03em; }
 .marketing-v2 .m2-lede { margin-top: 12px; font-size: 18px; line-height: 1.55; color: var(--mx-t1); }
@@ -129,7 +129,7 @@
 .marketing-v2 .m2-chip .m2-logo img { width: 20px; height: 20px; }
 
 /* full-tile logos (their own white or yellow tile) fill the box */
-.marketing-v2 .m2-logo:has(img[src$='.svg'][src^='/logos/']) { background: none; border: 0; }
+.marketing-v2 .m2-logo.is-bare { background: none; border: 0; }
 .marketing-v2 .m2-logo img[src^='/logos/'] { width: 100%; height: 100%; border-radius: 0; }
 .marketing-v2 .m2-chip .m2-logo img[src^='/logos/'] { width: 100%; height: 100%; border-radius: 50%; }
 

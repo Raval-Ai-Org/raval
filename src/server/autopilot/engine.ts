@@ -312,6 +312,12 @@ export interface AutopilotPorts {
       /** Story pieces: how many frames and which theme. */
       story?: { frames: number; theme: string } | null;
     }): Promise<{ job: JobLite; credits: number }>;
+    /**
+     * Why this step can't be made at all right now (Mellox's AI balance is
+     * empty), or null. Checked before a step starts, so nothing is tried or
+     * charged while there is no money to make it. Optional for tests.
+     */
+    onHold?(action: ActionRow): Promise<string | null>;
     /** Check a running render once. */
     advance(workspaceId: string, jobId: string): Promise<JobLite | null>;
   };
@@ -393,6 +399,8 @@ const LEASE_SECONDS = 180;
 const MAX_ERRORS = 5;
 /** How long to wait before trying again when the maker was unavailable. */
 const RETRY_AFTER_MS = [60 * MIN, 6 * HOUR];
+/** How often a step held for an empty AI balance looks again. */
+const HOLD_RETRY_MS = HOUR;
 /** A job that has not finished after this long is treated as failed. */
 const GENERATION_TIMEOUT_MS = 25 * MIN;
 
@@ -1727,6 +1735,48 @@ async function measure(ctx: Ctx, action: ActionRow, program: ProgramRow | null):
 
 /* ───────────────────────── advance one action ───────────────────────── */
 
+/**
+ * Nothing can be made while Mellox's AI balance is empty: the step keeps its
+ * place, says so once in the history, and looks again in an hour. Nothing is
+ * tried, charged or counted as a failure. A piece whose time passes meanwhile
+ * is skipped by `generate` as usual.
+ */
+async function heldForFunds(
+  ctx: Ctx,
+  action: ActionRow,
+  program: ProgramRow | null,
+): Promise<boolean> {
+  const { store, ports } = ctx;
+  const starting =
+    action.status === "planned" && (action.kind === "content" || action.kind === "plan");
+  if (!starting || !ports.studio.onHold) return false;
+  const now = ports.now();
+  const slot = action.planned_for ? Date.parse(action.planned_for) : null;
+  if (slot !== null && !action.result.asked_again && now.getTime() > slot) return false;
+  const reason = await ports.studio.onHold(action).catch(() => null);
+  if (!reason) return false;
+  const told = action.last_error === reason;
+  await store.release(action, ctx.worker, {
+    attempts: 0,
+    last_error: reason,
+    next_attempt_at: inMs(now, HOLD_RETRY_MS),
+  });
+  if (!told) {
+    const what =
+      action.kind === "plan"
+        ? "Your weekly plan is waiting."
+        : `Your ${describePiece(action)} is waiting: ${action.title}.`;
+    await store.addEvent({
+      workspace_id: action.workspace_id,
+      program_id: program?.id ?? action.program_id,
+      action_id: action.id,
+      kind: "piece_waiting",
+      summary: `${what} ${reason}`.slice(0, 480),
+    });
+  }
+  return true;
+}
+
 async function resolveActor(
   ctx: Ctx,
   action: ActionRow,
@@ -1819,6 +1869,8 @@ export async function advance(ctx: Ctx, action: ActionRow): Promise<void> {
     }
     return;
   }
+
+  if (await heldForFunds(ctx, action, program)) return;
 
   if (action.kind === "plan") return runPlan(ctx, action, program!);
   if (action.kind === "task") return runTask(ctx, action, program, actor);

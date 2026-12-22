@@ -39,13 +39,6 @@
   .marketing-v2 .hero-sky .sky-copy .hero-sub { font-size: clamp(20px, 1.2vw, 26px); max-width: 46rem; }
 }
 
-/* ---------- pinned scenes: scale their content to the screen height ----------
-   FitScale.tsx writes --fit (1 on a tall screen, down to 0.6 on a short one). `zoom` re-lays the content out, so the text
-   stays sharp, and the pinned stage keeps its full-height box. Desktop-style pinned layouts only. */
-@media (min-width: 821px) and (hover: hover) and (pointer: fine) {
-  .marketing-v2 .ba.is-pinned .ba-stick > * { zoom: var(--fit, 1); }
-}
-
 /* ---------- smoother interaction ---------- */
 .marketing-v2 { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .marketing-v2 img, .marketing-v2 video { max-width: 100%; }
@@ -156,11 +149,15 @@
 }
 
 /* ---------- performance: nothing animates off screen; weak devices drop the costliest effects ---------- */
-.marketing-v2 [data-off], .marketing-v2 [data-off] *, .marketing-v2 [data-off] *::before, .marketing-v2 [data-off] *::after { animation-play-state: paused !important; }
+/* removed, not paused: the browser still works through every paused animation on every frame. The section gets them back
+   800px before it is on screen (PerfGuard.tsx). */
+.marketing-v2 [data-off], .marketing-v2 [data-off] *, .marketing-v2 [data-off] *::before, .marketing-v2 [data-off] *::after { animation: none !important; }
 .marketing-v2[data-lite] :where(main, nav, header, footer) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .marketing-v2[data-lite] .rv.rv { transition-duration: 0.4s; translate: 0 14px; }
 .marketing-v2[data-lite] .fc .bn { box-shadow: 0 6px 18px rgb(13 17 20 / 0.08); }
-.marketing-v2[data-lite] .sky-cloud :is(img, canvas), .marketing-v2[data-lite] .mx-sheen { animation: none; }
+.marketing-v2[data-lite] :is(.sky-cloud :is(img, canvas), .mx-sheen, .hh-band, .fcur, .fcur i, .lg-glow, .ns-rays, .ns-star, .bn-star, .mhq-tag, .ih-line) { animation: none !important; }
+.marketing-v2[data-lite] .fcur-layer { display: none; }
+.marketing-v2[data-lite] :is(.lg-caption span, .at-word, .bn-word) { filter: none !important; }
 
 /* ---------- professional polish (pointer devices only, never reduced motion) ---------- */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

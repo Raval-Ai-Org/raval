@@ -162,7 +162,7 @@ export function BrandDnaEditor({
                       </label>
                       <span
                         className={cn(
-                          "shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-4 tracking-wide",
+                          "shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4",
                           isFilled
                             ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                             : "bg-secondary/70 text-muted-foreground",
@@ -188,7 +188,7 @@ export function BrandDnaEditor({
                         const v = buffer[f.key].trim();
                         if (v !== (dna[f.key] ?? "")) save({ [f.key]: v } as Partial<BrandDna>);
                       }}
-                      className="mt-3 w-full resize-none rounded-xl bg-secondary/50 px-3.5 py-2.5 text-[14px] leading-6 text-foreground outline-none ring-1 ring-transparent placeholder:text-muted-foreground/60 focus:bg-background focus:ring-border"
+                      className="mt-3 w-full resize-none rounded-xl bg-secondary/50 px-3.5 py-2.5 text-[14px] leading-6 text-foreground outline-none ring-1 ring-transparent placeholder:text-muted-foreground focus:bg-background focus:ring-border"
                     />
                   </div>
                 </div>
@@ -201,9 +201,7 @@ export function BrandDnaEditor({
       {/* RIGHT — Live preview */}
       <div className="min-w-0 xl:sticky xl:top-2 xl:self-start">
         <div className="mb-2 flex items-center gap-2 px-1">
-          <p className="text-[11px] font-semibold uppercase leading-4 tracking-wide text-muted-foreground">
-            Live preview
-          </p>
+          <p className="text-[11px] font-semibold leading-4 text-muted-foreground">Live preview</p>
         </div>
         <LivePostPreview dna={dna} buffer={buffer} workspaceName={workspaceName} />
         <p className="mt-2 px-1 text-[12.5px] leading-5 text-muted-foreground">
@@ -301,7 +299,7 @@ function LivePostPreview({
           >
             {brandName}
           </p>
-          <p className="truncate text-[10.5px] leading-4" style={{ color: palette.muted }}>
+          <p className="truncate text-[11px] leading-4" style={{ color: palette.muted }}>
             Sponsored · Just now
           </p>
         </div>
@@ -315,21 +313,11 @@ function LivePostPreview({
         }}
       >
         {/* Decorative geometric accent — deterministic per brand seed */}
-        <div
-          aria-hidden
-          className="absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-70 blur-2xl"
-          style={{ background: brandAccent }}
-        />
-        <div
-          aria-hidden
-          className="absolute -bottom-24 -left-10 h-64 w-64 rounded-full opacity-40 blur-3xl"
-          style={{ background: palette.fg }}
-        />
 
         <div className="relative z-10 flex h-full flex-col justify-between p-6">
           <div>
             <span
-              className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide"
+              className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium"
               style={{
                 background: withAlpha(palette.surface, 0.14),
                 color: palette.surface,
@@ -357,7 +345,7 @@ function LivePostPreview({
                 {values.map((v) => (
                   <span
                     key={v}
-                    className="max-w-full truncate rounded-full px-2 py-0.5 text-[10.5px] font-medium leading-4"
+                    className="max-w-full truncate rounded-full px-2 py-0.5 text-[11px] font-medium leading-4"
                     style={{
                       background: withAlpha(brandAccent, 0.9),
                       color: contrastOn(brandAccent),
@@ -385,7 +373,7 @@ function LivePostPreview({
           <div className="flex flex-wrap gap-1.5 pt-0.5">
             {doRule && (
               <span
-                className="inline-flex max-w-full items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium leading-4 text-emerald-700 dark:text-emerald-300"
+                className="inline-flex max-w-full items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-medium leading-4 text-emerald-700 dark:text-emerald-300"
                 title={doRule}
               >
                 <CheckCircle2 className="h-2.5 w-2.5 shrink-0" />
@@ -394,7 +382,7 @@ function LivePostPreview({
             )}
             {dontRule && (
               <span
-                className="inline-flex max-w-full items-center gap-1 rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-medium leading-4 text-rose-700 dark:text-rose-300"
+                className="inline-flex max-w-full items-center gap-1 rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[11px] font-medium leading-4 text-rose-700 dark:text-rose-300"
                 title={dontRule}
               >
                 <AlertTriangle className="h-2.5 w-2.5 shrink-0" />

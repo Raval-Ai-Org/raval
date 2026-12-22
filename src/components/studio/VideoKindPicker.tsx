@@ -137,9 +137,7 @@ export function VideoKindPicker({
       />
       {VIDEO_KIND_GROUPS.map((group) => (
         <div key={group.id} className="mt-3">
-          <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-            {group.label}
-          </p>
+          <p className="mb-1.5 text-[11px] font-medium text-muted-foreground">{group.label}</p>
           <OptionCards<Choice>
             label={`Kind of video: ${group.label}`}
             value={value}

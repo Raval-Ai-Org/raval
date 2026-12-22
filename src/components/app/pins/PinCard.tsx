@@ -111,7 +111,10 @@ export function PinCard(props: PinCardProps) {
 
         {props.actions ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center bg-gradient-to-t from-black/45 via-black/10 to-transparent px-2 pb-2.5 pt-10 opacity-0 transition-opacity duration-200 group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 [@media(hover:none)]:opacity-100">
-            <div className="pointer-events-auto flex items-center gap-1.5">{props.actions}</div>
+            {/* Narrow tiles (a 320px phone) keep all three buttons inside the picture. */}
+            <div className="pointer-events-auto flex items-center gap-1.5 @max-[139px]/tile:gap-0.5 @max-[139px]/tile:[&>*]:size-8">
+              {props.actions}
+            </div>
           </div>
         ) : null}
       </div>
@@ -200,9 +203,8 @@ export function PinBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 truncate rounded-full px-2 py-0.5 text-[10px] font-semibold",
-        tone === "primary" &&
-          "bg-primary font-bold text-primary-foreground shadow-[0_6px_16px_-6px_hsl(var(--primary)/0.8)]",
+        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full leading-4 px-2 py-0.5 text-[11px] font-semibold",
+        tone === "primary" && "bg-foreground font-bold text-background",
         tone === "warn" &&
           "bg-warning-surface/95 text-warning ring-1 ring-warning-border backdrop-blur",
         tone === "danger" &&

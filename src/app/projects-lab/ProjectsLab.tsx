@@ -79,7 +79,7 @@ export function ProjectsLab() {
             title="Which brand today, Sam?"
             subtitle="Open your brand or add another one you run."
           >
-            <PasteLinkBar existing={SAMPLES} onCreated={() => {}} onOpenAdvanced={() => {}} />
+            <PasteLinkBar existing={SAMPLES} onCreated={() => {}} />
           </ProjectsHero>
           <UnfinishedSetups
             items={UNFINISHED}

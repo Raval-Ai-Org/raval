@@ -1,5 +1,6 @@
 // types.ts — response shapes of /api/admin/*, shared by the server (which
 // builds them) and the console (which renders them). Browser-safe.
+import type { FunnelStep, SetupStep } from "./growth";
 import type { AdminRoleKey, Permission } from "./permissions";
 
 export type Paged<T> = { total: number; page: number; pageSize: number; rows: T[] };
@@ -10,8 +11,6 @@ export type AdminMe = {
   roleLabel: string;
   permissions: Permission[];
   source: "team" | "environment";
-  /** May open the billing console. */
-  billing: boolean;
   /** The server asks for a second factor on admin routes. */
   mfaRequired: boolean;
 };
@@ -698,18 +697,60 @@ export type AdminTrend = {
 
 /* ───────────────── analytics, integrations, lookup, credits ───────────────── */
 
-export type AdminAnalytics = {
+type NowBefore = { now: number; before: number };
+
+/** Growth (admin_growth). Counts of stored rows; names in src/lib/admin/growth.ts. */
+export type AdminGrowth = {
   generatedAt: string;
   days: number;
-  signupsByDay: Array<{ day: string; signups: number }>;
-  /** People who used an AI feature in the last day / week / month. */
-  aiActive: { day: number; week: number; month: number };
-  /** People whose last sign-in was within the last day / week / month. */
-  signedIn: { day: number; week: number; month: number };
-  /** Accounts created in the period, and how far each got. */
-  funnel: { signedUp: number; hasWorkspace: number; usedAi: number; paying: number };
-  plans: Array<{ planId: string; status: string; accounts: number }>;
-  adoption: Array<{ kind: string; workspaces: number; users: number }>;
+  /** This period, and the same number of days before it. */
+  totals: Record<"signups" | "active" | "pieces" | "published" | "newPaying", NowBefore>;
+  byDay: Array<{
+    day: string;
+    signups: number;
+    active: number;
+    pieces: number;
+    published: number;
+  }>;
+  /** People who signed up in the period, and how many did each thing so far. */
+  funnel: Record<FunnelStep, number>;
+  /** Median hours from signing up to a first finished piece. */
+  firstPieceHours: number | null;
+  /** Workspaces created in the period, and how many have each part. */
+  setup: Record<SetupStep | "workspaces", number>;
+  /** Workspaces that finished onboarding in the period, and what followed. */
+  afterSetup: {
+    ready: number;
+    didSomething: number;
+    weekOld: number;
+    cameBack: number;
+    areas: Array<{ area: string; workspaces: number; actions: number }>;
+  };
+  /** By joining week: people, then how many were active in each week since. */
+  retention: Array<{ week: string; people: number; active: number[] }>;
+  sources: Array<{ source: string; people: number }>;
+};
+
+/** One person's days, steps and workspaces (admin_user_activity). */
+export type AdminUserActivity = {
+  generatedAt: string;
+  days: number;
+  byDay: Array<{ day: string; actions: number; pieces: number; errors: number }>;
+  areas: Array<{ area: string; actions: number }>;
+  /** Newest first. `detail` is null when it is their own words and may not be seen. */
+  timeline: Array<{
+    kind: string;
+    at: string;
+    detail: string | null;
+    workspaceId: string | null;
+    workspace: string | null;
+  }>;
+  workspaces: Array<
+    { id: string; name: string; owned: boolean } & Record<
+      Exclude<SetupStep, "autopilot" | "campaign">,
+      boolean
+    >
+  >;
 };
 
 export type AdminIntegrations = {
@@ -731,8 +772,6 @@ export type AdminLookup = {
   workspaces: Array<{ id: string; name: string; domain: string | null; createdAt: string }>;
   jobs: Array<{ id: string; type: string; status: string; workspaceId: string; updatedAt: string }>;
 };
-
-export type AdminCreditGrantResult = { replayed: boolean };
 
 /* ───────────────────────────── AI controls ───────────────────────────── */
 
@@ -834,6 +873,8 @@ export type AdminPulseCustomer = {
   name: string | null;
   email: string | null;
   joinedAt: string;
+  emailConfirmed: boolean;
+  suspended: boolean;
   planId: string;
   planLabel: string;
   /** Billing account status, "none" for a person with no account of their own. */
@@ -929,7 +970,7 @@ export type AdminProviderBalance = {
 export type AdminBalances = {
   fetchedAt: string;
   providers: AdminProviderBalance[];
-  /** null when this admin is not a billing admin. */
+  /** null for a role without revenue.read. */
   stripe:
     | null
     | { configured: false }

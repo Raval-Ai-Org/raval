@@ -12,13 +12,7 @@ import { evaluateExperiment } from "@/lib/experiments/evaluate";
 import { estimateMonthlyValue } from "@/lib/experiments/revenue";
 import { pageTotal, unitField, unitOf } from "@/lib/experiments/series";
 import { nextCheckpoint } from "@/lib/experiments/verdict";
-import {
-  patchExperiment,
-  recordEvent,
-  transition,
-  type AssignmentRow,
-  type ExperimentRow,
-} from "./core.server";
+import { recordEvent, transition, type AssignmentRow, type ExperimentRow } from "./core.server";
 import { loadStoredSeries } from "./metrics.server";
 
 export function pairsFrom(assignments: AssignmentRow[]) {

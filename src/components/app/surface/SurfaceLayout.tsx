@@ -120,9 +120,9 @@ export function SurfaceLayout<T extends string>({
                       {!!item.count && (
                         <span
                           className={cn(
-                            "relative min-w-[18px] rounded-full px-1 text-center text-[10.5px] font-bold tabular-nums leading-[18px]",
+                            "relative min-w-[18px] rounded-full px-1 text-center text-[11px] font-bold tabular-nums leading-[18px]",
                             item.highlight
-                              ? "bg-primary text-primary-foreground"
+                              ? "bg-foreground text-background"
                               : "bg-foreground/[0.07] text-muted-foreground",
                           )}
                         >
@@ -208,7 +208,7 @@ export function SurfaceLayout<T extends string>({
                         className={cn(
                           "relative min-w-[20px] rounded-full px-1.5 text-center text-[11px] font-semibold tabular-nums leading-5",
                           item.highlight
-                            ? "bg-primary text-primary-foreground"
+                            ? "bg-foreground text-background"
                             : "text-muted-foreground",
                         )}
                       >
@@ -359,7 +359,7 @@ export function Stat({
       </div>
       <div
         className={cn(
-          "mt-2.5 text-[26px] font-semibold leading-none tabular-nums",
+          "mt-2.5 text-[26px] font-semibold leading-none tracking-[-0.02em]",
           TONE_TEXT[tone],
         )}
       >

@@ -213,10 +213,10 @@ export function GenerationProgress({
                 <span
                   className={cn(
                     "relative grid size-[27px] shrink-0 place-items-center rounded-full transition-colors duration-[--motion-duration-slow]",
-                    state === "done" && "bg-primary text-primary-foreground",
+                    state === "done" && "bg-foreground text-background",
                     state === "current" &&
                       "studio-ring bg-[hsl(var(--tone)/0.14)] text-[var(--tone-ink)] ring-1 ring-[hsl(var(--tone)/0.3)]",
-                    state === "todo" && "bg-surface-3 text-muted-foreground/50 ring-1 ring-border",
+                    state === "todo" && "bg-surface-3 text-muted-foreground ring-1 ring-border",
                   )}
                 >
                   {state === "done" ? (
@@ -403,7 +403,7 @@ function StoryboardReel({
           className="studio-progress-fill absolute -inset-6 rounded-[40px] opacity-30 blur-3xl"
         />
         <div
-          className="relative h-[min(52dvh,440px)] overflow-hidden rounded-[26px] bg-surface-2 shadow-[0_34px_80px_-34px_rgb(0_0_0/0.55)] ring-1 ring-white/40"
+          className="relative h-[min(52dvh,440px)] overflow-hidden rounded-[var(--ds-radius-tile)] bg-surface-2 shadow-[0_34px_80px_-34px_rgb(0_0_0/0.55)] ring-1 ring-white/40"
           style={{ aspectRatio: ratio }}
         >
           <motion.img

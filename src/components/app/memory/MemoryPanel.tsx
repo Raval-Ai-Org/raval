@@ -13,8 +13,8 @@ export function MemoryPanel({ workspaceId }: { workspaceId: string }) {
   if (memory.isLoading) {
     return (
       <div className="space-y-3">
-        <Skeleton className="h-16 w-full rounded-[20px]" />
-        <Skeleton className="h-40 w-full rounded-[20px]" />
+        <Skeleton className="h-16 w-full rounded-[14px]" />
+        <Skeleton className="h-40 w-full rounded-[14px]" />
       </div>
     );
   }

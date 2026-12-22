@@ -35,7 +35,6 @@ import {
   BrainHero,
   BrainLabel,
   BrainStage,
-  BrainWord,
   OrbitChip,
 } from "@/components/app/brain/BrainStage";
 import {
@@ -123,16 +122,12 @@ export function AudienceScreen({
         <BrainHero
           brain="audience"
           busy={!!building}
-          title={
-            <>
-              Your <BrainWord brain="audience">audience</BrainWord>
-            </>
-          }
+          title="Your audience"
           line={count ? "Every post is written for these people." : "Who Mellox writes for."}
           orbit={view.twins.slice(0, 4).map((twin, i) => (
             <OrbitChip key={twin.id}>
               <span
-                className="grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold text-white"
+                className="grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold text-white"
                 style={{ background: colorAt(i) }}
               >
                 {initials(twin.name)}
@@ -289,7 +284,7 @@ export function AudienceScreen({
                     key={trait.id}
                     className="ds-card inline-flex max-w-full items-center gap-2 rounded-full py-2 pl-2 pr-4 text-[13.5px] font-medium"
                   >
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-success/12 text-success">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--ds-well-bg)] text-foreground/75">
                       <Icon className="h-3.5 w-3.5" />
                     </span>
                     <span className="min-w-0 truncate">{trait.text}</span>
@@ -353,7 +348,7 @@ function AudienceMix({ twins }: { twins: TwinView[] }) {
 
 /* ───────────────────────── a group ───────────────────────── */
 
-/** One group as a persona card: a coloured cover, a face, a few big lines. */
+/** One group as a fact sheet: its share, its name, then what drives it. */
 function GroupCard({
   twin,
   color,
@@ -375,49 +370,39 @@ function GroupCard({
   const shown = open ? kinds : kinds.slice(0, 3);
   return (
     <article className="ds-card group/card flex h-full min-w-0 flex-col overflow-hidden">
-      {/* Cover */}
-      <div
-        className="relative h-24 shrink-0"
-        style={{
-          background: `radial-gradient(80% 120% at 85% 0%, color-mix(in srgb, ${color} 55%, transparent), transparent 70%), linear-gradient(135deg, color-mix(in srgb, ${color} 22%, transparent), color-mix(in srgb, ${color} 8%, transparent))`,
-        }}
-      >
-        <span className="absolute right-3 top-3 rounded-full bg-[var(--ds-card-bg)]/90 px-2.5 py-1 text-[13px] font-bold tabular-nums shadow-sm backdrop-blur">
-          {twin.weight}%
-        </span>
-        {canEdit && (
-          <div className="absolute left-3 top-3 flex gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover/card:opacity-100 sm:group-focus-within/card:opacity-100">
-            <button
-              type="button"
-              onClick={onEdit}
-              className="grid h-8 w-8 place-items-center rounded-full bg-[var(--ds-card-bg)]/90 shadow-sm backdrop-blur hover:bg-[var(--ds-card-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-              aria-label={`Edit ${twin.name}`}
-            >
-              <Pencil className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              className="grid h-8 w-8 place-items-center rounded-full bg-[var(--ds-card-bg)]/90 shadow-sm backdrop-blur hover:bg-[var(--ds-card-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-              aria-label={`Remove ${twin.name}`}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex h-9 items-center justify-between gap-3">
+          <p className="text-[34px] font-semibold leading-none tracking-[-0.04em] tabular-nums">
+            {twin.weight}
+            <span className="ml-0.5 text-[18px] text-muted-foreground">%</span>
+          </p>
+          {canEdit && (
+            <div className="flex gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover/card:opacity-100 sm:group-focus-within/card:opacity-100">
+              <button
+                type="button"
+                onClick={onEdit}
+                className="grid h-8 w-8 place-items-center rounded-full bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                aria-label={`Edit ${twin.name}`}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirming(true)}
+                className="grid h-8 w-8 place-items-center rounded-full bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                aria-label={`Remove ${twin.name}`}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
         <span
           aria-hidden
-          className="absolute -bottom-8 left-5 grid h-16 w-16 place-items-center rounded-[22px] text-[20px] font-bold text-white ring-4 ring-[var(--ds-card-bg)]"
-          style={{
-            background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 65%, #000))`,
-          }}
-        >
-          {initials(twin.name)}
-        </span>
-      </div>
-
-      <div className="flex flex-1 flex-col px-5 pb-4 pt-11">
-        <p className="truncate text-[18px] font-bold leading-tight tracking-[-0.02em]">
+          className="mt-3 block h-1 w-10 rounded-full"
+          style={{ background: color }}
+        />
+        <p className="mt-4 truncate text-[18px] font-semibold leading-tight tracking-[-0.02em]">
           {twin.name}
         </p>
         {twin.segment && (
@@ -425,22 +410,13 @@ function GroupCard({
         )}
 
         {shown.length > 0 && (
-          <ul className="mt-4 grid gap-2.5">
+          <ul className="mt-4 divide-y divide-[var(--ds-card-border)] border-t border-[var(--ds-card-border)]">
             {shown.map((kind) => {
-              const Icon = KIND_ICON[kind];
               const lines = twin.traits.filter((t) => t.kind === kind);
               return (
-                <li key={kind} className="flex min-w-0 items-start gap-3">
-                  <span
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-                    style={{ background: `color-mix(in srgb, ${color} 11%, transparent)`, color }}
-                  >
-                    <Icon className="h-[18px] w-[18px]" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-semibold" style={{ color }}>
-                      {KIND_LABEL[kind]}
-                    </p>
+                <li key={kind} className="min-w-0 py-2.5">
+                  <div className="min-w-0">
+                    <p className="text-[11.5px] text-muted-foreground">{KIND_LABEL[kind]}</p>
                     {/* Every line keeps its source; folded, a guess still says so. */}
                     {(open ? lines : lines.slice(0, 1)).map((trait) => (
                       <p key={trait.id} className="flex min-w-0 items-start gap-1.5">
@@ -703,13 +679,13 @@ function AccuracyCard({ accuracy }: { accuracy: AccuracyView }) {
         <>
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-2xl bg-[var(--ds-well-bg)] px-4 py-3">
-              <p className="text-[26px] font-semibold leading-none tabular-nums">
+              <p className="text-[26px] font-semibold leading-none tracking-[-0.02em]">
                 {accuracy.measured}
               </p>
               <p className="mt-1.5 text-[12px] text-muted-foreground">Posts measured</p>
             </div>
             <div className="rounded-2xl bg-[var(--ds-well-bg)] px-4 py-3">
-              <p className="text-[26px] font-semibold leading-none tabular-nums">
+              <p className="text-[26px] font-semibold leading-none tracking-[-0.02em]">
                 {gap === null ? "–" : `±${gap}`}
               </p>
               <p className="mt-1.5 text-[12px] text-muted-foreground">

@@ -54,7 +54,7 @@ export default function IntegrationsPage() {
       </PageHero>
 
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <IntegrationSections />
 
         <section className="px-section">

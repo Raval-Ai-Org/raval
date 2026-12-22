@@ -31,12 +31,11 @@ for (const { width, height } of [
     ).toBe(true);
 
     // The creator (UGC) video and the product video are on the first screen.
-    await expect(dialog.getByRole("button", { name: /^AI creator video/ })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: /^Creator video/ })).toBeVisible();
     await expect(dialog.getByRole("button", { name: /^Product video/ })).toBeVisible();
 
-    // Every group is a different starting point with its own formats.
+    // The two groups open their own formats; everything else opens straight away.
     for (const [category, format] of [
-      ["Social posts", "Image post"],
       ["Ads", "Creator video ad"],
       ["More to make", "Edit my clips"],
     ]) {
@@ -50,7 +49,6 @@ for (const { width, height } of [
     }
 
     // Picking a format opens it (the lab has no workspace, so it says so).
-    await dialog.getByRole("button", { name: /^Social posts/ }).click();
     await dialog.getByRole("button", { name: /^Story/ }).click();
     await expect(page.getByText("Choose a workspace first").first()).toBeVisible();
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { savesData } from "@/marketing/lib/motion";
 import { useEffect, useRef } from "react";
 import {
   Bookmark,
@@ -19,7 +20,7 @@ import "./night.css";
 /**
  * "Made by Mox": a headline, a curved reel of real posts and reels Mellox made (the wall in
  * /public/Home/wall, Mellox's own work) and four figures the site already states. Replaces the old Before / After
- * section, and like it turns the page below dark (night.css: <.marketing-v2 data-night>) once it is reached.
+ * section, and like it turns the page below dark (night.css) once it is reached.
  *
  * The reel is laid out on a shallow cylinder: every card's turn, depth and size come from its distance to the centre,
  * written each frame while the section is on screen. Only the reels near the centre play. Reduced-motion visitors get
@@ -308,18 +309,21 @@ export default function ProofReel() {
     let raf = 0;
     let visible = false;
     let nextHeart = 0;
+    const light = savesData();
 
     const frame = (now: number) => {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       if (!still) angle = (angle + (360 / TURN_S) * dt) % 360;
       belt.style.transform = `rotateY(${angle}deg)`;
-      // the reels facing us play; the rest stay still
+      // the reels facing us play; the rest stay still. Nothing plays (or downloads) before the ring is on screen, and a
+      // slow computer decodes only the one in front.
+      const lite = !!box.closest("[data-lite]");
       cards.forEach((_, i) => {
         const v = videos[i];
         if (!v) return;
         const a = (((i * step + angle) % 360) + 360) % 360;
-        const facing = Math.cos((a * Math.PI) / 180) > 0.55;
+        const facing = visible && !light && Math.cos((a * Math.PI) / 180) > (lite ? 0.94 : 0.55);
         if (facing && v.paused) v.play().catch(() => undefined);
         else if (!facing && !v.paused) v.pause();
       });

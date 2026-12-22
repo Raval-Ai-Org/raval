@@ -122,9 +122,7 @@ export function GoogleConnectCallback() {
             <GoogleIcon className="size-5" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Analytics
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">Analytics</p>
             <h1 className="truncate text-base font-semibold">
               {view.kind === "connected"
                 ? "Google connected"

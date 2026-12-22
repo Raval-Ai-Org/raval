@@ -299,7 +299,7 @@ function CompactCard({
         <span className="block truncate text-[11px] text-muted-foreground">{detail}</span>
       </span>
       {active && (
-        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground text-background">
           <Check className="size-3" strokeWidth={3} />
         </span>
       )}
@@ -381,7 +381,7 @@ function ProductCard({
               animate={{ scale: 1, opacity: 1 }}
               exit={reduce ? undefined : { scale: 0.4, opacity: 0 }}
               transition={{ type: "spring", stiffness: 520, damping: 30 }}
-              className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-primary text-primary-foreground shadow-md"
+              className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-foreground text-background shadow-md"
             >
               <Check className="size-3.5" strokeWidth={3} />
             </motion.span>

@@ -210,7 +210,7 @@ export function BrainShell({ workspaceId, section, tab, onNavigate }: BrainShell
                 ) : (
                   count > 0 &&
                   !active && (
-                    <span className="relative rounded-full bg-primary px-1.5 text-[10.5px] font-semibold leading-[17px] text-primary-foreground">
+                    <span className="relative rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-[17px] text-primary-foreground">
                       {count}
                     </span>
                   )
@@ -381,22 +381,10 @@ export function BrainShell({ workspaceId, section, tab, onNavigate }: BrainShell
                     {tab === "community" && overview.data?.community !== false ? (
                       // The Reddit agent has its own page (sidebar → Create).
                       <div className="ds-card relative isolate flex flex-col items-center overflow-hidden px-6 py-12 text-center">
-                        <span
-                          aria-hidden
-                          className="pointer-events-none absolute -right-[10%] -top-[40%] -z-10 h-[180%] w-[70%]"
-                          style={{
-                            background: `radial-gradient(45% 40% at 70% 35%, color-mix(in srgb, ${BRAIN_META.market.color} 14%, transparent), transparent 70%)`,
-                          }}
-                        />
-                        <div className="flex -space-x-3">
+                        <div className="flex gap-2">
                           {(["reddit", "quora", "hackernews", "stackexchange"] as const).map(
                             (p) => (
-                              <PlatformAppIcon
-                                key={p}
-                                platform={p}
-                                size={56}
-                                className="ring-4 ring-background"
-                              />
+                              <PlatformAppIcon key={p} platform={p} size={44} />
                             ),
                           )}
                         </div>

@@ -25,17 +25,14 @@ import {
   type CompetitorUpdateView,
 } from "@/lib/competitors.functions";
 
-const KIND: Record<
-  CompetitorUpdateKind,
-  { icon: React.ComponentType<{ className?: string }>; tint: string }
-> = {
-  launch: { icon: Rocket, tint: "bg-primary/15 text-primary-ink" },
-  pricing: { icon: Wallet, tint: "bg-warning/15 text-warning" },
-  positioning: { icon: Target, tint: "bg-info/15 text-info" },
-  funding: { icon: Wallet, tint: "bg-success/15 text-success" },
-  campaign: { icon: Megaphone, tint: "bg-destructive/12 text-destructive" },
-  content: { icon: FileText, tint: "bg-foreground/[0.07] text-foreground/75" },
-  site_change: { icon: Globe, tint: "bg-foreground/[0.07] text-foreground/75" },
+const KIND: Record<CompetitorUpdateKind, { icon: React.ComponentType<{ className?: string }> }> = {
+  launch: { icon: Rocket },
+  pricing: { icon: Wallet },
+  positioning: { icon: Target },
+  funding: { icon: Wallet },
+  campaign: { icon: Megaphone },
+  content: { icon: FileText },
+  site_change: { icon: Globe },
 };
 
 function dayLabel(iso: string): string {
@@ -61,12 +58,12 @@ export function UpdateRow({
   return (
     <div
       className={cn(
-        "grid grid-cols-[auto_minmax(0,1fr)] gap-3.5 rounded-[20px] p-3.5 transition-colors sm:p-4",
-        unread ? "bg-primary/[0.06]" : "hover:bg-foreground/[0.03]",
+        "grid grid-cols-[auto_minmax(0,1fr)] gap-3.5 rounded-[14px] p-3.5 transition-colors sm:p-4",
+        unread ? "bg-foreground/[0.03]" : "hover:bg-foreground/[0.03]",
       )}
     >
-      <span className={cn("relative grid h-10 w-10 place-items-center rounded-full", kind.tint)}>
-        <Icon className="h-[18px] w-[18px]" />
+      <span className={"relative grid h-10 w-10 place-items-center text-foreground/80"}>
+        <Icon className="h-5 w-5" />
         {unread && (
           <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-background" />
         )}
@@ -167,9 +164,7 @@ export function UpdatesFeed({
       )}
       {groups.map(([label, items]) => (
         <section key={label} data-no-rhythm>
-          <h4 className="mb-1 px-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            {label}
-          </h4>
+          <h4 className="mb-1 px-1 text-[12px] font-semibold text-muted-foreground">{label}</h4>
           <div className="space-y-1">
             {items.map((update) => (
               <UpdateRow key={update.id} update={update} />

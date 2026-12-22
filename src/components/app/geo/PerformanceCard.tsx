@@ -41,7 +41,7 @@ function Vital({
   return (
     <div className="ds-well min-w-0 flex-1 basis-[150px] rounded-2xl p-3.5" title={hint}>
       <p className="text-[11.5px] font-medium text-muted-foreground">{label}</p>
-      <p className="mt-1.5 text-[22px] font-semibold leading-none tabular-nums">
+      <p className="mt-1.5 text-[22px] font-semibold leading-none tracking-[-0.02em]">
         {metric ? formatVital(id, metric.p75) : "—"}
       </p>
       <p
@@ -65,7 +65,7 @@ export function PerformanceView({ performance }: { performance: SitePerformance 
   return (
     <Tile className="ds-enter">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/15 text-primary-ink">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--ds-well-bg)] text-foreground/80">
           <Gauge className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -138,7 +138,7 @@ export function PerformanceView({ performance }: { performance: SitePerformance 
                         >
                           {value ?? "—"}
                         </span>
-                        <span className="block text-[10.5px] text-muted-foreground">{label}</span>
+                        <span className="block text-[11px] text-muted-foreground">{label}</span>
                       </span>
                     ))}
                   </span>

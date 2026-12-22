@@ -91,18 +91,32 @@ export function labPulse(pii: boolean): AdminPulse {
   const minutesAgo = (m: number) => new Date(now.getTime() - m * 60_000).toISOString();
 
   const users: PulseInput["users"] = NAMES.map((name, index) => {
+    // The first person is the one the lab's own customer page shows.
+    if (index === 0) {
+      const own = "amelia.hartwell@brightpath-marketing.example";
+      return {
+        id: "10000001-0000-4000-8000-000000000001",
+        name: "Amelia Hartwell",
+        email: pii ? own : maskEmail(own),
+        createdAt: minutesAgo(60 * 24 * 90),
+        emailConfirmed: true,
+        suspended: false,
+      };
+    }
     const email = `${name.split(" ")[0].toLowerCase()}@${BRANDS[index % BRANDS.length].toLowerCase().replace(/[^a-z]/g, "")}.com`;
     return {
       id: `30000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
       name,
       email: pii ? email : maskEmail(email),
       createdAt: minutesAgo(Math.round(rand() * 60 * 24 * 40)),
+      emailConfirmed: index % 9 !== 8,
+      suspended: index === 11,
     };
   });
 
   const accounts: PulseInput["accounts"] = users
     .map((user, index) => {
-      const planId = PLAN_FOR[index % PLAN_FOR.length];
+      const planId = index === 0 ? "growth" : PLAN_FOR[index % PLAN_FOR.length];
       if (planId === "free") return null;
       const allowance = PLANS[planId].allowances.credits;
       return {
@@ -176,7 +190,7 @@ export function labPulse(pii: boolean): AdminPulse {
   };
 }
 
-export function labBalances(billing: boolean): AdminBalances {
+export function labBalances(revenue: boolean): AdminBalances {
   return {
     fetchedAt: new Date().toISOString(),
     providers: [
@@ -201,7 +215,7 @@ export function labBalances(billing: boolean): AdminBalances {
         topUpUrl: "https://kie.ai/billing",
       },
     ],
-    stripe: billing
+    stripe: revenue
       ? {
           configured: true,
           livemode: true,

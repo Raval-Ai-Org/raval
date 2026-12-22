@@ -1125,3 +1125,58 @@ describe("when the maker is briefly unavailable", () => {
     expect(soon.status).toBe("failed");
   });
 });
+
+describe("while Mellox's AI balance is empty", () => {
+  const REASON = "We can't make pictures right now because of a problem on our side.";
+
+  it("holds a piece, says so once, and makes it after a top-up", async () => {
+    const p = await program(w);
+    const action = await piece(w, p, { planned_for: "2026-10-09T09:00:00.000Z" });
+    let empty = true;
+    w.ports.studio.onHold = async () => (empty ? REASON : null);
+    for (let i = 0; i < 7; i++) {
+      await sweep(w);
+      tick(w, 61);
+    }
+    expect(action.status).toBe("planned");
+    expect(action.last_error).toBe(REASON);
+    expect(w.created).toEqual([]);
+    expect(w.store.events.filter((e) => e.kind === "piece_waiting")).toHaveLength(1);
+
+    empty = false;
+    await sweep(w);
+    expect(action.status).toBe("needs_approval");
+    expect(action.last_error).toBeNull();
+    expect(w.created).toHaveLength(1);
+  });
+
+  it("skips a piece whose time passed while it waited, with nothing made", async () => {
+    const action = await piece(w, await program(w), { planned_for: "2026-10-05T08:30:00.000Z" });
+    w.ports.studio.onHold = async () => REASON;
+    await sweep(w);
+    expect(action.status).toBe("planned");
+    tick(w, 61);
+    await sweep(w);
+    expect(action.status).toBe("skipped");
+    expect(w.created).toEqual([]);
+  });
+
+  it("holds the weekly plan too, and carries on if the balance can't be read", async () => {
+    const p = await program(w);
+    await w.store.insertActions([
+      { workspace_id: WS, program_id: p.id, kind: "plan", dedupe_key: `plan:${p.id}:1`, cycle: 1 },
+    ]);
+    w.ports.studio.onHold = async () => REASON;
+    await sweep(w);
+    const plan = () => w.store.actions.find((a) => a.kind === "plan")!;
+    expect(plan().status).toBe("planned");
+    expect(plan().last_error).toBe(REASON);
+    expect(w.store.actions.filter((a) => a.kind === "content")).toEqual([]);
+    w.ports.studio.onHold = async () => {
+      throw new Error("no answer");
+    };
+    tick(w, 61);
+    await sweep(w);
+    expect(plan().status).toBe("done");
+  });
+});

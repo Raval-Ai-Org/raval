@@ -57,8 +57,9 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
   Swipe ideas / Blog ideas open `IdeaSwipeDeck` (a pick only fills a brief);
   `GeneratingPanel` floats on the canvas while pieces are made. On desktop the Studio composer fills the canvas too (`useEmbedRect`), as a page, not a window: Back pill, step pills, no window buttons, one narrow centred column (prompt, platforms, then the shape on the canvas: size, slides, Story frames — `PostCanvasSettings`, videos `VideoCanvasSettings` — and one Options pill); the right side panel (Holo) is one list, no tabs: product or service first (big cards with "None"), goal, the format's own settings (no kind of post: kinds are retired, ADR-0051), templates. No ideas there: Surprise me writes the idea; nothing is drawn before it is made; Generate floats bottom right. A finished picture shows alone ("Show as post" brings the mock back), tools under it, versions down the right edge. `.studio-cta` is the Mox gradient pill. Big windows on the canvas are non-modal (`src/lib/shell/window.ts`): the sidebar stays usable, a sidebar press closes the window, and `shell:window` keeps the sidebar highlight right. Surfaces with sections use `SurfaceLayout` top tabs, never a second sidebar. Mox is
   the guide (`Mox` renders, `MoxFace` moods in `src/components/brand/mox/`).
-  Mox's gradient only on the canvas wash, the primary pill, progress bars, the
-  visor and headline words. The sidebar is data (`src/lib/shell/nav.ts`).
+  Mox's gradient only on the canvas wash, the primary pill, progress bars and
+  the visor; picked, ticked and counted things are ink; cards follow "Cards" in
+  [docs/design-system.md](docs/design-system.md), format pictures are `FormatArt`. The sidebar is data (`src/lib/shell/nav.ts`).
   Generate closes Studio: the piece is made on the server and `GeneratingPanel`
   (the corner list, phones too) follows it and opens it. Back is always one
   step out. On desktop the top bar sits on the canvas; route windows (Brain,
@@ -74,9 +75,9 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
   beside it, growing once a person writes; it sits under the cards, never on them.
   Home is `HomeBento` above the message box (`/home-lab`); its cards only open
   existing places via `useOpenCreate`. It scrolls on into `HomeExplore`:
-  Make anything (each card with quick picks to an exact format), Creator
+  Creator
   videos, the brain tiles with "To finish" / "Lately" (Brain overview rows
-  only), Plan and grow, and Ask Mox (fills the box, never sends). Pure rules
+  only) and Ask Mox (fills the box, never sends). Pure rules
   in `src/lib/home/explore.ts`; the moving pictures (`HomeMotion`, `home-*`
   keyframes) are decoration and never show a number. Chat has its own entry (`chatPath`).
   A solid primary fill (`bg-primary text-primary-foreground`) paints the Mox
@@ -121,6 +122,14 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
   website files, so app utilities and tokens don't exist on the site. Root
   `not-found.tsx` / `error.tsx` load their views with `next/dynamic`, or their
   CSS would be linked on every page.
+- **Keep it fast on slow devices.** No `:has()` in the website's styles (one theme
+  or scroll change restyled the whole page; the same test fails on it), nothing
+  that writes to `<html>` or an inherited variable while scrolling, and no blur
+  or shadow that changes with the scroll. `PerfGuard` sets `data-off` (off
+  screen: animations stop) and `data-lite` (weak or measured-slow device: the
+  costly effects go). The home page's dark stretch is the static `.night-zone`.
+  Phone-sized art, the flag sheet and the world map come from
+  `node scripts/build-marketing-art.mjs`; run it after changing the originals.
 - **Facts come from this app, never the design copy:** prices and plans from
   the billing catalog (`src/marketing/lib/pricing.ts`), the use-case slugs
   (`in-house-teams`), legal and data-deletion pages, founder profiles. Links
@@ -2022,13 +2031,17 @@ originally generated content) and both off only if explicitly disabled.
 
 Plan [docs/admin/ADMIN-PANEL-PLAN.md](docs/admin/ADMIN-PANEL-PLAN.md), decision
 record [ADR-0034](docs/adr/0034-admin-console.md). Pages `src/app/admin/(console)/`,
-UI `src/components/admin/console/`, API `src/app/api/admin/**` (except the older
-`billing/`), server `src/server/admin/`, pure rules `src/lib/admin/`.
+UI `src/components/admin/console/`, API `src/app/api/admin/**`, server
+`src/server/admin/`, pure rules `src/lib/admin/`.
 
 - **Every admin route is `defineAdminRoute`** with exactly one `permission`
   (`src/lib/admin/permissions.ts`). A non-admin gets 404; a refusal is audited.
-  `write` and `danger` pick the rate-limit tier; `danger` also needs a TOTP code
-  from the last ten minutes. A test enforces this for every route file.
+  `write` and `danger` pick the rate-limit tier; `danger` or `stepUp` also needs
+  a TOTP code from the last ten minutes, and every route wants one from the last
+  12 hours (`ADMIN_SESSION_SECONDS`). A test enforces this for every route file.
+- **The browser asks for the code in one place:** `adminApi` sees
+  `reauth_required`, opens the shell's dialog (`step-up.ts`) and sends the
+  change once more. Never put an `MfaPanel` in a screen.
 - **The browser never decides.** The rail hides what a role can't open, the
   server checks the permission on every request. Fields that hold personal data
   are masked server-side unless the admin has `users.pii.read`.
@@ -2053,20 +2066,35 @@ UI `src/components/admin/console/`, API `src/app/api/admin/**` (except the older
   (lowering them freezes brands on the next capacity reconcile). An override ends
   by itself (it is judged when read; no cron). Admin reads of entitlements must
   pass `skipCapacityReconcile`.
-- The billing console is `/admin/billing` and has its own checks; leave it alone
-  unless a billing task says otherwise.
-- **The rail is grouped** (`AdminShell`): "Every day" (Overview, Customers,
-  Activity, Errors, Revenue) is always open; People, Product, System and Admin
-  team fold away. Those five pages read one free pulse (`/api/admin/pulse`,
-  pure rules `src/lib/admin/pulse.ts`) built from stored rows: plan per
-  person, credits left, active time (estimated from action times, labelled so),
-  what they did and their errors. Balances (OpenRouter, KIE, Stripe for billing
-  admins) are read live only on open or "Fetch balances" (`/api/admin/balances`).
+- **The billing desk is an ordinary console page** (`/admin/billing`,
+  `BillingAdmin.tsx`, `billing-desk.server.ts`): `billing.read` to look,
+  `billing.manage` plus a fresh code to change, `revenue.read` for Stripe
+  figures. It shows and takes credits; the ledger stores units (`UNITS_PER_CREDIT`).
+- **Navigation is data** (`src/lib/admin/nav.ts`): seven sections in the rail,
+  each with at most five tabs. A new page is a tab there, with a one-line hint;
+  its title matches the tab's label and it uses `AdminPage`. Ctrl K
+  (`AdminSearch`) finds pages, people and workspaces.
+- Home, People, Live activity, Errors and Revenue read one free pulse
+  (`/api/admin/pulse`, pure rules `src/lib/admin/pulse.ts`) built from stored
+  rows: plan per person, credits left, active time (estimated from action times,
+  labelled so), what they did and their errors. Balances (OpenRouter, KIE, Stripe)
+  are read live only on open or "Fetch latest" (`/api/admin/balances`).
+- **Growth and a person's activity** (`/admin/analytics`, a customer's page) come
+  from `admin_growth` and `admin_user_activity` (migration
+  `20261222130000_admin_growth.sql`), names in `src/lib/admin/growth.ts`: counts
+  of stored rows against the period before, first steps, setup, what workspaces
+  do after onboarding, retention. "Active" is an AI call or a piece a person
+  started, never a page view; Autopilot's own work doesn't count as a person.
+  A person's own titles need `users.pii.read`.
+- **A list leaves the console only through `ExportPanel`** and a server route
+  with `data.export` (reason, fresh code, audit row, masked emails). Never build
+  a file in the browser from loaded rows.
 - `/admin-lab` (development only, never served in production) renders the real
   screens in the real shell with sample data from `AdminLab.fixtures.ts`, typed
   against `src/lib/admin/types.ts`; `?s=<section>&role=<role>` shows any role. Use it
   for visual checks (no sign-in needed); add sample data there when you add a screen.
-- DB checks: `tests/db/admin-foundation.test.ts`, `tests/db/admin-entitlement-overrides.test.ts`.
+- DB checks: `tests/db/admin-foundation.test.ts`,
+  `tests/db/admin-entitlement-overrides.test.ts`, `tests/db/admin-growth.test.ts`.
 
 ## Mellox Lean (cost)
 

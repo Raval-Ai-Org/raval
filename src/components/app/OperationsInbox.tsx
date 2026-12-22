@@ -546,7 +546,7 @@ export function OperationsInbox() {
                   type="button"
                   aria-pressed={findingFilter === value}
                   onClick={() => setFindingFilter(value)}
-                  className={`rounded-md px-2 py-1 text-[12px] ${findingFilter === value ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+                  className={`rounded-md px-2 py-1 text-[12px] ${findingFilter === value ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}
                 >
                   {label}
                 </button>
@@ -663,7 +663,7 @@ export function OperationsInbox() {
                   type="button"
                   aria-pressed={actionFilter === value}
                   onClick={() => setActionFilter(value)}
-                  className={`rounded-md px-2 py-1 text-[12px] ${actionFilter === value ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+                  className={`rounded-md px-2 py-1 text-[12px] ${actionFilter === value ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}
                 >
                   {label}
                 </button>

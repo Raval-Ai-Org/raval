@@ -80,7 +80,6 @@ export function SocialGrid({
     return list.some((a) => a.status !== "active") ? "attention" : "on";
   };
   const current = platforms.find((p) => p.id === open) ?? null;
-  const connected = platforms.filter((p) => owned(p.id).length);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -102,24 +101,20 @@ export function SocialGrid({
         ) : (
           <motion.div key="grid" {...slide(-1)} className="ds-enter">
             {loading ? (
-              <Skeleton className="h-[140px] rounded-[28px]" />
+              <Skeleton className="h-9 w-56 rounded-full" />
             ) : (
               <ConnectHero
                 title="Where Mellox posts"
                 count={accounts.length}
                 attention={accounts.filter((a) => a.status !== "active").length}
-                marks={connected.map((p) => ({
-                  id: p.id,
-                  node: <NetworkIcon platform={p} size={44} />,
-                }))}
               />
             )}
-            <div className="mt-7">
+            <div className="mt-4">
               <TileGroup>
                 {loading
                   ? Array.from({ length: 8 }).map((_, i) => (
                       <li key={i}>
-                        <Skeleton className="aspect-square w-full rounded-[24px]" />
+                        <Skeleton className="h-[66px] w-full rounded-[var(--ds-radius-tile)]" />
                       </li>
                     ))
                   : platforms.map((p, i) => {
@@ -128,7 +123,7 @@ export function SocialGrid({
                         <LogoTile
                           key={p.id}
                           index={i}
-                          logo={<NetworkIcon platform={p} size={48} />}
+                          logo={<NetworkIcon platform={p} size={40} />}
                           name={p.label}
                           tone={toneOf(p.id)}
                           badge={n > 1 ? String(n) : undefined}

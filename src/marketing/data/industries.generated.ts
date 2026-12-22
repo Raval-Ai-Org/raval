@@ -90,6 +90,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Barista training named, seasonal menu",
         "offer": "Limited seasonal drinks, stamp cards",
         "avoid": "Excess pastel filters that hide the drink"
+      },
+      "south-asia": {
+        "show": "Chai on the stove, students at tables, evening snacks",
+        "proof": "Busy evening tables filmed, food licence",
+        "offer": "Chai and snack combos, student prices",
+        "avoid": "Fake rain and nostalgia filters every post"
+      },
+      "southeast-asia": {
+        "show": "Iced drinks, kopi pours, aesthetic corners people photograph",
+        "proof": "App ratings, local creators visiting with permission",
+        "offer": "Buy one get one, payday promos, member points",
+        "avoid": "Overused tropical leaf props"
       }
     }
   },
@@ -164,6 +176,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Queue at opening, guidebook listing actually held",
         "offer": "Seasonal limited menus, set courses, lunch sets",
         "avoid": "Cherry blossom or lantern décor not in the venue"
+      },
+      "south-asia": {
+        "show": "Karahi and handi on the flame, full family tables, live counters",
+        "proof": "Food authority licence, food blogger visits with permission",
+        "offer": "Deals for two or four, buffet prices, iftar deals",
+        "avoid": "Overdone fire effects and fake steam"
+      },
+      "southeast-asia": {
+        "show": "Hawker-style counters, shared dishes, late-night tables",
+        "proof": "Halal certificate where held, app ratings",
+        "offer": "Bundle sets, payday promos, app vouchers",
+        "avoid": "Generic tropical leaves on every frame"
       }
     }
   },
@@ -238,6 +262,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Seasonal limited runs, ingredients named",
         "offer": "Limited daily counts, pre-orders",
         "avoid": "Copying famous patisserie aesthetics"
+      },
+      "south-asia": {
+        "show": "Mithai trays, bakery counters, birthday cakes",
+        "proof": "Pure ghee or ingredients stated, freshness",
+        "offer": "Per kilo pricing, Eid and Diwali boxes",
+        "avoid": "Glossy fake mithai renders"
+      },
+      "southeast-asia": {
+        "show": "Pandan and local flavours, kuih trays, cake boxes",
+        "proof": "Halal certificate where held",
+        "offer": "Festive hampers, bundle promos",
+        "avoid": "Pastel overload hiding the texture"
       }
     }
   },
@@ -311,6 +347,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Permit, platform rating",
         "offer": "Lunch sets, platform coupons",
         "avoid": "Spilled sauces"
+      },
+      "south-asia": {
+        "show": "Karahi and biryani packed hot, rider",
+        "proof": "Food authority licence, real reviews",
+        "offer": "Deals for one or family, cash on delivery",
+        "avoid": "Fake dining hall"
+      },
+      "southeast-asia": {
+        "show": "Rice boxes and drinks sealed for riders",
+        "proof": "Halal certificate where held",
+        "offer": "App vouchers, payday deals, bundles",
+        "avoid": "Plated fine dining"
       }
     }
   },
@@ -423,6 +471,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Business permit, allergen listing",
         "offer": "Set courses per person, early order",
         "avoid": "Overflowing messy trays"
+      },
+      "south-asia": {
+        "show": "Deghs on the flame, wedding service line",
+        "proof": "Food authority licence, tasting offered",
+        "offer": "Per-head or per-degh rates, booking advance",
+        "avoid": "Empty fancy tables with no food"
+      },
+      "southeast-asia": {
+        "show": "Buffet lines, boxed meals for offices",
+        "proof": "Halal certificate where held",
+        "offer": "Per-pax packages, minimum orders",
+        "avoid": "Western-only spread"
       }
     }
   },
@@ -538,6 +598,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Review scores",
         "offer": "Seasonal plans",
         "avoid": "Cliché lanterns"
+      },
+      "south-asia": {
+        "show": "Family stays, mountain views, food",
+        "proof": "Review scores",
+        "offer": "Honeymoon and family packages",
+        "avoid": "Fake views"
+      },
+      "southeast-asia": {
+        "show": "Pools, villas, local food",
+        "proof": "Review scores",
+        "offer": "Flash deals, packages",
+        "avoid": "Generic tropical stock"
       }
     }
   },
@@ -609,6 +681,16 @@ export const INDUSTRIES: Industry[] = [
         "show": "Matcha, hand-drip",
         "proof": "Origin, grade",
         "offer": "Seasonal sets"
+      },
+      "south-asia": {
+        "show": "Chai at home, loose leaf",
+        "proof": "Origin estate",
+        "offer": "Family packs"
+      },
+      "southeast-asia": {
+        "show": "Local beans, iced coffee",
+        "proof": "Origin",
+        "offer": "Bundles"
       }
     }
   },
@@ -719,6 +801,17 @@ export const INDUSTRIES: Industry[] = [
         "show": "Precise repairs",
         "proof": "Licence",
         "offer": "Fixed prices"
+      },
+      "south-asia": {
+        "show": "Tank, geyser and leak repairs",
+        "proof": "Real jobs",
+        "offer": "Visit charges stated",
+        "avoid": "Fake renders"
+      },
+      "southeast-asia": {
+        "show": "Condo leaks, pumps",
+        "proof": "Real jobs",
+        "offer": "Fixed prices"
       }
     }
   },
@@ -792,6 +885,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "National qualification, clear company address",
         "offer": "Itemised estimate before work",
         "avoid": "Pushy emergency pricing"
+      },
+      "south-asia": {
+        "show": "Meter and board checks, UPS and inverter fitting",
+        "proof": "Years in the area, customer calls with permission",
+        "offer": "Visit charge adjusted in job, WhatsApp quotes",
+        "avoid": "Tangled-wire jokes about clients"
+      },
+      "southeast-asia": {
+        "show": "Home wiring, water heater and breaker work",
+        "proof": "Certified wireman or electrician licence",
+        "offer": "Inspection fee stated, chat booking",
+        "avoid": "Bare-foot work in the picture"
       }
     }
   },
@@ -865,6 +970,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Manufacturer certification, clear estimate",
         "offer": "Set price per unit, off-season booking",
         "avoid": "Rushed untidy work"
+      },
+      "south-asia": {
+        "show": "Split unit servicing, gas pressure reading",
+        "proof": "Brand-trained technician, customer words",
+        "offer": "Pre-summer service rate, WhatsApp booking",
+        "avoid": "Unit hanging unsafely"
+      },
+      "southeast-asia": {
+        "show": "Aircon chemical wash with covers and drain bag",
+        "proof": "Licensed contractor, reviews",
+        "offer": "Quarterly service packages per unit",
+        "avoid": "Frozen breath effects"
       }
     }
   },
@@ -935,6 +1052,17 @@ export const INDUSTRIES: Industry[] = [
         "show": "Precise cleaning, year-end clean",
         "proof": "Process",
         "offer": "Year-end cleaning"
+      },
+      "south-asia": {
+        "show": "Sofa, carpet and tank cleaning",
+        "proof": "Before/after",
+        "offer": "Pre-Eid and Diwali packages",
+        "avoid": "Fake sparkle"
+      },
+      "southeast-asia": {
+        "show": "Condo cleans, aircon cleaning",
+        "proof": "Insurance",
+        "offer": "Packages"
       }
     }
   },
@@ -1009,6 +1137,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Company registration, itemised estimate",
         "offer": "Free inspection, guarantee terms in writing",
         "avoid": "Loud scare graphics"
+      },
+      "south-asia": {
+        "show": "Termite drilling and monsoon mosquito spraying",
+        "proof": "Named registered chemicals, past site photos",
+        "offer": "Warranty period on termite work, WhatsApp quote",
+        "avoid": "Dead insect piles"
+      },
+      "southeast-asia": {
+        "show": "Under-sink and drain checks, covered food areas",
+        "proof": "Licensed pest operator, certified technician",
+        "offer": "Monthly or quarterly contracts",
+        "avoid": "Cockroach close-ups"
       }
     }
   },
@@ -1082,6 +1222,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Construction licence, itemised estimate",
         "offer": "Free diagnosis, staged billing",
         "avoid": "Fear of collapse imagery"
+      },
+      "south-asia": {
+        "show": "Grey structure, steel and curing shown honestly",
+        "proof": "Site visits offered, named material brands",
+        "offer": "Per square foot with material rate or labour rate",
+        "avoid": "Dream-house render with no site photo"
+      },
+      "southeast-asia": {
+        "show": "Leak tracing and roof sheet replacement",
+        "proof": "Contractor registration, warranty in writing",
+        "offer": "Free site visit, stage payments",
+        "avoid": "Blue-sky stock rooftops"
       }
     }
   },
@@ -1155,6 +1307,18 @@ export const INDUSTRIES: Industry[] = [
         "show": "Compact space planning",
         "proof": "Projects",
         "offer": "Consultations"
+      },
+      "south-asia": {
+        "show": "Homes, kitchens, woodwork",
+        "proof": "Completed projects",
+        "offer": "Per square foot packages",
+        "avoid": "Renders as real"
+      },
+      "southeast-asia": {
+        "show": "Condo renovations",
+        "proof": "Completed projects",
+        "offer": "Packages",
+        "avoid": "Renders as real"
       }
     }
   },
@@ -1397,6 +1561,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Specialist training",
         "offer": "Treatment plan pricing",
         "avoid": "Overly cosmetic filters"
+      },
+      "south-asia": {
+        "show": "Implants, braces, clean chairs",
+        "proof": "Dental council registration",
+        "offer": "Packages and instalments",
+        "avoid": "Exaggerated cures"
+      },
+      "southeast-asia": {
+        "show": "Braces, scaling, family visits",
+        "proof": "Registration, real cases with consent",
+        "offer": "Braces instalments, promos",
+        "avoid": "Celebrity smile copies"
       }
     }
   },
@@ -1471,6 +1647,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Specialist registration",
         "offer": "Health check packages",
         "avoid": "Celebrity endorsements"
+      },
+      "south-asia": {
+        "show": "Specialist on duty, lab, pharmacy on site",
+        "proof": "Medical council registration, qualifications",
+        "offer": "Consultation fee shown, packages for tests",
+        "avoid": "Cure promises"
+      },
+      "southeast-asia": {
+        "show": "Clinic rooms, specialist, health screenings",
+        "proof": "Ministry registration",
+        "offer": "Screening packages, corporate panels",
+        "avoid": "Miracle wording"
       }
     }
   },
@@ -1545,6 +1733,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Stylist ranking within salon, portfolio",
         "offer": "First visit price, designer tiers",
         "avoid": "Copied idol photos"
+      },
+      "south-asia": {
+        "show": "Bridal and party makeup, keratin, barber chairs",
+        "proof": "Real bridal portfolio with consent",
+        "offer": "Bridal packages, deals before Eid and weddings",
+        "avoid": "Skin-lightening edits"
+      },
+      "southeast-asia": {
+        "show": "Colour trends, hair spa, barber fades",
+        "proof": "Booking app reviews",
+        "offer": "Bundles, member points",
+        "avoid": "Over-smoothed skin filters"
       }
     }
   },
@@ -1617,6 +1817,16 @@ export const INDUSTRIES: Industry[] = [
         "show": "Onsen and head spa",
         "proof": "Process",
         "offer": "Plans"
+      },
+      "south-asia": {
+        "show": "Massage, facials",
+        "proof": "Licence",
+        "offer": "Packages"
+      },
+      "southeast-asia": {
+        "show": "Traditional massage",
+        "proof": "Therapist training",
+        "offer": "Packages"
       }
     }
   },
@@ -1691,6 +1901,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Trainer certifications, member progress logs",
         "offer": "Trial session, monthly plans",
         "avoid": "Extreme body edits"
+      },
+      "south-asia": {
+        "show": "Strength floor, ladies' timings, coaches",
+        "proof": "Trainer certifications",
+        "offer": "Quarterly and annual packages, couple deals",
+        "avoid": "Before/after body claims"
+      },
+      "southeast-asia": {
+        "show": "Group classes, Muay Thai, boutique studios",
+        "proof": "Coach credentials, class counts",
+        "offer": "Class packs, intro passes",
+        "avoid": "Beach-body promises"
       }
     }
   },
@@ -1762,6 +1984,16 @@ export const INDUSTRIES: Industry[] = [
         "show": "Pilates studios",
         "proof": "Certification",
         "offer": "Trial lessons"
+      },
+      "south-asia": {
+        "show": "Yoga classes, breathing",
+        "proof": "Teacher training",
+        "offer": "Monthly plans"
+      },
+      "southeast-asia": {
+        "show": "Studio and retreat classes",
+        "proof": "Certification",
+        "offer": "Packs"
       }
     }
   },
@@ -1835,6 +2067,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Licensed therapist, clinic reviews",
         "offer": "First assessment price, course of sessions",
         "avoid": "Generic gym bodybuilder imagery"
+      },
+      "south-asia": {
+        "show": "Therapist guiding an elder at home or clinic",
+        "proof": "Degree and registration, patient words with consent",
+        "offer": "Session packages, home visit charge stated",
+        "avoid": "Posture charts copied from the internet"
+      },
+      "southeast-asia": {
+        "show": "Clinic exercise area, therapist demonstrating",
+        "proof": "Therapist registration, reviews",
+        "offer": "Assessment price, package of sessions via chat",
+        "avoid": "Massage-spa styling for a clinical service"
       }
     }
   },
@@ -1910,6 +2154,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Pharmacist qualification, store address",
         "offer": "Point cards, seasonal health goods",
         "avoid": "Loud medical fear banners"
+      },
+      "south-asia": {
+        "show": "The counter, cold-chain fridge, rider with sealed bag",
+        "proof": "Drug licence displayed, genuine stock sourcing",
+        "offer": "Home delivery, discount on bill where allowed",
+        "avoid": "Miracle tonic claims"
+      },
+      "southeast-asia": {
+        "show": "Pharmacist at the counter, refill by chat",
+        "proof": "Pharmacy licence and pharmacist on duty",
+        "offer": "Member points, delivery app orders",
+        "avoid": "Slimming pill promises"
       }
     }
   },
@@ -2027,6 +2283,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Reviews",
         "offer": "Singles' Day, 618",
         "avoid": "Generic stock"
+      },
+      "south-asia": {
+        "show": "COD, delivery to the door",
+        "proof": "Reviews, return terms",
+        "offer": "COD, 11.11, Eid sales",
+        "avoid": "Inflated was-prices"
+      },
+      "southeast-asia": {
+        "show": "Live selling, unboxing",
+        "proof": "Shop ratings, sold counts",
+        "offer": "11.11, 12.12, payday sales",
+        "avoid": "Fake sale clutter"
       }
     }
   },
@@ -2101,6 +2369,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Measurements per size",
         "offer": "Season drops, limited runs",
         "avoid": "Copying idol looks"
+      },
+      "south-asia": {
+        "show": "Festive and wedding wear, embroidery close-ups",
+        "proof": "Fabric details, real colour",
+        "offer": "Eid, Diwali and wedding sales",
+        "avoid": "Colour that differs from the real cloth"
+      },
+      "southeast-asia": {
+        "show": "Light fabrics, everyday outfits, try-ons",
+        "proof": "Try-on videos, size charts",
+        "offer": "Payday sales, 11.11",
+        "avoid": "Western winter styling"
       }
     }
   },
@@ -2176,6 +2456,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Purity and craft",
         "offer": "Zodiac year pieces, gift boxes",
         "avoid": "Generic red-gold overload"
+      },
+      "south-asia": {
+        "show": "Bridal sets, kundan, gold by tola",
+        "proof": "Hallmark, purity stated",
+        "offer": "Making-charge discounts, Dhanteras and wedding",
+        "avoid": "Fake gold renders"
+      },
+      "southeast-asia": {
+        "show": "Gold for festivals, daily gold pieces",
+        "proof": "Purity stated, weight",
+        "offer": "Festive promos, instalments",
+        "avoid": "Over-shine renders"
       }
     }
   },
@@ -2249,6 +2541,18 @@ export const INDUSTRIES: Industry[] = [
         "show": "Compact, functional pieces",
         "proof": "Dimensions",
         "offer": "Season sales"
+      },
+      "south-asia": {
+        "show": "Solid wood, sofas, bridal furniture",
+        "proof": "Wood type",
+        "offer": "Instalments, wedding season",
+        "avoid": "Fake wood claims"
+      },
+      "southeast-asia": {
+        "show": "Compact pieces",
+        "proof": "Materials",
+        "offer": "Payday sales",
+        "avoid": "CGI rooms"
       }
     }
   },
@@ -2324,6 +2628,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Swatches, texture close-ups",
         "offer": "Limited editions, sets",
         "avoid": "Copying idol visuals"
+      },
+      "south-asia": {
+        "show": "Shades for brown skin, bridal makeup",
+        "proof": "Swatches on real skin",
+        "offer": "Combos, festival sales",
+        "avoid": "Fairness edits"
+      },
+      "southeast-asia": {
+        "show": "Lip tints, humidity-proof base",
+        "proof": "Swatches, halal where held",
+        "offer": "11.11, live-selling deals",
+        "avoid": "Overly pale models"
       }
     }
   },
@@ -2399,6 +2715,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Ingredient science, test results with method",
         "offer": "Sets, gifts with purchase",
         "avoid": "Poreless doll filters"
+      },
+      "south-asia": {
+        "show": "Humidity and pollution care, many skin tones",
+        "proof": "Ingredient lists, dermatologist actually involved",
+        "offer": "Combos, Diwali and Eid sales",
+        "avoid": "Fairness language"
+      },
+      "southeast-asia": {
+        "show": "Lightweight layers, sunscreen in heat",
+        "proof": "Halal and BPOM-type registrations where held",
+        "offer": "Flash sales, 11.11, bundles",
+        "avoid": "Whitening and brightening claims without basis"
       }
     }
   },
@@ -2555,6 +2883,16 @@ export const INDUSTRIES: Industry[] = [
         "show": "Seasonal produce",
         "proof": "Origin labels",
         "offer": "Seasonal promos"
+      },
+      "south-asia": {
+        "show": "Kiryana aisles, monthly ration",
+        "proof": "Fresh stock",
+        "offer": "Monthly bundles, delivery"
+      },
+      "southeast-asia": {
+        "show": "Wet market freshness, delivery",
+        "proof": "Fresh arrivals",
+        "offer": "App promos"
       }
     }
   },
@@ -2629,6 +2967,18 @@ export const INDUSTRIES: Industry[] = [
         "show": "Detailed walkarounds",
         "proof": "Specs, warranty",
         "offer": "Trade-in"
+      },
+      "south-asia": {
+        "show": "Showroom, used-car inspections",
+        "proof": "Inspection reports, documents",
+        "offer": "Bank financing, booking amounts",
+        "avoid": "Hidden premium"
+      },
+      "southeast-asia": {
+        "show": "Showroom, family cars",
+        "proof": "Warranty",
+        "offer": "Rebates, motor show deals",
+        "avoid": "Exaggerated specs"
       }
     }
   },
@@ -2701,6 +3051,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Process shown",
         "offer": "Packages",
         "avoid": "Exaggerated gloss"
+      },
+      "south-asia": {
+        "show": "Workshops, detailing",
+        "proof": "Real before/after",
+        "offer": "Packages",
+        "avoid": "Fake shine"
+      },
+      "southeast-asia": {
+        "show": "Detailing, servicing",
+        "proof": "Before/after",
+        "offer": "Packages",
+        "avoid": "Fake shine"
       }
     }
   },
@@ -2775,6 +3137,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Case studies",
         "offer": "Consultations",
         "avoid": "Western-only references"
+      },
+      "south-asia": {
+        "show": "Team, shoots, campaign results",
+        "proof": "Case studies with permission",
+        "offer": "Monthly retainers",
+        "avoid": "Fake follower promises"
+      },
+      "southeast-asia": {
+        "show": "Content production, live selling support",
+        "proof": "Case studies",
+        "offer": "Packages",
+        "avoid": "Invented figures"
       }
     }
   },
@@ -2849,6 +3223,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Company registration, case notes",
         "offer": "Phased estimate with support terms",
         "avoid": "Vague trendy buzzwords"
+      },
+      "south-asia": {
+        "show": "Team building, a store going live on a phone",
+        "proof": "Live links clients can open",
+        "offer": "Package tiers, advance and milestones",
+        "avoid": "Fake foreign office imagery"
+      },
+      "southeast-asia": {
+        "show": "Mobile-first screens and chat commerce hooks",
+        "proof": "Live portfolio, platform integrations",
+        "offer": "Starter packages, chat consultation",
+        "avoid": "Desktop-only mockups"
       }
     }
   },
@@ -2923,6 +3309,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Security certifications held",
         "offer": "Demos",
         "avoid": "Vague claims"
+      },
+      "south-asia": {
+        "show": "Local payment and tax features",
+        "proof": "Integrations named",
+        "offer": "Local-currency pricing",
+        "avoid": "Dollar-only prices"
+      },
+      "southeast-asia": {
+        "show": "Mobile-first workflows",
+        "proof": "Local integrations",
+        "offer": "Free trials",
+        "avoid": "Desktop-only screens"
       }
     }
   },
@@ -2997,6 +3395,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Certifications, long-term client support",
         "offer": "Phased contracts with maintenance",
         "avoid": "Startup bravado"
+      },
+      "south-asia": {
+        "show": "Development floor and demo calls",
+        "proof": "Client references, live products",
+        "offer": "Dedicated team monthly, milestone billing",
+        "avoid": "Overstated headcount imagery"
+      },
+      "southeast-asia": {
+        "show": "Support chat and rollout at a client",
+        "proof": "Vendor certifications, case notes",
+        "offer": "Monthly retainers, pilot first",
+        "avoid": "Robot hands"
       }
     }
   },
@@ -3071,6 +3481,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Firm history and registration",
         "offer": "Phased contract with clear outputs",
         "avoid": "Bold unproven promises"
+      },
+      "south-asia": {
+        "show": "Training room and on-site visit",
+        "proof": "Consultant credentials, client references",
+        "offer": "Staged engagement, first meeting free if true",
+        "avoid": "Motivational quote graphics"
+      },
+      "southeast-asia": {
+        "show": "Team workshop with the client's staff",
+        "proof": "Certifications, case notes",
+        "offer": "Pilot project first",
+        "avoid": "Stock boardroom abroad"
       }
     }
   },
@@ -3146,6 +3568,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Bar membership",
         "offer": "Consultations",
         "avoid": "Gavels"
+      },
+      "south-asia": {
+        "show": "Advocates, chambers",
+        "proof": "Bar enrolment",
+        "offer": "Consultations",
+        "avoid": "Ad rules: no soliciting"
+      },
+      "southeast-asia": {
+        "show": "Lawyers explaining",
+        "proof": "Bar membership",
+        "offer": "Consultations",
+        "avoid": "Gavels"
       }
     }
   },
@@ -3217,6 +3651,16 @@ export const INDUSTRIES: Industry[] = [
         "show": "Bookkeeping",
         "proof": "Credentials",
         "offer": "Plans"
+      },
+      "south-asia": {
+        "show": "Tax return help",
+        "proof": "Chartered credentials",
+        "offer": "Return filing packages"
+      },
+      "southeast-asia": {
+        "show": "Bookkeeping",
+        "proof": "Credentials",
+        "offer": "Monthly plans"
       }
     }
   },
@@ -3290,6 +3734,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Licence, building data",
         "offer": "Viewing appointments",
         "avoid": "Luxury clichés"
+      },
+      "south-asia": {
+        "show": "Plot and house tours, society gates",
+        "proof": "Registered agency, approved schemes only",
+        "offer": "Instalment plans, possession dates",
+        "avoid": "Unapproved society hype"
+      },
+      "southeast-asia": {
+        "show": "Condo tours, facilities",
+        "proof": "Agent registration",
+        "offer": "Rebates and packages stated",
+        "avoid": "Fake 'sold out'"
       }
     }
   },
@@ -3363,6 +3819,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Permits, developer record",
         "offer": "Phase launches",
         "avoid": "Price-rise promises"
+      },
+      "south-asia": {
+        "show": "Site work, approvals, possession",
+        "proof": "Authority approvals named",
+        "offer": "Instalment plans, booking amounts",
+        "avoid": "Renders without labels"
+      },
+      "southeast-asia": {
+        "show": "Show units, facilities, progress",
+        "proof": "Permits, developer track record",
+        "offer": "Rebates and packages",
+        "avoid": "Rental yield promises"
       }
     }
   },
@@ -3438,6 +3906,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Licence",
         "offer": "Fees",
         "avoid": "Handshakes"
+      },
+      "south-asia": {
+        "show": "Walk-in drives, overseas jobs",
+        "proof": "Licence",
+        "offer": "No fee for candidates where legal",
+        "avoid": "Fake job ads"
+      },
+      "southeast-asia": {
+        "show": "Hiring drives",
+        "proof": "Licence",
+        "offer": "Fees",
+        "avoid": "Fake jobs"
       }
     }
   },
@@ -3513,6 +3993,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Teacher credentials",
         "offer": "Season courses",
         "avoid": "Shaming language"
+      },
+      "south-asia": {
+        "show": "O/A level, board and entry test prep",
+        "proof": "Teachers' names, past results with method",
+        "offer": "Crash courses, fee instalments",
+        "avoid": "Toppers' photos without consent"
+      },
+      "southeast-asia": {
+        "show": "Tuition centres, small groups",
+        "proof": "Tutor credentials",
+        "offer": "Holiday intensives",
+        "avoid": "Guaranteed grades"
       }
     }
   },
@@ -3587,6 +4079,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Licence and staff qualifications",
         "offer": "Trial day, clear fee table",
         "avoid": "Close-up faces of children"
+      },
+      "south-asia": {
+        "show": "Montessori shelves, clean rooms, gate security",
+        "proof": "Registration, parent words with consent",
+        "offer": "Monthly fee, admission and trial day",
+        "avoid": "Rote-learning pressure imagery"
+      },
+      "southeast-asia": {
+        "show": "Language play and meal time",
+        "proof": "Operating licence, teacher ratios",
+        "offer": "Trial class, term packages",
+        "avoid": "Academic race messaging"
       }
     }
   },
@@ -3704,6 +4208,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Licence",
         "offer": "Golden Week and holiday tours",
         "avoid": "Cliché icons"
+      },
+      "south-asia": {
+        "show": "Northern tours, Umrah, honeymoon trips",
+        "proof": "Licence, real trip footage",
+        "offer": "Instalments, group fares",
+        "avoid": "Fake hotel photos"
+      },
+      "southeast-asia": {
+        "show": "Island and city packages",
+        "proof": "Licence, real trips",
+        "offer": "Travel fair deals",
+        "avoid": "Generic stock"
       }
     }
   },
@@ -3774,6 +4290,16 @@ export const INDUSTRIES: Industry[] = [
       },
       "east-asia": {
         "show": "Elegant hall setups",
+        "proof": "Real events",
+        "offer": "Packages"
+      },
+      "south-asia": {
+        "show": "Mehndi, barat, walima setups",
+        "proof": "Real events",
+        "offer": "Per-head packages"
+      },
+      "southeast-asia": {
+        "show": "Pelamin, hall setups",
         "proof": "Real events",
         "offer": "Packages"
       }
@@ -3850,6 +4376,18 @@ export const INDUSTRIES: Industry[] = [
         "proof": "Portfolio by category",
         "offer": "Per-cut pricing with revisions stated",
         "avoid": "Over-retouched skin"
+      },
+      "south-asia": {
+        "show": "Wedding and product sets, same-week edits",
+        "proof": "Full real albums, not only the best frame",
+        "offer": "Event packages, advance booking",
+        "avoid": "Heavy preset colour"
+      },
+      "southeast-asia": {
+        "show": "Short vertical shoots for shops",
+        "proof": "Sample reels, reviews",
+        "offer": "Content day bundles",
+        "avoid": "Overlong cinematic intros"
       }
     }
   },

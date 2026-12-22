@@ -33,6 +33,12 @@ export function assuranceOf(claims: AuthClaims | null | undefined): Assurance {
 /** Longest age of the last second-factor check a dangerous action accepts. */
 export const FRESH_MFA_SECONDS = 10 * 60;
 
+/**
+ * Longest a second-factor check keeps the admin console open. After a working
+ * day the console asks again, so a stolen or forgotten session ends by itself.
+ */
+export const ADMIN_SESSION_SECONDS = 12 * 60 * 60;
+
 /** True when the second factor was verified within `maxAgeSeconds` of `now` (Unix seconds). */
 export function isFreshMfa(
   assurance: Assurance,

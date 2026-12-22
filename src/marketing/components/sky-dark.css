@@ -60,3 +60,16 @@
 .marketing-v2 .sky-switch .is-sun { display: none; }
 .marketing-v2:is(html[data-sky] *) .sky-switch .is-sun { display: block; }
 .marketing-v2:is(html[data-sky] *) .sky-switch .is-moon { display: none; }
+
+@media (max-width: 760px) {
+  .marketing-v2:is(html[data-sky="dusk"] *) .sky-meadow { background-image: url("/Home/scene/meadow-dusk-m.webp"); }
+  .marketing-v2:is(html[data-sky="night"] *) .sky-meadow { background-image: url("/Home/scene/meadow-night-m.webp"); }
+  .marketing-v2:is(html[data-sky="dusk"] *) .sky-hills { background-image: url("/Home/scene/hills-dusk-m.avif"); }
+  .marketing-v2:is(html[data-sky="night"] *) .sky-hills { background-image: url("/Home/scene/hills-night-m.avif"); }
+}
+
+/* while the switch is pressed nothing fades on its own: the browser cross-fades one finished picture of the page into the
+   other, so no card, line or word changes a moment before or after the rest */
+html.sky-switching .marketing-v2 *, html.sky-switching .marketing-v2 *::before, html.sky-switching .marketing-v2 *::after { transition: none !important; }
+html.sky-switching::view-transition-group(root) { animation-duration: 0.55s; }
+html.sky-switching::view-transition-old(root), html.sky-switching::view-transition-new(root) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }

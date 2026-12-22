@@ -1,4 +1,4 @@
-// image-funds.server.ts — is there OpenRouter money to draw a picture right now?
+// image-funds.server.ts — is there money to draw a picture right now?
 //
 // OpenRouter holds each picture's worst-case cost before drawing it, so a low
 // account balance refuses every picture with a 402 in about a second (the
@@ -8,24 +8,33 @@
 //
 // Two signals, both kept in the shared cache so every server agrees:
 //   - a real 402 from the image API pauses new pictures for PAUSE_SECONDS;
-//   - the live balance (GET /api/v1/credits, free), read at most once a
-//     minute, below IMAGE_MIN_BALANCE_USD.
+//   - the live balance (free, provider-funds.server.ts), read at most once a
+//     minute, below the floor. KIE's balance counts too: a KIE key with no
+//     money behind it can't take over (26 November to 22 December 2026).
 // Every check fails open: a cache or balance-read failure never blocks a
 // picture, it only loses the early warning.
 import "server-only";
 import { cache } from "@/server/cache/store";
 import { log } from "@/server/observability/logger";
-import { OPENROUTER_BASE } from "@/lib/ai-gateway.server";
+import { imageProvider } from "@/lib/kie-image.server";
+import { videoFallbackProvider, videoProvider } from "@/server/ugc/models.server";
+import { balanceUsd, forgetBalance, isShort } from "./provider-funds.server";
 
 const PAUSE_KEY = "openrouter:image-funds:paused";
-const BALANCE_KEY = "openrouter:image-funds:balance";
 const PAUSE_SECONDS = 5 * 60;
-const BALANCE_SECONDS = 60;
 /** Below this, a high-quality picture's hold is refused (seen at $1.21). */
 const DEFAULT_MIN_BALANCE_USD = 1.5;
+/** Under this KIE can't pay for a picture, or for a short clip. */
+const KIE_MIN_PICTURE_USD = 0.1;
+const KIE_MIN_VIDEO_USD = 0.25;
 
+// Never promise a time here: a person has to top up, and nobody knows when.
 export const PICTURES_PAUSED =
-  "Making pictures is paused on our side for a few minutes. Nothing was charged and your brief is saved — please try again shortly.";
+  "We can't make pictures right now because of a problem on our side. Nothing was charged. We don't have a time yet, so please try again later.";
+export const VIDEOS_PAUSED =
+  "We can't make videos right now because of a problem on our side. Nothing was charged. We don't have a time yet, so please try again later.";
+export const WRITING_PAUSED =
+  "We can't write anything new right now because of a problem on our side. Nothing was charged. We don't have a time yet, so please try again later.";
 
 function minBalance(): number {
   const raw = Number(process.env.OPENROUTER_IMAGE_MIN_BALANCE_USD);
@@ -38,7 +47,7 @@ export async function markImageFundsOut(): Promise<void> {
     const already = await cache.get(PAUSE_KEY);
     await cache.set(PAUSE_KEY, { at: new Date().toISOString() }, PAUSE_SECONDS);
     // Drop the cached balance so the next check reads the real one.
-    await cache.del(BALANCE_KEY);
+    await forgetBalance("openrouter");
     if (!already)
       log.error("openrouter.image.funds_out", {
         message:
@@ -53,37 +62,7 @@ export async function markImageFundsOut(): Promise<void> {
 /** Tests and a top-up: lift the pause. */
 export async function clearImageFundsPause(): Promise<void> {
   await cache.del(PAUSE_KEY).catch(() => {});
-  await cache.del(BALANCE_KEY).catch(() => {});
-}
-
-async function liveBalance(): Promise<number | null> {
-  try {
-    const hit = await cache.get<{ usd: number | null }>(BALANCE_KEY);
-    if (hit) return hit.usd;
-  } catch {
-    /* read it live */
-  }
-  const key = process.env.OPENROUTER_API_KEY?.trim();
-  if (!key) return null;
-  let usd: number | null = null;
-  try {
-    const res = await fetch(`${OPENROUTER_BASE}/credits`, {
-      headers: { Authorization: `Bearer ${key}` },
-      cache: "no-store",
-      signal: AbortSignal.timeout(3_000),
-    });
-    if (res.ok) {
-      const json = (await res.json()) as {
-        data?: { total_credits?: number; total_usage?: number };
-      };
-      const left = Number(json.data?.total_credits) - Number(json.data?.total_usage);
-      usd = Number.isFinite(left) ? left : null;
-    }
-  } catch {
-    usd = null;
-  }
-  await cache.set(BALANCE_KEY, { usd }, BALANCE_SECONDS).catch(() => {});
-  return usd;
+  await Promise.all([forgetBalance("openrouter"), forgetBalance("kie")]);
 }
 
 /**
@@ -98,14 +77,25 @@ export function kieImagesReady(): boolean {
 }
 
 /**
- * True when a new picture can't be drawn anywhere: OpenRouter is short of
- * money and KIE can't take over. Studio refuses the job up front only then.
+ * True when a new picture can't be drawn anywhere: the provider that draws is
+ * short of money and nothing with money can take over. Studio refuses the job
+ * up front only then.
  */
 export async function imageFundsPaused(): Promise<boolean> {
-  // Pictures drawn on KIE (IMAGE_PROVIDER=kie) don't spend OpenRouter money.
-  if (process.env.IMAGE_PROVIDER?.trim().toLowerCase() === "kie") return false;
-  if (kieImagesReady()) return false;
-  return openRouterImagesPaused();
+  // Pictures drawn on KIE never move to OpenRouter, so only KIE's money counts.
+  if (imageProvider() === "kie") return isShort("kie", KIE_MIN_PICTURE_USD);
+  if (!(await openRouterImagesPaused())) return false;
+  return !kieImagesReady() || isShort("kie", KIE_MIN_PICTURE_USD);
+}
+
+/** True when neither the video provider nor its fallback can pay for a render. */
+export async function videoFundsPaused(): Promise<boolean> {
+  const short = (provider: "kie" | "openrouter") =>
+    provider === "kie" ? isShort("kie", KIE_MIN_VIDEO_USD) : isShort("openrouter", minBalance());
+  const primary = videoProvider();
+  if (!(await short(primary))) return false;
+  const fallback = videoFallbackProvider(primary);
+  return !fallback || short(fallback);
 }
 
 /**
@@ -116,14 +106,14 @@ export async function openRouterImagesPaused(): Promise<boolean> {
   try {
     if (await cache.get(PAUSE_KEY)) {
       // A top-up lifts the pause at once instead of after five minutes.
-      const usd = await liveBalance();
+      const usd = await balanceUsd("openrouter");
       if (usd !== null && usd >= minBalance()) {
         await cache.del(PAUSE_KEY).catch(() => {});
         return false;
       }
       return true;
     }
-    const usd = await liveBalance();
+    const usd = await balanceUsd("openrouter");
     if (usd !== null && usd < minBalance()) {
       log.warn("openrouter.image.funds_low", { balanceUsd: Math.round(usd * 100) / 100 });
       return true;

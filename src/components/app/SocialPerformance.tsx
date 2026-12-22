@@ -151,7 +151,7 @@ export function SocialPerformance({
               <div className="overflow-x-auto">
                 <table className="w-full text-[12px]">
                   <thead>
-                    <tr className="text-left text-[10.5px] text-muted-foreground">
+                    <tr className="text-left text-[11px] text-muted-foreground">
                       <th className="py-1.5 pr-3 font-medium">Network</th>
                       <th className="py-1.5 pr-3 text-right font-medium">Published</th>
                       <th className="py-1.5 text-right font-medium">Failed</th>

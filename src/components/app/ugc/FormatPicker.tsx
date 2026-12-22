@@ -7,6 +7,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, Search } from "@/components/icons";
+import { MoxFace } from "@/components/brand/mox/MoxFace";
 import { Input } from "@/components/ui/input";
 import { formatThumbPath } from "@/lib/ugc/format-thumbs";
 import { UGC_FORMAT_GROUPS, UGC_FORMATS } from "@/lib/ugc/formats/formats";
@@ -119,12 +120,12 @@ export function FormatPicker({
               aria-pressed={value === "auto"}
               onClick={() => onPick("auto")}
               className={cn(
-                "relative flex aspect-[9/16] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-[18px] p-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+                "relative flex aspect-[9/16] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-[14px] p-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
                 "bg-[var(--ds-well-bg)]",
-                value === "auto" ? "ring-[3px] ring-primary" : "hover:-translate-y-0.5",
+                value === "auto" ? "ring-2 ring-foreground" : "",
               )}
             >
-              <span className="grid size-12 place-items-center rounded-full bg-primary/15 text-primary-ink"></span>
+              <MoxFace mood="happy" size={52} />
               <span className="text-[13px] font-semibold">Auto</span>
               <span className="text-[11px] text-muted-foreground">
                 Mox picks a format that suits your brand
@@ -155,7 +156,7 @@ export function FormatPicker({
 
 function Selected() {
   return (
-    <span className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
+    <span className="absolute right-2 top-2 grid size-6 place-items-center rounded-full bg-foreground text-background">
       <Check className="size-3.5" aria-hidden />
     </span>
   );
@@ -181,9 +182,9 @@ export function FormatCard({
       aria-label={`${format.label}: ${format.hint}`}
       onClick={onSelect}
       className={cn(
-        "group relative block aspect-[9/16] w-full overflow-hidden rounded-[18px] bg-gradient-to-b text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
+        "group relative block aspect-[9/16] w-full overflow-hidden rounded-[14px] bg-gradient-to-b text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
         GROUP_WASH[format.group],
-        selected ? "ring-[3px] ring-primary" : "hover:-translate-y-0.5",
+        selected ? "ring-2 ring-foreground" : "",
       )}
     >
       {thumb ? (
@@ -200,16 +201,16 @@ export function FormatCard({
       </span>
       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-2.5 pb-2.5 pt-10 text-white">
         <span className="block truncate text-[13px] font-semibold">{format.label}</span>
-        <span className="line-clamp-2 text-[10.5px] leading-snug text-white/80">{format.hint}</span>
+        <span className="line-clamp-2 text-[11px] leading-snug text-white/80">{format.hint}</span>
       </span>
       <span className="absolute left-2 top-2 flex gap-1">
         {suggested ? (
-          <span className="inline-flex h-6 items-center gap-1 rounded-full bg-black/50 px-2 text-[10.5px] font-medium text-white backdrop-blur">
+          <span className="inline-flex h-6 items-center gap-1 rounded-full bg-black/50 px-2 text-[11px] font-medium text-white backdrop-blur">
             For you
           </span>
         ) : null}
         {people === 2 ? (
-          <span className="inline-flex h-6 items-center rounded-full bg-black/50 px-2 text-[10.5px] font-medium text-white backdrop-blur">
+          <span className="inline-flex h-6 items-center rounded-full bg-black/50 px-2 text-[11px] font-medium text-white backdrop-blur">
             2 people
           </span>
         ) : null}

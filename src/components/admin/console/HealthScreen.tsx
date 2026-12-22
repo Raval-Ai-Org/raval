@@ -5,10 +5,11 @@
 // done in the feature that owns it, never from here.
 
 import { useQuery } from "@tanstack/react-query";
-import { SurfacePage, GroupLabel, Stat } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Stat } from "@/components/app/surface/SurfaceLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Activity, Cpu } from "@/components/icons";
 import type { AdminCronJob, AdminHealth } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { adminApi } from "./api";
 import { LoadError } from "./LoadError";
 import { ago, fmtNumber } from "./format";
@@ -34,8 +35,8 @@ export function HealthScreen() {
   const unhealthy = data ? data.cron.filter((job) => job.state !== "healthy").length : 0;
 
   return (
-    <SurfacePage
-      title="System health"
+    <AdminPage
+      title="Health"
       subtitle={data ? `Updated ${ago(data.generatedAt)}` : "Background jobs and queues"}
     >
       {health.isLoading && <Skeleton className="h-64 rounded-2xl" />}
@@ -128,6 +129,6 @@ export function HealthScreen() {
           )}
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

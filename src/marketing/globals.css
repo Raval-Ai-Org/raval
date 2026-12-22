@@ -8,18 +8,21 @@
 @source "../app/providers.tsx";
 @source "../mdx-components.tsx";
 
-html:has(#marketing-root),
-body:has(#marketing-root) {
+/* .mx-site is set on <html> by the marketing layout (first-paint script + SkyTheme). Not :has(#marketing-root): with a :has()
+   on the page root the browser re-checks the whole page on every frame that changes anything, and scrolling drops to a few
+   frames a second. tests/unit/marketing-site.test.ts keeps :has() out of the website's styles. */
+html.mx-site,
+html.mx-site body {
   overflow-x: visible;
   overflow-y: visible;
 }
 
-html:has(#marketing-root) {
+html.mx-site {
   height: 100%;
   font-family: "Google Sans Flex", ui-sans-serif, system-ui, sans-serif;
 }
 
-body:has(#marketing-root) {
+html.mx-site body {
   min-height: 100%;
   display: flex;
   flex-direction: column;

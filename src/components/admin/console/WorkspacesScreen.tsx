@@ -5,12 +5,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { SurfacePage } from "@/components/app/surface/SurfaceLayout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Building2 } from "@/components/icons";
 import type { AdminWorkspaceRow, Paged } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { adminApi, query } from "./api";
 import { LoadError } from "./LoadError";
 import { fmtDate } from "./format";
@@ -42,7 +42,7 @@ export function WorkspacesScreen() {
   });
 
   return (
-    <SurfacePage
+    <AdminPage
       title="Workspaces"
       subtitle="Search by name, website, owner email or workspace id"
       actions={
@@ -132,6 +132,6 @@ export function WorkspacesScreen() {
           <Pager page={page} pageSize={PAGE_SIZE} total={workspaces.data.total} onPage={setPage} />
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

@@ -254,7 +254,7 @@ describeLive("creative blind benchmark (paid)", () => {
       writeFileSync(
         path.join(OUT, "pairs.json"),
         JSON.stringify(
-          Object.entries(key).map(([id, k]) => ({
+          Object.keys(key).map((id) => ({
             id,
             brief: cases.find((c) => c.id === id)?.brief,
             left: (judged.find((j) => (j as { id: string }).id === id) as { leftFile: string })

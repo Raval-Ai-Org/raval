@@ -101,7 +101,7 @@ function PathTo100({
         <div className="grid grid-cols-3 gap-2">
           {buckets.map(([route, points, tone]) => (
             <div key={route} className="min-w-0 rounded-2xl bg-foreground/[0.04] px-3 py-2.5">
-              <div className={cn("text-[20px] font-semibold tabular-nums", TONE[tone].text)}>
+              <div className={cn("text-[20px] font-semibold tracking-[-0.02em]", TONE[tone].text)}>
                 +{points}
               </div>
               <div className="truncate text-[12px] text-muted-foreground">{ROUTE_LABEL[route]}</div>
@@ -200,7 +200,7 @@ function CategoryTile({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.04 + i * 0.03, duration: 0.3, ease: EASE }}
       className={cn(
-        "flex min-w-0 flex-col items-center gap-2 rounded-[20px] border px-2 py-4 text-center transition-colors",
+        "flex min-w-0 flex-col items-center gap-2 rounded-[14px] border px-2 py-4 text-center transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
         open
           ? "border-primary/50 bg-primary/[0.06]"
@@ -436,7 +436,9 @@ function ProbesPanel({ probes }: { probes: ProbeSummary | { error: string } }) {
         ].map(([label, value]) => (
           <div key={label}>
             <div className="text-[12px] text-muted-foreground">{label}</div>
-            <div className="text-[22px] font-semibold tabular-nums text-foreground">{value}</div>
+            <div className="text-[22px] font-semibold text-foreground tracking-[-0.02em]">
+              {value}
+            </div>
           </div>
         ))}
       </div>
@@ -552,10 +554,6 @@ export function OverviewTab({
       {/* Score + engines */}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <Tile className="relative overflow-hidden">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-primary/10 blur-3xl"
-          />
           <div className="relative flex items-center gap-5">
             <ScoreRing value={report.overall} size={124} />
             <div className="min-w-0 flex-1">
@@ -604,7 +602,9 @@ export function OverviewTab({
                 onClick={() => onOpenFindings({})}
                 className="rounded-2xl bg-foreground/[0.04] px-3 py-2.5 text-left transition-colors hover:bg-foreground/[0.07]"
               >
-                <div className={cn("text-[20px] font-semibold tabular-nums", TONE[tone].text)}>
+                <div
+                  className={cn("text-[20px] font-semibold tracking-[-0.02em]", TONE[tone].text)}
+                >
                   {value}
                 </div>
                 <div className="truncate text-[12px] text-muted-foreground">{label}</div>

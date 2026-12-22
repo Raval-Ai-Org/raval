@@ -527,7 +527,7 @@ export function Catalogue({
         </motion.div>
       ) : (
         <div className="mt-3 grid min-w-0 gap-3 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
-          <div className="min-w-0 rounded-[22px] border border-[var(--ds-card-border)] bg-[var(--ds-well-bg)] p-1.5">
+          <div className="min-w-0 rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-well-bg)] p-1.5">
             <div className="flex flex-col gap-0.5 border-b border-[var(--ds-card-border)] pb-1.5">
               <AddRow kind="product" onClick={() => setFormKind("product")} />
               <AddRow kind="service" onClick={() => setFormKind("service")} />
@@ -565,7 +565,7 @@ export function Catalogue({
             </ul>
           </div>
 
-          <div className="min-w-0 rounded-[22px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-4 shadow-[var(--ds-card-shadow)] sm:p-5 md:self-start">
+          <div className="min-w-0 rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-4 shadow-[var(--ds-card-shadow)] sm:p-5 md:self-start">
             {/* Enter-only: an exit that waits could leave the panel blank. */}
             <motion.div
               key={formKind ? `new:${formKind}` : (selected?.id ?? "none")}

@@ -107,7 +107,7 @@ export function SiteConnectPicker({
               )}
             >
               {on ? (
-                <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground">
+                <span className="absolute right-2 top-2 grid size-4 place-items-center rounded-full bg-foreground text-background">
                   <Check className="size-3" strokeWidth={3} />
                 </span>
               ) : null}

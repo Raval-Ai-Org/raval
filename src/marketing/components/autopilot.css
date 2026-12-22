@@ -4,7 +4,11 @@
 .marketing-v2 .at { --at-fit: calc((100vw - 40px) / 25); --d: 1; --pill: 1; position: relative; z-index: 1; }
 .marketing-v2 .at-stick { display: flex; align-items: center; justify-content: center; padding: clamp(40px, 6vw, 84px) 16px; }
 .marketing-v2 .at.is-pinned { height: 210svh; background: color-mix(in srgb, #f1f7f3 calc(var(--d) * 100%), #050706); }
-.marketing-v2:is(html[data-sky] *) .at { background: #050706; }
+/* not pinned (phones, reduced motion): the band is a still sunrise between the dark sections and the light ones */
+.marketing-v2 .at:not(.is-pinned) { background: linear-gradient(180deg, #050706 0%, #0a1712 16%, #17382d 36%, #3f7a64 56%, #9cc9b4 76%, #dcefe5 90%, #f1f7f3 100%); }
+.marketing-v2 .at:not(.is-pinned) .at-stick { padding-block: clamp(110px, 26vw, 170px); }
+.marketing-v2:is(html[data-sky] *) .at.at { background: #050706; }
+.marketing-v2:is(html[data-sky] *) .at.at:not(.is-pinned) .at-stick { padding-block: clamp(48px, 12vw, 84px); }
 .marketing-v2 .at.is-pinned .at-stick { position: sticky; top: 0; height: 100svh; padding-block: 0; overflow: hidden; }
 .marketing-v2 .at-pill { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.55em 1.3em; border-radius: 99px; font-size: min(clamp(1.1rem, 2.5vw, 2.1rem), var(--at-fit)); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap; color: #ffffff; background: rgb(13 17 20 / var(--pill)); box-shadow: 0 24px 50px -26px rgb(13 17 20 / calc(var(--pill) * 0.6)); max-width: 100%; min-height: 2.25em; }
 .marketing-v2 .at.is-pinned .at-pill { font-size: min(clamp(1.3rem, 4.3vw, 4.4rem), var(--at-fit)); padding-inline: 1em; }

@@ -230,7 +230,7 @@ export function FontUpload({
               style={{ fontFamily: `'${u.family.replace(/'/g, "")}', ui-sans-serif` }}
             >
               {u.family}
-              <span className="text-[10.5px] uppercase text-muted-foreground">{u.format}</span>
+              <span className="text-[11px] uppercase text-muted-foreground">{u.format}</span>
               <button
                 type="button"
                 aria-label={`Remove ${u.family}`}
@@ -256,7 +256,7 @@ export function FontUpload({
           <Upload className="size-4" aria-hidden /> Upload your font
         </button>
       ) : (
-        <div className="space-y-3 rounded-[18px] bg-[var(--ds-well-bg)] p-3">
+        <div className="space-y-3 rounded-[14px] bg-[var(--ds-well-bg)] p-3">
           <input
             value={family}
             onChange={(e) => setFamily(e.target.value.slice(0, 60))}

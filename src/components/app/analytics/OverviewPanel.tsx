@@ -18,6 +18,7 @@ import {
   askMellox,
   Card,
   HeroStat,
+  KpiSheet,
   KpiTile,
   kpiPrompt,
   fmt,
@@ -151,11 +152,11 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
 
       {/* Everything else about those two numbers */}
       {secondary.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <KpiSheet>
           {secondary.map((k) => (
             <KpiTile key={k.key} kpi={k} onAsk={(m) => askMellox(kpiPrompt(m, null))} />
           ))}
-        </div>
+        </KpiSheet>
       )}
 
       {socialReady && (social.topPosts.length > 0 || social.byPlatform.length > 0) && (
@@ -310,19 +311,19 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card title="Made in Mellox" source="mellox" window={data.mellox.window}>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <KpiSheet>
             {data.mellox.kpis.map((k) => (
               <KpiTile key={k.key} kpi={k} />
             ))}
-          </div>
+          </KpiSheet>
         </Card>
         <Card title="AI Visibility" source="geo">
           <div className="flex items-center gap-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary-ink ring-1 ring-primary/20">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--ds-well-bg)] text-foreground/80">
               <Target className="size-5" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
-              <div className="text-2xl font-semibold tabular-nums">
+              <div className="text-2xl font-semibold tracking-[-0.02em]">
                 {data.aiVisibility.latest
                   ? `${Math.round(data.aiVisibility.latest.score)}/100`
                   : "No scan yet"}
@@ -367,7 +368,7 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
         </Card>
       )}
 
-      <p className="px-1 text-[10.5px] text-muted-foreground">
+      <p className="px-1 text-[11px] text-muted-foreground">
         Every number is compared with the period just before it. Google Search data can lag by two
         to three days, and networks up to two days. A source with nothing to show says so — it is
         never estimated.

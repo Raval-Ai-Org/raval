@@ -2,12 +2,15 @@
 // 30 days (httpOnly cookie) and sends them to sign up. The reward is decided
 // later on the server (src/server/billing/lifecycle.server.ts), never here.
 import { NextResponse } from "next/server";
+import { getAppUrl } from "@/server/env";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request, context: { params: Promise<{ code: string }> }) {
+export async function GET(_request: Request, context: { params: Promise<{ code: string }> }) {
   const { code } = await context.params;
-  const target = new URL("/signup", request.url);
+  // The public site, never request.url: behind the host's proxy that is the
+  // server's own address (https://0.0.0.0:8080), not mellox.ai.
+  const target = new URL("/signup", getAppUrl());
   const response = NextResponse.redirect(target, 302);
   if (/^[A-Za-z0-9]{6,20}$/.test(code)) {
     response.cookies.set("mellox_ref", code.toUpperCase(), {

@@ -59,8 +59,8 @@ function Typed({ text, count }: { text: string; count: number }) {
 /**
  * "Marketing on autopilot [switch] for agencies", then the last word rolls through AUDIENCES.
  * Desktop: the section pins on the dark page and scrolling drives it. The line types itself, the switch turns on, and the
- * screen turns to daylight with the line sitting in a pill. From there the page stays light (<html data-dawn> switches
- * night.css off); scrolling back runs it in reverse. The dark theme stays dark instead.
+ * screen turns to daylight with the line sitting in a pill; scrolling back runs it in reverse. The sections above it are
+ * always dark and the ones below always light (night.css), so only this one band changes colour. The dark theme stays dark instead.
  * Touch and reduced-motion visitors get the finished pill, with the switch turning on as it comes into view.
  */
 export default function AudienceToggle() {
@@ -78,9 +78,6 @@ export default function AudienceToggle() {
     const el = root.current;
     if (!el) return;
     const mq = window.matchMedia(STATIC_MOTION_QUERY);
-    const html = document.querySelector<HTMLElement>(".marketing-v2") ?? document.documentElement;
-    // in the dark theme daylight never comes back: the page stays dark to the foot
-    const dawn = (day: boolean) => html.toggleAttribute("data-dawn", day && !document.documentElement.hasAttribute("data-sky"));
     let raf = 0;
     let stop = () => {};
 
@@ -96,14 +93,12 @@ export default function AudienceToggle() {
       const d = smooth(clamp01((s - DAWN_FROM) / DAWN_LEN));
       el.style.setProperty("--d", d.toFixed(3));
       el.style.setProperty("--pill", clamp01(d * 3).toFixed(3));
-      dawn(d >= 0.5);
     };
 
-    // touch / reduced motion: no pinning; daylight returns once the pill has scrolled up the screen
+    // touch / reduced motion: no pinning; the band itself is a sunrise, dark at the top and light at the foot (autopilot.css)
     const still = () => {
       const top = el.getBoundingClientRect().top;
       setOn(top < window.innerHeight * 0.7);
-      dawn(top < window.innerHeight * 0.25);
     };
 
     const sync = () => {
@@ -139,12 +134,9 @@ export default function AudienceToggle() {
     };
     sync();
     mq.addEventListener("change", sync);
-    window.addEventListener("mx-sky", sync);
     return () => {
       mq.removeEventListener("change", sync);
-      window.removeEventListener("mx-sky", sync);
       stop();
-      html.removeAttribute("data-dawn");
     };
   }, []);
 

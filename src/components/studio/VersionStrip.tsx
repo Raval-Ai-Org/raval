@@ -81,7 +81,7 @@ export function VersionStrip({
                   "group relative block w-full overflow-hidden rounded-xl bg-surface-2 ring-1 transition-[box-shadow,transform] duration-[--motion-duration-fast]",
                   inUse
                     ? "ring-2 ring-primary"
-                    : "ring-border hover:-translate-y-0.5 hover:shadow-2 disabled:hover:translate-y-0",
+                    : "ring-border hover:shadow-2 disabled:hover:translate-y-0",
                 )}
               >
                 {m.url && m.status === "ready" ? (
@@ -89,12 +89,12 @@ export function VersionStrip({
                 ) : pending ? (
                   <span className="studio-weave absolute inset-0" aria-hidden />
                 ) : (
-                  <span className="grid size-full place-items-center px-1 text-center text-[10.5px] text-muted-foreground">
+                  <span className="grid size-full place-items-center px-1 text-center text-[11px] text-muted-foreground">
                     {failed ? "Not made" : ""}
                   </span>
                 )}
                 {inUse ? (
-                  <span className="absolute left-1 top-1 inline-flex items-center gap-0.5 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                  <span className="absolute left-1 top-1 inline-flex items-center gap-0.5 rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-semibold text-primary-foreground">
                     <Check className="size-2.5" strokeWidth={3} /> In use
                   </span>
                 ) : null}

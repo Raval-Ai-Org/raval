@@ -6,11 +6,12 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { SurfacePage, GroupLabel, Stat } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Stat } from "@/components/app/surface/SurfaceLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ShieldCheck } from "@/components/icons";
 import { shortId } from "@/lib/admin/permissions";
 import type { AdminAbuseSignals } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { adminApi } from "./api";
 import { LoadError } from "./LoadError";
 import { ago, fmtNumber, fmtUsd } from "./format";
@@ -69,7 +70,7 @@ export function AbuseScreen() {
     : 0;
 
   return (
-    <SurfacePage
+    <AdminPage
       title="Abuse signals"
       subtitle={
         data
@@ -224,6 +225,6 @@ export function AbuseScreen() {
           </Section>
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

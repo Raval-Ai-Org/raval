@@ -23,6 +23,7 @@ export function inboxHealth(data: EngageHome, now = Date.now()): HealthItem[] {
   if (!conn) return [];
   const pages = data.pages;
   const ig = pages.filter((p) => p.hasInstagram);
+  const fb = pages.filter((p) => !p.viaInstagram);
   const igNames = ig.map((p) => p.igUsername).filter(Boolean) as string[];
   const liveDmRules = data.rules.filter((r) => r.status === "live" && r.dmEnabled);
   const dmWanted = (p: EngagePlatform) =>
@@ -30,11 +31,11 @@ export function inboxHealth(data: EngageHome, now = Date.now()): HealthItem[] {
   const items: HealthItem[] = [];
 
   items.push(
-    pages.length
+    fb.length
       ? {
           id: "facebook",
           state: "ok",
-          title: `Facebook: ${pages.map((p) => p.pageName).join(", ")}`,
+          title: `Facebook: ${fb.map((p) => p.pageName).join(", ")}`,
           detail: "Page comments and Messenger are answered.",
           reconnect: false,
         }
@@ -60,8 +61,9 @@ export function inboxHealth(data: EngageHome, now = Date.now()): HealthItem[] {
           id: "instagram",
           state: "off",
           title: "Instagram isn't connected",
-          detail:
-            "Make it a Professional account, link it to your Facebook Page, then reconnect and tick it.",
+          detail: data.instagramConfigured
+            ? "Make it a Professional account, then press Connect with Instagram."
+            : "Make it a Professional account, link it to your Facebook Page, then reconnect and tick it.",
           reconnect: true,
         },
   );

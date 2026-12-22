@@ -254,9 +254,7 @@ export function GitHubInstallCallback() {
             <Github className="size-5" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Integrations
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">Integrations</p>
             <h1 className="truncate text-base font-semibold">
               {view.kind === "connected"
                 ? "GitHub connected successfully"

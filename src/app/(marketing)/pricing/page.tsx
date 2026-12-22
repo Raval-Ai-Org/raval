@@ -30,7 +30,7 @@ export default function PricingPage() {
         <Navbar />
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <PricingPlans />
         <Clients light />
         <PricingMatrix />

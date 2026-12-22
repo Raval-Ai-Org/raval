@@ -382,7 +382,6 @@ function ProjectsPage() {
                 existing={workspaces}
                 initialUrl={pendingAddUrl}
                 onCreated={afterCreate}
-                onOpenAdvanced={() => setDialogOpen(true)}
                 onManage={showBrandList}
               />
             )}
@@ -731,87 +730,47 @@ export function ProjectCard({
       <button
         onClick={onOpen}
         aria-label={`Open ${workspace.name || domain || "project"}`}
-        className="group/thumb relative block w-full rounded-[24px] text-left transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-1 hover:shadow-[0_24px_50px_-26px_rgb(15_60_40/0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+        className="group/thumb relative block w-full rounded-[18px] text-left transition-[transform,box-shadow] duration-[var(--ds-dur-hover)] ease-[var(--ds-ease)] hover:-translate-y-0.5 hover:shadow-[var(--ds-card-shadow-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
       >
-        {/* Mellox 2.0: every brand gets its own soft Mox-palette cover. */}
+        {/* The brand's own website fills the cover. Until its picture is ready
+            (or with no website), the name itself is the cover, on one flat,
+            quiet colour the brand keeps. */}
         <div
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-[24px] ring-1 ring-black/[0.04] dark:ring-white/[0.06]"
-          style={{ backgroundImage: coverFor(workspace.name || domain || "") }}
+          className={cn(
+            "relative aspect-[16/10] w-full overflow-hidden rounded-[18px] ring-1 ring-inset ring-black/[0.05] dark:ring-white/[0.08]",
+            coverFor(workspace.name || domain || ""),
+          )}
         >
           <span
             aria-hidden
-            className="absolute -right-10 -top-12 size-44 rounded-full bg-white/45 blur-2xl transition-transform dark:bg-white/20 duration-700 group-hover/thumb:-translate-x-6 group-hover/thumb:translate-y-4"
-          />
-          <span
-            aria-hidden
-            className="absolute -bottom-14 -left-10 size-40 rounded-full bg-white/30 blur-2xl transition-transform dark:bg-white/10 duration-700 group-hover/thumb:translate-x-6"
-          />
-          <span
-            aria-hidden
-            className="absolute inset-0 bg-gradient-to-t from-black/0 to-black/0 dark:from-black/30 dark:to-black/0"
-          />
-
-          {/* The site in a small browser window, when a screenshot exists. */}
+            className="absolute inset-x-5 bottom-4 line-clamp-2 text-[clamp(26px,2.6vw,36px)] font-semibold leading-[1.05] tracking-[-0.035em] text-black/80 [overflow-wrap:anywhere] dark:text-white/90"
+          >
+            {workspace.name || domain || initials}
+          </span>
           {screenshotUrl && (
-            <div
+            <img
+              src={screenshotUrl}
+              alt=""
+              loading="lazy"
+              draggable={false}
+              onLoad={(e) => {
+                // mshots returns a ~400x300 WordPress placeholder while generating.
+                // Real screenshots come back at 720px wide — require that to avoid showing the placeholder.
+                if (e.currentTarget.naturalWidth >= 600) setShotOk(true);
+              }}
+              onError={() => setShotOk(false)}
               className={cn(
-                "absolute inset-x-[10%] -bottom-[6%] top-[20%] overflow-hidden rounded-t-[14px] bg-white shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)] transition-[transform,opacity] duration-500 group-hover/thumb:-translate-y-1.5",
+                "absolute inset-0 size-full object-cover object-top transition-opacity duration-300",
                 shotOk ? "opacity-100" : "pointer-events-none opacity-0",
               )}
-            >
-              <div className="flex h-5 items-center gap-1 border-b border-black/5 px-2">
-                <span className="size-1.5 rounded-full bg-black/15" />
-                <span className="size-1.5 rounded-full bg-black/15" />
-                <span className="size-1.5 rounded-full bg-black/15" />
-              </div>
-              <img
-                src={screenshotUrl}
-                alt=""
-                loading="lazy"
-                draggable={false}
-                onLoad={(e) => {
-                  // mshots returns a ~400x300 WordPress placeholder while generating.
-                  // Real screenshots come back at 720px wide — require that to avoid showing the placeholder.
-                  const img = e.currentTarget;
-                  if (img.naturalWidth >= 600) setShotOk(true);
-                }}
-                onError={() => setShotOk(false)}
-                className="h-full w-full object-cover object-top"
-              />
-            </div>
-          )}
-
-          {/* No screenshot: the brand's mark on a glass tile. */}
-          {!shotOk && (
-            <div className="absolute inset-0 grid place-items-center">
-              <div className="grid size-[4.5rem] place-items-center overflow-hidden rounded-[22px] bg-white/85 shadow-[0_14px_30px_-14px_rgb(0_0_0/0.4),inset_0_1px_0_rgb(255_255_255/0.9)] backdrop-blur transition-transform duration-500 group-hover/thumb:-rotate-6 group-hover/thumb:scale-110">
-                {faviconUrl && (
-                  <img
-                    src={faviconUrl}
-                    alt=""
-                    onLoad={() => setFaviconOk(true)}
-                    onError={() => setFaviconOk(false)}
-                    className={cn(
-                      "h-9 w-9 object-contain transition-opacity",
-                      faviconOk ? "opacity-100" : "absolute opacity-0",
-                    )}
-                    draggable={false}
-                  />
-                )}
-                {!faviconOk && (
-                  <span className="text-[22px] font-bold tracking-[-0.03em] text-[var(--mox-ink)]">
-                    {initials}
-                  </span>
-                )}
-              </div>
-            </div>
+            />
           )}
 
           {/* Tag: what this project needs or is doing right now */}
           {(() => {
             const tag = projectTag(workspace);
             return (
-              <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-neutral-900 shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)]">
+              <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-neutral-900 shadow-[0_1px_4px_rgb(0_0_0/0.12)]">
                 <span className={cn("h-1.5 w-1.5 rounded-full", tag.dot)} />
                 {tag.label}
               </span>
@@ -832,7 +791,7 @@ export function ProjectCard({
           )}
           <span
             aria-hidden
-            className="absolute bottom-3 right-3 inline-flex h-8 translate-y-1 items-center gap-1 rounded-full bg-white px-3 text-[12px] font-bold text-[var(--mox-ink)] opacity-0 shadow-[0_8px_20px_-10px_rgb(0_0_0/0.5)] transition-all duration-300 group-hover/thumb:translate-y-0 group-hover/thumb:opacity-100 [@media(hover:none)]:hidden"
+            className="absolute bottom-3 right-3 inline-flex h-8 translate-y-1 items-center gap-1 rounded-full bg-white px-3 text-[12px] font-semibold text-[var(--mox-ink)] opacity-0 shadow-[0_1px_4px_rgb(0_0_0/0.14)] transition-all duration-300 group-hover/thumb:translate-y-0 group-hover/thumb:opacity-100 [@media(hover:none)]:hidden"
           >
             Open <ArrowRight className="h-3.5 w-3.5" />
           </span>
@@ -859,15 +818,15 @@ export function ProjectCard({
           </div>
           <div className="min-w-0 flex-1">
             <div className="truncate text-[14px] font-semibold tracking-tight">
-              {workspace.name || domain || "Untitled"}
+              {/* The cover already says the name until the site's picture is up. */}
+              {shotOk
+                ? workspace.name || domain || "Untitled"
+                : domain || workspace.industry || "No website yet"}
             </div>
             <div className="flex items-center gap-1.5 truncate text-[11.5px] text-muted-foreground">
               <Clock className="h-3 w-3 shrink-0" />
               <span className="truncate">
-                {domain ||
-                  workspace.industry ||
-                  (workspace.onboarded ? "Ready to chat" : "Finish setup")}
-                {" · "}
+                {shotOk && (domain || workspace.industry) && <>{domain || workspace.industry} · </>}
                 {formatRelative(workspace.lastActivityAt)}
               </span>
             </div>
@@ -926,13 +885,13 @@ export function ProjectCard({
   );
 }
 
-/** Soft Mox-palette covers; each brand keeps the same one (picked from its name). */
+/** Flat, quiet covers; each brand keeps the same one (picked from its name). */
 const COVERS = [
-  "linear-gradient(135deg,#ecfbb4 0%,#9ef0c2 55%,#a3e6f5 100%)",
-  "linear-gradient(135deg,#d2f8e6 0%,#94e2f0 58%,#b3cdff 100%)",
-  "linear-gradient(135deg,#f5f9ad 0%,#c6f24e 48%,#62e8a3 100%)",
-  "linear-gradient(135deg,#dbf6ff 0%,#a3dbff 52%,#bdf4d4 100%)",
-  "linear-gradient(135deg,#eaffd9 0%,#b8f5a8 50%,#80e1d3 100%)",
+  "bg-[#e6ecdf] dark:bg-[#26301f]",
+  "bg-[#ece6da] dark:bg-[#322c20]",
+  "bg-[#dfe8ea] dark:bg-[#1f2c30]",
+  "bg-[#efe2da] dark:bg-[#33261f]",
+  "bg-[#e4e3ec] dark:bg-[#27262f]",
 ];
 function coverFor(seed: string): string {
   let h = 0;
@@ -1032,13 +991,11 @@ export function PasteLinkBar({
   existing,
   initialUrl,
   onCreated,
-  onOpenAdvanced,
   onManage,
 }: {
   existing: Workspace[];
   initialUrl?: string | null;
   onCreated: (result: CreateWorkspaceOutcome, opts?: { manual?: boolean }) => void;
-  onOpenAdvanced: () => void;
   onManage?: () => void;
 }) {
   const [url, setUrl] = useState(initialUrl ?? "");

@@ -9,12 +9,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SurfacePage, Stat } from "@/components/app/surface/SurfaceLayout";
+import { Stat } from "@/components/app/surface/SurfaceLayout";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/lib/toast";
 import { hasPermission } from "@/lib/admin/permissions";
 import type { AdminJobRow, AdminJobs, AdminJobSource } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { adminApi, errorMessage, query, useAdminMe } from "./api";
 import { ConfirmAction } from "./ConfirmAction";
 import { LoadError } from "./LoadError";
@@ -96,8 +97,8 @@ export function JobsScreen() {
   const data = jobs.data;
 
   return (
-    <SurfacePage
-      title="Jobs"
+    <AdminPage
+      title="Background jobs"
       subtitle={data ? `Last 30 days · updated ${ago(data.generatedAt)}` : "Background work"}
     >
       {data && (
@@ -226,6 +227,6 @@ export function JobsScreen() {
           <Pager page={page} pageSize={PAGE_SIZE} total={data.total} onPage={setPage} />
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

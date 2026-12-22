@@ -340,7 +340,6 @@ function providerError(error: unknown): NonNullable<MarketIntelligenceResult["er
 async function loadCollection(
   collectionId: string,
   workspaceId: string,
-  operation = "unknown",
 ): Promise<TrendCollectionRow | null> {
   const query = supabaseAdmin
     .from("market_trend_collections")
@@ -359,10 +358,7 @@ async function loadCollection(
   return data as TrendCollectionRow | null;
 }
 
-async function loadWorkspace(
-  workspaceId: string,
-  operation = "unknown",
-): Promise<WorkspaceRow | null> {
+async function loadWorkspace(workspaceId: string): Promise<WorkspaceRow | null> {
   const query = supabaseAdmin
     .from("workspaces")
     .select("name, industry, audience, goals, website_url, brand_voice")
@@ -385,7 +381,7 @@ export async function analyzeMarketCollection(args: {
 }): Promise<MarketIntelligenceResult> {
   const operation = args.operation ?? "unknown";
   marketLog("intelligence request started", { operation, collectionId: args.collectionId });
-  const collection = await loadCollection(args.collectionId, args.workspaceId, operation);
+  const collection = await loadCollection(args.collectionId, args.workspaceId);
   if (!collection) return { state: "no_data", collectionId: args.collectionId };
   if (collection.status === "pending") {
     marketLog("intelligence collection pending", { operation, collectionId: args.collectionId });
@@ -404,7 +400,7 @@ export async function analyzeMarketCollection(args: {
     return { state: "no_data", collectionId: args.collectionId };
   }
 
-  const workspace = await loadWorkspace(args.workspaceId, operation);
+  const workspace = await loadWorkspace(args.workspaceId);
   if (!workspace) return { state: "no_data", collectionId: args.collectionId };
   const type = args.analysisType ?? ANALYSIS_TYPE;
   const fingerprint = contextFingerprint(workspace);

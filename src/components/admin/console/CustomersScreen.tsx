@@ -6,18 +6,24 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { SurfacePage } from "@/components/app/surface/SurfaceLayout";
 import { dsGhostBtn } from "@/components/app/surface/buttons";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertTriangle, Clock, Download, Search, Users, Wallet } from "@/components/icons";
+import { AlertTriangle, Clock, Search, Users, Wallet } from "@/components/icons";
 import { hasPermission } from "@/lib/admin/permissions";
-import { toCsv } from "@/lib/admin/csv";
+import {
+  CUSTOMER_VIEWS,
+  CUSTOMER_VIEW_IDS,
+  filterCustomers,
+  isCustomerView,
+} from "@/lib/admin/customers";
 import type { AdminPulseCustomer } from "@/lib/admin/types";
-import { UNITS_PER_CREDIT } from "@/lib/billing/catalog";
 import { cn } from "@/lib/utils";
+import { AdminPage } from "./AdminPage";
 import { useAdminMe } from "./api";
+import { ExportPanel } from "./ExportPanel";
 import { LoadError } from "./LoadError";
 import { ago } from "./format";
+import { Chip } from "./parts";
 import {
   Avatar,
   Card,
@@ -34,31 +40,7 @@ import {
   usePulse,
 } from "./pulse-ui";
 
-type View = "all" | "paying" | "active" | "low" | "quiet" | "errors";
 type Sort = "recent" | "time" | "credits" | "newest" | "errors";
-
-const VIEWS: Array<{ id: View; label: string; test: (c: AdminPulseCustomer) => boolean }> = [
-  { id: "all", label: "Everyone", test: () => true },
-  { id: "paying", label: "Paying", test: (c) => c.planId !== "free" && c.status !== "none" },
-  {
-    id: "active",
-    label: "Active this week",
-    test: (c) =>
-      Boolean(c.lastActiveAt) && Date.now() - Date.parse(c.lastActiveAt!) <= 7 * 86_400_000,
-  },
-  {
-    id: "low",
-    label: "Low on credits",
-    test: (c) =>
-      c.planId !== "free" && c.creditsAllowance > 0 && c.creditsLeft / c.creditsAllowance < 0.1,
-  },
-  {
-    id: "quiet",
-    label: "Quiet 7+ days",
-    test: (c) => !c.lastActiveAt || Date.now() - Date.parse(c.lastActiveAt) > 7 * 86_400_000,
-  },
-  { id: "errors", label: "Had errors", test: (c) => c.errors7d > 0 },
-];
 
 const SORTS: Record<
   Sort,
@@ -77,45 +59,6 @@ const SORTS: Record<
 };
 
 const PAGE = 40;
-
-function download(rows: AdminPulseCustomer[]) {
-  const csv = toCsv(
-    [
-      "Name",
-      "Email",
-      "Plan",
-      "Credits left",
-      "Monthly credits",
-      "Workspaces",
-      "Minutes (7d)",
-      "Actions (7d)",
-      "Pieces (7d)",
-      "Errors (7d)",
-      "Last active",
-      "Joined",
-    ],
-    rows.map((c) => [
-      c.name ?? "",
-      c.email ?? "",
-      c.planLabel,
-      Math.round((c.creditsLeft / UNITS_PER_CREDIT) * 10) / 10,
-      Math.round(c.creditsAllowance / UNITS_PER_CREDIT),
-      c.workspaces,
-      c.activeMinutes7d,
-      c.actions7d,
-      c.pieces7d,
-      c.errors7d,
-      c.lastActiveAt ?? "",
-      c.joinedAt,
-    ]),
-  );
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `mellox-customers-${new Date().toISOString().slice(0, 10)}.csv`;
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 function LastSeen({ at, doing }: { at: string | null; doing: string | null }) {
   if (!at) return <span className="text-[12px] text-muted-foreground">Not yet</span>;
@@ -141,8 +84,10 @@ export function CustomersScreen() {
   const [sort, setSort] = useState<Sort>("recent");
   const [shown, setShown] = useState(PAGE);
   const plan = params.get("plan") ?? "all";
-  const view = (VIEWS.find((v) => v.id === params.get("view"))?.id ?? "all") as View;
+  const viewParam = params.get("view");
+  const view = isCustomerView(viewParam) ? viewParam : "all";
   const canOpen = me.data ? hasPermission(me.data.permissions, "users.read") : false;
+  const canExport = me.data ? hasPermission(me.data.permissions, "data.export") : false;
 
   const setParam = (key: string, value: string) => {
     const next = new URLSearchParams(params.toString());
@@ -153,23 +98,13 @@ export function CustomersScreen() {
   };
 
   const customers = useMemo(() => pulse.data?.customers ?? [], [pulse.data]);
-  const inPlan = useMemo(
-    () => (plan === "all" ? customers : customers.filter((c) => c.planId === plan)),
-    [customers, plan],
+  // The moment the list was read, so the page and its counts agree.
+  const now = pulse.data ? Date.parse(pulse.data.generatedAt) : 0;
+  const inPlan = useMemo(() => filterCustomers(customers, { plan }, now), [customers, plan, now]);
+  const rows = useMemo(
+    () => filterCustomers(customers, { plan, view, search }, now).sort(SORTS[sort].compare),
+    [customers, plan, view, search, now, sort],
   );
-  const rows = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    const test = VIEWS.find((v) => v.id === view)!.test;
-    return inPlan
-      .filter(test)
-      .filter(
-        (c) =>
-          !needle ||
-          (c.name ?? "").toLowerCase().includes(needle) ||
-          (c.email ?? "").toLowerCase().includes(needle),
-      )
-      .sort(SORTS[sort].compare);
-  }, [inPlan, view, search, sort]);
 
   const summary = useMemo(
     () => ({
@@ -182,18 +117,18 @@ export function CustomersScreen() {
   );
 
   return (
-    <SurfacePage
-      title="Customers"
-      subtitle="Everyone, by plan"
+    <AdminPage
+      title="People"
+      subtitle="Everyone with an account: their plan, credits, time in Mellox and errors. Open a person to see more or help them."
       actions={
-        <button
-          type="button"
-          className={cn(dsGhostBtn, "h-9 px-3 text-[12.5px]")}
-          onClick={() => download(rows)}
-          disabled={!rows.length}
-        >
-          <Download className="size-3.5" /> Download list
-        </button>
+        canExport && (
+          <ExportPanel
+            path="/api/admin/customers/export"
+            what={`the ${rows.length.toLocaleString()} people shown`}
+            filter={{ plan, view, search }}
+            disabled={!rows.length}
+          />
+        )
       }
     >
       {pulse.error && <LoadError error={pulse.error} onRetry={() => void pulse.refetch()} />}
@@ -221,7 +156,7 @@ export function CustomersScreen() {
                 color="#7c6cf2"
               />
               <Kpi
-                label="Credits they hold"
+                label="Credits left"
                 value={<CountUp value={summary.credits} format={(n) => credits(n)} />}
                 icon={Wallet}
                 color="#3fbf5a"
@@ -259,11 +194,11 @@ export function CustomersScreen() {
               <Pills
                 value={view}
                 onChange={(id) => setParam("view", id)}
-                items={VIEWS.map((v) => ({
-                  id: v.id,
-                  label: v.label,
-                  count: inPlan.filter(v.test).length,
-                }))}
+                items={CUSTOMER_VIEW_IDS.map((id) => ({
+                  id,
+                  label: CUSTOMER_VIEWS[id].label,
+                  count: inPlan.filter((c) => CUSTOMER_VIEWS[id].test(c, now)).length,
+                })).filter((item) => item.count > 0 || item.id === "all" || item.id === view)}
               />
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -275,7 +210,7 @@ export function CustomersScreen() {
                     setSearch(event.target.value);
                     setShown(PAGE);
                   }}
-                  placeholder="Find a name or email"
+                  placeholder="Name, email or id"
                   className="h-9 w-full rounded-full border border-[var(--ds-tile-border)] bg-[var(--ds-tile-bg)] pl-8 pr-3 text-[12.5px] outline-none focus:border-foreground/30"
                 />
               </label>
@@ -321,8 +256,12 @@ export function CustomersScreen() {
                       <span className="flex min-w-0 items-center gap-2.5">
                         <Avatar name={personName(c)} id={c.userId} size={34} />
                         <span className="min-w-0">
-                          <span className="block truncate text-[13px] font-semibold">
-                            {personName(c)}
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            <span className="truncate text-[13px] font-semibold">
+                              {personName(c)}
+                            </span>
+                            {c.suspended && <Chip tone="danger">Suspended</Chip>}
+                            {!c.emailConfirmed && <Chip tone="warning">Not confirmed</Chip>}
                           </span>
                           <span className="block truncate text-[11.5px] text-muted-foreground">
                             {c.email ?? "—"} · joined {ago(c.joinedAt)}
@@ -378,6 +317,6 @@ export function CustomersScreen() {
           )}
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

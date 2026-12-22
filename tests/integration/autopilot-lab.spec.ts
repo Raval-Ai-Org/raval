@@ -109,7 +109,7 @@ for (const vp of VIEWPORTS) {
       await jobs.getByRole("button", { name: /AI visibility/ }).click();
       await expect(page.getByTestId("lab-last")).toContainText('open ["visibility"]');
       await noSideScroll(page);
-      await frame.getByRole("button", { name: "Review" }).click();
+      await frame.getByRole("button", { name: "Review", exact: true }).click();
       // The score Mellox already gave this exact text is on the card.
       await expect(frame.getByText("Mellox Score")).toBeVisible();
       await frame.getByRole("button", { name: "Approve", exact: true }).click();
@@ -161,7 +161,10 @@ for (const vp of VIEWPORTS) {
       await expect(live.getByText("Autopilot is on")).toBeVisible();
 
       // The whole card opens Autopilot.
-      await live.getByRole("button", { name: "Open Autopilot" }).click();
+      // (its edge: the middle holds the next pieces, which open themselves)
+      await live
+        .getByRole("button", { name: "Open Autopilot" })
+        .click({ position: { x: 8, y: 8 } });
       await expect(page.getByTestId("lab-last")).toContainText("open");
 
       // While the first plan is written, it says so.

@@ -105,15 +105,6 @@ type PexelsResponse = { videos?: PexelsResult[] };
 const categoryCache = new Map<string, { expiresAt: number; videos: PexelsVideo[] }>();
 const recentlyUsedVideoIds: number[] = [];
 
-function isPlayableVideo(video: PexelsVideo | null | undefined): video is PexelsVideo {
-  return (
-    !!video &&
-    Number.isFinite(video.id) &&
-    typeof video.videoUrl === "string" &&
-    /^https?:\/\//i.test(video.videoUrl)
-  );
-}
-
 function isHttpsUrl(value: unknown): value is string {
   if (typeof value !== "string") return false;
   try {

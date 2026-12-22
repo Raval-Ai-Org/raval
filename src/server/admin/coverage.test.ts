@@ -19,10 +19,7 @@ function walk(dir: string): string[] {
   });
 }
 
-// billing/ is the older console: it has its own checks and is not part of this kernel.
-const routeFiles = walk(API_ROOT).filter(
-  (file) => file.endsWith(`${path.sep}route.ts`) && !file.includes(`${path.sep}billing${path.sep}`),
-);
+const routeFiles = walk(API_ROOT).filter((file) => file.endsWith(`${path.sep}route.ts`));
 
 const modules = import.meta.glob("../../app/api/admin/**/route.ts", { eager: true });
 
@@ -32,7 +29,7 @@ describe("admin API structure", () => {
     expect(Object.keys(modules).length).toBeGreaterThanOrEqual(routeFiles.length);
   });
 
-  it("builds every non-billing route with defineAdminRoute", () => {
+  it("builds every route with defineAdminRoute", () => {
     for (const file of routeFiles) {
       const source = readFileSync(file, "utf8");
       const handlers = source.match(/export const (GET|POST|PUT|PATCH|DELETE)\b/g) ?? [];
@@ -79,7 +76,6 @@ describe("admin API structure", () => {
       "admin.team.save",
       "admin.switches.set",
       "admin.flags.save",
-      "admin.credits.grant",
       "admin.ai.routing.set",
       "admin.ai.caps.set",
       "admin.workspaces.access",
@@ -93,6 +89,32 @@ describe("admin API structure", () => {
       "admin.trends.media",
     ]) {
       expect(byName.get(name)?.write, name).toBe(true);
+    }
+  });
+
+  it("asks for a fresh second factor before a customer, money or access changes", () => {
+    const byName = new Map(registeredAdminRoutes.map((route) => [route.name, route]));
+    for (const name of [
+      "admin.users.suspend",
+      "admin.users.revoke-sessions",
+      "admin.users.gift-credits",
+      "admin.workspaces.access",
+      "admin.entitlements.override-create",
+      "admin.entitlements.override-revoke",
+      "admin.promos.create",
+      "admin.promos.update",
+      "admin.billing.adjust",
+      "admin.billing.manage",
+      "admin.billing.enforcement",
+      "admin.flags.save",
+      "admin.jobs.cancel",
+      "admin.switches.set",
+      "admin.team.save",
+      "admin.view.start",
+      "admin.audit.export",
+      "admin.customers.export",
+    ]) {
+      expect(byName.get(name)?.fresh, name).toBe(true);
     }
   });
 });

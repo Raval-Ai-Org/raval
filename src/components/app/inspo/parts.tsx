@@ -16,7 +16,7 @@ import {
   User,
   Wand,
 } from "@/components/icons";
-import { dsFocus, dsIconBtn } from "@/components/app/surface/buttons";
+import { dsFocus } from "@/components/app/surface/buttons";
 import { PinButton } from "@/components/app/pins";
 import { CHIPS, type InspoCard, type InspoChip } from "@/lib/inspo/board";
 import { fadeIn } from "@/lib/library-grid";
@@ -145,47 +145,6 @@ export function StrengthRing({
   );
 }
 
-/**
- * A tiny designed post for empty states: a sunlit photo, a Mox-gradient
- * headline card and an ink quote card. Drawn with CSS only, no images.
- */
-export function MiniPost({ variant }: { variant: number }) {
-  if (variant === 1)
-    return (
-      <span className="relative flex size-full flex-col justify-between p-2 [background:var(--mox-gradient)]">
-        <span className="h-1.5 w-5 rounded-full bg-[var(--mox-ink)]/70" />
-        <span className="space-y-1">
-          <span className="block h-2 w-[85%] rounded-full bg-[var(--mox-ink)]" />
-          <span className="block h-2 w-[60%] rounded-full bg-[var(--mox-ink)]" />
-          <span className="mt-1.5 block h-3 w-8 rounded-full bg-white/90" />
-        </span>
-      </span>
-    );
-  if (variant === 2)
-    return (
-      <span className="relative flex size-full flex-col justify-end gap-1 bg-[#14171a] p-2">
-        <span className="absolute left-2 top-1 font-serif text-[28px] leading-none text-[#9cf03f]">
-          &ldquo;
-        </span>
-        <span className="block h-1.5 w-[80%] rounded-full bg-white/80" />
-        <span className="block h-1.5 w-[55%] rounded-full bg-white/50" />
-        <span className="mt-1 flex items-center gap-1">
-          <span className="size-2.5 rounded-full bg-[#1fd6c4]" />
-          <span className="h-1 w-6 rounded-full bg-white/40" />
-        </span>
-      </span>
-    );
-  return (
-    <span className="relative block size-full overflow-hidden bg-[linear-gradient(180deg,#ffd9a8_0%,#ff9e7a_55%,#c85d6b_100%)]">
-      <span className="absolute right-2 top-2.5 size-5 rounded-full bg-[#fff4c9] shadow-[0_0_14px_4px_rgb(255_244_201/0.7)]" />
-      <span className="absolute -left-3 bottom-4 h-10 w-16 rounded-[50%] bg-[#7a3e5a]" />
-      <span className="absolute -right-4 bottom-2 h-12 w-16 rounded-[50%] bg-[#4f2a48]" />
-      <span className="absolute inset-x-0 bottom-0 h-5 bg-[linear-gradient(0deg,rgb(0_0_0/0.45),transparent)]" />
-      <span className="absolute bottom-1.5 left-2 h-1 w-8 rounded-full bg-white/85" />
-    </span>
-  );
-}
-
 /** The big drop zone. Also takes pasted images or links while the page is open. */
 export function InspoDrop({
   onFiles,
@@ -259,59 +218,38 @@ export function InspoDrop({
           if (onLink && /^https?:\/\/\S+$/i.test(text.trim())) onLink(text.trim());
         }
       }}
-      animate={{ scale: over ? 1.012 : 1 }}
+      animate={{ scale: over ? 1.006 : 1 }}
       transition={{ duration: 0.25, ease: EASE }}
       className={cn(
-        "group relative isolate flex cursor-pointer items-center gap-5 overflow-hidden rounded-[28px] border-2 border-dashed transition-colors duration-300",
+        "group relative isolate flex cursor-pointer items-center gap-6 overflow-hidden rounded-[var(--ds-radius-tile)] border border-dashed transition-colors duration-300",
         compact
           ? "min-h-[120px] p-4"
           : "min-h-[200px] flex-col justify-center p-6 text-center sm:flex-row sm:text-left",
         over
-          ? "border-primary bg-primary/[0.07]"
-          : "border-[var(--ds-tile-border)] bg-[var(--ds-tile-bg)] hover:border-primary/45",
+          ? "border-foreground bg-[var(--ds-well-bg)]"
+          : "border-foreground/20 bg-[var(--ds-tile-bg)] hover:border-foreground/45",
         disabled && "pointer-events-none opacity-60",
         dsFocus,
       )}
     >
-      {/* A soft lime glow that breathes while something is dragged over. */}
-      <span
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute -inset-20 -z-10 rounded-full bg-[radial-gradient(closest-side,hsl(var(--primary)/0.18),transparent)] transition-opacity duration-500",
-          over ? "animate-pulse opacity-100" : "opacity-0 group-hover:opacity-60",
-        )}
-      />
-      {!compact && (
-        <div className="relative h-[112px] w-[150px] shrink-0" aria-hidden>
-          {[0, 1, 2].map((i) => {
-            const src = thumbs[i];
-            return (
-              <motion.span
-                key={i}
-                className="absolute top-2 h-[92px] w-[72px] overflow-hidden rounded-[16px] bg-[var(--ds-well-bg-hover)] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.35)] ring-4 ring-[var(--ds-tile-bg)]"
-                style={{ left: 8 + i * 34, zIndex: i === 1 ? 2 : 1 }}
-                initial={{ rotate: (i - 1) * 9, y: i === 1 ? -6 : 4 }}
-                animate={
-                  over
-                    ? { rotate: (i - 1) * 16, y: i === 1 ? -14 : 0, x: (i - 1) * 6 }
-                    : { rotate: (i - 1) * 9, y: i === 1 ? -6 : 4, x: 0 }
-                }
-                transition={{ type: "spring", stiffness: 260, damping: 20 }}
-              >
-                {src ? (
-                  <img src={src} alt="" className="size-full object-cover" decoding="async" />
-                ) : (
-                  <MiniPost variant={i} />
-                )}
-              </motion.span>
-            );
-          })}
+      {/* The brand's own pictures, upright and whole at their true shape. */}
+      {!compact && thumbs.length > 0 && (
+        <div className="flex shrink-0 items-center gap-2" aria-hidden>
+          {thumbs.map((src) => (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              decoding="async"
+              className="h-[104px] w-auto max-w-[130px] rounded-[12px] object-contain ring-1 ring-black/[0.06]"
+            />
+          ))}
         </div>
       )}
-      <div className={cn("min-w-0", compact && "flex flex-1 items-center gap-3")}>
-        {compact && (
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/15 text-primary-ink transition-transform group-hover:scale-105">
-            <ImagePlus className="h-5 w-5" />
+      <div className={cn("min-w-0", (compact || !thumbs.length) && "flex items-center gap-4")}>
+        {(compact || !thumbs.length) && (
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground text-background">
+            <ImagePlus className="size-5" />
           </span>
         )}
         <div>
@@ -576,7 +514,7 @@ export function PickTile({
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="grid h-4.5 w-4.5 place-items-center rounded-full bg-primary text-primary-foreground"
+              className="grid h-4.5 w-4.5 place-items-center rounded-full bg-foreground text-background"
             >
               <Check className="h-3 w-3" />
             </motion.span>

@@ -49,9 +49,7 @@ export function SuggestedActions({
       role="group"
       aria-label="Suggested actions awaiting your approval"
     >
-      <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        Needs your OK
-      </div>
+      <div className="text-[11px] font-semibold text-muted-foreground">Needs your OK</div>
       {suggestions.map((call, i) => {
         const { title, effect } = describeSuggestion(call);
         const state = states[i];

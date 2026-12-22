@@ -2,7 +2,7 @@
 // Injects a fake Supabase session (no real login — mirrors the existing
 // integration specs) and intercepts the /api/sdr/* proxy routes with
 // deterministic MockSDR-shaped responses, so the specs run WITHOUT a live SDR.
-import { test, expect, type Page, type Route, type BrowserContext } from "@playwright/test";
+import { expect, type Page, type Route, type BrowserContext } from "@playwright/test";
 
 // Derived from NEXT_PUBLIC_SUPABASE_URL so it always matches the dev server's project.
 import { STORAGE_KEY, SUPABASE_HOST } from "../fixtures/supabase-ref";

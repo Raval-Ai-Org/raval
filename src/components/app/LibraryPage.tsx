@@ -802,15 +802,15 @@ export function LibraryPage({
                     className={cn(
                       "flex h-12 shrink-0 items-center gap-2.5 rounded-2xl border pl-1.5 pr-4 text-left transition duration-200",
                       on
-                        ? "border-[var(--mox-green)]/50 bg-[var(--ds-card-bg)] shadow-[0_10px_24px_-14px_rgb(46_230_107/0.8)]"
-                        : "border-[var(--ds-card-border)] bg-[var(--ds-card-bg)]/70 hover:-translate-y-px hover:bg-[var(--ds-card-bg)]",
+                        ? "border-foreground/20 bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]"
+                        : "border-[var(--ds-card-border)] bg-[var(--ds-card-bg)]/70 hover:bg-[var(--ds-card-bg)]",
                     )}
                   >
                     <span
                       className={cn(
                         "grid size-9 place-items-center rounded-xl",
                         on
-                          ? "ds-grad-pill text-[var(--mox-ink)]"
+                          ? "bg-foreground text-background"
                           : "bg-[var(--ds-well-bg)] text-foreground/70",
                       )}
                     >
@@ -1041,7 +1041,7 @@ function StatusBadge({ status, className }: { status: string; className?: string
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 backdrop-blur",
+        "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 backdrop-blur",
         TONE_BADGE[badge.tone],
         className,
       )}
@@ -1456,7 +1456,7 @@ function MediaDetail({
       </div>
 
       <div className="flex min-w-0 flex-col">
-        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground ring-1 ring-border">
+        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground ring-1 ring-border">
           {kind === "video" ? <VideoIcon className="size-3" /> : <ImageIcon className="size-3" />}
           {kind === "video" ? "Video" : "Image"}
         </span>

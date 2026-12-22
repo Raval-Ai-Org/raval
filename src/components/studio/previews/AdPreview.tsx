@@ -67,7 +67,7 @@ export function AdPreview({
               <span
                 className={cn(
                   "relative grid size-5 place-items-center rounded-full text-[10px] font-semibold",
-                  i === index ? "bg-primary text-primary-foreground" : "bg-foreground/10",
+                  i === index ? "bg-foreground text-background" : "bg-foreground/10",
                 )}
               >
                 {LETTERS[i]}

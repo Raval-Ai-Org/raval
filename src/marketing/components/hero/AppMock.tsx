@@ -159,7 +159,7 @@ export default function AppMock() {
       </aside>
 
       {/* ---------------- main ---------------- */}
-      <main className="am-main">
+      <div className="am-main">
         <span className="am-domain">
           <span className="am-dmark">
             <img loading="lazy" decoding="async" src="/brand/mark-lime.svg" alt="" width={16} height={9} />
@@ -293,7 +293,7 @@ export default function AppMock() {
             <ArrowUp size={15} />
           </i>
         </div>
-      </main>
+      </div>
 
       {/* ---------------- right: content pipeline ---------------- */}
       <aside className="am-right">

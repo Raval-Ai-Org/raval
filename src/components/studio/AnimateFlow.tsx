@@ -172,7 +172,7 @@ function FrameTile({
               : `Choose the ${label.toLowerCase()}`
           }
           className={cn(
-            "group relative grid w-full place-items-center overflow-hidden rounded-[18px] transition-[box-shadow,transform,background-color] duration-200 ease-out focus-visible:outline-none",
+            "group relative grid w-full place-items-center overflow-hidden rounded-[14px] transition-[box-shadow,transform,background-color] duration-200 ease-out focus-visible:outline-none",
             shape,
             picture
               ? "bg-[var(--ds-well-bg)]"
@@ -180,7 +180,7 @@ function FrameTile({
             active && !disabled
               ? "shadow-[0_0_0_2px_var(--mox-green),0_16px_36px_-18px_rgb(0_0_0/0.4)]"
               : "shadow-[var(--ds-card-shadow)]",
-            !disabled && "hover:-translate-y-0.5 focus-visible:shadow-[0_0_0_2px_var(--mox-green)]",
+            !disabled && " focus-visible:shadow-[0_0_0_2px_var(--mox-green)]",
             disabled && "cursor-not-allowed opacity-55",
           )}
         >
@@ -194,7 +194,7 @@ function FrameTile({
             />
           ) : (
             <span className="flex flex-col items-center gap-1.5 px-3 text-center text-muted-foreground transition group-hover:text-foreground">
-              <span className="grid size-9 place-items-center rounded-full bg-[var(--ds-well-bg)] transition group-hover:scale-110">
+              <span className="grid size-9 place-items-center rounded-full bg-[var(--ds-well-bg)] transition">
                 {optional ? <Plus className="size-4" /> : <ImagePlus className="size-4" />}
               </span>
               <span className="text-[11.5px] font-semibold leading-tight">
@@ -393,7 +393,7 @@ export function AnimateFlowView({
         }}
       />
       {over ? (
-        <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-[24px] border-2 border-dashed border-[var(--mox-green)] bg-[var(--ds-card-bg)]/70 backdrop-blur-sm">
+        <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-[var(--ds-radius-tile)] border-2 border-dashed border-[var(--mox-green)] bg-[var(--ds-card-bg)]/70 backdrop-blur-sm">
           <p className="flex items-center gap-2 text-[13px] font-semibold">
             <Upload className="size-4" /> Drop to use as the{" "}
             {filling === "end" ? "end frame" : "first frame"}
@@ -551,7 +551,7 @@ export function AnimateFlowView({
                     <button
                       type="button"
                       onClick={() => pickFile(filling)}
-                      className="ds-rise grid h-[92px] w-[74px] shrink-0 snap-start place-items-center rounded-xl border-2 border-dashed border-[var(--ds-card-border)] text-muted-foreground transition hover:-translate-y-0.5 hover:border-[var(--mox-green)] hover:text-foreground"
+                      className="ds-rise grid h-[92px] w-[74px] shrink-0 snap-start place-items-center rounded-xl border-2 border-dashed border-[var(--ds-card-border)] text-muted-foreground transition hover:border-[var(--mox-green)] hover:text-foreground"
                     >
                       <span className="flex flex-col items-center gap-1 text-[11px] font-semibold">
                         <Upload className="size-4" />
@@ -572,7 +572,7 @@ export function AnimateFlowView({
                         onClick={() => pick(p)}
                         style={rise(i + 1)}
                         className={cn(
-                          "ds-rise relative h-[92px] w-[74px] shrink-0 snap-start overflow-hidden rounded-xl bg-[var(--ds-well-bg)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--mox-green)]",
+                          "ds-rise relative h-[92px] w-[74px] shrink-0 snap-start overflow-hidden rounded-xl bg-[var(--ds-well-bg)] transition-[transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--mox-green)]",
                           isStart || isEnd
                             ? "shadow-[0_0_0_2px_var(--ds-card-bg),0_0_0_4px_var(--mox-green)]"
                             : "shadow-[0_0_0_1px_var(--ds-card-border)]",
@@ -585,7 +585,7 @@ export function AnimateFlowView({
                           className="h-full w-full object-cover"
                         />
                         {isStart || isEnd ? (
-                          <span className="absolute bottom-1 left-1 rounded-full bg-black/65 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-white backdrop-blur">
+                          <span className="absolute bottom-1 left-1 rounded-full bg-black/65 px-1.5 py-0.5 text-[11px] font-bold text-white backdrop-blur">
                             {isStart ? "First" : "End"}
                           </span>
                         ) : null}
@@ -615,7 +615,7 @@ export function AnimateFlowView({
                   rows={3}
                   maxLength={600}
                   placeholder="e.g. A slow splash around the can, gentle ripples in the pool, a warm lens flare from the sun."
-                  className="ds-card mt-2 w-full resize-none p-3.5 text-[13.5px] leading-relaxed transition-shadow placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  className="ds-card mt-2 w-full resize-none p-3.5 text-[13.5px] leading-relaxed transition-shadow placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 />
               </section>
 

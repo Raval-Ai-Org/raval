@@ -211,9 +211,7 @@ export function RepoOwnershipCard({
       )}
       {!forOtherHost && !current && o.hints.length > 0 && (
         <div className="mt-2 rounded-md border border-border/60 bg-card/60 px-2.5 py-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-            What would prove it
-          </p>
+          <p className="text-[11px] font-semibold text-muted-foreground">What would prove it</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[12px] text-foreground/85">
             {o.hints.map((h) => (
               <li key={h}>{h}</li>

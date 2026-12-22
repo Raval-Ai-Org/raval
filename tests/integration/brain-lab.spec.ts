@@ -111,9 +111,9 @@ for (const vp of VIEWPORTS) {
       await expect(first).toHaveAttribute("target", "_blank");
       // Counts of rows that exist.
       await expect(frame.getByTestId("community-signals").getByText("2 threads")).toBeVisible();
-      // A draft is a click with its price on the button.
+      // A draft is a click with its price on the button (text work is included).
       const draft = frame.getByRole("button", { name: /Draft a reply/ }).first();
-      await expect(draft).toContainText("credits");
+      await expect(draft).toContainText("Free");
       await draft.click();
       await expect(page.getByTestId("lab-last")).toHaveText("community:draft:c001");
       // A written reply says who wrote it and is copied, never posted.

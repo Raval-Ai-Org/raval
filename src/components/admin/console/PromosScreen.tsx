@@ -8,13 +8,14 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { GroupLabel, SurfacePage, Tile } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Tile } from "@/components/app/surface/SurfaceLayout";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/lib/toast";
 import { PROMO_LIMITS, TRIAL_FEATURES, promoLine } from "@/lib/billing/promo";
 import { FEATURES } from "@/lib/billing/catalog";
+import { AdminPage } from "./AdminPage";
 import { adminApi, errorMessage, useAdminMe } from "./api";
 import { ago, fmtDate } from "./format";
 import { Chip, Field, TableFrame, fieldClass, rowClass, td, th } from "./parts";
@@ -99,7 +100,7 @@ export function PromosScreen() {
   const paid = codes.reduce((sum, row) => sum + row.converted, 0);
 
   return (
-    <SurfacePage
+    <AdminPage
       title="Trial codes"
       subtitle="Give someone a few days to try Mellox. They still add a card; the plan they pick starts when the trial ends."
     >
@@ -222,7 +223,7 @@ export function PromosScreen() {
         </TableFrame>
       )}
       {openId && <Redemptions id={openId} code={codes.find((c) => c.id === openId)?.code ?? ""} />}
-    </SurfacePage>
+    </AdminPage>
   );
 }
 

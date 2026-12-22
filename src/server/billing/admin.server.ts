@@ -2,7 +2,6 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { HttpError } from "@/server/http-error";
 
 const admin = supabaseAdmin as unknown as SupabaseClient;
 
@@ -44,10 +43,4 @@ export async function hasBillingAdminAccess(userId: string | null | undefined): 
     return false;
   }
   return data?.role === "super_admin" && data.status === "active";
-}
-
-export async function requireBillingAdmin(userId: string): Promise<void> {
-  if (!(await hasBillingAdminAccess(userId))) {
-    throw new HttpError(403, "Billing administrator access required.");
-  }
 }

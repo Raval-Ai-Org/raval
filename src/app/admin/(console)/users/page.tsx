@@ -1,5 +1,6 @@
-import { UsersScreen } from "@/components/admin/console/UsersScreen";
+import { redirect } from "next/navigation";
 
+// Users and Customers were the same people twice; Customers has everything.
 export default function Page() {
-  return <UsersScreen />;
+  redirect("/admin/customers");
 }

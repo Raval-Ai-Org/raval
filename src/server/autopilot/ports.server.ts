@@ -44,6 +44,14 @@ import { roleAtLeast, type WorkspaceRole } from "@/server/api-auth";
 import { appUrl, emailConfigured, sendEmail } from "@/server/notify/email.server";
 import { settleStudioBilling, studioBillingLink } from "@/server/billing/studio-async.server";
 import { checkFragments } from "@/server/geo/fixes/grounding";
+import {
+  imageFundsPaused,
+  PICTURES_PAUSED,
+  VIDEOS_PAUSED,
+  videoFundsPaused,
+  WRITING_PAUSED,
+} from "@/server/ai/image-funds.server";
+import { textFundsOut } from "@/server/ai/provider-funds.server";
 import { UNTRUSTED_DATA_RULE, wrapUntrusted } from "@/server/guardrails/untrusted";
 import { runWithScope } from "@/server/request-context";
 import { scheduleForWorkspace } from "@/server/social/schedule.server";
@@ -754,6 +762,19 @@ export const realPorts: AutopilotPorts = {
                 ? estimateCost(type, action.platform).credits
                 : 0,
       };
+    },
+
+    async onHold(action) {
+      if (await textFundsOut()) return WRITING_PAUSED;
+      if (action.kind !== "content") return null;
+      const type = (action.content_type ?? "social") as StudioType;
+      if (type === "video") return (await videoFundsPaused()) ? VIDEOS_PAUSED : null;
+      const picture =
+        type === "image" ||
+        type === "carousel" ||
+        type === "story" ||
+        withPicture(type, action.platform);
+      return picture && (await imageFundsPaused()) ? PICTURES_PAUSED : null;
     },
 
     async advance(workspaceId, jobId) {

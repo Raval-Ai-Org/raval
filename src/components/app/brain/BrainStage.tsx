@@ -41,7 +41,7 @@ export type BrainFigure = {
 
 /**
  * A brain's hero, Holo style: a coloured card with a small badge, one big
- * title (`BrainWord` paints the brain's word in its gradient), at most one
+ * title, at most one
  * short line, big bare numbers, the action, and the brain's art on the right:
  * its mark on a floating tile with rings and the brain's own things orbiting
  * (group faces, competitor icons, keywords).
@@ -81,16 +81,16 @@ export function BrainHero({
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
-          background: `radial-gradient(60% 90% at 88% 40%, color-mix(in srgb, ${color} 22%, transparent), transparent 70%), radial-gradient(40% 60% at 70% 110%, color-mix(in srgb, ${color} 12%, transparent), transparent 70%), linear-gradient(180deg, transparent, color-mix(in srgb, ${color} 4%, transparent))`,
+          background: `radial-gradient(60% 90% at 88% 40%, color-mix(in srgb, ${color} 5%, transparent), transparent 70%)`,
         }}
       />
-      <div className="grid items-center gap-4 p-5 sm:p-7 @2xl/hero:grid-cols-[minmax(0,1fr)_280px] @4xl/hero:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-center gap-4 p-5 sm:p-7 @2xl/hero:grid-cols-[minmax(0,1fr)_280px] @4xl/hero:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ds-card-bg)]/80 py-1 pl-1.5 pr-3 text-[12px] font-semibold shadow-sm ring-1 ring-[var(--ds-card-border)] backdrop-blur">
             <BrainMark brain={brain} size={16} active={busy} />
             {BRAIN_META[brain].label} brain
           </span>
-          <h2 className="mt-3 text-[30px] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[38px]">
+          <h2 className="mt-3 text-[26px] font-semibold leading-[1.1] tracking-[-0.025em] sm:text-[30px]">
             {title}
           </h2>
           {line && <p className="mt-2 line-clamp-1 text-[14px] text-muted-foreground">{line}</p>}
@@ -112,21 +112,6 @@ export function BrainHero({
       </div>
       {children && <div className="px-5 pb-5 sm:px-7 sm:pb-7">{children}</div>}
     </section>
-  );
-}
-
-/** The brain's own word in its gradient, for the hero title. */
-export function BrainWord({ brain, children }: { brain: BrainId; children: ReactNode }) {
-  const color = BRAIN_META[brain].color;
-  return (
-    <span
-      className="bg-clip-text text-transparent"
-      style={{
-        backgroundImage: `linear-gradient(100deg, ${color}, color-mix(in srgb, ${color} 55%, #22d3a6))`,
-      }}
-    >
-      {children}
-    </span>
   );
 }
 
@@ -152,56 +137,46 @@ function BrainArt({
   return (
     <div
       aria-hidden
-      className="relative mx-auto hidden h-[220px] w-full max-w-[340px] @2xl/hero:block"
+      className="relative mx-auto hidden h-[176px] w-full max-w-[300px] @2xl/hero:block"
     >
       {/* Rings */}
-      {[200, 150, 104].map((size, i) => (
+      {[164, 118].map((size, i) => (
         <span
           key={size}
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border"
           style={{
             width: size,
             height: size,
-            borderColor: ring(i === 0 ? 14 : i === 1 ? 22 : 30),
-            background: i === 2 ? ring(10) : undefined,
+            borderColor: ring(i === 0 ? 16 : 24),
+            background: i === 1 ? ring(6) : undefined,
           }}
         />
       ))}
       <motion.span
-        className="absolute left-1/2 top-1/2 h-[200px] w-[200px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        className="absolute left-1/2 top-1/2 h-[164px] w-[164px] -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
-          background: `conic-gradient(from 0deg, transparent 0 70%, ${ring(60)}, transparent 90%)`,
-          WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0)",
-          mask: "radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0)",
+          background: `conic-gradient(from 0deg, transparent 0 45%, ${ring(70)} 72%, transparent 100%)`,
+          WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 0)",
+          mask: "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 0)",
         }}
         animate={reduce ? undefined : { rotate: 360 }}
-        transition={{ duration: busy ? 3 : 14, repeat: Infinity, ease: "linear" }}
+        transition={{ duration: busy ? 4 : 18, repeat: Infinity, ease: "linear" }}
       />
       {/* The mark on its floating tile */}
-      <motion.span
-        className="absolute left-1/2 top-1/2 grid h-[84px] w-[84px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[26px] bg-[var(--ds-card-bg)]"
-        style={{
-          boxShadow: `0 18px 40px -14px ${ring(55)}, 0 2px 6px hsl(160 20% 10% / 0.06)`,
-        }}
-        animate={reduce ? undefined : { y: [0, -6, 0] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+      <span
+        className="absolute left-1/2 top-1/2 grid h-[68px] w-[68px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[var(--ds-radius-tile)] bg-[var(--ds-card-bg)]"
+        style={{ boxShadow: "var(--ds-card-shadow-hover)" }}
       >
-        <BrainMark brain={brain} size={46} active={busy} />
-      </motion.span>
+        <BrainMark brain={brain} size={36} active={busy} />
+      </span>
       {/* The brain's own things, floating */}
       {orbit.slice(0, 4).map((item, i) => (
         <motion.span
           key={i}
           className={cn("absolute", ORBIT_SPOTS[i])}
-          initial={{ opacity: 0, scale: 0.7 }}
-          animate={
-            reduce ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1, y: [0, i % 2 ? 5 : -5, 0] }
-          }
-          transition={{
-            opacity: { duration: 0.4, delay: 0.15 + i * 0.08 },
-            scale: { duration: 0.4, delay: 0.15 + i * 0.08 },
-            y: { duration: 3.6 + i * 0.5, repeat: Infinity, ease: "easeInOut" },
-          }}
+          initial={reduce ? false : { opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.45, delay: 0.12 + i * 0.07, ease: [0.16, 1, 0.3, 1] }}
         >
           {item}
         </motion.span>
@@ -224,7 +199,7 @@ function Figure({ figure, index, first }: { figure: BrainFigure; index: number; 
     <>
       <span
         className={cn(
-          "block text-[32px] font-bold leading-none tracking-[-0.03em] tabular-nums sm:text-[36px]",
+          "block text-[32px] font-bold leading-none tracking-[-0.02em] sm:text-[36px]",
           figure.attention && "text-warning",
         )}
       >
@@ -309,9 +284,9 @@ export function BrainTabs<T extends string>({
               {!!item.count && (
                 <span
                   className={cn(
-                    "min-w-[18px] rounded-full px-1 text-center text-[10.5px] font-bold tabular-nums leading-[18px]",
+                    "min-w-[18px] rounded-full px-1 text-center text-[11px] font-bold tabular-nums leading-[18px]",
                     item.highlight
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-foreground text-background"
                       : "bg-foreground/[0.07] text-muted-foreground",
                   )}
                 >

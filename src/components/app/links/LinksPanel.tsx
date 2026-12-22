@@ -155,7 +155,7 @@ export function LinksPanel({ workspaceId }: { workspaceId: string | null }) {
       <button
         type="button"
         onClick={() => go("balance")}
-        className="w-full rounded-[18px] bg-foreground/[0.04] p-3.5 text-left transition-colors hover:bg-foreground/[0.07]"
+        className="w-full rounded-[14px] bg-foreground/[0.04] p-3.5 text-left transition-colors hover:bg-foreground/[0.07]"
       >
         <span className="block text-[12px] font-medium text-muted-foreground">Balance</span>
         <Money
@@ -219,7 +219,7 @@ export function LinksPanel({ workspaceId }: { workspaceId: string | null }) {
       <SurfacePage width="narrow">
         <div className="flex flex-col items-center py-8 text-center sm:py-14">
           <Rise>
-            <span className="mx-auto grid h-16 w-16 place-items-center rounded-[22px] bg-primary/12">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-[var(--ds-radius-tile)] bg-primary/12">
               <Link2 className="h-7 w-7 text-primary-ink" aria-hidden />
             </span>
           </Rise>
@@ -236,7 +236,7 @@ export function LinksPanel({ workspaceId }: { workspaceId: string | null }) {
               {STEPS.map(({ icon: Icon, label }, i) => (
                 <li
                   key={label}
-                  className="flex flex-col items-center gap-2 rounded-[20px] bg-foreground/[0.04] px-2 py-4"
+                  className="flex flex-col items-center gap-2 rounded-[14px] bg-foreground/[0.04] px-2 py-4"
                 >
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-background text-primary-ink ring-1 ring-border/60 dark:bg-white/[0.06]">
                     <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
@@ -552,7 +552,7 @@ function OrderRow({
       <button
         type="button"
         onClick={onOpen}
-        className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-[20px] border border-border/50 bg-surface-3 p-4 text-left transition-colors hover:border-primary/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:border-white/[0.06] dark:bg-white/[0.035] sm:p-5"
+        className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-[14px] border border-border/50 bg-surface-3 p-4 text-left transition-colors hover:border-primary/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:border-white/[0.06] dark:bg-white/[0.035] sm:p-5"
       >
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

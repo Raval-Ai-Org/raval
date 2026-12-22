@@ -137,6 +137,8 @@ export const REGIONS = [
   "gulf",
   "east-asia",
   "oceania",
+  "south-asia",
+  "southeast-asia",
 ];
 
 function playbooks() {

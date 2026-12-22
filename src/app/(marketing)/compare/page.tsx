@@ -44,7 +44,7 @@ export default function ComparePage() {
         <Navbar />
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <CompareHero />
         <CompareTable />
         <CompareReasons />

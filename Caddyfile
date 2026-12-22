@@ -21,6 +21,8 @@
 		health_uri /api/health
 		health_interval 15s
 		health_timeout 5s
+		# The app reads this first (src/server/client-ip.ts); never the caller's own.
+		header_up X-Real-IP {remote_host}
 	}
 
 	log {

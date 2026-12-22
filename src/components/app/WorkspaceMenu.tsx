@@ -16,7 +16,7 @@ type Props = {
   trigger: ReactNode;
 };
 
-export function WorkspaceMenu({ workspaceName, workspaceId, trigger }: Props) {
+export function WorkspaceMenu({ workspaceId, trigger }: Props) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");

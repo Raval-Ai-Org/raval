@@ -8,7 +8,7 @@ const Body = z.object({
   returnPath: z
     .string()
     .max(300)
-    .regex(/^\/[A-Za-z0-9\-._~/]*$/, "returnPath must be a relative path")
+    .regex(/^\/(?!\/)[A-Za-z0-9\-._~/]*$/, "returnPath must be a relative path")
     .default("/projects"),
 });
 

@@ -110,7 +110,7 @@ export function LibraryUpload({
         onClick={() => input.current?.click()}
         title="Add photos and videos, up to 100 at once"
         className={cn(
-          "relative inline-flex h-8 shrink-0 items-center gap-1.5 overflow-hidden rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3 text-[12.5px] font-semibold shadow-[var(--ds-card-shadow)] transition hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-70 pointer-coarse:h-10",
+          "relative inline-flex h-8 shrink-0 items-center gap-1.5 overflow-hidden rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3 text-[12.5px] font-semibold shadow-[var(--ds-card-shadow)] transition disabled:cursor-not-allowed disabled:opacity-70 pointer-coarse:h-10",
           className,
         )}
       >

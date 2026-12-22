@@ -26,7 +26,7 @@ export default function FaqPage() {
         lede="Everything you need to know about how Mellox works."
         scene="soft"
       />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <h2 className="sr-only">Frequently asked questions about Mellox</h2>
         <Faq standalone items={faqs} title="All your questions, answered" blurb="Everything you need to know about how Mellox works." />
       </main>

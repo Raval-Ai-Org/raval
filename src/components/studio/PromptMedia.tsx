@@ -336,7 +336,7 @@ export function MediaStrip({ media }: { media: PromptMediaState }) {
               <ImageIcon className="m-auto mt-4 size-5 text-muted-foreground" />
             )}
             {photoIds.length > 1 && (
-              <span className="absolute bottom-1 left-1 grid size-4 place-items-center rounded-full bg-background/85 text-[10px] font-medium">
+              <span className="absolute bottom-1 left-1 grid size-4 place-items-center rounded-full bg-background/85 text-[11px] font-medium">
                 {index + 1}
               </span>
             )}
@@ -365,7 +365,7 @@ export function MediaStrip({ media }: { media: PromptMediaState }) {
                 className="size-full object-cover"
               />
             ) : (
-              <span className="grid size-full place-items-center text-[10px] text-muted-foreground">
+              <span className="grid size-full place-items-center text-[11px] text-muted-foreground">
                 Clip {index + 1}
               </span>
             )}
@@ -494,7 +494,7 @@ export function LibraryPicker({ media }: { media: PromptMediaState }) {
               >
                 <img src={photo.url} alt="" className="size-full object-cover" loading="lazy" />
                 {picked && (
-                  <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground">
+                  <span className="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-foreground text-background">
                     <Check className="size-3" />
                   </span>
                 )}

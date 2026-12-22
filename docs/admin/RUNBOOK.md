@@ -32,11 +32,15 @@ denied single permissions, and denied always wins.
 | Super admin | Everything, including who else is an admin                           |
 | Operations  | Accounts, workspace access, support views, jobs, flags, caps, export |
 | Support     | Look up accounts, notes, read-only support views, jobs (read)        |
-| Finance     | Accounts, usage, spend caps, credit adjustments, audit export        |
+| Finance     | Revenue, the billing desk (look only), credits, spend caps, exports  |
 | Engineering | Investigate: health, jobs, usage, AI routing, flags, integrations    |
 | Analyst     | Read-only numbers. Cannot change anything                            |
 
-Emails and IP addresses are masked unless the person holds `users.pii.read`.
+Emails and IP addresses are masked unless the person holds `users.pii.read`. Turning on plans
+and packs in the billing desk needs `billing.manage`, which only a super admin has by default;
+add it to one person under **Admin team** if finance should do it.
+
+The console asks for an authenticator code when you open it and again after 12 hours.
 
 ## 3. Sensitive actions
 
@@ -46,8 +50,13 @@ second factor is required, a code from the last ten minutes:
 - Emergency switches (stop or restart AI text, images, video, web search)
 - Spend caps, AI model routing overrides
 - Workspace read-only or suspended
-- Opening a support view, adding a goodwill credit adjustment
-- Changing the admin team, exporting the audit log
+- Opening a support view, giving credits, access or a plan
+- Everything the billing desk changes, trial codes, feature flags, feature and limit overrides
+- Suspending someone or signing them out, cancelling a job
+- Changing the admin team, exporting the audit log or the list of people
+
+The code box opens by itself; once the code is right the change goes through without
+pressing the button again.
 
 Everything is written to **Audit log**, which no screen or route can edit or delete (the
 table refuses it even for the service role).

@@ -57,7 +57,9 @@
     ".next-overlay-audit/types/**/*.ts",
     ".next-overlay-audit/dev/types/**/*.ts",
     ".next-motionmox/types/**/*.ts",
-    ".next-motionmox/dev/types/**/*.ts"
+    ".next-motionmox/dev/types/**/*.ts",
+    ".next-polish/types/**/*.ts",
+    ".next-polish/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

@@ -66,7 +66,7 @@ export default function FeaturesPage() {
         </nav>
       </PageHero>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <FeatureGroups />
         <section id="questions" className="af-group">
           <ZenHead

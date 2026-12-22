@@ -68,8 +68,27 @@
 .marketing-v2 .sl-stats dd { margin: 0; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.035em; color: #0d1114; text-wrap: balance; }
 .marketing-v2 .sl-flag { display: inline-block; width: 30px; height: 30px; margin-right: 8px; vertical-align: -5px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgb(13 17 20 / 0.1); }
 .marketing-v2 .sl-flag svg { display: block; width: 100%; height: 100%; }
-.marketing-v2 .sl-grid.is-wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+/* Two to a row, and a last card on its own fills the row instead of leaving a hole. */
+.marketing-v2 .sl-grid.is-wide, .marketing-v2 .lo-year { display: flex; flex-wrap: wrap; gap: 14px; }
+.marketing-v2 .sl-grid.is-wide > li, .marketing-v2 .lo-year > li { flex: 1 1 max(min(100%, 340px), 34%); }
+/* Mox is drawn to the waist, so on these pages it stands on the panel's bottom edge. */
+.marketing-v2 .lo .sl-answer { padding-bottom: 0; }
+.marketing-v2 .lo .sl-answer img { align-self: end; display: block; animation: none; }
+.marketing-v2 .lo .sl-answer > div { padding-bottom: clamp(22px, 3.4vw, 44px); }
 .marketing-v2 .sl-grid h3 a { color: inherit; text-decoration: underline; text-decoration-color: rgb(22 163 74 / 0.5); text-underline-offset: 4px; }
+
+/* the place pages (/locations) */
+.marketing-v2 .lo-pin { display: block; margin-bottom: 14px; color: #16a34a; }
+.marketing-v2 .lo-year { margin: 0; padding: 0; list-style: none; }
+.marketing-v2 .lo-year li { display: flex; gap: 18px; align-items: flex-start; }
+.marketing-v2 .lo-month { flex: none; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 20px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: #14532d; background: #dcf6e3; }
+.marketing-v2 .lo-asks { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 900px; margin: 0 auto; padding: 0; list-style: none; }
+.marketing-v2 .lo-asks li { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 14px 20px; border-radius: 26px; font-size: 15px; line-height: 1.4; color: #0d1114; background: #fff; box-shadow: 0 0 0 1px rgb(13 17 20 / 0.09), 0 20px 34px -28px rgb(13 17 20 / 0.4); }
+.marketing-v2 .lo-asks svg { flex: none; color: #16a34a; }
+.marketing-v2 .lo-rules { display: grid; gap: 12px; max-width: 860px; margin: 0 auto; }
+.marketing-v2 .lo-rules .sl-card p { margin: 0; font-size: 16px; }
+.marketing-v2 .lo-rules a { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; font-size: 14.5px; font-weight: 600; color: #15803d; text-decoration: underline; text-underline-offset: 3px; }
+.marketing-v2 .lo-small { margin: 0; text-align: center; font-size: 13.5px; color: rgb(13 17 20 / 0.62); }
 
 /* Mox's own page */
 .marketing-v2 .sl-moods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 170px), 1fr)); gap: 12px; }
@@ -82,5 +101,7 @@
   .marketing-v2 .sl-two, .marketing-v2 .sl-steps { grid-template-columns: minmax(0, 1fr); }
   .marketing-v2 .sl-answer { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; border-radius: 28px; }
   .marketing-v2 .sl-answer .sl-chips { justify-content: center; }
+  .marketing-v2 .lo .sl-answer img { order: 1; }
+  .marketing-v2 .lo .sl-answer > div { padding-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .marketing-v2 .sl-answer img { animation: none; } }

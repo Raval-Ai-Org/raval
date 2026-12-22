@@ -193,12 +193,6 @@ export function AppModalShell({
         )}
       </VisuallyHidden>
 
-      {!embed && (
-        <div
-          aria-hidden
-          className="ds-aurora pointer-events-none absolute inset-x-0 top-0 h-48 opacity-80"
-        />
-      )}
       {(size === "sm" || size === "md") && !maximized && (
         <span
           aria-hidden
@@ -229,7 +223,7 @@ export function AppModalShell({
             type="button"
             onClick={onBack}
             aria-label="Back one step"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-2.5 pr-3.5 text-[13px] font-semibold shadow-[var(--ds-card-shadow)] transition hover:-translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-2.5 pr-3.5 text-[13px] font-semibold shadow-[var(--ds-card-shadow)] transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
             <BackIcon className="h-4 w-4" /> Back
           </button>
@@ -239,7 +233,7 @@ export function AppModalShell({
           <DialogPrimitive.Close
             aria-label="Close dialog"
             disabled={disableClose}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-2.5 pr-3.5 text-[13px] font-semibold shadow-[var(--ds-card-shadow)] transition hover:-translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-40"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-2.5 pr-3.5 text-[13px] font-semibold shadow-[var(--ds-card-shadow)] transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-40"
           >
             <BackIcon className="h-4 w-4" /> Back
           </DialogPrimitive.Close>
@@ -256,17 +250,15 @@ export function AppModalShell({
           </button>
         )}
         {Icon && !embed && !onBack && (
-          <span className="ds-grad-pill hidden h-10 w-10 shrink-0 place-items-center rounded-[14px] text-[var(--mox-ink)] shadow-[0_8px_18px_-10px_rgb(46_230_107/0.9)] min-[420px]:grid">
-            <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
+          <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--ds-well-bg)] text-foreground/80 min-[420px]:grid">
+            <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
           </span>
         )}
         <div className={cn("min-w-0 flex-1", embed && "flex justify-center")}>
           <h2
             className={cn(
-              "break-words font-bold leading-tight tracking-[-0.02em] text-foreground",
-              embed
-                ? "truncate rounded-full bg-[var(--ds-well-bg)] px-4 py-1.5 text-[13px] font-semibold"
-                : "text-[18px]",
+              "break-words font-semibold leading-tight tracking-[-0.018em] text-foreground",
+              embed ? "truncate px-2 text-[14px]" : "text-[17px]",
             )}
           >
             {title}
@@ -303,7 +295,7 @@ export function AppModalShell({
               aria-label="Close dialog"
               title="Close (Esc)"
               disabled={disableClose}
-              className={cn(iconBtn, "hover:rotate-90")}
+              className={iconBtn}
             >
               <X className="h-4 w-4" />
             </DialogPrimitive.Close>

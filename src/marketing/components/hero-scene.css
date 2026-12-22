@@ -3,7 +3,7 @@
    A tall section (.sky-scene) holds a sticky full-screen stage (.sky-stage). HeroSceneMotion writes 0..1 progress
    values per layer; everything below turns them into transforms, so nothing re-lays out while you scroll.
 
-     --p-copy    the headline block lifts, shrinks, blurs and fades away
+     --p-copy    the headline block lifts, shrinks and fades away
      --p-cloud   the clouds part to the sides and drift up
      --p-hills   the foreground hills sink all the way out of frame
      --p-meadow  the meadow with its path rises into view behind them
@@ -12,23 +12,28 @@
    Static visitors (reduced motion, touch-first; same list as lib/motion) get a flat, readable layout instead.
    ========================================================================================================== */
 
+@property --p-copy { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --p-cloud { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --p-hills { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --p-meadow { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --p-dash { syntax: "<number>"; inherits: false; initial-value: 0; }
+
 .marketing-v2 .sky-scene {
-  --p-copy: 0; --p-cloud: 0; --p-hills: 0; --p-meadow: 0; --p-dash: 0;
   /* the page colour, resolved here before .hero-sky swaps the colour tokens for the bright sky */
-  --page-bg: var(--dusk-bg, var(--mx-bg)); /* --dusk-bg: NightScene, while the page is turning to night */
+  --page-bg: #ffffff;
   position: relative;
   height: 190vh;
   height: 190svh;
 }
 
 /* dark mode hands over to a page that is already night: the hero's foot fades to that near-black, never to white */
-.marketing-v2:is(html[data-sky] *) .sky-scene { --page-bg: var(--dusk-bg, #050706); }
+.marketing-v2:is(html[data-sky] *) .sky-scene { --page-bg: #050706; }
 
 .marketing-v2 .sky-stage {
   /* app window geometry: final resting place, and where it starts (peeking in below the copy) */
   --dash-top: clamp(96px, 12.5vh, 132px);
   --dash-w: min(80vw, 1180px, calc((100svh - var(--dash-top) - 9vh) * 1540 / 1040));
-  --dash-y0: calc(max(64svh, 680px) - var(--dash-top));
+  --dash-y0: calc(max(68svh, 680px) - var(--dash-top)); /* below the rating line, on a full-HD screen too */
   --dash-s0: 0.8;
   position: sticky;
   top: 0;
@@ -120,8 +125,7 @@
   transform-origin: 50% 0;
   transform: translate3d(0, calc(var(--p-copy) * -20vh), 0) scale(calc(1 - 0.07 * var(--p-copy)));
   opacity: calc(1 - var(--p-copy));
-  filter: blur(calc(var(--p-copy) * 10px));
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 .marketing-v2 .sky-scene.is-copy-gone .sky-copy { visibility: hidden; }
 /* the copy sits above the hills (7) and the mist (8) */
@@ -150,6 +154,11 @@
   opacity: var(--p-meadow);
 }
 
+/* ---------- dusk: as the band below turns to night, the whole picture darkens with it. One layer whose opacity
+   NightScene moves, so the compositor does the work. Its foot is the night colour, the same mix as the band's. ---------- */
+.marketing-v2 .sky-dusk { position: absolute; inset: 0 0 -1px; z-index: 40; pointer-events: none; opacity: 0; will-change: opacity; background: linear-gradient(to bottom, rgb(4 10 32 / 0.66) 0%, rgb(4 9 26 / 0.7) 45%, rgb(5 8 14 / 0.86) 74%, #050706 94%); }
+.marketing-v2:is(html[data-sky] *) .sky-dusk { display: none; }
+
 /* ---------- app window: grows from peeking-in to centre stage ---------- */
 .marketing-v2 .sky-dash {
   position: absolute;
@@ -170,7 +179,7 @@
   background: #fafcfb;
   box-shadow:
     0 0 0 6px rgb(255 255 255 / 0.28),
-    0 calc(30px + 30px * var(--p-dash)) calc(80px + 60px * var(--p-dash)) -30px rgb(13 30 60 / calc(0.32 + 0.14 * var(--p-dash)));
+    0 44px 110px -30px rgb(13 30 60 / 0.4); /* still: a shadow that changes with the scroll repaints the whole window */
 }
 .marketing-v2:not([data-theme="light"]) .sky-dash .hero-dash { background: #080c0b; }
 /* the app is fully solid here; the old scroll fade-in is replaced by the scene */
@@ -231,6 +240,7 @@
   height: clamp(72px, 13%, 130px);
   z-index: 8;
   pointer-events: none;
+  will-change: transform; /* its own layer, like the hills: a late frame never shows it out of place, as a white line */
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--page-bg) 0%, transparent),
@@ -376,3 +386,9 @@ html[data-sky] .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
 .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-rating .hero-proof-faces img { width: 28px; height: 28px; border-width: 2px; margin: 0; }
 .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-rating .hero-proof-faces img + img { margin-left: -9px; }
 .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-rating { gap: 10px; }
+
+/* phones and small windows download phone-sized artwork (scripts/build-marketing-art.mjs) */
+@media (max-width: 760px) {
+  .marketing-v2 .sky-meadow { background-image: url("/Home/scene/meadow-m.webp"); }
+  .marketing-v2 .sky-hills { background-image: url("/Home/scene/hills-m.avif"); }
+}

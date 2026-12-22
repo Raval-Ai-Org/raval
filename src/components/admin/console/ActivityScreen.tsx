@@ -7,10 +7,10 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { SurfacePage } from "@/components/app/surface/SurfaceLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Activity, Building2, Clock, Users, CalendarDays } from "@/components/icons";
 import { hasPermission } from "@/lib/admin/permissions";
+import { AdminPage } from "./AdminPage";
 import { useAdminMe } from "./api";
 import { LoadError } from "./LoadError";
 import { ago, fmtDateTime } from "./format";
@@ -69,7 +69,7 @@ export function ActivityScreen() {
   const shownPeople = showAll ? people : people.slice(0, 12);
 
   return (
-    <SurfacePage title="Activity" subtitle="Who uses Mellox, for how long, doing what">
+    <AdminPage title="Live activity" subtitle="Who uses Mellox, for how long, doing what">
       {pulse.error && <LoadError error={pulse.error} onRetry={() => void pulse.refetch()} />}
       {pulse.isLoading && (
         <div className="grid gap-3">
@@ -352,6 +352,6 @@ export function ActivityScreen() {
           </div>
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

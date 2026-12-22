@@ -48,7 +48,7 @@ function WallSkeleton() {
       {[220, 160, 260, 180, 240, 150, 200, 170].map((h, i) => (
         <div
           key={i}
-          className="skeleton-shimmer mb-3 break-inside-avoid rounded-[20px] bg-[var(--ds-well-bg)]"
+          className="skeleton-shimmer mb-3 break-inside-avoid rounded-[14px] bg-[var(--ds-well-bg)]"
           style={{ height: h }}
         />
       ))}
@@ -106,7 +106,7 @@ export function InspoScreen({
               type="button"
               onClick={() => handlers.onSection("board")}
               className={cn(
-                "w-full rounded-[20px] p-2 text-left transition-colors hover:bg-[var(--ds-well-bg)]",
+                "w-full rounded-[14px] p-2 text-left transition-colors hover:bg-[var(--ds-well-bg)]",
                 dsFocus,
               )}
             >

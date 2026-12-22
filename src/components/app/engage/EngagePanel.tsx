@@ -14,6 +14,7 @@ import { toast } from "@/lib/toast";
 import {
   disconnectMeta,
   getEngageHome,
+  startInstagramConnect,
   startMetaConnect,
   syncEngage,
 } from "@/lib/engage.functions";
@@ -82,6 +83,11 @@ export function EngagePanel({ workspaceId }: { workspaceId: string }) {
       .connect(async () => (await startMetaConnect({ data: { workspaceId } })).url)
       .catch((e) => toast.error(errorText(e, "Couldn't start the Meta connection.")));
 
+  const connectInstagram = () =>
+    void metaWindow
+      .connect(async () => (await startInstagramConnect({ data: { workspaceId } })).url)
+      .catch((e) => toast.error(errorText(e, "Couldn't start the Instagram connection.")));
+
   const disconnect = useMutation({
     mutationFn: () => disconnectMeta({ data: { workspaceId } }),
     onSuccess: () => {
@@ -121,6 +127,7 @@ export function EngagePanel({ workspaceId }: { workspaceId: string }) {
           canEdit={canEdit}
           waiting={metaWindow.waiting}
           onConnect={connect}
+          onConnectInstagram={data.instagramConfigured ? connectInstagram : undefined}
         />
       </SurfacePage>
     );
@@ -135,6 +142,7 @@ export function EngagePanel({ workspaceId }: { workspaceId: string }) {
         waiting={metaWindow.waiting}
         onSync={() => sync.mutate()}
         onConnect={connect}
+        onConnectInstagram={data.instagramConfigured ? connectInstagram : undefined}
         onDisconnect={() => disconnect.mutate()}
         onChanged={() => void reload()}
         onPostAbout={(brief) => openCreate.open("social", { brief })}

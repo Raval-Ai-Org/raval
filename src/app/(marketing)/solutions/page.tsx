@@ -49,7 +49,7 @@ export default function SolutionsPage() {
         lede="Mellox knows that a café, a plumber and a law firm don't post the same things. Pick yours."
         scene="soft"
       />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {SOLUTION_GROUPS.map((group, g) => (
           <section key={group} className="sl-sec" aria-labelledby={`sl-g${g}`}>
             <div className="sl-group">
@@ -87,6 +87,11 @@ export default function SolutionsPage() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/locations" className="is-all">
+                By city and region
+              </Link>
+            </li>
           </ul>
         </section>
       </main>

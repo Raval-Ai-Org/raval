@@ -12,7 +12,8 @@ import postcss from "postcss";
 
 export const WRAPPER = ".marketing-v2";
 // html/:root qualifiers that the site's scripts set on the wrapper instead of <html>
-const WRAPPER_QUALIFIERS = /^(?:\[data-(?:night|dawn|lite|theme)[^\]]*\]|:not\(\[data-(?:night|dawn|lite|theme)[^)]*\]\)|:root)*$/;
+const WRAPPER_QUALIFIERS =
+  /^(?:\[data-(?:night|dawn|lite|theme)[^\]]*\]|:not\(\[data-(?:night|dawn|lite|theme)[^)]*\]\)|:root)*$/;
 
 export function scopeSelector(selector) {
   const s = selector.trim();
@@ -22,7 +23,8 @@ export function scopeSelector(selector) {
     const [, head, qual] = m;
     let rest = m[3];
     if (/^\s+body\b/.test(rest)) rest = rest.replace(/^\s+body/, "");
-    if (head === "body" || WRAPPER_QUALIFIERS.test(qual)) return WRAPPER + qual.replace(/:root/g, WRAPPER) + rest;
+    if (head === "body" || WRAPPER_QUALIFIERS.test(qual))
+      return WRAPPER + qual.replace(/:root/g, WRAPPER) + rest;
     return s; // html.mx-lock, html[data-preloaded]: set on <html> by the site's own scripts
   }
   return `${WRAPPER} ${s}`;
@@ -53,7 +55,8 @@ function listCss(dir) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const files = process.argv.length > 2 ? process.argv.slice(2) : listCss("src/marketing/components");
+  const files =
+    process.argv.length > 2 ? process.argv.slice(2) : listCss("src/marketing/components");
   for (const f of files) fs.writeFileSync(f, scopeCss(fs.readFileSync(f, "utf8")));
   console.log(`scoped ${files.length} stylesheet(s)`);
 }

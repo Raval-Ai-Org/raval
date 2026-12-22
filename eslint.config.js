@@ -16,6 +16,9 @@ export default tseslint.config(
       "out",
       "output/**",
       "dist",
+      // Built third-party code: never edited here, so never linted or formatted.
+      "vendor/**",
+      "Post Training/**",
       "video-clone/**/yt_dlp/extractor/youtube/jsc/_builtin/vendor/**",
       "next-env.d.ts",
     ],

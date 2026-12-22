@@ -52,7 +52,7 @@ export function Voice({
   return (
     <div className="space-y-4">
       {/* The sample line rewrites itself as the sliders move. */}
-      <div className="relative overflow-hidden rounded-[28px] bg-[var(--ds-tile-bg)] p-5 ring-1 ring-[var(--ds-tile-border)] sm:p-6">
+      <div className="relative overflow-hidden rounded-[var(--ds-radius-tile)] bg-[var(--ds-tile-bg)] p-5 ring-1 ring-[var(--ds-tile-border)] sm:p-6">
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="mr-1 text-[13.5px] font-semibold tracking-tight">Sound like</span>
           {VOICES.map((p, i) => (
@@ -69,7 +69,7 @@ export function Voice({
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-bold text-primary-foreground">
             {(view.dna.brandName || "M").slice(0, 1).toUpperCase()}
           </span>
-          <div className="min-h-[52px] min-w-0 flex-1 rounded-[18px] rounded-tl-[6px] bg-[var(--ds-well-bg)] px-4 py-3">
+          <div className="min-h-[52px] min-w-0 flex-1 rounded-[14px] rounded-tl-[6px] bg-[var(--ds-well-bg)] px-4 py-3">
             <AnimatePresence mode="wait" initial={false}>
               <motion.p
                 key={sample}
@@ -193,7 +193,7 @@ export function Voice({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, x: 20 }}
                   transition={{ duration: 0.3, ease: EASE }}
-                  className="group relative rounded-[18px] bg-[var(--ds-well-bg)] py-3 pl-4 pr-10 text-[13px] leading-relaxed"
+                  className="group relative rounded-[14px] bg-[var(--ds-well-bg)] py-3 pl-4 pr-10 text-[13px] leading-relaxed"
                 >
                   <p className="line-clamp-4 whitespace-pre-line">{text}</p>
                   <button

@@ -61,7 +61,7 @@ function MotionElementChips({
               className={cn(
                 "rounded-full border px-3 py-1 text-[11px] font-medium transition-colors",
                 on
-                  ? "border-primary-border bg-primary text-primary-foreground"
+                  ? "border-foreground bg-foreground text-background"
                   : "border-border bg-surface-2 text-muted-foreground hover:border-border-strong hover:text-foreground",
               )}
             >

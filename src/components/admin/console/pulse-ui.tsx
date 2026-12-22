@@ -382,6 +382,7 @@ export function PlanDonut({
               paddingAngle={plans.length > 1 ? 2 : 0}
               stroke="none"
               cornerRadius={6}
+              isAnimationActive={false}
               onClick={(entry: { planId?: string }) => entry.planId && onPick?.(entry.planId)}
               className={onPick ? "cursor-pointer" : undefined}
             >

@@ -21,39 +21,18 @@ import type { InspoHandlers, InspoTaste, InspoView } from "./types";
 
 const WS = "00000000-0000-4000-8000-000000000099";
 
-/** A small designed poster: soft light, a subject, and a headline that always fits. */
-function art(w: number, h: number, bg: string, fg: string, word: string) {
-  const m = Math.min(w, h);
-  const size = Math.min(w * 0.11, (w * 0.84) / Math.max(4, word.length * 0.56));
-  return `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="${bg}" stop-opacity="0.78"/></linearGradient>
-        <radialGradient id="l" cx="0.3" cy="0.2" r="0.8"><stop offset="0" stop-color="#fff" stop-opacity="0.28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      </defs>
-      <rect width="${w}" height="${h}" fill="#111"/><rect width="${w}" height="${h}" fill="url(#g)"/>
-      <circle cx="${w * 0.72}" cy="${h * 0.3}" r="${m * 0.34}" fill="${fg}" opacity="0.9"/>
-      <ellipse cx="${w * 0.5}" cy="${h * 0.7}" rx="${m * 0.36}" ry="${m * 0.06}" fill="#000" opacity="0.18"/>
-      <rect x="${w * 0.38}" y="${h * 0.38}" width="${m * 0.24}" height="${m * 0.3}" rx="${m * 0.05}" fill="#fff" opacity="0.92"/>
-      <rect x="${w * 0.41}" y="${h * 0.44}" width="${m * 0.18}" height="${m * 0.025}" rx="${m * 0.012}" fill="${bg}" opacity="0.7"/>
-      <rect width="${w}" height="${h}" fill="url(#l)"/>
-      <rect x="${w * 0.08}" y="${h * 0.08}" width="${m * 0.16}" height="${m * 0.04}" rx="${m * 0.02}" fill="#fff" opacity="0.85"/>
-      <text x="${w / 2}" y="${h * 0.88}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" letter-spacing="-1" font-size="${size}" fill="#fff">${word}</text>
-    </svg>`,
-  )}`;
-}
-
-const SAMPLES: Array<[VisualSource["purpose"], number, number, string, string, string]> = [
-  ["style", 600, 750, "#1f3d2b", "#e9a23b", "Slow mornings"],
-  ["inspiration", 600, 600, "#e9a23b", "#1f3d2b", "New roast"],
-  ["style", 600, 900, "#2b2f77", "#b9c6ff", "Behind the bar"],
-  ["avoid", 600, 600, "#777", "#bbb", "Stock smile"],
-  ["style", 600, 520, "#f6f1e7", "#1f3d2b", "Weekend"],
-  ["product", 600, 700, "#3a2a1f", "#cba66c", "Bag 250g"],
-  ["person", 600, 800, "#495a45", "#f5f1e8", "Maya"],
-  ["product", 600, 600, "#c2410c", "#fff7ed", "Opening"],
-  ["product", 600, 600, "#1f2937", "#fde68a", "Ribbon"],
-  ["style", 600, 1500, "#ffffff", "#111111", "Homepage"],
+/** Real pictures Mellox already ships, so the lab looks like a real brand's board. */
+const SAMPLES: Array<[VisualSource["purpose"], string, string]> = [
+  ["style", "/Home/wall/burger-1.webp", "Made for you"],
+  ["inspiration", "/Home/wall/wagashi-sweet-1.webp", "Seasonal sweet"],
+  ["style", "/Home/wall/burger-4.webp", "On the move"],
+  ["avoid", "/Home/wall/build-3.webp", "Too dark"],
+  ["style", "/Home/wall/burger-5.webp", "Street parade"],
+  ["product", "/Home/wall/sunscreen-3.webp", "Sunscreen 50+"],
+  ["person", "/creators/maya.jpg", "Maya"],
+  ["product", "/ugc-formats/pack-order.jpg", "Opening"],
+  ["product", "/Home/wall/wagashi-box-1.webp", "Ribbon"],
+  ["style", "/Home/wall/build-2.webp", "Homepage"],
 ];
 
 /** Lab extras: a Media folder with labels, and a full-page capture of the site. */
@@ -71,7 +50,7 @@ const EXTRAS: Record<number, Partial<VisualSource>> = {
 };
 
 function sampleSources(): VisualSource[] {
-  return SAMPLES.map(([purpose, w, h, bg, fg, word], i) => ({
+  return SAMPLES.map(([purpose, url, word], i) => ({
     id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
     workspace_id: WS,
     asset_id: `00000000-0000-4000-8000-${String(i + 101).padStart(12, "0")}`,
@@ -86,7 +65,7 @@ function sampleSources(): VisualSource[] {
     capture_job_id: null,
     region: {},
     created_at: new Date(Date.UTC(2026, 9, 20 - i)).toISOString(),
-    asset: { storage_path: "lab", mime_type: "image/png", url: art(w, h, bg, fg, word) },
+    asset: { storage_path: "lab", mime_type: "image/webp", url },
     ...EXTRAS[i],
   }));
 }

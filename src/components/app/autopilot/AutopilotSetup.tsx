@@ -283,7 +283,7 @@ export function SettingRows({
             rows={2}
             aria-label="Anything Mellox should know"
             placeholder="Anything Mellox should know? e.g. We open a second shop on the 20th"
-            className="ds-well w-full resize-none rounded-[var(--ds-radius-well)] border-0 px-4 py-3 text-[14px] outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-primary/40"
+            className="ds-well w-full resize-none rounded-[var(--ds-radius-well)] border-0 px-4 py-3 text-[14px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/40"
           />
         </Row>
 
@@ -457,7 +457,7 @@ export function SettingRows({
                   <span
                     className={cn(
                       "mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border",
-                      on ? "border-primary bg-primary text-primary-foreground" : "border-border",
+                      on ? "border-foreground bg-foreground text-background" : "border-border",
                     )}
                   >
                     {on && <Check className="h-3 w-3" strokeWidth={3} />}

@@ -166,6 +166,16 @@ export const startMetaConnect = createServerFn({ method: "POST" })
     return { url: await startMetaOAuth(context.userId, data.workspaceId) };
   });
 
+/** Instagram's own sign-in, for a professional account with no Facebook Page. */
+export const startInstagramConnect = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth, rateLimitFor("connector-connect")])
+  .inputValidator((data) => z.object({ workspaceId: uuid }).parse(data))
+  .handler(async ({ data, context }): Promise<{ url: string }> => {
+    await caller(context, data.workspaceId, "editor");
+    const { startInstagramOAuth } = await import("@/server/engage/meta/instagram.server");
+    return { url: await startInstagramOAuth(context.userId, data.workspaceId) };
+  });
+
 export const disconnectMeta = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, rateLimitFor("connector-write")])
   .inputValidator((data) => z.object({ workspaceId: uuid }).parse(data))

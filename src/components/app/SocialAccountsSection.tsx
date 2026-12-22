@@ -283,9 +283,7 @@ export function SocialAccountsSection({ variant, onConnectedChange }: Props) {
             id={`${variant}-connections-title`}
             className={cn(
               "font-semibold text-foreground",
-              variant === "studio"
-                ? "text-xs uppercase tracking-wide"
-                : "text-[20px] leading-tight tracking-tight",
+              variant === "studio" ? "text-xs" : "text-[20px] leading-tight tracking-tight",
             )}
           >
             {variant === "studio" ? "Connections" : "Social accounts"}
@@ -445,7 +443,7 @@ export function SocialAccountsSection({ variant, onConnectedChange }: Props) {
                   <div className="col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2">
                     <span
                       className={cn(
-                        "whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold",
+                        "whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-semibold",
                         active
                           ? "bg-success-surface text-success"
                           : "bg-warning-surface text-warning",
@@ -486,9 +484,7 @@ export function SocialAccountsSection({ variant, onConnectedChange }: Props) {
           )}
           {status.canPublish && addable.length > 0 ? (
             <div className="border-t border-border/60 pt-4">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                Add a channel
-              </p>
+              <p className="mb-2 text-[11px] font-semibold text-muted-foreground">Add a channel</p>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {addable.map((platform) => (
                   <button

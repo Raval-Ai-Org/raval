@@ -10,7 +10,8 @@ reviews and how good the competing pages are. SEO is never finished: plan an hou
 
 ## Done in the code (live only after you deploy)
 
-- 59 pages for kinds of business (`/solutions/...`), 12 country pages (`/markets/...`), a Mox page (`/mox`).
+- 59 pages for kinds of business (`/solutions/...`), 20 country pages (`/markets/...`), 60 city and region pages
+  (`/locations/...`, rules in [location-pages.md](location-pages.md)), a Mox page (`/mox`).
 - Three guide articles: social media autopilot, getting recommended by ChatGPT, SEO vs GEO vs AEO.
 - All of them in `sitemap.xml`, `llms.txt` and `llms-full.txt`.
 - Structured data: company (legal name, Lahore), founders, Mox, services, FAQs, breadcrumbs. The wrong "Free" plan
@@ -28,7 +29,8 @@ reviews and how good the competing pages are. SEO is never finished: plan an hou
    verify with the DNS record it gives you, then Sitemaps → submit `https://mellox.ai/sitemap.xml`.
    - If you prefer the HTML tag method, set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` on the host.
 3. In Search Console, URL Inspection → "Request indexing" for: `/`, `/solutions`, `/mox`, `/about`,
-   `/about/zain-mudassar-iqbal`, `/about/muhammad-umar-riaz`, and ten solution pages you care most about.
+   `/about/zain-mudassar-iqbal`, `/about/muhammad-umar-riaz`, `/locations`, and the ten solution, city and country
+   pages you care most about (Google limits how many you can request a day; the sitemap covers the rest).
 4. **Bing Webmaster Tools** (bing.com/webmasters): import from Search Console. Bing matters because ChatGPT search
    draws on it.
 5. Run `node scripts/indexnow.mjs` once (and after big content changes).

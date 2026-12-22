@@ -37,6 +37,14 @@ const CLARITY_HOSTS = [
   ),
 ];
 
+// Google Analytics 4 (src/marketing/components/Analytics.tsx, after cookie consent):
+// the tag's own host and the regional hosts it reports to.
+const GOOGLE_ANALYTICS = {
+  script: "https://www.googletagmanager.com",
+  connect:
+    "https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
+};
+
 // Stripe's on-page checkout (/checkout, Elements-mode Checkout Sessions): the
 // origins Stripe documents for Stripe.js, its card and 3-D Secure frames, and
 // Google Pay inside the Express Checkout Element.
@@ -51,7 +59,7 @@ const STRIPE = {
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client ${PDF_WORKER_CDN} ${CLARITY_HOSTS.join(" ")}${CAPTCHA_ORIGIN} ${STRIPE.script}${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client ${PDF_WORKER_CDN} ${CLARITY_HOSTS.join(" ")}${CAPTCHA_ORIGIN} ${GOOGLE_ANALYTICS.script} ${STRIPE.script}${isDev ? " 'unsafe-eval'" : ""}`,
   `worker-src 'self' blob: ${PDF_WORKER_CDN}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
   "font-src 'self' data: https://fonts.gstatic.com",
@@ -59,7 +67,7 @@ const csp = [
   // Pexels/Unsplash/Coverr; avatars from Google.
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
-  `connect-src 'self' https://accounts.google.com/gsi/ ${supabaseOrigins().join(" ")} ${PDF_WORKER_CDN} ${CLARITY_HOSTS.join(" ")} https://c.bing.com ${STRIPE.connect}${isDev ? " ws: http://localhost:*" : ""}`,
+  `connect-src 'self' https://accounts.google.com/gsi/ ${supabaseOrigins().join(" ")} ${PDF_WORKER_CDN} ${CLARITY_HOSTS.join(" ")} https://c.bing.com ${GOOGLE_ANALYTICS.connect} ${STRIPE.connect}${isDev ? " ws: http://localhost:*" : ""}`,
   `frame-src 'self' https://accounts.google.com https://www.youtube-nocookie.com${CAPTCHA_ORIGIN} ${STRIPE.frame}`,
   "frame-ancestors 'none'",
   "object-src 'none'",
@@ -162,13 +170,25 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       // The website's pictures and films: a returning visitor and a crawler reuse them for a day, then refresh quietly.
-      ...["Home", "brand", "brains", "llms", "logos", "Clients", "mox", "creators", "marketing", "about"]
-        .map((folder) => `/${folder}/:file*`).map((source) => ({
-        source,
-        headers: [
-          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
-        ],
-      })),
+      ...[
+        "Home",
+        "brand",
+        "brains",
+        "llms",
+        "logos",
+        "Clients",
+        "mox",
+        "creators",
+        "marketing",
+        "about",
+      ]
+        .map((folder) => `/${folder}/:file*`)
+        .map((source) => ({
+          source,
+          headers: [
+            { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+          ],
+        })),
       // API responses carry user data: never cache in shared caches.
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
       {

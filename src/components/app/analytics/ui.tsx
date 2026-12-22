@@ -57,7 +57,7 @@ export function SourceBadge({
     <span
       title={DATA_SOURCES[source].hint}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-border/70 bg-background/60 px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground",
+        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-border/70 bg-background/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground",
         className,
       )}
     >
@@ -95,7 +95,7 @@ export function Card({
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             {source && <SourceBadge source={source} />}
             {window && (
-              <span className="text-[10.5px] text-muted-foreground">
+              <span className="text-[11px] text-muted-foreground">
                 {formatWindow(window.current)}
                 {window.previousCovered ? ` vs ${formatWindow(window.previous)}` : ""}
               </span>
@@ -145,10 +145,27 @@ export function DeltaChip({ metric, c }: { metric: MetricKey; c: Comparison }) {
   );
 }
 
+/** The smaller numbers as one ruled sheet, not a wall of boxes. */
+export function KpiSheet({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className="overflow-hidden rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)]">
+      <div className={cn("-mb-px -mr-px grid grid-cols-2 sm:grid-cols-4", className)}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function KpiTile({ kpi, onAsk }: { kpi: Kpi; onAsk?: (kpi: Kpi) => void }) {
   const spec = METRICS[kpi.key];
   return (
-    <div className="group relative rounded-2xl border border-border bg-card/70 p-3.5 transition hover:border-foreground/20">
+    <div className="group relative min-w-0 border-b border-r border-[var(--ds-card-border)] p-4 transition-colors duration-200 hover:bg-[var(--ds-well-bg)]">
       <div className="flex items-center gap-1 pr-7 text-[11px] text-muted-foreground">
         <span className="truncate">{spec.label}</span>
         <UiTooltip>
@@ -164,7 +181,7 @@ export function KpiTile({ kpi, onAsk }: { kpi: Kpi; onAsk?: (kpi: Kpi) => void }
           <TooltipContent className="max-w-56 text-[11px]">{spec.hint}</TooltipContent>
         </UiTooltip>
       </div>
-      <div className="mt-1.5 text-xl font-semibold tabular-nums sm:text-2xl">
+      <div className="mt-1.5 text-[22px] font-semibold tracking-[-0.02em] sm:text-[26px]">
         {formatMetric(kpi.key, kpi.value)}
       </div>
       <div className="mt-1">
@@ -247,7 +264,7 @@ export function HeroStat({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] font-medium text-muted-foreground">{spec.label}</div>
-          <div className="mt-1 text-[32px] font-semibold leading-none tracking-tight tabular-nums">
+          <div className="mt-1 text-[32px] font-semibold leading-none tracking-[-0.02em]">
             {formatMetric(kpi.key, kpi.value)}
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -268,11 +285,11 @@ export function HeroStat({
 
 export function KpiGrid({ kpis, onAsk }: { kpis: Kpi[]; onAsk?: (kpi: Kpi) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+    <KpiSheet>
       {kpis.map((k) => (
         <KpiTile key={k.key} kpi={k} onAsk={onAsk} />
       ))}
-    </div>
+    </KpiSheet>
   );
 }
 
@@ -381,7 +398,7 @@ export function TrendChart({
         </ResponsiveContainer>
       </div>
       {hasPrevious && (
-        <div className="mt-1 flex items-center gap-3 text-[10.5px] text-muted-foreground">
+        <div className="mt-1 flex items-center gap-3 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <span className="h-0.5 w-3 rounded bg-primary-ink" /> This period
           </span>
@@ -425,7 +442,7 @@ export function RankedTable({
     <div className="-mx-1 min-w-0 overflow-x-auto">
       <table className="w-full text-[12px] sm:min-w-[420px]">
         <thead>
-          <tr className="text-left text-[10.5px] uppercase tracking-wider text-muted-foreground">
+          <tr className="text-left text-[11px] text-muted-foreground">
             <th className="px-1 pb-2 font-medium">Name</th>
             <th className="px-1 pb-2 text-right font-medium">{primaryLabel}</th>
             <th className="px-1 pb-2 text-right font-medium">Change</th>

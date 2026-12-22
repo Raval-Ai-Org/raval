@@ -130,7 +130,7 @@ export function CommandBar() {
               placeholder="Ask Mellox AI or find a place…"
               className="flex h-12 w-full min-w-0 bg-transparent text-[14px] outline-none placeholder:text-muted-foreground"
             />
-            <kbd className="hidden sm:inline rounded border border-border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground">
+            <kbd className="hidden sm:inline rounded border border-border bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground">
               ESC
             </kbd>
           </div>
@@ -147,14 +147,14 @@ export function CommandBar() {
                   <Zap className="h-3.5 w-3.5" />
                 </span>
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[10.5px] font-semibold uppercase tracking-wider text-primary-ink">
+                  <span className="block text-[11px] font-semibold text-primary-ink">
                     Ask Mellox AI
                   </span>
                   <span className="block truncate text-[13px] font-medium text-foreground">
                     {trimmed}
                   </span>
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                   <CornerDownLeft className="h-3 w-3" /> send to chat
                 </span>
               </Command.Item>
@@ -162,7 +162,7 @@ export function CommandBar() {
 
             <Command.Empty className="px-3 py-6 text-center text-sm text-muted-foreground">
               No matches. Press{" "}
-              <kbd className="rounded border border-border bg-background px-1 py-0.5 text-[10px]">
+              <kbd className="rounded border border-border bg-background px-1 py-0.5 text-[11px]">
                 ↵
               </kbd>{" "}
               to send "{trimmed}" to chat.
@@ -171,7 +171,7 @@ export function CommandBar() {
             {trimmed.length === 0 && (
               <Command.Group
                 heading="Suggested prompts"
-                className="px-1 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+                className="px-1 pt-1 text-[11px] font-semibold text-muted-foreground"
               >
                 {QUICK_PROMPTS.map((p) => (
                   <Command.Item
@@ -182,7 +182,7 @@ export function CommandBar() {
                   >
                     <p.icon className="h-4 w-4 text-aura" />
                     <span className="flex-1">{p.label}</span>
-                    <span className="text-[10px] text-muted-foreground">chat</span>
+                    <span className="text-[11px] text-muted-foreground">chat</span>
                   </Command.Item>
                 ))}
               </Command.Group>
@@ -190,7 +190,7 @@ export function CommandBar() {
 
             <Command.Group
               heading="Go to"
-              className="px-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+              className="px-1 pt-2 text-[11px] font-semibold text-muted-foreground"
             >
               {[
                 { label: "Home", icon: LayoutGrid, to: workspaceId && workspacePath(workspaceId) },
@@ -254,7 +254,7 @@ export function CommandBar() {
 
             <Command.Group
               heading="Studio · create"
-              className="px-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"
+              className="px-1 pt-2 text-[11px] font-semibold text-muted-foreground"
             >
               {STUDIO_TYPE_ORDER.map((id) => {
                 const t = STUDIO_FORMATS[id];

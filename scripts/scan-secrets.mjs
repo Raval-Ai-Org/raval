@@ -45,6 +45,12 @@ const SKIP = [
   /package-lock\.json$/,
   /\.(png|jpe?g|gif|webp|ico|pdf|woff2?|ttf|mp4|zip)$/i,
   /^supabase\/baseline\/schema\.sql$/,
+  // Built Remotion files, checked by hand 2026-12-22: constant names
+  // (DATE_TOKEN: ….DATE_TOKEN) and Remotion's public docs-search key. The rest
+  // of vendor/ is still scanned.
+  /^vendor\/motionmox\/packages\/core\/dist\/cjs\/no-react\.js$/,
+  /^vendor\/motionmox\/packages\/renderer\/dist\/index\.js$/,
+  /^vendor\/motionmox\/packages\/studio\/dist\/components\/QuickSwitcher\/algolia-search\.js$/,
 ];
 
 const staged = process.argv.includes("--staged");

@@ -330,8 +330,8 @@ function VideoProject({
   if (projectId && !project) {
     return (
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Skeleton className="h-[520px] rounded-[22px]" />
-        <Skeleton className="h-[520px] rounded-[22px]" />
+        <Skeleton className="h-[520px] rounded-[var(--ds-radius-tile)]" />
+        <Skeleton className="h-[520px] rounded-[var(--ds-radius-tile)]" />
       </div>
     );
   }
@@ -936,7 +936,7 @@ function VideoList({
     return (
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {[0, 1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} className="aspect-[9/16] rounded-[22px]" />
+          <Skeleton key={i} className="aspect-[9/16] rounded-[var(--ds-radius-tile)]" />
         ))}
       </div>
     );
@@ -952,9 +952,9 @@ function VideoList({
         <button
           type="button"
           onClick={onNew}
-          className="group flex aspect-[9/16] w-full flex-col items-center justify-center gap-3 rounded-[22px] border-2 border-dashed border-[var(--ds-tile-border)] text-muted-foreground transition-colors hover:border-primary/60 hover:bg-primary/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+          className="group flex aspect-[9/16] w-full flex-col items-center justify-center gap-3 rounded-[var(--ds-radius-tile)] border-2 border-dashed border-[var(--ds-tile-border)] text-muted-foreground transition-colors hover:border-primary/60 hover:bg-primary/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
         >
-          <span className="grid size-12 place-items-center rounded-full bg-primary/15 text-primary-ink transition-transform group-hover:scale-110">
+          <span className="grid size-12 place-items-center rounded-full bg-primary/15 text-primary-ink transition-transform">
             <Plus className="size-5" aria-hidden />
           </span>
           <span className="text-sm font-medium">New video</span>
@@ -1006,7 +1006,7 @@ function AdCard({
         }
       }}
     >
-      <div className="relative aspect-[9/16] overflow-hidden rounded-[22px] bg-neutral-900 ring-1 ring-[var(--ds-tile-border)] transition-[transform,box-shadow] duration-300 group-hover:-translate-y-1">
+      <div className="relative aspect-[9/16] overflow-hidden rounded-[var(--ds-radius-tile)] bg-neutral-900 ring-1 ring-[var(--ds-tile-border)] transition-[transform,box-shadow] duration-300 group-hover:-translate-y-1">
         {p.latestRender?.videoUrl ? (
           <video
             ref={videoRef}
@@ -1034,7 +1034,7 @@ function AdCard({
           {p.latestRender ? (
             <RenderStatusChip status={p.latestRender.status} />
           ) : (
-            <span className="inline-flex h-5 items-center rounded-full bg-black/55 px-2 text-[10.5px] font-medium text-white backdrop-blur">
+            <span className="inline-flex h-5 items-center rounded-full bg-black/55 px-2 text-[11px] font-medium text-white backdrop-blur">
               Draft
             </span>
           )}
@@ -1049,7 +1049,7 @@ function AdCard({
       <button
         type="button"
         onClick={onOpen}
-        className="absolute inset-0 rounded-[22px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+        className="absolute inset-0 rounded-[var(--ds-radius-tile)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
         aria-label={`Open ${p.title}`}
       />
       <button

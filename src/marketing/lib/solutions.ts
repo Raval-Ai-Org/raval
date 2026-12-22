@@ -12,6 +12,8 @@ export const REGION_NAMES: Record<string, string> = {
   gulf: "Saudi Arabia and the Gulf",
   "east-asia": "Japan, Korea and Taiwan",
   oceania: "Australia and New Zealand",
+  "south-asia": "Pakistan and India",
+  "southeast-asia": "Singapore and Southeast Asia",
 };
 
 export const SOLUTION_GROUPS = [...new Set(INDUSTRIES.map((i) => i.group))];

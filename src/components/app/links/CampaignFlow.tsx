@@ -400,7 +400,7 @@ export function CampaignFlow({
                 </p>
               </header>
 
-              <div className="overflow-hidden rounded-[20px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035]">
+              <div className="overflow-hidden rounded-[14px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035]">
                 <ul className="divide-y divide-border">
                   {chosen.map((item) => (
                     <li
@@ -462,7 +462,7 @@ export function CampaignFlow({
                 </div>
               )}
 
-              <div className="rounded-[20px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035] p-5">
+              <div className="rounded-[14px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035] p-5">
                 <h2 className="text-[14px] font-semibold text-foreground">What happens next</h2>
                 <ol className="mt-3 space-y-2.5">
                   {[

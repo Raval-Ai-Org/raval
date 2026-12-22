@@ -7,11 +7,11 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { SurfacePage } from "@/components/app/surface/SurfaceLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle, Bot, CheckCircle2, Users, Image, Activity } from "@/components/icons";
 import { hasPermission } from "@/lib/admin/permissions";
 import type { AdminPulseError } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { useAdminMe } from "./api";
 import { LoadError } from "./LoadError";
 import { ago, fmtDateTime } from "./format";
@@ -85,7 +85,7 @@ export function ErrorsScreen() {
   );
 
   return (
-    <SurfacePage title="Errors" subtitle="What failed for whom, last 7 days">
+    <AdminPage title="Errors" subtitle="What failed for whom, last 7 days">
       {pulse.error && <LoadError error={pulse.error} onRetry={() => void pulse.refetch()} />}
       {pulse.isLoading && (
         <div className="grid gap-3">
@@ -280,6 +280,6 @@ export function ErrorsScreen() {
           )}
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

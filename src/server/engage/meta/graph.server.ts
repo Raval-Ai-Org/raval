@@ -1,4 +1,5 @@
-// graph.server.ts — the only file that talks to graph.facebook.com.
+// graph.server.ts — the only file that reads and writes through graph.facebook.com
+// and, for accounts signed in with Instagram Login, graph.instagram.com.
 //
 // Tokens travel in the Authorization header, never a URL or a log, and every
 // call carries appsecret_proof so a leaked token is useless without the app
@@ -20,7 +21,11 @@ export class GraphError extends Error {
 }
 
 const GRAPH = "https://graph.facebook.com";
+const INSTAGRAM = "https://graph.instagram.com";
 const TIMEOUT_MS = 20_000;
+
+/** Which sign-in the token came from; it decides the host. */
+export type MetaLogin = "facebook" | "instagram";
 
 function proof(token: string): string {
   return createHmac("sha256", metaConfig().appSecret).update(token).digest("hex");
@@ -48,11 +53,18 @@ function classify(status: number, body: GraphErrorBody): GraphError {
   return new GraphError(message, "other", status);
 }
 
-function url(path: string, params: Record<string, string>, token?: string): string {
+function url(
+  path: string,
+  params: Record<string, string>,
+  token?: string,
+  login: MetaLogin = "facebook",
+): string {
   const { version } = metaConfig();
-  const u = new URL(`${GRAPH}/${version}/${path.replace(/^\//, "")}`);
+  const host = login === "instagram" ? INSTAGRAM : GRAPH;
+  const u = new URL(`${host}/${version}/${path.replace(/^\//, "")}`);
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
-  if (token) u.searchParams.set("appsecret_proof", proof(token));
+  // The proof is keyed by the Facebook app's secret, so only Facebook tokens carry it.
+  if (token && login === "facebook") u.searchParams.set("appsecret_proof", proof(token));
   return u.toString();
 }
 
@@ -61,11 +73,12 @@ export async function graphGet<T>(
   path: string,
   token: string,
   params: Record<string, string> = {},
+  login: MetaLogin = "facebook",
 ): Promise<T> {
   let last: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await fetch(url(path, params, token), {
+      const res = await fetch(url(path, params, token, login), {
         headers: { Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(TIMEOUT_MS),
         cache: "no-store",
@@ -88,21 +101,37 @@ export async function graphGet<T>(
   );
 }
 
+/** Instagram takes JSON: the fields that hold JSON text go in as objects. */
+function instagramBody(path: string, form: Record<string, string>): string {
+  // Only the Send API nests objects; a comment reply is plain words.
+  const nested = path.endsWith("/messages") ? ["recipient", "message"] : [];
+  return JSON.stringify(
+    Object.fromEntries(
+      Object.entries(form)
+        .filter(([k]) => k !== "messaging_type")
+        .map(([k, v]) => [k, nested.includes(k) ? JSON.parse(v) : v]),
+    ),
+  );
+}
+
 /** A write. Never retried. */
 export async function graphPost<T>(
   path: string,
   token: string,
   form: Record<string, string>,
+  login: MetaLogin = "facebook",
 ): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(url(path, {}, token), {
+    res = await fetch(url(path, {}, token, login), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/x-www-form-urlencoded",
+        "Content-Type":
+          login === "instagram" ? "application/json" : "application/x-www-form-urlencoded",
       },
-      body: new URLSearchParams(form).toString(),
+      body:
+        login === "instagram" ? instagramBody(path, form) : new URLSearchParams(form).toString(),
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",
     });
@@ -122,8 +151,12 @@ export async function graphPost<T>(
 }
 
 /** A delete (e.g. a Page's webhook subscription). Never retried. */
-export async function graphDelete(path: string, token: string): Promise<void> {
-  const res = await fetch(url(path, {}, token), {
+export async function graphDelete(
+  path: string,
+  token: string,
+  login: MetaLogin = "facebook",
+): Promise<void> {
+  const res = await fetch(url(path, {}, token, login), {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(TIMEOUT_MS),

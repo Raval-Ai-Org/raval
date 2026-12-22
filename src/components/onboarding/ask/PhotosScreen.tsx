@@ -103,7 +103,7 @@ export function PhotosScreen({
               whileHover={reduce || full ? undefined : { y: -4 }}
               whileTap={reduce || full ? undefined : { scale: 0.95 }}
               className={cn(
-                "ob-card relative flex flex-col items-center gap-1.5 rounded-[18px] px-2 py-4 text-center disabled:opacity-60 sm:py-6",
+                "ob-card relative flex flex-col items-center gap-1.5 rounded-[14px] px-2 py-4 text-center disabled:opacity-60 sm:py-6",
                 count > 0 && "ob-card-on",
               )}
             >
@@ -117,7 +117,7 @@ export function PhotosScreen({
                 {k.line}
               </span>
               {count > 0 && (
-                <span className="absolute right-2 top-2 grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[10.5px] font-bold text-primary-foreground">
+                <span className="absolute right-2 top-2 grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
                   {count}
                 </span>
               )}
@@ -168,7 +168,7 @@ export function PhotosScreen({
                   </span>
                 )}
                 {item.status === "error" && (
-                  <span className="absolute inset-x-0 bottom-0 bg-destructive/85 px-1 py-0.5 text-center text-[10px] font-medium text-white">
+                  <span className="absolute inset-x-0 bottom-0 bg-destructive/85 px-1 py-0.5 text-center text-[11px] font-medium text-white">
                     Not saved
                   </span>
                 )}

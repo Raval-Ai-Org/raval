@@ -82,7 +82,8 @@ only together with the pricing workbook process.
 ## Phases 4, 5 and 7 (read side) and credit adjustments
 
 - **Analytics** (`/admin/analytics`), **Integrations** (`/admin/integrations`) and
-  **Support** lookup (`/admin/support`) are read-only functions over stored rows.
+  **Support** lookup (now the console's search box) are read-only functions over
+  stored rows.
   The platform keeps no page-view history, so "active" is only ever "used an AI
   feature" or "signed in", and each figure is labelled with what it counts.
   Integration views name their columns and never read a token.
@@ -167,11 +168,32 @@ An export copies sensitive history out of the console, so it is its own permissi
 starts with `=`, `+`, `-` or `@` is neutralised so a typed reason can't run as a
 spreadsheet formula. Operations: [RUNBOOK.md](../admin/RUNBOOK.md).
 
+## One simpler console (2026-12-22)
+
+- **Seven sections, tabs inside** (`src/lib/admin/nav.ts`), one search box
+  (Ctrl K), and a visible line on every page saying what it is for.
+- **Billing joined the console.** It used to check a separate list
+  (`requireBillingAdmin`), with no second factor and no audit row on a plain
+  credit gift. It now runs on `defineAdminRoute` with `billing.read` and
+  `billing.manage`; Stripe figures need `revenue.read`. A finance admin can
+  therefore open the desk without being in `BILLING_ADMIN_USER_IDS`.
+- **Sign-in lasts 12 hours** in the console, then asks for a code again. The code
+  for a sensitive change is asked for by one dialog and the change is sent again.
+- **Removed:** the Users list and Support page (the same people as Customers; old
+  links redirect), the unused goodwill credit route (`/api/admin/credits`; credits
+  are given on a person's page or the billing desk), Creation points and Video
+  Credits from the desk, and the customer file built in the browser (now a server
+  export with a reason, a fresh code and an audit row).
+- **Growth** replaces the first analytics page: `admin_growth` and
+  `admin_user_activity` (service role only) add trends, first steps, setup, use
+  after onboarding and retention. `admin_analytics` stays in the database, unused.
+
 ## Not built yet (on purpose)
 
 Impersonation as the customer (a support view exists; acting as them does not),
 editable plan definitions, retry of failed jobs, jobs actions for scans, experiments and
-Autopilot, content tools, automatic abuse responses, exports other than the audit log. Each has a phase in the plan.
+Autopilot, content tools, automatic abuse responses, exports other than the audit log and
+the list of people. Each has a phase in the plan.
 
 ## Consequences
 

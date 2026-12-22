@@ -13,3 +13,11 @@
 .marketing-v2 .ck-btn:focus-visible { outline: 2px solid #22c55e; outline-offset: 3px; }
 @media (max-width: 480px) { .marketing-v2 .ck-banner { right: 12px; bottom: 12px; padding: 20px; border-radius: 22px; } }
 @media (prefers-reduced-motion: reduce) { .marketing-v2 .ck-banner { animation: none; } .marketing-v2 .ck-btn { transition: none; } }
+/* phones held sideways: one low strip along the bottom, not a card over half the screen */
+@media (max-height: 520px) and (min-width: 560px) {
+  .marketing-v2 .ck-banner { right: 12px; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 18px; width: auto; padding: 12px 16px; border-radius: 18px; }
+  .marketing-v2 .ck-text { flex: 1; min-width: 0; }
+  .marketing-v2 .ck-text b { display: none; }
+  .marketing-v2 .ck-text p { margin: 0; font-size: 13px; }
+  .marketing-v2 .ck-actions { flex: none; margin-top: 0; }
+}

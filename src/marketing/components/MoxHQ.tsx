@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { savesData } from "@/marketing/lib/motion";
 import { MessageCircle, Megaphone, Search, Send } from "lucide-react";
 import "./mox-hq.css";
 
@@ -22,7 +23,7 @@ export default function MoxHQ() {
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (savesData() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {

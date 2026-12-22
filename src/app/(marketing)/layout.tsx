@@ -5,7 +5,6 @@ import "@/marketing/theme-base.css";
 import "@/marketing/theme.css";
 import "@/marketing/components/responsive-polish.css";
 import Analytics from "@/marketing/components/Analytics";
-import FitScale from "@/marketing/components/FitScale";
 import MotionGate from "@/marketing/components/MotionGate";
 import PageSchema from "@/marketing/components/PageSchema";
 import PerfGuard from "@/marketing/components/PerfGuard";
@@ -84,7 +83,6 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <LazyBackgrounds />
       <MotionGate />
       <SmoothScroll />
-      <FitScale />
       <Reveal />
       <PerfGuard />
       <PageSchema siteUrl={SITE_URL} />

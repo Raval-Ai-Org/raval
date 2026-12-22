@@ -212,7 +212,7 @@ function OrderSummary({
           )}
           <div className="flex items-end justify-between pt-1">
             <span className="text-[15px] font-semibold">{inPlace ? "New price" : "Due today"}</span>
-            <span className="text-[28px] font-bold leading-none tracking-tight tabular-nums">
+            <span className="text-[28px] font-bold leading-none tracking-[-0.02em]">
               {formatUsd(trial ? 0 : s.due)}
             </span>
           </div>

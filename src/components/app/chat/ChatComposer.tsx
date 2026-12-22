@@ -531,7 +531,7 @@ function AttachmentChip({ a, onRemove }: { a: Attachment; onRemove: () => void }
       )}
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="truncate font-medium text-foreground">{a.name}</span>
-        <span className="text-[10.5px] text-muted-foreground">
+        <span className="text-[11px] text-muted-foreground">
           {a.status === "reading"
             ? "Reading…"
             : a.status === "error"

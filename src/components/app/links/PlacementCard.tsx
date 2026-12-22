@@ -74,9 +74,7 @@ export function PlacementCard({
           <span
             className={cn(
               "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors",
-              selected
-                ? "bg-primary text-primary-foreground"
-                : "bg-secondary text-muted-foreground",
+              selected ? "bg-foreground text-background" : "bg-secondary text-muted-foreground",
             )}
           >
             {selected ? (

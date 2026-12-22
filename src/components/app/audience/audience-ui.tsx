@@ -142,7 +142,7 @@ export function ScoreDial({ overall, size = 104 }: { overall: number; size?: num
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center">
-        <span className="text-[30px] font-semibold leading-none tabular-nums">{shown}</span>
+        <span className="text-[30px] font-semibold leading-none tracking-[-0.02em]">{shown}</span>
       </div>
     </div>
   );
@@ -188,7 +188,7 @@ export function SourceTag({ source }: { source: TraitSource }) {
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[10.5px] font-medium",
+        "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[11px] font-medium",
         SOURCE_TONE[source],
       )}
     >
@@ -473,7 +473,7 @@ export function Ranking({
                 <span
                   className={cn(
                     "grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11.5px] font-semibold",
-                    winner ? "bg-primary text-primary-foreground" : "bg-[var(--ds-well-bg)]",
+                    winner ? "bg-foreground text-background" : "bg-[var(--ds-well-bg)]",
                   )}
                 >
                   {winner ? <Trophy className="h-3.5 w-3.5" /> : variant.rank}

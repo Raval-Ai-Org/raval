@@ -10,6 +10,12 @@ Data handling are complete; Allowed usage lacks only the screencast on 11
 items. The reviewer instructions below and "Facebook Login: Yes" were saved
 into the draft the same day; its test credentials field is still empty.
 
+Checked 2026-12-22: still not submitted and unpublished. The app's webhooks
+were empty and are now on (`page`: feed, messages; `instagram`: comments,
+messages; `https://mellox.ai/api/integrations/meta/webhook`). Auto-reply
+answered a real Facebook comment on the live server. Instagram still has no
+account in the Mellox AI portfolio.
+
 ## Status
 
 | Step                                                          | State                                                                                                                                                                 |

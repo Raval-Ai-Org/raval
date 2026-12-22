@@ -153,7 +153,7 @@ export function VideoLook({
                     aria-pressed={on}
                     onClick={() => set({ pacing: on ? undefined : p.value })}
                     className={cn(
-                      "flex flex-col items-center gap-2.5 rounded-[18px] bg-[var(--ds-well-bg)] px-2 py-3.5 ring-1 transition-all hover:-translate-y-0.5",
+                      "flex flex-col items-center gap-2.5 rounded-[14px] bg-[var(--ds-well-bg)] px-2 py-3.5 ring-1 transition-all",
                       on ? "ring-2 ring-primary" : "ring-transparent hover:ring-primary/30",
                       dsFocus,
                     )}
@@ -209,7 +209,7 @@ export function VideoLook({
               {/* Tap where captions go on a phone. */}
               <div
                 className={cn(
-                  "relative flex h-[150px] w-[84px] shrink-0 flex-col justify-between rounded-[20px] bg-foreground/90 p-1.5 ring-4 ring-[var(--ds-well-bg-hover)] transition-opacity",
+                  "relative flex h-[150px] w-[84px] shrink-0 flex-col justify-between rounded-[14px] bg-foreground/90 p-1.5 ring-4 ring-[var(--ds-well-bg-hover)] transition-opacity",
                   captionsOff && "opacity-40",
                 )}
               >
@@ -297,7 +297,7 @@ export function VideoLook({
                       set({ hookText: { ...vid.hookText, preset: on ? undefined : p.id } })
                     }
                     className={cn(
-                      "flex flex-col items-center gap-1.5 rounded-[16px] bg-[var(--ds-well-bg)] p-2 ring-1 transition-all hover:-translate-y-0.5",
+                      "flex flex-col items-center gap-1.5 rounded-[16px] bg-[var(--ds-well-bg)] p-2 ring-1 transition-all",
                       on ? "ring-2 ring-primary" : "ring-transparent hover:ring-primary/30",
                       dsFocus,
                     )}
@@ -366,7 +366,7 @@ export function VideoLook({
                   )}
                   <span className="relative">{g.label}</span>
                   {picked > 0 && (
-                    <span className="relative grid size-[18px] place-items-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+                    <span className="relative grid size-[18px] place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
                       {picked}
                     </span>
                   )}
@@ -405,9 +405,7 @@ export function VideoLook({
                     <span
                       className={cn(
                         "mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full ring-1 transition-colors",
-                        on
-                          ? "bg-primary text-primary-foreground ring-primary"
-                          : "ring-foreground/20",
+                        on ? "bg-foreground text-background ring-foreground" : "ring-foreground/20",
                       )}
                     >
                       {on && <Check className="h-3 w-3" />}
@@ -527,7 +525,7 @@ function KindCard({
       transition={{ duration: 0.35, delay: Math.min(index, 10) * 0.035, ease: EASE }}
       whileTap={{ scale: 0.97 }}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[20px] bg-[var(--ds-tile-bg)] text-left ring-1 transition-shadow",
+        "group relative flex flex-col overflow-hidden rounded-[14px] bg-[var(--ds-tile-bg)] text-left ring-1 transition-shadow",
         on
           ? "ring-2 ring-primary shadow-[0_12px_30px_-16px_hsl(var(--primary)/0.9)]"
           : "ring-[var(--ds-tile-border)] hover:ring-primary/40",
@@ -650,7 +648,7 @@ function BrandFace({
   const ready = creatorsInOrder().slice(0, 11);
   const tile = (on: boolean) =>
     cn(
-      "relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-[var(--ds-well-bg)] ring-1 transition-all hover:-translate-y-0.5 disabled:opacity-50",
+      "relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-[var(--ds-well-bg)] ring-1 transition-all disabled:opacity-50",
       on ? "ring-2 ring-primary" : "ring-transparent hover:ring-primary/30",
       dsFocus,
     );
@@ -698,7 +696,7 @@ function BrandFace({
           aria-label="Add your own person"
         >
           <Plus className="size-4 text-muted-foreground" />
-          <span className="text-[10px] font-semibold text-muted-foreground">Your own</span>
+          <span className="text-[11px] font-semibold text-muted-foreground">Your own</span>
         </button>
         <input
           ref={file}

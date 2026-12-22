@@ -253,7 +253,7 @@ export function PictureStylePicker({
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="relative grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"
+              className="relative grid h-6 w-6 shrink-0 place-items-center rounded-full bg-foreground text-background"
             >
               <Check className="h-3.5 w-3.5" />
             </motion.span>
@@ -302,7 +302,7 @@ export function PictureStylePicker({
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="relative grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"
+              className="relative grid h-6 w-6 shrink-0 place-items-center rounded-full bg-foreground text-background"
             >
               <Check className="h-3.5 w-3.5" />
             </motion.span>

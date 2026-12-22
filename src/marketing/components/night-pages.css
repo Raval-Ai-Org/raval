@@ -1083,7 +1083,7 @@
 .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope).mx .uc-company {
     color: hsl(144 61% 74%)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope).mx .m2-row:not(:has(.m2-row-art)) {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope).mx .m2-row.is-plain {
     background-color: rgb(14 19 17);
     box-shadow: 0 24px 60px -34px rgb(0 0 0 / 0.392),0 2px 10px rgb(0 0 0 / 0.07)
 }
@@ -2062,7 +2062,7 @@
 .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-num {
     color: var(--accent)
 }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-step h3 {
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-step h2 {
     color: var(--mx-fg)
 }
 .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-step p {
@@ -2889,6 +2889,27 @@
 .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .sl-grid h3 a {
     color: inherit
 }
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .lo-pin {
+    color: hsl(142 70% 74%)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .lo-month {
+    color: hsl(144 61% 74%);
+    background: hsl(136 45% 11%)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .lo-asks li {
+    color: rgb(242 245 243);
+    background-color: rgb(14 19 17);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.144),0 20px 34px -28px rgb(0 0 0 / 0.56)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .lo-asks svg {
+    color: hsl(142 70% 74%)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .lo-rules a {
+    color: hsl(142 70% 74%)
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .lo-small {
+    color: rgb(242 245 243 / 0.62)
+}
 .marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ap-on {
     color: rgb(242 245 243);
     background-color: var(--brand-lime);
@@ -2961,7 +2982,7 @@
 }
 /* The parts of the night pages that are drawn by hand (appended to night-pages.css by scripts/build-night-pages.mjs). */
 
-.marketing-v2:is(html[data-sky] *):has(.px.min-h-screen) { background: #050706; }
+.marketing-v2:is(html[data-sky] *) { background: #050706; }
 .marketing-v2:is(html[data-sky] *) .px.min-h-screen { --mx-bg: #050706; --mx-bg0: #050706; --mx-bg2: #0e1311; --mx-bg3: #121916; --mx-panel: #0e1311; --mx-bg-rgb: 5 7 6; --mx-w: 255 255 255; --mx-fg: #f2f5f3; --mx-lime-text: #cbe960; --mx-t1: #aab4b0; --mx-t2: #b4bdb9; --mx-t3: #8f9a95; --mx-t4: #a3ada9; --mx-t5: #9ba5a1; --mx-t6: #e6ebe8; --mx-t7: #d4dbd7; --mx-t8: #b4bdb9; color-scheme: dark; color: #f2f5f3; background-color: #050706; }
 
 /* the blue sky at night: deep blue at the top, ending in the page's own black, so no line shows */

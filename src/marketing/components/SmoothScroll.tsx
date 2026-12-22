@@ -2,7 +2,7 @@
 
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
-import { isTouchFirst, isWeakDevice } from "@/marketing/lib/motion";
+import { isTouchFirst, isWeakDevice, LITE_EVENT } from "@/marketing/lib/motion";
 import { setSmoothScroll } from "@/marketing/lib/smooth-scroll";
 
 /**
@@ -71,6 +71,14 @@ export default function SmoothScroll() {
       };
     };
 
+    // this computer can't keep up: the browser scrolls better on its own
+    const handBack = () => {
+      disposed = true;
+      teardown?.();
+      teardown = undefined;
+    };
+    window.addEventListener(LITE_EVENT, handBack);
+
     // wait for the page to settle before downloading and starting the library
     let idleId = 0;
     let timer = 0;
@@ -86,6 +94,7 @@ export default function SmoothScroll() {
 
     return () => {
       disposed = true;
+      window.removeEventListener(LITE_EVENT, handBack);
       window.removeEventListener("load", schedule);
       if (idleId) window.cancelIdleCallback(idleId);
       if (timer) clearTimeout(timer);

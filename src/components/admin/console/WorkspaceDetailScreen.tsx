@@ -6,11 +6,12 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { SurfacePage, GroupLabel, Tile } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Tile } from "@/components/app/surface/SurfaceLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft } from "@/components/icons";
 import type { AdminWorkspaceDetail } from "@/lib/admin/types";
 import { hasPermission } from "@/lib/admin/permissions";
+import { AdminPage } from "./AdminPage";
 import { adminApi, useAdminMe } from "./api";
 import { LoadError } from "./LoadError";
 import { AuditList } from "./AuditList";
@@ -28,16 +29,16 @@ export function WorkspaceDetailScreen({ id }: { id: string }) {
 
   if (detail.isLoading) {
     return (
-      <SurfacePage>
+      <AdminPage>
         <Skeleton className="h-64 rounded-2xl" />
-      </SurfacePage>
+      </AdminPage>
     );
   }
   if (detail.error || !detail.data) {
     return (
-      <SurfacePage>
+      <AdminPage>
         <LoadError error={detail.error} onRetry={() => void detail.refetch()} />
-      </SurfacePage>
+      </AdminPage>
     );
   }
 
@@ -48,7 +49,7 @@ export function WorkspaceDetailScreen({ id }: { id: string }) {
   const jobTotal = Object.values(studioJobs7d).reduce((sum, value) => sum + value, 0);
 
   return (
-    <SurfacePage
+    <AdminPage
       title={workspace.name}
       subtitle={workspace.domain ?? undefined}
       actions={
@@ -160,6 +161,6 @@ export function WorkspaceDetailScreen({ id }: { id: string }) {
           <AuditList rows={audit} compact />
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

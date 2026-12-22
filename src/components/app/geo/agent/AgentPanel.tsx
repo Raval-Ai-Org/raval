@@ -66,7 +66,7 @@ export function BeforeAfter({ change }: { change: CmsChangeView }) {
   const mono = change.format === "code";
   const box = (label: string, value: string, tone: string) => (
     <div className={cn("min-w-0 flex-1 rounded-md border px-2 py-1.5", tone)}>
-      <div className="text-[10.5px] uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="text-[11px] text-muted-foreground">{label}</div>
       <div
         className={cn(
           "mt-0.5 max-h-56 overflow-auto whitespace-pre-wrap break-words text-[12px]",
@@ -298,9 +298,7 @@ function PlanReview({
 
       {plan.files.length > 0 && (
         <div>
-          <h5 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-            Files to change
-          </h5>
+          <h5 className="mb-1 text-[11px] font-semibold text-muted-foreground">Files to change</h5>
           <ul className="space-y-1.5">
             {plan.files.map((f) => (
               <li
@@ -334,9 +332,7 @@ function PlanReview({
       <div className="grid gap-3 sm:grid-cols-2">
         {plan.risks.length > 0 && (
           <div>
-            <h5 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-              Risks
-            </h5>
+            <h5 className="mb-1 text-[11px] font-semibold text-muted-foreground">Risks</h5>
             <ul className="list-disc space-y-0.5 pl-4 text-[12px] text-foreground/85">
               {plan.risks.map((r) => (
                 <li key={r}>{r}</li>
@@ -346,7 +342,7 @@ function PlanReview({
         )}
         {plan.validationCriteria.length > 0 && (
           <div>
-            <h5 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            <h5 className="mb-1 text-[11px] font-semibold text-muted-foreground">
               How the fix will be validated
             </h5>
             <ul className="list-disc space-y-0.5 pl-4 text-[12px] text-foreground/85">
@@ -358,9 +354,7 @@ function PlanReview({
         )}
         {plan.outOfScope.length > 0 && (
           <div>
-            <h5 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-              Not changed
-            </h5>
+            <h5 className="mb-1 text-[11px] font-semibold text-muted-foreground">Not changed</h5>
             <ul className="list-disc space-y-0.5 pl-4 text-[12px] text-muted-foreground">
               {plan.outOfScope.map((r) => (
                 <li key={r}>{r}</li>
@@ -767,7 +761,7 @@ export function AgentPanel({
   const header = useMemo(
     () => (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary/15 text-primary-ink">
+        <span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--ds-well-bg)] text-foreground/80">
           <Bot className="h-4 w-4" />
         </span>
         <div className="min-w-0">

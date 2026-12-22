@@ -313,20 +313,11 @@ export function McpScreen({
       <div className="ds-enter">
         {/* The picture: Mellox, the line, the assistants. */}
         <div className="ds-tile relative overflow-hidden p-5 sm:p-6">
-          <div
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute -top-24 left-1/2 size-64 -translate-x-1/2 rounded-full bg-primary/20 blur-3xl transition-opacity duration-700",
-              enabled ? "opacity-100" : "opacity-0",
-            )}
-          />
           <div className="relative flex items-center gap-3 sm:gap-4">
             <div
               className={cn(
-                "grid size-14 shrink-0 place-items-center rounded-[18px] bg-background ring-1 transition-shadow duration-500",
-                enabled
-                  ? "shadow-[0_0_0_4px_hsl(var(--primary)/0.14)] ring-primary/50"
-                  : "ring-[var(--ds-tile-border)]",
+                "grid size-14 shrink-0 place-items-center rounded-[14px] bg-background ring-1 transition-shadow duration-500",
+                enabled ? "ring-foreground/20" : "ring-[var(--ds-tile-border)]",
               )}
             >
               <Logo markOnly height={26} />
@@ -334,7 +325,7 @@ export function McpScreen({
             <Flow on={enabled} both={allowWrites} />
             <div
               className={cn(
-                "flex shrink-0 items-center -space-x-2 transition-[filter,opacity] duration-500",
+                "flex shrink-0 items-center gap-1.5 transition-[filter,opacity] duration-500",
                 !enabled && "opacity-60 grayscale",
               )}
             >
@@ -344,8 +335,6 @@ export function McpScreen({
                   initial={{ opacity: 0, x: 8 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.4, delay: 0.08 * i, ease: EASE }}
-                  className="rounded-[30%] ring-4 ring-[var(--ds-tile-bg)]"
-                  style={{ zIndex: ASSISTANTS.length - i }}
                 >
                   <AssistantMark id={a.id} />
                 </motion.div>
@@ -387,7 +376,7 @@ export function McpScreen({
             active={enabled}
             control={
               enabled ? (
-                <span className="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
+                <span className="grid size-6 place-items-center rounded-full bg-foreground text-background">
                   <Check className="size-3.5" aria-label="On" />
                 </span>
               ) : null

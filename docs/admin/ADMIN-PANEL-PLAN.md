@@ -192,10 +192,13 @@ lock user/workspace reuse the Phase 1 actions.
 
 ## 6. Navigation → route map
 
+> Simplified on 2026-12-22: seven sections with tabs. `src/lib/admin/nav.ts` is the live map;
+> the list below is the original plan.
+
 Overview `/admin` · Users `/admin/users` · Workspaces `/admin/workspaces` ·
-Plans `/admin/plans` · Billing `/admin/billing` (existing console) ·
+Plans `/admin/plans` · Billing `/admin/billing` ·
 Credits & Usage `/admin/credits` · AI Ops `/admin/ai` · Content `/admin/content` ·
-Integrations `/admin/integrations` · Support & Ops `/admin/support` ·
+Integrations `/admin/integrations` · Support: the search box (Ctrl K) ·
 Flags `/admin/flags` · Communications `/admin/announcements` ·
 Analytics `/admin/analytics` · System Health `/admin/health` ·
 Security `/admin/security` · Team `/admin/team` · Audit `/admin/audit` ·

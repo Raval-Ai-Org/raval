@@ -32,9 +32,7 @@ function StatusCell({ page }: { page: GeoPageView }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-xl border border-border/60 bg-gradient-to-b from-card/90 to-card/40 shadow-[inset_0_1px_0_0_hsl(var(--foreground)/0.05),0_8px_24px_-16px_rgb(0_0_0/0.5)] transition-colors duration-200 hover:border-border p-3.5">
-      <h4 className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {title}
-      </h4>
+      <h4 className="mb-2 text-[12px] font-semibold text-muted-foreground">{title}</h4>
       {children}
     </section>
   );
@@ -163,7 +161,7 @@ function PageDetailView({
             <div className="flex items-center gap-3">
               <div
                 className={cn(
-                  "text-[22px] font-semibold tabular-nums",
+                  "text-[22px] font-semibold tracking-[-0.02em]",
                   TONE[scoreTone(a.readiness.score * 100)].text,
                 )}
               >
@@ -198,7 +196,7 @@ function PageDetailView({
                     className="truncate text-foreground/85"
                     style={{ paddingLeft: `${(h.level - 1) * 12}px` }}
                   >
-                    <span className="mr-1.5 font-mono text-[10.5px] text-muted-foreground">
+                    <span className="mr-1.5 font-mono text-[11px] text-muted-foreground">
                       H{h.level}
                     </span>
                     {h.text || <span className="italic text-muted-foreground">(empty)</span>}
@@ -390,7 +388,7 @@ export function PagesTab({ workspaceId, scan }: { workspaceId: string; scan: Geo
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border/60">
           <table className="w-full min-w-[640px] text-left text-[12.5px]">
-            <thead className="bg-card/70 text-[11px] uppercase tracking-wider text-muted-foreground">
+            <thead className="bg-card/70 text-[11px] text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-medium">Page</th>
                 <th className="px-3 py-2 font-medium">Type</th>

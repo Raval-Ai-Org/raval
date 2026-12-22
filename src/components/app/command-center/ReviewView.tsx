@@ -357,7 +357,7 @@ export function ReviewView({
       <Sheet open={sheetOpen && !!focused} onOpenChange={setSheetOpen}>
         <SheetContent
           side="bottom"
-          className="max-h-[92dvh] overflow-y-auto rounded-t-[28px] p-4 lg:hidden"
+          className="max-h-[92dvh] overflow-y-auto rounded-t-[var(--ds-radius-tile)] p-4 lg:hidden"
         >
           <SheetTitle className="sr-only">{focused?.title ?? "Preview"}</SheetTitle>
           {focused && (
@@ -434,7 +434,7 @@ function RowActions({
   const busy = cc.busy.has(item.id);
   if (!item.canDecide) {
     return (
-      <span className="shrink-0 rounded-full bg-[var(--ds-well-bg)] px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground">
+      <span className="shrink-0 rounded-full bg-[var(--ds-well-bg)] px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
         View only
       </span>
     );
@@ -651,7 +651,7 @@ export function SchedulePicker({ cc, item }: { cc: CommandCenter; item: ReviewIt
           <CalendarClock className="h-3.5 w-3.5" /> Schedule
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 rounded-[20px] p-3">
+      <PopoverContent align="end" className="w-72 rounded-[14px] p-3">
         <div className="ds-label mb-2">Post on</div>
         <div className="mb-2 flex flex-wrap gap-1.5">
           {quick.map((q) => (
@@ -666,6 +666,7 @@ export function SchedulePicker({ cc, item }: { cc: CommandCenter; item: ReviewIt
         </div>
         <input
           type="datetime-local"
+          aria-label="Date and time"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           className="h-10 w-full rounded-xl border border-border/70 bg-[var(--ds-well-bg)] px-3 text-[13px] outline-none focus:border-primary/50"
@@ -743,7 +744,7 @@ function CheckBox({
       className={cn(
         "grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[6px] border transition-all",
         checked || partial
-          ? "border-primary bg-primary text-primary-foreground"
+          ? "border-foreground bg-foreground text-background"
           : "border-border bg-background hover:border-foreground/40",
       )}
     >
@@ -758,7 +759,7 @@ function CheckBox({
 
 export function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="mx-0.5 inline-grid h-[18px] min-w-[18px] place-items-center rounded-md border border-border/70 bg-background px-1 font-sans text-[10.5px] font-semibold text-foreground/70">
+    <kbd className="mx-0.5 inline-grid h-[18px] min-w-[18px] place-items-center rounded-md border border-border/70 bg-background px-1 font-sans text-[11px] font-semibold text-foreground/70">
       {children}
     </kbd>
   );

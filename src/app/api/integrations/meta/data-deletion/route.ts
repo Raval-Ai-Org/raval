@@ -18,7 +18,12 @@ export async function POST(request: Request) {
   }
   const form = await request.formData().catch(() => null);
   const signed = form?.get("signed_request");
-  const payload = typeof signed === "string" ? parseSignedRequest(signed, config.appSecret) : null;
+  const instagramSecret = process.env.INSTAGRAM_APP_SECRET?.trim();
+  const payload =
+    typeof signed === "string"
+      ? (parseSignedRequest(signed, config.appSecret) ??
+        (instagramSecret ? parseSignedRequest(signed, instagramSecret) : null))
+      : null;
   if (!payload) return Response.json({ error: "invalid_signed_request" }, { status: 400 });
   try {
     await forgetMetaUser(payload.userId, "data_deletion");

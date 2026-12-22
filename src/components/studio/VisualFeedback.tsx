@@ -45,7 +45,7 @@ export function VisualFeedback({
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-[min(340px,calc(100vw-32px))] space-y-3 rounded-[20px] p-4"
+        className="w-[min(340px,calc(100vw-32px))] space-y-3 rounded-[14px] p-4"
         align="end"
       >
         <p className="text-[13px] font-medium">How does this visual feel?</p>

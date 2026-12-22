@@ -51,7 +51,7 @@ export function ScanBar({
           onRun();
         }}
         data-no-rhythm
-        className="flex min-w-0 flex-wrap items-center gap-1.5 rounded-[28px] border border-border/60 bg-surface-3 p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors focus-within:border-primary/50 dark:border-white/[0.08] dark:bg-white/[0.04] sm:flex-nowrap sm:rounded-full"
+        className="flex min-w-0 flex-wrap items-center gap-1.5 rounded-[var(--ds-radius-tile)] border border-border/60 bg-surface-3 p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors focus-within:border-primary/50 dark:border-white/[0.08] dark:bg-white/[0.04] sm:flex-nowrap sm:rounded-full"
       >
         <label className="relative flex h-10 min-w-0 flex-1 basis-[200px] items-center">
           <span className="sr-only">Website to scan</span>
@@ -68,7 +68,7 @@ export function ScanBar({
             value={url}
             disabled={busy}
             onChange={(e) => onUrlChange(e.target.value)}
-            className="h-10 w-full rounded-full bg-transparent pl-10 pr-3 text-[14px] text-foreground outline-none placeholder:text-muted-foreground/60 disabled:opacity-60"
+            className="h-10 w-full rounded-full bg-transparent pl-10 pr-3 text-[14px] text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-60"
           />
         </label>
         <div
@@ -133,7 +133,7 @@ export function ScanBar({
                 className="h-3.5 w-3.5 accent-[hsl(var(--primary))]"
               />
               Ask AI engines about my brand
-              <span className="text-muted-foreground/70">· uses credits</span>
+              <span className="text-muted-foreground">· uses credits</span>
             </label>
           )}
         </div>
@@ -182,7 +182,7 @@ export function ScanProgress({ scan, onCancel }: { scan: GeoScanView; onCancel: 
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       aria-live="polite"
-      className="rounded-[24px] border border-border/50 bg-surface-3 p-5 dark:border-white/[0.06] dark:bg-white/[0.035] sm:p-6"
+      className="rounded-[var(--ds-radius-tile)] border border-border/50 bg-surface-3 p-5 dark:border-white/[0.06] dark:bg-white/[0.035] sm:p-6"
     >
       <div className="flex items-center gap-4">
         <CyclingEngineMark />
@@ -235,7 +235,7 @@ export function ScanProgress({ scan, onCancel }: { scan: GeoScanView; onCancel: 
                   <span className="h-1.5 w-1.5 rounded-full bg-border" />
                 </span>
               )}
-              <span className={done || now ? "text-foreground/90" : "text-muted-foreground/70"}>
+              <span className={done || now ? "text-foreground/90" : "text-muted-foreground"}>
                 {stage.label}
               </span>
             </li>
@@ -277,11 +277,11 @@ function CyclingEngineMark() {
   return (
     <div
       aria-hidden="true"
-      className="relative grid h-[72px] w-[72px] shrink-0 place-items-center rounded-[22px] border border-primary/20 bg-background shadow-[0_12px_30px_-18px_hsl(var(--primary)/0.65)]"
+      className="relative grid h-[72px] w-[72px] shrink-0 place-items-center rounded-[var(--ds-radius-tile)] border border-primary/20 bg-background shadow-[0_12px_30px_-18px_hsl(var(--primary)/0.65)]"
     >
       {!reduceMotion && (
         <motion.span
-          className="pointer-events-none absolute inset-[3px] rounded-[19px] border-[1.5px] border-transparent border-t-primary/75 border-r-primary/25"
+          className="pointer-events-none absolute inset-[3px] rounded-[14px] border-[1.5px] border-transparent border-t-primary/75 border-r-primary/25"
           animate={{ rotate: 360 }}
           transition={{ duration: 3.2, ease: "linear", repeat: Infinity }}
         />
@@ -320,8 +320,8 @@ export function ScanIntro({ children }: { children: React.ReactNode }) {
       animate={{ opacity: 1, y: 0 }}
       className="flex flex-col items-center text-center"
     >
-      <div className="w-full max-w-[500px] rounded-[28px] border border-border/60 bg-surface-3 px-4 py-5 shadow-[0_16px_48px_-36px_hsl(var(--primary)/0.35)] dark:border-white/[0.08] dark:bg-white/[0.035] sm:px-6">
-        <div className="mb-4 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+      <div className="w-full max-w-[500px] rounded-[var(--ds-radius-tile)] border border-border/60 bg-surface-3 px-4 py-5 shadow-[0_16px_48px_-36px_hsl(var(--primary)/0.35)] dark:border-white/[0.08] dark:bg-white/[0.035] sm:px-6">
+        <div className="mb-4 flex items-center justify-center gap-2 text-[11px] font-semibold text-muted-foreground">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
           AI search landscape
         </div>

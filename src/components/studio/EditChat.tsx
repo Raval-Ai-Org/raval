@@ -162,7 +162,7 @@ export function EditChat({
                       <Spinner className="mt-0.5 size-3.5 shrink-0 animate-spin text-primary-ink" />
                     ) : null}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <span className="block text-[11px] font-semibold text-muted-foreground">
                         {AIM_LABEL[turn.aim]}
                       </span>
                       {state === "working"
@@ -220,7 +220,7 @@ export function EditChat({
 
       <form
         data-no-rhythm
-        className="rounded-[22px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-1 shadow-[var(--ds-card-shadow)] transition-shadow focus-within:ring-2 focus-within:ring-primary/45"
+        className="rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-1 shadow-[var(--ds-card-shadow)] transition-shadow focus-within:ring-2 focus-within:ring-primary/45"
         onSubmit={(e) => {
           e.preventDefault();
           if (text.trim().length >= 2) send(text);
@@ -364,7 +364,7 @@ function Chip({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="inline-flex h-8 items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3 text-[12px] font-semibold text-foreground/85 shadow-[var(--ds-card-shadow)] transition-[background-color,box-shadow,translate,color] duration-[--motion-duration-fast] hover:-translate-y-px hover:border-[var(--mox-green)] hover:text-foreground disabled:opacity-45"
+      className="inline-flex h-8 items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3 text-[12px] font-semibold text-foreground/85 shadow-[var(--ds-card-shadow)] transition-[background-color,box-shadow,translate,color] duration-[--motion-duration-fast] hover:border-[var(--mox-green)] hover:text-foreground disabled:opacity-45"
     >
       {children}
     </button>

@@ -61,7 +61,7 @@ export function ArticlePreview({
               onChange={(e) => onChange?.({ dek: e.target.value.replace(/\n/g, " ") })}
               aria-label="Subtitle"
               rows={2}
-              className="mt-2 block w-full resize-none bg-transparent text-base leading-relaxed text-muted-foreground outline-none placeholder:text-muted-foreground/60"
+              className="mt-2 block w-full resize-none bg-transparent text-base leading-relaxed text-muted-foreground outline-none placeholder:text-muted-foreground"
               placeholder="Subtitle"
             />
           </div>
@@ -119,7 +119,7 @@ function ArticleSheet({
       <article className={cn("px-6 py-10", compact ? "sm:px-10 sm:py-12" : "sm:px-16 sm:py-16")}>
         <div className="mx-auto max-w-[640px]">
           {kicker ? (
-            <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
               <span aria-hidden className="size-1.5 rounded-full bg-primary" />
               {kicker}
             </p>
@@ -150,13 +150,11 @@ function ArticleSheet({
 
           {article.takeaways.length ? (
             <aside className="mt-9 rounded-xl bg-surface-2/70 p-5 sm:p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground/70">
-                Key takeaways
-              </p>
+              <p className="text-xs font-semibold text-foreground/70">Key takeaways</p>
               <ol className="mt-3.5 space-y-2.5">
                 {article.takeaways.map((t, i) => (
                   <li key={i} className="flex gap-3 text-[15px] leading-relaxed text-foreground">
-                    <span className="mt-[3px] grid size-5 shrink-0 place-items-center rounded-full bg-primary text-[10.5px] font-semibold tabular-nums text-primary-foreground">
+                    <span className="mt-[3px] grid size-5 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-semibold tabular-nums text-primary-foreground">
                       {i + 1}
                     </span>
                     {t}

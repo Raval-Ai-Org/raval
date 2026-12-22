@@ -137,7 +137,7 @@ export function PlanLock({ plan, className }: { plan: PlanId; className?: string
 export function DoneNote({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="flex items-start gap-3 rounded-[var(--ds-radius-tile)] bg-primary/10 p-4 text-[13.5px]">
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-foreground text-background">
         <Check className="h-4 w-4" strokeWidth={2.6} />
       </span>
       <div>

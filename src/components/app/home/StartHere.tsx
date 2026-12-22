@@ -4,22 +4,21 @@
 // free reads only. The same list is a card on Home and a window that opens
 // after onboarding or from `open:start-here`.
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { AppModalShell } from "@/components/app/AppModalShell";
 import { CardArrow, GradProgress } from "@/components/app/surface/MoxParts";
 import { Mox } from "@/components/brand/mox/Mox";
-import { Check, ListChecks } from "@/components/icons";
+import { Check, Globe, ListChecks, Package, Palette, Target } from "@/components/icons";
 import { addAppEventListener, emitAppEvent, removeAppEventListener } from "@/lib/app-events";
 import type { startHere, StartHereId, StartHereStep } from "@/lib/home/start-here";
 import { cn } from "@/lib/utils";
-import { Illustration, type IlloKind } from "./illustrations";
 import { useStartHere } from "./use-start-here";
 
-const ILLO: Record<StartHereId, IlloKind> = {
-  brand: "website",
-  products: "poster",
-  look: "carousel",
-  goal: "rocket",
+const ICON: Record<StartHereId, ComponentType<{ className?: string }>> = {
+  brand: Globe,
+  products: Package,
+  look: Palette,
+  goal: Target,
 };
 
 /** Where each step is done. Every one is a person's click. */
@@ -41,40 +40,43 @@ export function StartHereList({
 }) {
   return (
     <ul className={cn("flex flex-col gap-1", className)}>
-      {steps.map((s, i) => (
-        <li key={s.id} className="ds-rise" style={{ ["--i" as string]: i + 2 }}>
-          <button
-            type="button"
-            onClick={() => onPick(s.id)}
-            className={cn(
-              "group flex h-12 w-full items-center gap-2.5 rounded-2xl border px-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              // Holo: a finished step is a soft green row with a tick, not crossed out.
-              s.done
-                ? "border-[color-mix(in_srgb,var(--mox-green)_35%,transparent)] bg-[color-mix(in_srgb,var(--mox-lime)_16%,transparent)] dark:border-[color-mix(in_srgb,var(--mox-green)_24%,transparent)] dark:bg-[color-mix(in_srgb,var(--mox-green)_8%,transparent)]"
-                : "border-transparent hover:bg-[var(--ds-well-bg)]",
-            )}
-          >
-            <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--ds-well-bg)] transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
-              <Illustration kind={ILLO[s.id]} className="size-10" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-semibold leading-tight text-foreground">
-                {s.label}
+      {steps.map((s, i) => {
+        const Icon = ICON[s.id];
+        return (
+          <li key={s.id} className="ds-rise" style={{ ["--i" as string]: i + 2 }}>
+            <button
+              type="button"
+              onClick={() => onPick(s.id)}
+              className={cn(
+                "group flex h-12 w-full items-center gap-2.5 rounded-xl border px-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                // What is left leads; a finished step steps back and keeps its tick.
+                s.done
+                  ? "border-transparent opacity-60 hover:bg-[var(--ds-well-bg)] hover:opacity-100"
+                  : "border-[var(--ds-card-border)] hover:bg-[var(--ds-well-bg)]",
+              )}
+            >
+              <span className="grid size-9 shrink-0 place-items-center">
+                <Icon className="size-[18px]" />
               </span>
-              <span className="block text-[11px] leading-tight text-muted-foreground">
-                {s.hint}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] font-semibold leading-tight text-foreground">
+                  {s.label}
+                </span>
+                <span className="block text-[12px] leading-tight text-muted-foreground">
+                  {s.hint}
+                </span>
               </span>
-            </span>
-            {s.done ? (
-              <span className="mr-1.5 grid size-6 shrink-0 place-items-center rounded-full text-[var(--mox-green-deep)] dark:text-[var(--mox-lime)]">
-                <Check className="size-4" strokeWidth={3} aria-label="Done" />
-              </span>
-            ) : (
-              <CardArrow />
-            )}
-          </button>
-        </li>
-      ))}
+              {s.done ? (
+                <span className="mr-1.5 grid size-6 shrink-0 place-items-center rounded-full text-[var(--mox-green-deep)] dark:text-[var(--mox-lime)]">
+                  <Check className="size-4" strokeWidth={3} aria-label="Done" />
+                </span>
+              ) : (
+                <CardArrow />
+              )}
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -83,10 +85,10 @@ export type StartHereView = ReturnType<typeof startHere> & { ready: boolean };
 
 export function StartHereCard({ start }: { start: StartHereView }) {
   return (
-    <div className="ds-card ds-card-hover flex h-full flex-col p-[18px]">
+    <div className="ds-card flex h-full flex-col p-5">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="text-[16px] font-bold tracking-tight">Start here</h3>
-        <span className="rounded-full bg-[var(--ds-well-bg)] px-2 py-0.5 text-[11px] font-bold tabular-nums">
+        <h3 className="text-[17px] font-semibold tracking-[-0.015em]">Start here</h3>
+        <span className="text-[12.5px] font-medium tabular-nums text-muted-foreground">
           {start.done}/{start.total}
         </span>
       </div>
@@ -155,12 +157,10 @@ export function StartHereModal({ workspaceId }: { workspaceId: string }) {
       bodyClassName="p-4"
     >
       <div className="flex items-center gap-3 pb-3">
-        <Mox pose="wave" size={72} float />
+        <Mox pose="wave" size={72} />
         <p className="text-[14px] font-semibold leading-snug">
           {allDone ? "I know your brand. " : "Teach me your brand. "}
-          <span className="ds-grad-text">
-            {allDone ? "Let's make something." : "Every step makes posts better."}
-          </span>
+          {allDone ? "Let's make something." : "Every step makes posts better."}
         </p>
       </div>
       <p className="mb-1.5 text-[12px] font-semibold tabular-nums text-muted-foreground">{count}</p>

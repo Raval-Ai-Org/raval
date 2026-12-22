@@ -10,6 +10,7 @@ import { SITE_NAME, SITE_URL } from "./seo";
 import { USE_CASES } from "./use-cases";
 import { MOX_ANSWERS } from "./mox";
 import { MARKETS, marketDescription, marketPath } from "./markets";
+import { PLACES, PLACE_GROUPS, placeAnswer, placePath, placeTitle } from "./locations";
 import { INDUSTRIES, SOLUTION_GROUPS, lower, shortAnswer, solutionPath } from "./solutions";
 
 // Generates /llms.txt (a short, curated map of the site for AI assistants) and /llms-full.txt (the same, with the
@@ -165,6 +166,13 @@ export function buildLlmsTxt(posts: PostIndexEntry[]): string {
   add("## By country");
   for (const m of MARKETS)
     add(`- [${m.name}](${abs(marketPath(m.slug))}): ${marketDescription(m)}`);
+  add();
+
+  add("## By city and region");
+  add(
+    `- [All places](${abs("/locations")}): local posting guides for ${PLACES.length} cities, states and areas.`,
+  );
+  for (const p of PLACES) add(`- [${p.name}](${abs(placePath(p.slug))}): ${p.lede}`);
   add();
 
   add("## Mox");
@@ -351,6 +359,18 @@ export function buildLlmsFullTxt(posts: PostIndexEntry[]): string {
       add(`#### Social media marketing for ${lower(i.name)} (${abs(solutionPath(i.slug))})`);
       add(shortAnswer(i));
       add(`Post ideas: ${i.angles.join("; ")}.`);
+      add();
+    }
+  }
+
+  add("## Marketing by city and region");
+  for (const group of PLACE_GROUPS) {
+    add(`### ${group.name}`);
+    for (const p of group.places) {
+      add(`#### ${placeTitle(p)} (${abs(placePath(p.slug))})`);
+      add(p.intro);
+      add(placeAnswer(p));
+      add(`Local dates: ${p.year.map(([, event]) => event).join("; ")}.`);
       add();
     }
   }

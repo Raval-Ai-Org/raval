@@ -7,6 +7,7 @@ import MoxHQ from "@/marketing/components/MoxHQ";
 import NightScene from "@/marketing/components/NightScene";
 import ProofReel from "@/marketing/components/ProofReel";
 import HeroStart from "@/marketing/components/HeroStart";
+import Image from "next/image";
 import Link from "next/link";
 import HeroHeadline from "@/marketing/components/HeroHeadline";
 import HeroSceneMotion from "@/marketing/components/HeroSceneMotion";
@@ -38,11 +39,16 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+/** The hills are the biggest thing on the first screen and live in CSS, where the browser finds them late. This asks for
+    the right one (day, evening or night; phone or desktop) while the page is still being read. */
+const PRELOAD_HILLS = `(function(){var d=document,s=d.documentElement.getAttribute('data-sky'),l=d.createElement('link');l.rel='preload';l.as='image';l.setAttribute('fetchpriority','high');l.href='/Home/scene/hills'+(s?'-'+s:'')+(matchMedia('(max-width: 760px)').matches?'-m':'')+'.avif';d.head.appendChild(l)})()`;
+
 export default function Home() {
   return (
-    <div className="relative flex min-h-screen flex-1 flex-col overflow-x-clip text-white">
+    <div className="mx-home relative flex min-h-screen flex-1 flex-col overflow-x-clip text-white">
+      <script dangerouslySetInnerHTML={{ __html: PRELOAD_HILLS }} />
       <JsonLd data={faqJsonLd(HOME_FAQS)} />
-      <main className="flex flex-1 flex-col">
+      <main id="main-content" tabIndex={-1} className="flex flex-1 flex-col">
         {/* Hero: one scroll-driven shot (see hero-scene.css). The copy lifts away, the clouds part, the hills sink
             away, the meadow rises and the app window grows to centre stage. */}
         <section className="sky-scene" aria-label="Mellox AI">
@@ -52,6 +58,8 @@ export default function Home() {
             <div className="sky-cloud sky-cloud-1" aria-hidden="true">
               <img
                 src="/Home/scene/cloud-1.webp"
+                srcSet="/Home/scene/cloud-1-m.webp 560w, /Home/scene/cloud-1.webp 1185w"
+                sizes="(max-width: 760px) 60vw, 38vw"
                 alt=""
                 width={1185}
                 height={689}
@@ -60,13 +68,13 @@ export default function Home() {
               />
             </div>
             <div className="sky-cloud sky-cloud-2" aria-hidden="true">
-              <img src="/Home/scene/cloud-3.webp" alt="" width={1192} height={714} />
+              <img src="/Home/scene/cloud-3.webp" srcSet="/Home/scene/cloud-3-m.webp 560w, /Home/scene/cloud-3.webp 1192w" sizes="(max-width: 760px) 55vw, 33vw" alt="" width={1192} height={714} decoding="async" />
             </div>
             <div className="sky-cloud sky-cloud-3" aria-hidden="true">
-              <img src="/Home/scene/cloud-1.webp" alt="" width={1185} height={689} />
+              <img src="/Home/scene/cloud-1.webp" srcSet="/Home/scene/cloud-1-m.webp 560w, /Home/scene/cloud-1.webp 1185w" sizes="17vw" alt="" width={1185} height={689} loading="lazy" decoding="async" />
             </div>
             <div className="sky-cloud sky-cloud-4" aria-hidden="true">
-              <img src="/Home/scene/cloud-3.webp" alt="" width={1192} height={714} />
+              <img src="/Home/scene/cloud-3.webp" srcSet="/Home/scene/cloud-3-m.webp 560w, /Home/scene/cloud-3.webp 1192w" sizes="15vw" alt="" width={1192} height={714} loading="lazy" decoding="async" />
             </div>
             <GlassFilter />
             <Navbar />
@@ -97,9 +105,9 @@ export default function Home() {
                 </li>
                 <li className="hero-rating">
                   <span className="hero-proof-faces" aria-hidden="true">
-                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&crop=faces&w=88&h=88&q=75" alt="" width={28} height={28} decoding="async" />
-                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&crop=faces&w=88&h=88&q=75" alt="" width={28} height={28} decoding="async" />
-                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&crop=faces&w=88&h=88&q=75" alt="" width={28} height={28} decoding="async" />
+                    <Image src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&crop=faces&w=88&h=88&q=75" alt="" width={28} height={28} />
+                    <Image src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&crop=faces&w=88&h=88&q=75" alt="" width={28} height={28} />
+                    <Image src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&crop=faces&w=88&h=88&q=75" alt="" width={28} height={28} />
                   </span>
                   {/* five boxed stars; the fifth is 70% filled for 4.7 */}
                   <span className="rate-stars" role="img" aria-label="Rated 4.7 out of 5">
@@ -115,6 +123,7 @@ export default function Home() {
             </div>
 
             <div className="sky-mist" aria-hidden="true" />
+            <div className="sky-dusk" aria-hidden="true" />
 
             <div className="sky-dash">
               <div className="sky-dash-in">
@@ -131,12 +140,13 @@ export default function Home() {
         </section>
 
         <NightScene />
-        <MoxHQ />
-        <Clients />
-
-        <ProofReel />
-
-        <FeatureCards />
+        {/* always at night, in both themes (night.css) */}
+        <div className="night-zone">
+          <MoxHQ />
+          <Clients />
+          <ProofReel />
+          <FeatureCards />
+        </div>
 
         {/* pinned: types in, Mox flips the audience, then daylight returns */}
         <AudienceToggle />

@@ -124,7 +124,7 @@ export default async function FounderProfilePage({ params }: Props) {
         <Navbar />
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {/* the same sky as the rest of the site: who this is, at a glance */}
         <section className="pz-sky fp-sky" aria-labelledby="fp-name">
           <div className="pz-clouds" aria-hidden="true" />

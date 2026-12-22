@@ -8,16 +8,16 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SurfacePage, GroupLabel, Stat, Tile } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Stat, Tile } from "@/components/app/surface/SurfaceLayout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Wallet } from "@/components/icons";
 import { toast } from "@/lib/toast";
 import { hasPermission } from "@/lib/admin/permissions";
 import type { AdminAiControls, AdminAiRoute, AdminSpendCap } from "@/lib/admin/types";
-import { AdminApiError, adminApi, errorMessage, useAdminMe } from "./api";
+import { AdminPage } from "./AdminPage";
+import { adminApi, errorMessage, useAdminMe } from "./api";
 import { LoadError } from "./LoadError";
-import { MfaPanel } from "./MfaPanel";
 import { ago, fmtUsd } from "./format";
 import { Chip, Field, TableFrame, fieldClass, rowClass, td, textareaClass, th } from "./parts";
 
@@ -55,7 +55,6 @@ export function AiControlsScreen() {
   const me = useAdminMe();
   const [route, setRoute] = useState<RouteDraft | null>(null);
   const [cap, setCap] = useState<CapDraft | null>(null);
-  const [stepUp, setStepUp] = useState<Pending | null>(null);
   const [filter, setFilter] = useState("");
   const can = (permission: Parameters<typeof hasPermission>[1]) =>
     me.data ? hasPermission(me.data.permissions, permission) : false;
@@ -72,16 +71,9 @@ export function AiControlsScreen() {
       toast.success("Saved.");
       setRoute(null);
       setCap(null);
-      setStepUp(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "ai"] });
     },
-    onError: (error, pending) => {
-      if (error instanceof AdminApiError && error.code === "reauth_required") {
-        setStepUp(pending);
-        return;
-      }
-      toast.error(errorMessage(error));
-    },
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   const data = controls.data;
@@ -114,22 +106,10 @@ export function AiControlsScreen() {
   }
 
   return (
-    <SurfacePage
-      title="AI controls"
+    <AdminPage
+      title="AI models"
       subtitle="Which model answers each feature, and how much AI may be spent"
     >
-      {stepUp && (
-        <div className="mb-5">
-          <MfaPanel
-            mode="reauth"
-            onVerified={() => {
-              const pending = stepUp;
-              setStepUp(null);
-              send.mutate(pending);
-            }}
-          />
-        </div>
-      )}
       {controls.isLoading && <Skeleton className="h-64 rounded-2xl" />}
       {controls.error && (
         <LoadError error={controls.error} onRetry={() => void controls.refetch()} />
@@ -491,6 +471,6 @@ export function AiControlsScreen() {
           </TableFrame>
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

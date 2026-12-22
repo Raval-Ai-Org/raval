@@ -1,10 +1,11 @@
-// Billing admin console: activate a plan or pack that was paid offline, end a
-// manual plan, or decline a request. Every write is keyed by an operation id
-// generated when the admin opens the form, so a double click is a replay.
-// Activations are audited in billing_manual_activations (append-only).
+// Billing desk: activate a plan or pack that was paid offline, end a manual
+// plan, or decline a request. Every write is keyed by an operation id generated
+// when the admin opens the form, so a double click is a replay. Each one is
+// written to the admin audit log, and activations also to
+// billing_manual_activations (append-only).
 import { z } from "zod";
-import { defineRoute } from "@/server/route";
-import { requireBillingAdmin } from "@/server/billing/admin.server";
+import { runDeskAction } from "@/server/admin/billing-desk.server";
+import { defineAdminRoute } from "@/server/admin/route";
 
 export const dynamic = "force-dynamic";
 
@@ -44,30 +45,11 @@ const Body = z.discriminatedUnion("op", [
   }),
 ]);
 
-export const POST = defineRoute({
-  name: "billing.admin.manage",
-  auth: "user",
+export const POST = defineAdminRoute({
+  name: "admin.billing.manage",
+  permission: "billing.manage",
+  stepUp: true,
   body: Body,
-  rateLimit: "billing-admin",
-  handler: async ({ userId, body }) => {
-    await requireBillingAdmin(userId);
-    const manual = await import("@/server/billing/manual.server");
-    let result: Record<string, unknown>;
-    switch (body.op) {
-      case "activate_plan":
-        result = await manual.activateManualPlan({ ...body, actor: userId });
-        break;
-      case "grant_pack":
-        result = await manual.grantManualPack({ ...body, actor: userId });
-        break;
-      case "end_plan":
-        result = await manual.endManualPlan({ ...body, actor: userId });
-        break;
-      case "decline_request":
-        await manual.declinePurchaseRequest({ ...body, actor: userId });
-        result = {};
-        break;
-    }
-    return { ok: true as const, ...result };
-  },
+  handler: ({ body, admin, audit }) =>
+    runDeskAction({ actorId: admin.userId, actorRole: admin.role, audit }, body),
 });

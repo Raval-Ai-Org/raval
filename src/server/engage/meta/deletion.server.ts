@@ -34,7 +34,22 @@ export async function forgetMetaUser(
   for (const conn of conns) {
     await forgetConnection(conn.workspace_id, conn.id, reason, conn.status === "revoked");
   }
-  return conns.length;
+  // An Instagram sign-in added beside a Facebook one is named by its own id.
+  const { data: rows } = await db
+    .from("meta_pages")
+    .select("id,workspace_id,connection_id")
+    .eq("login", "instagram")
+    .or(`login_user_id.eq.${metaUserId},ig_user_id.eq.${metaUserId}`);
+  const own = (rows ?? []) as { id: string; workspace_id: string; connection_id: string }[];
+  for (const row of own) {
+    await db.from("meta_pages").delete().eq("id", row.id);
+    const { count } = await db
+      .from("meta_pages")
+      .select("id", { count: "exact", head: true })
+      .eq("connection_id", row.connection_id);
+    if (!count) await forgetConnection(row.workspace_id, row.connection_id, reason, false);
+  }
+  return conns.length + own.length;
 }
 
 async function forgetConnection(

@@ -3,7 +3,7 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { MockSDR } from "../fixtures/mock-sdr";
 import { makeMockContentDb, type MockContentItem } from "../fixtures/mock-db";
-import { cancelScheduledHandler, type PublishDeps } from "@/lib/sdr.handlers";
+import { cancelScheduledHandler } from "@/lib/sdr.handlers";
 
 describe("cancelScheduledHandler", () => {
   const sdr = new MockSDR();
@@ -26,12 +26,6 @@ describe("cancelScheduledHandler", () => {
     status: "scheduled",
     meta: { platform: "twitter", sdr_job_id: "job-scheduled-1", sdr_revision: 0 },
   };
-  const deps = (dbItems: MockContentItem[]): PublishDeps => ({
-    sdrBaseUrl: sdr.baseUrl,
-    token: "ws-key",
-    db: makeMockContentDb(dbItems),
-  });
-
   it("cancels a pending schedule (204): SDR job cancelled, publications cancelled, item actionable", async () => {
     const db = makeMockContentDb([scheduledItem]);
     // Pre-seed the SDR job so DELETE resolves it.

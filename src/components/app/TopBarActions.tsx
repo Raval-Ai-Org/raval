@@ -36,6 +36,7 @@ import {
   type ScheduledJob,
 } from "@/lib/schedules.functions";
 import { toast } from "@/lib/toast";
+import { QUICK_TIMES, quickTime } from "@/lib/quick-times";
 import { cn } from "@/lib/utils";
 import { celebrateOnce } from "@/lib/celebrate";
 
@@ -259,11 +260,6 @@ export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) 
     }
   };
 
-  const quickWhen = (mins: number) => {
-    const d = new Date(Date.now() + mins * 60_000);
-    setDue(isoLocal(d));
-  };
-
   const togglePause = async (j: ScheduledJob) => {
     try {
       await update({ data: { id: j.id, patch: { active: !j.active } } });
@@ -306,7 +302,7 @@ export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) 
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 380, damping: 22 }}
-              className="grid h-4 min-w-[16px] place-items-center rounded-full bg-[hsl(var(--brand-blue))] px-1 text-[9.5px] font-semibold tabular-nums text-background"
+              className="grid h-4 min-w-[16px] place-items-center rounded-full bg-[hsl(var(--brand-blue))] px-1 text-[11px] font-semibold tabular-nums text-background"
               aria-label={`${jobs.filter((j) => j.active).length} active schedules`}
             >
               {jobs.filter((j) => j.active).length}
@@ -336,14 +332,14 @@ export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) 
                   key={p.label}
                   onClick={() => addPreset(p)}
                   disabled={!workspaceId}
-                  className="group flex items-center gap-2 rounded-lg border border-border bg-card/60 p-2 text-left transition hover:-translate-y-px hover:border-foreground/30 hover:bg-card"
+                  className="group flex items-center gap-2 rounded-lg border border-border bg-card/60 p-2 text-left transition hover:border-foreground/30 hover:bg-card"
                 >
                   <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-secondary text-foreground/80">
                     <Icon className="h-3.5 w-3.5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[12.5px] font-medium">{p.label}</div>
-                    <div className="truncate text-[10.5px] text-muted-foreground">
+                    <div className="truncate text-[11px] text-muted-foreground">
                       {p.cadence === "daily"
                         ? `Daily · ${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`
                         : `Weekly · ${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][p.weekday ?? 1]} ${p.hour}:${String(p.minute).padStart(2, "0")}`}
@@ -365,7 +361,7 @@ export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) 
               onChange={(e) => setTitle(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && submit()}
               placeholder="Title — e.g. Launch teaser post"
-              className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground/70"
+              className="flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
             />
             <Button
               size="sm"
@@ -377,6 +373,7 @@ export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) 
           </div>
           <div className="flex flex-wrap items-center gap-1.5 pl-5">
             <select
+              aria-label="Type of work"
               value={taskType}
               onChange={(e) => setTaskType(e.target.value as TaskType)}
               className="h-7 rounded-md border border-border bg-background px-1.5 text-[11.5px] outline-none focus:ring-1 focus:ring-ring"
@@ -388,6 +385,7 @@ export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) 
               <option value="custom">Custom prompt</option>
             </select>
             <select
+              aria-label="Channel"
               value={channel}
               onChange={(e) => setChannel(e.target.value)}
               className="h-7 rounded-md border border-border bg-background px-1.5 text-[11.5px] outline-none focus:ring-1 focus:ring-ring"
@@ -401,6 +399,7 @@ export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) 
               <option value="web">Web</option>
             </select>
             <select
+              aria-label="How often"
               value={cadence}
               onChange={(e) => setCadence(e.target.value as Cadence)}
               className="h-7 rounded-md border border-border bg-background px-1.5 text-[11.5px] outline-none focus:ring-1 focus:ring-ring"
@@ -414,21 +413,19 @@ export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) 
           <div className="flex flex-wrap items-center gap-1.5 pl-5">
             <input
               type="datetime-local"
+              aria-label="Date and time"
               value={due}
               onChange={(e) => setDue(e.target.value)}
               className="h-7 rounded-md border border-border bg-background px-2 text-[11.5px] outline-none focus:ring-1 focus:ring-ring"
             />
-            {[
-              { l: "In 1h", m: 60 },
-              { l: "Tomorrow 9am", m: 24 * 60 },
-              { l: "Next Mon", m: 7 * 24 * 60 },
-            ].map((q) => (
+            {QUICK_TIMES.map((q) => (
               <button
-                key={q.l}
-                onClick={() => quickWhen(q.m)}
-                className="rounded-full border border-border bg-background px-2 py-0.5 text-[10.5px] text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                key={q.id}
+                type="button"
+                onClick={() => setDue(isoLocal(quickTime(q.id)))}
+                className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground hover:border-foreground/30 hover:text-foreground"
               >
-                {q.l}
+                {q.label}
               </button>
             ))}
           </div>
@@ -444,7 +441,7 @@ export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) 
         <div className="mb-1 flex items-center justify-between px-0.5">
           <span className="ui-eyebrow">Upcoming</span>
           {loading && (
-            <span className="inline-flex items-center gap-1 text-[10.5px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
               <Spinner className="h-3 w-3 animate-spin" aria-hidden /> Loading…
             </span>
           )}
@@ -487,7 +484,7 @@ export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) 
                   <button
                     onClick={() => fireNow(t.id)}
                     aria-label={`Run "${t.title}" now`}
-                    className="rounded-md px-1.5 py-1 text-[10.5px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    className="rounded-md px-1.5 py-1 text-[11px] text-muted-foreground hover:bg-secondary hover:text-foreground"
                     title="Run now"
                   >
                     <Play className="h-3 w-3" aria-hidden />
@@ -496,7 +493,7 @@ export function ScheduleButton({ workspaceId }: { workspaceId: string | null }) 
                     onClick={() => togglePause(t)}
                     aria-label={t.active ? `Pause "${t.title}"` : `Resume "${t.title}"`}
                     aria-pressed={!t.active}
-                    className="rounded-md px-1.5 py-1 text-[10.5px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    className="rounded-md px-1.5 py-1 text-[11px] text-muted-foreground hover:bg-secondary hover:text-foreground"
                     title={t.active ? "Pause" : "Resume"}
                   >
                     {t.active ? (

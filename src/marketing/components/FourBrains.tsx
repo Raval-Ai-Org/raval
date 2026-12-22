@@ -138,16 +138,21 @@ export default function FourBrains() {
       setActive(Math.round(shown));
     };
 
-    const tick = () => {
+    let before = 0;
+    const tick = (now: number) => {
       const to = target();
-      shown = shown < 0 || calm.matches || Math.abs(to - shown) < 0.002 ? to : shown + (to - shown) * 0.14;
+      // eased by the time that has passed, so a slow computer lands on the next brain as soon as a fast one
+      const dt = Math.min(100, before ? Math.max(0, now - before) : 16);
+      before = now;
+      shown = shown < 0 || calm.matches || Math.abs(to - shown) < 0.002 ? to : shown + (to - shown) * (1 - Math.exp(-dt / 110));
       draw();
       raf = shown === to ? 0 : requestAnimationFrame(tick);
+      if (!raf) before = 0;
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(tick);
     };
-    tick();
+    tick(performance.now());
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
     return () => {

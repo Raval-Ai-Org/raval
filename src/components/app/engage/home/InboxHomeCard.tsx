@@ -47,13 +47,9 @@ export type InboxHomeState =
       fix?: string | null;
     };
 
-/** The tile's frame: the same size and wash as the bento's other cards. */
+/** The tile's frame: the same size as the bento's other cards. */
 const TILE =
-  "group relative flex h-full w-full min-h-[184px] flex-col overflow-hidden rounded-[24px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-5 text-left shadow-[var(--ds-card-shadow)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[var(--ds-card-shadow-hover)] active:scale-[0.98] @xl:min-h-[220px]";
-const WASH = {
-  backgroundImage:
-    "radial-gradient(110% 90% at 100% 100%, rgb(31 214 196 / 0.12), transparent 62%), radial-gradient(80% 70% at 0% 0%, rgb(217 245 58 / 0.10), transparent 60%)",
-} as const;
+  "group relative flex h-full w-full min-h-[184px] flex-col overflow-hidden rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-5 text-left shadow-[var(--ds-card-shadow)] transition-shadow duration-200 hover:shadow-[var(--ds-card-shadow-hover)] @xl:min-h-[220px]";
 
 function Typing() {
   return (
@@ -107,7 +103,7 @@ function Thread({ items }: { items: InboxHomeExchange[] }) {
             {/* the thread: their message joined to the answer */}
             <span
               aria-hidden
-              className="absolute bottom-3 left-[3px] top-3 w-px bg-gradient-to-b from-foreground/15 to-[rgb(31_214_196/0.6)]"
+              className="absolute bottom-3 left-[3px] top-3 w-px bg-foreground/15"
             />
             <p className="w-fit max-w-[88%] truncate rounded-2xl rounded-tl-sm bg-[var(--ds-well-bg)] px-3 py-1.5 text-[12.5px]">
               {item.said}
@@ -134,7 +130,7 @@ function Thread({ items }: { items: InboxHomeExchange[] }) {
               {item.byMox ? (
                 <MoxFace mood="happy" size={22} className="shrink-0" />
               ) : (
-                <span className="grid h-[22px] shrink-0 place-items-center rounded-full bg-foreground px-1.5 text-[9.5px] font-bold text-background">
+                <span className="grid h-[22px] shrink-0 place-items-center rounded-full bg-foreground px-1.5 text-[11px] font-bold text-background">
                   You
                 </span>
               )}
@@ -157,11 +153,8 @@ function Status({ state }: { state: Extract<InboxHomeState, { kind: "live" }> })
     );
   if (state.waiting > 0)
     return (
-      <span className="ds-grad-pill inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-bold">
-        <span className="relative flex size-1.5">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-current opacity-40 motion-reduce:hidden" />
-          <span className="relative inline-flex size-1.5 rounded-full bg-current" />
-        </span>
+      <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-2.5 text-[11.5px] font-semibold text-background">
+        <span className="size-1.5 rounded-full bg-[var(--mox-green)]" />
         {state.waiting > 99 ? "99+" : state.waiting} need you
       </span>
     );
@@ -180,49 +173,31 @@ function Status({ state }: { state: Extract<InboxHomeState, { kind: "live" }> })
 }
 
 export function InboxHomeCard({ state, onOpen }: { state: InboxHomeState; onOpen: () => void }) {
-  const reduce = useReducedMotion();
   if (state.kind === "loading")
     return (
-      <div className="h-full min-h-[184px] animate-pulse rounded-[24px] bg-[var(--ds-well-bg)] @xl:min-h-[220px]" />
+      <div className="h-full min-h-[184px] animate-pulse rounded-[var(--ds-radius-tile)] bg-[var(--ds-well-bg)] @xl:min-h-[220px]" />
     );
 
   if (state.kind === "connect")
     return (
-      <button
-        type="button"
-        onClick={onOpen}
-        data-testid="home-inbox"
-        className={cn(TILE, dsFocus)}
-        style={WASH}
-      >
-        <span className="ds-grad-pill inline-flex h-6 w-fit items-center rounded-full px-2.5 text-[11px] font-bold">
-          Auto-reply
-        </span>
-        <h3 className="mt-2.5 text-[18px] font-bold tracking-[-0.015em]">Mox answers for you</h3>
+      <button type="button" onClick={onOpen} data-testid="home-inbox" className={cn(TILE, dsFocus)}>
+        <h3 className="text-[17px] font-semibold tracking-[-0.015em]">Mox answers for you</h3>
         <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">
           Comments and DMs on Instagram and Facebook.
         </p>
         {/* The picture: a comment arrives, Mox answers it. */}
         <div className="mt-auto flex items-end justify-between gap-3 pt-3">
-          <span className="studio-cta inline-flex h-9 shrink-0 items-center rounded-full px-4 text-[13px] font-bold">
+          <span className="inline-flex h-9 shrink-0 items-center rounded-full bg-foreground px-4 text-[13px] font-semibold text-background">
             Connect
           </span>
           <div aria-hidden className="flex w-[58%] max-w-[220px] flex-col gap-1.5">
-            <motion.div
-              className="flex items-center gap-1.5"
-              animate={reduce ? undefined : { y: [0, -3, 0] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-            >
+            <div className="flex items-center gap-1.5">
               <PlatformAppIcon platform="instagram" size={22} />
               <span className="truncate rounded-2xl rounded-tl-sm bg-[var(--ds-well-bg)] px-2.5 py-1 text-[11.5px]">
                 Price please?
               </span>
-            </motion.div>
-            <motion.div
-              className="flex items-center justify-end gap-1.5"
-              animate={reduce ? undefined : { y: [0, -3, 0] }}
-              transition={{ duration: 3.2, delay: 0.6, repeat: Infinity, ease: "easeInOut" }}
-            >
+            </div>
+            <div className="flex items-center justify-end gap-1.5">
               <span
                 className="truncate rounded-2xl rounded-tr-sm px-2.5 py-1 text-[11.5px] font-semibold"
                 style={{ backgroundImage: "var(--mox-gradient)", color: "var(--mox-ink)" }}
@@ -230,17 +205,13 @@ export function InboxHomeCard({ state, onOpen }: { state: InboxHomeState; onOpen
                 Sent it to your DMs!
               </span>
               <MoxFace mood="happy" size={22} />
-            </motion.div>
-            <motion.div
-              className="flex items-center gap-1.5"
-              animate={reduce ? undefined : { y: [0, -3, 0] }}
-              transition={{ duration: 3.2, delay: 1.2, repeat: Infinity, ease: "easeInOut" }}
-            >
+            </div>
+            <div className="flex items-center gap-1.5">
               <PlatformAppIcon platform="facebook" size={22} />
               <span className="truncate rounded-2xl rounded-tl-sm bg-[var(--ds-well-bg)] px-2.5 py-1 text-[11.5px]">
                 Open Sunday?
               </span>
-            </motion.div>
+            </div>
           </div>
         </div>
       </button>
@@ -253,7 +224,6 @@ export function InboxHomeCard({ state, onOpen }: { state: InboxHomeState; onOpen
       data-testid="home-inbox"
       aria-label="Open Inbox"
       className={cn(TILE, dsFocus)}
-      style={WASH}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -263,16 +233,13 @@ export function InboxHomeCard({ state, onOpen }: { state: InboxHomeState; onOpen
               size={32}
             />
             {state.autoReply && !state.broken && (
-              <span className="absolute -right-0.5 -top-0.5 flex size-2.5">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/70 motion-reduce:hidden" />
-                <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
-              </span>
+              <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--ds-card-bg)]" />
             )}
           </span>
           <div className="min-w-0">
-            <h3 className="text-[18px] font-bold leading-tight tracking-[-0.015em]">
+            <h3 className="text-[17px] font-semibold leading-tight tracking-[-0.015em]">
               Inbox{" "}
-              <span className={state.autoReply ? "ds-grad-text" : "text-muted-foreground"}>
+              <span className="font-medium text-muted-foreground">
                 {state.autoReply ? "live" : "paused"}
               </span>
             </h3>
@@ -301,12 +268,10 @@ export function InboxHomeCard({ state, onOpen }: { state: InboxHomeState; onOpen
           <Thread items={state.latest} />
         ) : state.asked.length ? (
           <div className="space-y-1.5 pt-1">
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-              Customers ask
-            </p>
+            <p className="text-[11px] font-bold text-muted-foreground">Customers ask</p>
             {state.asked.slice(0, 2).map((q) => (
               <p key={q.question} className="flex items-center gap-1.5 text-[12.5px]">
-                <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-foreground px-1 text-[10px] font-bold tabular-nums text-background">
+                <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-foreground px-1 text-[11px] font-bold tabular-nums text-background">
                   {q.count}
                 </span>
                 <span className="truncate">{q.question}</span>
@@ -356,14 +321,14 @@ export function InboxChip({ state, onOpen }: { state: InboxHomeState; onOpen: ()
       role="listitem"
       onClick={onOpen}
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold shadow-[var(--ds-card-shadow)] transition-transform duration-200 hover:-translate-y-px active:scale-95",
+        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold shadow-[var(--ds-card-shadow)] transition-transform duration-200 hover:opacity-90 active:scale-95",
         state.broken
           ? "border-destructive/25 bg-destructive/10 text-destructive"
           : "border-[var(--ds-card-border)] bg-[var(--ds-card-bg)]",
         dsFocus,
       )}
     >
-      <span className="flex -space-x-1">
+      <span className="flex gap-1">
         <PlatformAppIcon platform="facebook" size={16} />
         <PlatformAppIcon platform="instagram" size={16} />
       </span>

@@ -52,9 +52,9 @@ export function StudioButtonView({
       data-state={state}
       className={cn(
         "group relative inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-semibold tracking-tight transition-[background-color,border-color,box-shadow,color] duration-[--motion-duration-base] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 sm:h-9",
-        "border-primary-border bg-primary-surface text-primary-ink shadow-[0_0_0_1px_hsl(var(--brand-green)/0.15)_inset,0_4px_14px_-6px_hsl(var(--brand-green)/0.55)] hover:text-foreground hover:shadow-[0_0_0_1px_hsl(var(--brand-green)/0.35)_inset,0_6px_18px_-6px_hsl(var(--brand-green)/0.75)]",
+        "border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-foreground/85 shadow-[var(--ds-card-shadow)] hover:text-foreground hover:shadow-[var(--ds-card-shadow-hover)]",
         state === "ready" &&
-          "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground",
+          "border-foreground bg-foreground text-background hover:bg-foreground/90 hover:text-background",
       )}
     >
       {state === "working" ? (
@@ -95,11 +95,11 @@ export function StudioButtonView({
       <span className="relative hidden sm:inline">Studio</span>
 
       {state === "working" ? (
-        <span className="relative hidden min-w-[18px] rounded-full bg-[hsl(var(--brand-green)/0.18)] px-1.5 text-center text-[10.5px] font-bold leading-[18px] tabular-nums sm:inline-block">
+        <span className="relative hidden min-w-[18px] rounded-full bg-[hsl(var(--brand-green)/0.18)] px-1.5 text-center text-[11px] font-bold leading-[18px] tabular-nums sm:inline-block">
           {working}
         </span>
       ) : state === "ready" ? (
-        <span className="relative hidden rounded-full bg-primary-foreground/15 px-1.5 text-[10.5px] font-bold leading-[18px] sm:inline-block">
+        <span className="relative hidden rounded-full bg-background/20 px-1.5 text-[11px] font-bold leading-[18px] sm:inline-block">
           {unseen > 1 ? `${unseen} ready` : "Ready"}
         </span>
       ) : null}
@@ -116,7 +116,7 @@ export function StudioButtonView({
       {state === "working" || state === "ready" ? (
         <span
           aria-hidden
-          className="absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full bg-foreground px-1 text-center text-[9.5px] font-bold leading-4 text-background ring-2 ring-background sm:hidden"
+          className="absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full bg-foreground px-1 text-center text-[11px] font-bold leading-4 text-background ring-2 ring-background sm:hidden"
         >
           {state === "working" ? working : unseen}
         </span>

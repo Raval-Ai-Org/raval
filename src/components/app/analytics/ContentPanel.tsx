@@ -94,7 +94,7 @@ export function ContentPanel() {
             className="rounded-2xl border border-border bg-card/70 p-4 last:col-span-2 sm:last:col-span-1"
           >
             <div className="text-[11px] text-muted-foreground">{s.label}</div>
-            <div className="mt-1.5 text-2xl font-semibold tabular-nums">{totals[s.key]}</div>
+            <div className="mt-1.5 text-2xl font-semibold tracking-[-0.02em]">{totals[s.key]}</div>
           </div>
         ))}
       </div>

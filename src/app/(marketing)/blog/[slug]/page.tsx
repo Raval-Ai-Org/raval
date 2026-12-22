@@ -124,7 +124,7 @@ export default async function BlogPostPage({ params }: Props) {
       </PageHero>
 
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {post.cover && (
           <div className="px-inner bl-cover-wrap">
             <div className="bl-cover-hero" data-reveal>

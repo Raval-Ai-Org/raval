@@ -448,7 +448,7 @@ ${d.waiting.length ? `<h2>Waiting for review</h2><ul>${d.waiting.map((x) => `<li
             {!!n.badge && (
               <span
                 className={cn(
-                  "relative min-w-[18px] rounded-full px-1.5 text-center text-[10.5px] font-semibold leading-[18px] tabular-nums",
+                  "relative min-w-[18px] rounded-full px-1.5 text-center text-[11px] font-semibold leading-[18px] tabular-nums",
                   n.alert
                     ? "bg-destructive text-destructive-foreground"
                     : "bg-primary text-primary-foreground",
@@ -507,7 +507,7 @@ ${d.waiting.length ? `<h2>Waiting for review</h2><ul>${d.waiting.map((x) => `<li
                 >
                   <Search className="h-4 w-4" />
                   <span className="hidden sm:inline">Search</span>
-                  <kbd className="hidden h-5 items-center gap-0.5 rounded-md border border-border/60 bg-background px-1.5 text-[10px] font-semibold text-foreground/70 sm:inline-flex">
+                  <kbd className="hidden h-5 items-center gap-0.5 rounded-md border border-border/60 bg-background px-1.5 text-[11px] font-semibold text-foreground/70 sm:inline-flex">
                     <CommandIcon className="h-2.5 w-2.5" />K
                   </kbd>
                 </button>
@@ -654,20 +654,20 @@ function LoadingSkeleton() {
       <div className="flex flex-col items-center gap-3 pt-6">
         <Skeleton className="h-10 w-72 rounded-full" />
         <Skeleton className="h-4 w-56 rounded-full" />
-        <Skeleton className="mt-5 h-[108px] w-full max-w-2xl rounded-[28px]" />
+        <Skeleton className="mt-5 h-[108px] w-full max-w-2xl rounded-[var(--ds-radius-tile)]" />
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-[128px] rounded-[20px]" />
+          <Skeleton key={i} className="h-[128px] rounded-[14px]" />
         ))}
       </div>
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-2">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-[62px] rounded-[20px]" />
+            <Skeleton key={i} className="h-[62px] rounded-[14px]" />
           ))}
         </div>
-        <Skeleton className="h-[260px] rounded-[20px]" />
+        <Skeleton className="h-[260px] rounded-[14px]" />
       </div>
     </div>
   );

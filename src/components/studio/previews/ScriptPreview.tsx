@@ -63,7 +63,7 @@ export function ScriptPreview({
                 />
               ))}
             </div>
-            <div className="mt-1.5 flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground">
+            <div className="mt-1.5 flex justify-between font-mono text-[11px] tabular-nums text-muted-foreground">
               <span>0s</span>
               <span>{script.durationSec}s</span>
             </div>
@@ -71,9 +71,7 @@ export function ScriptPreview({
         </header>
 
         <div className="mx-6 rounded-xl bg-primary-surface p-4 ring-1 ring-primary-border">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/70">
-            Hook · first 2 seconds
-          </p>
+          <p className="text-[11px] font-semibold text-foreground/70">Hook · first 2 seconds</p>
           <p className="mt-1.5 text-pretty text-base font-medium leading-snug text-foreground">
             {script.hook}
           </p>
@@ -135,9 +133,7 @@ export function ScriptPreview({
         </ol>
 
         <footer className="border-t border-border/70 px-6 py-4">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-            Call to action
-          </p>
+          <p className="text-[11px] font-semibold text-muted-foreground">Call to action</p>
           <p className="mt-1 text-sm font-medium text-foreground">{script.cta}</p>
         </footer>
       </section>

@@ -10,7 +10,7 @@ for (const { width, height } of [
   test(`Studio phone controls remain reachable at ${width}x${height}`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height });
-    await page.route(/^https?:\/\/(?!localhost:8080)/, (route) => route.abort());
+    await page.route(/^https?:\/\/(?!localhost:\d+)/, (route) => route.abort());
     await page.route("**/api/**", (route) =>
       route.fulfill({ status: 503, json: { error: "Local UI fixture" } }),
     );

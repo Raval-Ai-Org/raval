@@ -248,9 +248,7 @@ export function SiteList({
             <span
               className={cn(
                 "grid size-5 shrink-0 place-items-center rounded-full border transition-colors",
-                site.selected
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border",
+                site.selected ? "border-foreground bg-foreground text-background" : "border-border",
               )}
               aria-hidden
             >

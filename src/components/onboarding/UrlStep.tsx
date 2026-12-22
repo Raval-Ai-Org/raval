@@ -1,45 +1,22 @@
 "use client";
 
 import { useEffect, useState, type Ref } from "react";
-import { motion, type Variants } from "framer-motion";
-import { ArrowRight, Compass, Globe, Megaphone, Palette, Target, Users } from "@/components/icons";
+import { motion } from "framer-motion";
+import { ArrowRight, Globe } from "@/components/icons";
 import { dsPrimaryBtn } from "@/components/app/surface/buttons";
 import { duration, ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { faviconFor } from "@/lib/site-screenshot";
 import { hostOf, validUrl } from "./url";
 
-const LEARNS = [
-  { icon: Palette, label: "Visual identity" },
-  { icon: Megaphone, label: "Voice" },
-  { icon: Users, label: "Audience" },
-  { icon: Target, label: "Positioning" },
-  { icon: Compass, label: "Market" },
-] as const;
-
-const list: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.05, delayChildren: 0.12 } },
-};
-const item: Variants = {
-  hidden: { opacity: 0, y: 6 },
-  show: { opacity: 1, y: 0, transition: { duration: duration.medium, ease: ease.emphasized } },
-};
-const fadeItem: Variants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { duration: duration.fast } },
-};
-
 export function UrlStep({
   value,
-  reduce,
   headingRef,
   onChange,
   onSubmit,
   onNoWebsite,
 }: {
   value: string;
-  reduce: boolean;
   headingRef: Ref<HTMLHeadingElement>;
   onChange: (value: string) => void;
   onSubmit: () => void;
@@ -132,27 +109,7 @@ export function UrlStep({
       </form>
 
       <div className="mt-6">
-        <p className="ob-hide-short text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-          What Mellox will learn
-        </p>
-        <motion.ul
-          className="ob-hide-short mt-3 flex flex-wrap gap-2"
-          variants={list}
-          initial="hidden"
-          animate="show"
-        >
-          {LEARNS.map(({ icon: Icon, label }) => (
-            <motion.li
-              key={label}
-              variants={reduce ? fadeItem : item}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1.5 text-[12.5px] text-foreground/80"
-            >
-              <Icon className="h-3.5 w-3.5 text-primary-ink" aria-hidden />
-              {label}
-            </motion.li>
-          ))}
-        </motion.ul>
-        <p className="ob-hide-short mt-5 text-[12px] text-muted-foreground">
+        <p className="ob-hide-short text-[13px] text-muted-foreground">
           Public pages only. You'll review everything before it's saved.
         </p>
         {onNoWebsite && (

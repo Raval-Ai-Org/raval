@@ -1033,7 +1033,6 @@ function Onboarding() {
               <div className="ob-scene-panel ob-glass rounded-[32px] p-5 sm:p-7">
                 <UrlStep
                   value={websiteUrl}
-                  reduce={reduce}
                   headingRef={headingRef}
                   onChange={setWebsiteUrl}
                   onSubmit={() => {

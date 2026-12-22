@@ -163,7 +163,7 @@ function BatchReview({
         aria-busy="true"
       >
         <div className="flex items-center gap-3">
-          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/15 text-primary-ink">
+          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--ds-well-bg)] text-foreground/80">
             <span
               aria-hidden
               className="absolute inset-0 animate-ping rounded-full bg-primary/20 [animation-duration:1.8s]"
@@ -245,7 +245,7 @@ function BatchReview({
 
       {b.status === "draft" && (
         <div className="ds-enter flex flex-wrap items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-4">
-          <span className="ds-pop grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+          <span className="ds-pop grid h-10 w-10 shrink-0 place-items-center rounded-full bg-foreground text-background">
             <CheckCircle className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1 basis-[200px]">
@@ -354,7 +354,7 @@ function BatchReview({
       )}
 
       <section className="rounded-xl border border-border/60 bg-gradient-to-b from-card/90 to-card/40 shadow-[inset_0_1px_0_0_hsl(var(--foreground)/0.05),0_8px_24px_-16px_rgb(0_0_0/0.5)] transition-colors duration-200 hover:border-border p-3.5">
-        <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+        <h4 className="mb-2 text-[11px] font-semibold text-muted-foreground">
           {included.length} included
           {excluded.length ? ` · ${excluded.length} need you` : ""}
         </h4>
@@ -400,7 +400,7 @@ function BatchReview({
 
       {b.files.length > 0 && (
         <section className="space-y-3 rounded-xl border border-border/60 bg-gradient-to-b from-card/90 to-card/40 shadow-[inset_0_1px_0_0_hsl(var(--foreground)/0.05),0_8px_24px_-16px_rgb(0_0_0/0.5)] transition-colors duration-200 hover:border-border p-3.5">
-          <h4 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <h4 className="text-[11px] font-semibold text-muted-foreground">
             {b.files.length} file{b.files.length === 1 ? "" : "s"} changed
           </h4>
           {b.filesPurged ? (

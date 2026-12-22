@@ -75,7 +75,7 @@ function Step({
       <span
         className={
           done
-            ? "grid size-6 place-items-center rounded-full bg-primary text-primary-foreground"
+            ? "grid size-6 place-items-center rounded-full bg-foreground text-background"
             : "grid size-6 place-items-center rounded-full bg-primary/15 text-[12px] font-semibold text-foreground"
         }
         aria-hidden

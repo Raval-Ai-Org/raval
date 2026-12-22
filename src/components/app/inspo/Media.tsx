@@ -246,7 +246,7 @@ function MediaTile({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.18 } }}
       transition={{ duration: 0.4, delay: Math.min(index, 12) * 0.025, ease: EASE }}
-      className="group relative flex flex-col overflow-hidden rounded-[22px] bg-[var(--ds-tile-bg)] ring-1 ring-[var(--ds-tile-border)] transition-shadow hover:shadow-[var(--ds-tile-shadow-hover)]"
+      className="group relative flex flex-col overflow-hidden rounded-[var(--ds-radius-tile)] bg-[var(--ds-tile-bg)] ring-1 ring-[var(--ds-tile-border)] transition-shadow hover:shadow-[var(--ds-tile-shadow-hover)]"
       data-testid="inspo-card"
     >
       <div
@@ -360,7 +360,7 @@ function MediaTile({
         <PopoverContent
           align="start"
           collisionPadding={12}
-          className="w-[min(340px,calc(100vw-1.5rem))] overflow-x-hidden rounded-[22px] p-4"
+          className="w-[min(340px,calc(100vw-1.5rem))] overflow-x-hidden rounded-[var(--ds-radius-tile)] p-4"
         >
           <MediaEditor
             card={card}
@@ -456,11 +456,11 @@ export function Media({ view, handlers }: { view: InspoView; handlers: InspoHand
           type="button"
           onClick={() => handlers.openBrand("logo")}
           className={cn(
-            "group flex flex-col items-center justify-center gap-3 rounded-[28px] bg-[var(--ds-tile-bg)] p-4 ring-1 ring-[var(--ds-tile-border)] transition-all hover:-translate-y-0.5 hover:ring-primary/40",
+            "group flex flex-col items-center justify-center gap-3 rounded-[var(--ds-radius-tile)] bg-[var(--ds-tile-bg)] p-4 ring-1 ring-[var(--ds-tile-border)] transition-all hover:ring-primary/40",
             dsFocus,
           )}
         >
-          <span className="grid h-20 w-20 place-items-center overflow-hidden rounded-[20px] bg-[var(--ds-well-bg)]">
+          <span className="grid h-20 w-20 place-items-center overflow-hidden rounded-[14px] bg-[var(--ds-well-bg)]">
             {view.dna.logoUrl ? (
               <img src={view.dna.logoUrl} alt="Logo" className="max-h-16 max-w-16 object-contain" />
             ) : (
@@ -528,7 +528,7 @@ export function Media({ view, handlers }: { view: InspoView; handlers: InspoHand
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] bg-[var(--ds-well-bg)] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--ds-radius-tile)] bg-[var(--ds-well-bg)] px-4 py-3">
         <div className="min-w-0 max-w-[560px]">
           <p className="text-[13px] font-semibold">Use my media in new posts</p>
           <p className="text-xs text-muted-foreground">
@@ -613,7 +613,7 @@ export function Media({ view, handlers }: { view: InspoView; handlers: InspoHand
                 <button
                   type="submit"
                   aria-label="Create folder"
-                  className="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground"
+                  className="grid size-6 place-items-center rounded-full bg-foreground text-background"
                 >
                   <Check className="h-3 w-3" />
                 </button>
@@ -631,7 +631,7 @@ export function Media({ view, handlers }: { view: InspoView; handlers: InspoHand
       )}
 
       {filter.kind === "folder" && !folderNames.includes(filter.name) && (
-        <p className="rounded-[18px] bg-[var(--ds-well-bg)] px-4 py-3 text-[12.5px] text-muted-foreground">
+        <p className="rounded-[14px] bg-[var(--ds-well-bg)] px-4 py-3 text-[12.5px] text-muted-foreground">
           &ldquo;{filter.name}&rdquo; is ready. Drop photos above to add them here, or open any
           photo&rsquo;s label to move it in.
         </p>
@@ -650,7 +650,7 @@ export function Media({ view, handlers }: { view: InspoView; handlers: InspoHand
                 transition={{ delay: i * 0.04, duration: 0.35, ease: EASE }}
                 onClick={() => handlers.addLink(a.url, addAs)}
                 className={cn(
-                  "group relative h-24 w-24 shrink-0 overflow-hidden rounded-[18px] bg-[var(--ds-well-bg)] ring-1 ring-[var(--ds-tile-border)]",
+                  "group relative h-24 w-24 shrink-0 overflow-hidden rounded-[14px] bg-[var(--ds-well-bg)] ring-1 ring-[var(--ds-tile-border)]",
                   dsFocus,
                 )}
                 aria-label={`Keep ${a.label}`}

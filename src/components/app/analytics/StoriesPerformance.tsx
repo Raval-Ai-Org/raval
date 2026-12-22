@@ -123,7 +123,7 @@ export function StoriesPerformance({ workspaceId, days }: { workspaceId: string;
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border border-border bg-card/70 p-4">
             <div className="text-[11px] text-muted-foreground">{s.label}</div>
-            <div className="mt-1.5 text-2xl font-semibold tabular-nums">{s.value}</div>
+            <div className="mt-1.5 text-2xl font-semibold tracking-[-0.02em]">{s.value}</div>
             {s.hint ? (
               <div className="mt-0.5 text-[11px] text-muted-foreground">{s.hint}</div>
             ) : null}

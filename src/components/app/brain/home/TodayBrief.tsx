@@ -229,7 +229,7 @@ export function TodayBrief({ workspaceId, brandContext }: Props) {
     <div className="space-y-3">
       {!briefing && !loading && !error && (
         <div className="ds-tile flex flex-col items-center gap-3 p-8 text-center">
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-primary/12 text-primary-ink">
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--ds-well-bg)] text-foreground/75">
             <Target className="h-5 w-5" aria-hidden="true" />
           </span>
           <p className="text-[14px] font-medium text-foreground">What to do today</p>
@@ -399,7 +399,7 @@ function CoachTabs({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "ml-0.5 rounded-full px-1.5 text-[9.5px] font-semibold tabular-nums",
+                  "ml-0.5 rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
                   active
                     ? "bg-background/20 text-background"
                     : "bg-foreground/10 text-foreground/80",
@@ -627,7 +627,7 @@ function CitationChip({ sources, source }: { sources?: SourceEntry[]; source?: s
       rel="noreferrer noopener"
       title={host}
       aria-label={`Open source ${idx >= 0 ? idx + 1 : ""} · ${host}`}
-      className="ml-1 inline-flex items-center gap-1 rounded-full border border-border/60 bg-secondary/60 px-1.5 py-[1px] align-middle text-[9.5px] font-semibold text-foreground/80 no-underline transition hover:border-foreground/40 hover:text-foreground"
+      className="ml-1 inline-flex items-center gap-1 rounded-full border border-border/60 bg-secondary/60 px-1.5 py-[1px] align-middle text-[11px] font-semibold text-foreground/80 no-underline transition hover:border-foreground/40 hover:text-foreground"
     >
       {idx >= 0 && <span>[{idx + 1}]</span>}
       <span className="max-w-[80px] truncate">{host}</span>
@@ -643,9 +643,9 @@ function SourcesPanel({ sources }: { sources: SourceEntry[] }) {
       aria-label="Sources"
       className="rounded-xl border border-border/70 bg-card p-3"
     >
-      <div className="mb-2 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+      <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
         <FileText className="h-3 w-3" /> Sources
-        <span className="ml-auto text-[10px] font-medium normal-case tracking-normal text-muted-foreground/80">
+        <span className="ml-auto text-[11px] font-medium normal-case tracking-normal text-muted-foreground/80">
           {sources.length} cited · verify every claim
         </span>
       </div>
@@ -654,7 +654,7 @@ function SourcesPanel({ sources }: { sources: SourceEntry[] }) {
           const host = hostOf(s.url);
           return (
             <li key={i} className="flex items-start gap-2">
-              <span className="mt-[3px] grid h-4 w-4 shrink-0 place-items-center rounded-full bg-secondary text-[9.5px] font-semibold text-foreground/80">
+              <span className="mt-[3px] grid h-4 w-4 shrink-0 place-items-center rounded-full bg-secondary text-[11px] font-semibold text-foreground/80">
                 {i + 1}
               </span>
               <img
@@ -677,7 +677,7 @@ function SourcesPanel({ sources }: { sources: SourceEntry[] }) {
                   href={s.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="block truncate text-[10.5px] text-muted-foreground hover:text-foreground"
+                  className="block truncate text-[11px] text-muted-foreground hover:text-foreground"
                 >
                   {host}
                 </a>
@@ -697,7 +697,7 @@ function FocusCard({ briefing, sources }: { briefing: CoachBriefing; sources?: S
   const { focus } = briefing;
   return (
     <div className="rounded-2xl border border-primary/20 bg-primary/[0.06] p-3 sm:p-3.5">
-      <div className="mb-1 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-emerald-500">
+      <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-500">
         <Target className="h-3 w-3 shrink-0" /> Today's focus
       </div>
       <div className="text-[13.5px] font-semibold leading-snug text-foreground break-words">
@@ -747,10 +747,7 @@ function Section({
   return (
     <div className="rounded-xl border border-border/70 bg-card p-3">
       <div
-        className={cn(
-          "mb-2 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em]",
-          tintMap[tint],
-        )}
+        className={cn("mb-2 flex items-center gap-1.5 text-[11px] font-semibold", tintMap[tint])}
       >
         <Icon className="h-3 w-3" /> {title}
       </div>
@@ -870,9 +867,7 @@ function EmptyState({
           <ActionIcon className="h-3 w-3" aria-hidden="true" /> {action.label}
         </button>
       )}
-      {hint && (
-        <div className="mt-2 text-[10.5px] leading-snug text-muted-foreground/80">{hint}</div>
-      )}
+      {hint && <div className="mt-2 text-[11px] leading-snug text-muted-foreground/80">{hint}</div>}
     </div>
   );
 }
@@ -972,7 +967,7 @@ function ChecklistPanel({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-secondary hover:text-foreground"
             title="Reset progress"
           >
             <RotateCcw className="h-3 w-3" /> Reset
@@ -1018,14 +1013,9 @@ function ChecklistGroup({
   const tintClass = tint === "emerald" ? "text-emerald-500" : "text-sky-500";
   return (
     <div className="rounded-xl border border-border/70 bg-card/60 p-2.5">
-      <div
-        className={cn(
-          "mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em]",
-          tintClass,
-        )}
-      >
+      <div className={cn("mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold", tintClass)}>
         <CheckSquare className="h-3 w-3" /> {label}
-        <span className="ml-auto text-[10px] font-medium text-muted-foreground">
+        <span className="ml-auto text-[11px] font-medium text-muted-foreground">
           {tasks.filter((t) => done[t.id]).length}/{tasks.length}
         </span>
       </div>
@@ -1069,7 +1059,7 @@ function ChecklistGroup({
                 <button
                   type="button"
                   onClick={() => fireChat(t.action!.prompt)}
-                  className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-border/70 px-1.5 py-0.5 text-[10.5px] font-medium text-foreground/80 transition hover:border-foreground/30 hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+                  className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-border/70 px-1.5 py-0.5 text-[11px] font-medium text-foreground/80 transition hover:border-foreground/30 hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
                   title={t.action.label}
                 >
                   {t.action.label} <ArrowUpRight className="h-2.5 w-2.5" />

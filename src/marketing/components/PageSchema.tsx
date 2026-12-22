@@ -32,6 +32,8 @@ const LABELS: Record<string, string> = {
   solutions: "Solutions",
   mox: "Mox",
   markets: "Countries",
+  locations: "Cities and regions",
+  "washington-dc": "Washington, DC",
   agencies: "Agencies",
   startups: "Startups",
   businesses: "Businesses",
@@ -47,6 +49,7 @@ const PAGE_TYPE: Record<string, string> = {
   "/changelog": "CollectionPage",
   "/integrations": "CollectionPage",
   "/solutions": "CollectionPage",
+  "/locations": "CollectionPage",
   "/pricing": "WebPage",
 };
 
@@ -54,6 +57,8 @@ const pretty = (seg: string) => {
   const s = decodeURIComponent(seg).replace(/-/g, " ");
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
+// "new-york" is a name: New York
+const placeName = (seg: string) => pretty(seg).replace(/ [a-z]/g, (c) => c.toUpperCase());
 
 export default function PageSchema({ siteUrl }: { siteUrl: string }) {
   const path = (usePathname() || "/").replace(/\/+$/, "") || "/";
@@ -64,7 +69,9 @@ export default function PageSchema({ siteUrl }: { siteUrl: string }) {
   const trail = [
     { name: "Home", item: siteUrl },
     ...segs.map((seg, i) => ({
-      name: LABELS[seg] ?? pretty(seg),
+      name:
+        LABELS[seg] ??
+        (i > 0 && /^(locations|markets)$/.test(segs[0]) ? placeName(seg) : pretty(seg)),
       item: `${siteUrl}/${segs.slice(0, i + 1).join("/")}`,
     })),
   ];
@@ -98,7 +105,7 @@ export default function PageSchema({ siteUrl }: { siteUrl: string }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\u003c") }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );
 }

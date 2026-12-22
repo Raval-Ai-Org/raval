@@ -58,8 +58,8 @@ export function CampaignDetail({
     return (
       <div className="mx-auto w-full max-w-[1120px] space-y-4 px-4 py-8 @3xl/campaigns:px-8">
         <Skeleton className="h-8 w-64 rounded-full" />
-        <Skeleton className="h-40 w-full rounded-[20px]" />
-        <Skeleton className="h-64 w-full rounded-[20px]" />
+        <Skeleton className="h-40 w-full rounded-[14px]" />
+        <Skeleton className="h-64 w-full rounded-[14px]" />
       </div>
     );
   }
@@ -142,7 +142,7 @@ function Detail({
               )}
               {live &&
                 (confirmEnd ? (
-                  <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-[20px] bg-destructive/10 p-1 pl-3 text-[12.5px]">
+                  <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-[14px] bg-destructive/10 p-1 pl-3 text-[12.5px]">
                     End it? Unmade posts are dropped.
                     <button
                       type="button"
@@ -246,9 +246,7 @@ function Detail({
 
       {c.plan.bigIdea && (
         <p className="mt-6 max-w-3xl text-[15px] leading-relaxed text-foreground/85">
-          <span className="mr-2 text-[11px] font-semibold uppercase tracking-wider text-primary-ink">
-            The idea
-          </span>
+          <span className="mr-2 text-[11px] font-semibold text-primary-ink">The idea</span>
           {c.plan.bigIdea}
         </p>
       )}
@@ -278,7 +276,7 @@ function Detail({
                   className={cn(
                     "grid size-6 place-items-center rounded-full text-[11px] font-bold",
                     now
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-foreground text-background"
                       : "bg-[var(--ds-well-bg)] text-foreground/70",
                   )}
                 >
@@ -291,7 +289,7 @@ function Detail({
                     : `${shortDate(ph.startsOn)} – ${shortDate(ph.endsOn)}`}
                 </span>
                 {now && live && (
-                  <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10.5px] font-semibold">
+                  <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold">
                     Now
                   </span>
                 )}
@@ -326,7 +324,7 @@ function Detail({
                       type="button"
                       disabled={!s.contentIds[0]}
                       onClick={() => s.contentIds[0] && handlers.openPiece(s.contentIds[0])}
-                      className="relative flex h-[72px] w-[44px] shrink-0 flex-col items-center justify-end overflow-hidden rounded-xl bg-[var(--ds-well-bg)] p-1 ring-1 ring-border/60 transition-transform enabled:hover:-translate-y-0.5"
+                      className="relative flex h-[72px] w-[44px] shrink-0 flex-col items-center justify-end overflow-hidden rounded-xl bg-[var(--ds-well-bg)] p-1 ring-1 ring-border/60 transition-transform enabled:"
                       title={`${shortDate(s.date)} ${s.time} · ${s.title || "Story"}`}
                     >
                       {s.thumb && (
@@ -336,7 +334,7 @@ function Detail({
                           className="absolute inset-0 size-full object-cover"
                         />
                       )}
-                      <span className="relative rounded-full bg-background/85 px-1 text-[9px] font-semibold tabular-nums">
+                      <span className="relative rounded-full bg-background/85 px-1 text-[11px] font-semibold tabular-nums">
                         {shortDate(s.date).split(" ")[1]}
                       </span>
                       {(s.state === "out" || s.state === "waiting") && (
@@ -391,7 +389,7 @@ function Stat({
     <div className="min-w-0">
       <p
         className={cn(
-          "text-[20px] font-semibold tabular-nums leading-none tracking-tight",
+          "text-[20px] font-semibold leading-none tracking-[-0.02em]",
           accent && "text-primary-ink",
         )}
       >
@@ -422,7 +420,7 @@ function GoalBox({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11.5px] font-medium text-muted-foreground">{line.label}</p>
-          <p className="mt-1 text-[28px] font-semibold tabular-nums leading-none tracking-tight">
+          <p className="mt-1 text-[28px] font-semibold leading-none tracking-[-0.02em]">
             {line.value ??
               (goal.target ? `Goal ${goal.target.toLocaleString("en-US")}` : "Your count")}
           </p>

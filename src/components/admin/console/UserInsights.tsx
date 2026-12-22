@@ -1,21 +1,18 @@
 "use client";
 
-// One person's activity, errors and gifts on their admin page. Activity and
-// errors are this person's slice of the free pulse (stored rows only); the
-// gifts are the audited routes /api/admin/users/gift-credits and gift-plan,
+// One person's errors and gifts on their admin page. Errors are this person's
+// slice of the free pulse (stored rows only); the gifts are the audited routes /api/admin/users/gift-credits and gift-plan,
 // each needing a written reason and a fresh second factor.
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { GroupLabel, Tile } from "@/components/app/surface/SurfaceLayout";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/lib/toast";
-import { AdminApiError, adminApi, errorMessage } from "./api";
-import { MfaPanel } from "./MfaPanel";
-import { ago, fmtDate } from "./format";
-import { Chip, Fact, Field, fieldClass, textareaClass } from "./parts";
-import { CreditBar, credits, minutes, pulseKey, usePulse } from "./pulse-ui";
+import { adminApi, errorMessage } from "./api";
+import { ago } from "./format";
+import { Chip, Field, fieldClass, textareaClass } from "./parts";
+import { pulseKey, usePulse } from "./pulse-ui";
 
 const CREDIT_MAX = 1000;
 const MONTHS_MAX = 12;
@@ -64,61 +61,16 @@ type Gift =
 
 const newId = () => crypto.randomUUID();
 
-export function UserActivity({ userId }: { userId: string }) {
+export function UserErrors({ userId }: { userId: string }) {
   const pulse = usePulse();
-  if (pulse.isLoading) return <Skeleton className="h-40 rounded-2xl" />;
   if (!pulse.data) return null;
-  const person = pulse.data.customers.find((c) => c.userId === userId);
   const errors = pulse.data.errors.filter((e) => e.userId === userId).slice(0, 12);
 
   return (
     <>
-      <GroupLabel>Activity (last 7 days)</GroupLabel>
-      {person ? (
-        <Tile className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Chip tone="primary">{person.planLabel}</Chip>
-            <Chip tone={person.status === "active" ? "success" : "warning"}>
-              {person.status.replace("_", " ")}
-            </Chip>
-            {person.errors7d > 0 && (
-              <Chip tone="danger">
-                {person.errors7d} error{person.errors7d === 1 ? "" : "s"}
-              </Chip>
-            )}
-          </div>
-          <CreditBar left={person.creditsLeft} allowance={person.creditsAllowance} />
-          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Fact label="Credits left">
-              {credits(person.creditsLeft)} of {credits(person.creditsAllowance)}
-            </Fact>
-            <Fact label="Active time">
-              {minutes(person.activeMinutes7d)}
-              <span className="text-muted-foreground">
-                {" "}
-                · {minutes(person.activeMinutes14d)} in 14 days
-              </span>
-            </Fact>
-            <Fact label="Actions">{person.actions7d.toLocaleString()}</Fact>
-            <Fact label="Pieces made">{person.pieces7d.toLocaleString()}</Fact>
-            <Fact label="Last active">
-              {person.lastActiveAt ? ago(person.lastActiveAt) : "Not this week"}
-            </Fact>
-            <Fact label="Last doing">{person.lastDoing ?? "—"}</Fact>
-            <Fact label="Workspaces">{person.workspaces}</Fact>
-            <Fact label="Joined">{fmtDate(person.joinedAt)}</Fact>
-          </dl>
-          <p className="text-[12px] text-muted-foreground">
-            Active time is estimated from the times of their actions.
-          </p>
-        </Tile>
-      ) : (
-        <p className="text-[13px] text-muted-foreground">No activity recorded this week.</p>
-      )}
-
-      <GroupLabel>Recent errors</GroupLabel>
+      <GroupLabel>Errors this week</GroupLabel>
       {errors.length === 0 ? (
-        <p className="text-[13px] text-muted-foreground">No errors this week.</p>
+        <p className="text-[13px] text-muted-foreground">None.</p>
       ) : (
         <Tile className="p-0">
           <ul className="divide-y divide-border/60">
@@ -160,7 +112,6 @@ export function UserGifts({
 }) {
   const queryClient = useQueryClient();
   const [gift, setGift] = useState<Gift | null>(null);
-  const [stepUp, setStepUp] = useState(false);
 
   const send = useMutation({
     mutationFn: (value: Gift): Promise<{ replayed?: boolean; ended?: boolean }> =>
@@ -217,17 +168,10 @@ export function UserGifts({
                 : `Plan given for ${value.months} month${value.months === "1" ? "" : "s"}.`,
       );
       setGift(null);
-      setStepUp(false);
       void queryClient.invalidateQueries({ queryKey: pulseKey });
       onDone();
     },
-    onError: (error) => {
-      if (error instanceof AdminApiError && error.code === "reauth_required") {
-        setStepUp(true);
-        return;
-      }
-      toast.error(errorMessage(error));
-    },
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   if (!canCredits && !canPlan) return null;
@@ -256,7 +200,7 @@ export function UserGifts({
 
   return (
     <>
-      <GroupLabel>Gifts</GroupLabel>
+      <GroupLabel>Give credits, access or a plan</GroupLabel>
       <Tile className="space-y-4">
         {!gift ? (
           <div className="flex flex-wrap gap-2">
@@ -328,14 +272,6 @@ export function UserGifts({
               renews. A plan for months adds that plan&apos;s monthly credits.
             </p>
           </div>
-        ) : stepUp ? (
-          <MfaPanel
-            mode="reauth"
-            onVerified={() => {
-              setStepUp(false);
-              send.mutate(gift);
-            }}
-          />
         ) : (
           <form
             className="space-y-4"

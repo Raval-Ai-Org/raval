@@ -73,7 +73,7 @@ export function WalletPill({ className }: { className?: string }) {
         onClick={() => emitAppEvent("open:usage")}
         title={`${formatCredits(credits)} available${held > 0 ? ` · ${formatNumber(held)} reserved for pending work` : ""}. Open Plan & billing`}
         aria-label={`${formatCredits(credits)} available, ${formatNumber(held)} reserved. Open Plan & billing`}
-        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3 text-[12.5px] font-semibold tabular-nums shadow-[var(--ds-card-shadow)] transition-all hover:-translate-y-px hover:shadow-[var(--ds-card-shadow-hover)]"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3 text-[12.5px] font-semibold tabular-nums shadow-[var(--ds-card-shadow)] transition-all hover:shadow-[var(--ds-card-shadow-hover)]"
       >
         <Bolt
           className="h-3.5 w-3.5 text-[var(--mox-green-deep)] dark:text-[var(--mox-lime)]"

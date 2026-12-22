@@ -26,9 +26,6 @@ export function ConnectionStatus({ tone, text }: { tone: ConnectionTone; text: s
       )}
     >
       <span className="relative grid size-1.5 place-items-center">
-        {tone === "connected" && (
-          <span className="absolute inline-flex size-full rounded-full bg-success opacity-60 motion-safe:animate-ping" />
-        )}
         <span className={cn("relative size-1.5 rounded-full", TONE[tone].dot)} />
       </span>
       {text}

@@ -68,7 +68,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       </PageHero>
 
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <WatchVideo />
 
         <h2 className="sr-only">Book your Mellox demo</h2>

@@ -39,7 +39,7 @@ export default function NotFound() {
       </PageHero>
 
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="px-section">
           <div className="px-inner">
             <ul className="nf-links">

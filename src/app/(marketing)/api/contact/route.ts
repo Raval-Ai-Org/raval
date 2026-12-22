@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { clientIp } from "@/server/client-ip";
 import { consumeRateLimit } from "@/server/rate-limit";
 import { FORMS, type FormKey } from "@/marketing/lib/contact";
 import { buildEmail } from "@/marketing/lib/email-template";
@@ -16,10 +17,7 @@ export async function POST(req: Request) {
   const to = process.env.CONTACT_TO_EMAIL;
   if (!apiKey || !to) return fail("Email is not configured on the server.", 500);
 
-  const ip =
-    req.headers.get("x-real-ip")?.trim() ||
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown";
+  const ip = clientIp(req) ?? "unknown";
   const visitor = createHash("sha256").update(ip).digest("hex").slice(0, 24);
   // Per visitor first, so one noisy sender cannot use up the shared bucket.
   const mine = await consumeRateLimit("contact-form", visitor);

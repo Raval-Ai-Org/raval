@@ -268,8 +268,8 @@ function Panel({
         </div>
         <div className="flex-1 space-y-4 p-7">
           <Skeleton className="h-12 w-full rounded-full" />
-          <Skeleton className="h-52 w-full rounded-[20px]" />
-          <Skeleton className="h-28 w-full rounded-[20px]" />
+          <Skeleton className="h-52 w-full rounded-[14px]" />
+          <Skeleton className="h-28 w-full rounded-[14px]" />
         </div>
       </div>
     );
@@ -310,7 +310,7 @@ function Panel({
   ];
 
   const siteCard = (
-    <div className="rounded-[18px] bg-foreground/[0.04] p-3">
+    <div className="rounded-[14px] bg-foreground/[0.04] p-3">
       <div className="flex items-center gap-3">
         {current.overallScore !== null ? (
           <ScoreRing value={current.overallScore} size={44} />
@@ -346,7 +346,7 @@ function Panel({
                 className={cn(
                   "min-h-11 max-w-full truncate rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors disabled:opacity-60 lg:min-h-0",
                   selected
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-foreground text-background"
                     : "bg-foreground/[0.06] text-muted-foreground hover:text-foreground",
                   !s.latestId && !selected && "opacity-70",
                 )}

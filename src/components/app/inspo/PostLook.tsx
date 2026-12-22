@@ -36,13 +36,13 @@ const ROLES = [
 export function FineTune({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
   return (
-    <div className="rounded-[24px] ring-1 ring-[var(--ds-tile-border)]">
+    <div className="rounded-[var(--ds-radius-tile)] ring-1 ring-[var(--ds-tile-border)]">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex w-full items-center justify-between rounded-[24px] px-5 py-3.5 text-[13.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground",
+          "flex w-full items-center justify-between rounded-[var(--ds-radius-tile)] px-5 py-3.5 text-[13.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground",
           dsFocus,
         )}
       >
@@ -89,7 +89,7 @@ export function LivePreview({ stamp, children }: { stamp: string; children: Reac
         initial={{ opacity: 0.55, scale: 0.985 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.35, ease: EASE }}
-        className="space-y-3 rounded-[28px] bg-[var(--ds-well-bg)] p-3"
+        className="space-y-3 rounded-[var(--ds-radius-tile)] bg-[var(--ds-well-bg)] p-3"
       >
         {children}
       </motion.div>
@@ -302,7 +302,7 @@ export function PostLook({
                 transition={{ duration: 0.28, ease: EASE }}
                 className="flex flex-wrap items-center gap-4 overflow-hidden"
               >
-                <div className="relative grid h-20 w-20 grid-cols-2 gap-1.5 rounded-[18px] bg-[var(--ds-well-bg)] p-2">
+                <div className="relative grid h-20 w-20 grid-cols-2 gap-1.5 rounded-[14px] bg-[var(--ds-well-bg)] p-2">
                   {(["top-left", "top-right", "bottom-left", "bottom-right"] as const).map(
                     (corner) => {
                       const on = (v.logo?.corner ?? "bottom-right") === corner;

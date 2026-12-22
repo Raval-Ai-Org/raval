@@ -1,6 +1,6 @@
 /* The parts of the night pages that are drawn by hand (appended to night-pages.css by scripts/build-night-pages.mjs). */
 
-.marketing-v2:is(html[data-sky] *):has(.px.min-h-screen) { background: #050706; }
+.marketing-v2:is(html[data-sky] *) { background: #050706; }
 .marketing-v2:is(html[data-sky] *) .px.min-h-screen { --mx-bg: #050706; --mx-bg0: #050706; --mx-bg2: #0e1311; --mx-bg3: #121916; --mx-panel: #0e1311; --mx-bg-rgb: 5 7 6; --mx-w: 255 255 255; --mx-fg: #f2f5f3; --mx-lime-text: #cbe960; --mx-t1: #aab4b0; --mx-t2: #b4bdb9; --mx-t3: #8f9a95; --mx-t4: #a3ada9; --mx-t5: #9ba5a1; --mx-t6: #e6ebe8; --mx-t7: #d4dbd7; --mx-t8: #b4bdb9; color-scheme: dark; color: #f2f5f3; background-color: #050706; }
 
 /* the blue sky at night: deep blue at the top, ending in the page's own black, so no line shows */

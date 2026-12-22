@@ -30,7 +30,7 @@ export default function LegalPage({
       <PageHero icon={icon} pill={pill} title={title} lede={`Last updated ${updated}.`} />
 
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="px-section">
           <div className="px-inner lg-wrap">
             <aside className="lg-toc" data-lenis-prevent aria-label="On this page">

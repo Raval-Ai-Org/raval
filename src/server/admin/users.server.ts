@@ -7,7 +7,6 @@ import type {
   AdminNote,
   AdminUserDetail,
   AdminUserRow,
-  Paged,
 } from "@/lib/admin/types";
 import { isBillingAdmin } from "@/server/billing/admin.server";
 import { HttpError } from "@/server/http-error";
@@ -50,30 +49,6 @@ function mapUser(row: DirectoryRow, pii: boolean): AdminUserRow {
     workspaceCount: Number(row.workspace_count ?? 0),
     persona: row.persona,
     isAdmin: Boolean(row.is_admin),
-  };
-}
-
-export type UserListQuery = {
-  search?: string;
-  filter: "all" | "suspended" | "unconfirmed" | "recent" | "admins";
-  sort: "created" | "last_seen";
-  page: number;
-  pageSize: number;
-};
-
-export async function listUsers(query: UserListQuery, pii: boolean): Promise<Paged<AdminUserRow>> {
-  const result = await adminRpc<{ total: number; rows: DirectoryRow[] }>("admin_user_directory", {
-    p_search: query.search ?? "",
-    p_filter: query.filter,
-    p_sort: query.sort,
-    p_limit: query.pageSize,
-    p_offset: (query.page - 1) * query.pageSize,
-  });
-  return {
-    total: Number(result.total ?? 0),
-    page: query.page,
-    pageSize: query.pageSize,
-    rows: (result.rows ?? []).map((row) => mapUser(row, pii)),
   };
 }
 

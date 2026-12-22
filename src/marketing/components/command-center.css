@@ -104,3 +104,6 @@
 .marketing-v2 .cc-pv-share em { margin-left: auto; font-style: normal; color: #6b7480; }
 .marketing-v2 .cc-pv-share .good { color: #15803d; font-weight: 600; background: #e7fbd8; }
 @media (max-width: 900px) { .marketing-v2 .cc-perks { grid-template-columns: 1fr; gap: 14px; }  }
+
+/* the little white rows keep dark words in the dark theme too (they inherited its white) */
+.marketing-v2 .cc-pv-team span:not(.cc-invite), .marketing-v2 .cc-pv-share span:not(.good) { color: #0d1114; }

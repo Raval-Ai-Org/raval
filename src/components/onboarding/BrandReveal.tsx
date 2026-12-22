@@ -197,7 +197,7 @@ export function BrandReveal({
           data-no-rhythm
           variants={card}
           aria-labelledby="dna-identity"
-          className="relative overflow-hidden rounded-[22px] border border-border bg-card p-5 sm:p-7 lg:col-span-7"
+          className="relative overflow-hidden rounded-[var(--ds-radius-tile)] border border-border bg-card p-5 sm:p-7 lg:col-span-7"
         >
           {colors.length > 0 && (
             <div aria-hidden className="absolute inset-x-0 top-0 flex h-1">
@@ -320,9 +320,7 @@ export function BrandReveal({
             <dl className="mt-5 space-y-3 border-t border-border pt-4">
               {customerBits.map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                    {label}
-                  </dt>
+                  <dt className="text-[11px] font-semibold text-muted-foreground">{label}</dt>
                   <dd className="mt-1 text-[13px] leading-relaxed text-foreground/85">{value}</dd>
                 </div>
               ))}
@@ -348,9 +346,7 @@ export function BrandReveal({
             <dl className="mt-5 grid gap-4 sm:grid-cols-2">
               {statements.map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                    {label}
-                  </dt>
+                  <dt className="text-[11px] font-semibold text-muted-foreground">{label}</dt>
                   <dd className="mt-1 text-[13px] leading-relaxed text-foreground/85">{value}</dd>
                 </div>
               ))}
@@ -470,7 +466,7 @@ function Card({
       data-no-rhythm
       variants={variants}
       aria-labelledby={id}
-      className={`rounded-[22px] border border-border bg-card p-5 sm:p-6 ${className}`}
+      className={`rounded-[var(--ds-radius-tile)] border border-border bg-card p-5 sm:p-6 ${className}`}
     >
       <header className="mb-4 flex items-center justify-between gap-3">
         <h2 id={id} className="inline-flex items-center gap-2 text-[13px] font-semibold">
@@ -517,15 +513,13 @@ function InlineField({
   size?: keyof typeof FIELD_SIZES;
 }) {
   const missing = !value.trim();
-  const className = `-mx-2.5 block w-[calc(100%+1.25rem)] rounded-lg border mt-0 bg-transparent! px-2.5 py-1.5 outline-none transition-colors placeholder:font-normal placeholder:text-muted-foreground/70 hover:border-border! focus:border-primary! focus:bg-surface-2/60! focus-visible:ring-2 focus-visible:ring-primary-border ${missing ? "border-dashed border-border-strong" : "border-transparent!"} ${FIELD_SIZES[size]}`;
+  const className = `-mx-2.5 block w-[calc(100%+1.25rem)] rounded-lg border mt-0 bg-transparent! px-2.5 py-1.5 outline-none transition-colors placeholder:font-normal placeholder:text-muted-foreground hover:border-border! focus:border-primary! focus:bg-surface-2/60! focus-visible:ring-2 focus-visible:ring-primary-border ${missing ? "border-dashed border-border-strong" : "border-transparent!"} ${FIELD_SIZES[size]}`;
   return (
     <div>
       <label
         htmlFor={id}
         className={
-          hideLabel
-            ? "sr-only"
-            : "mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
+          hideLabel ? "sr-only" : "mb-1 block text-[11px] font-semibold text-muted-foreground"
         }
       >
         {label}
@@ -578,7 +572,7 @@ function Swatch({ color, reduce }: { color: { name: string; hex: string }; reduc
         style={{ background: color.hex, color: pickTextOn(color.hex) }}
       >
         <span className="truncate text-[11.5px] font-semibold leading-tight">{color.name}</span>
-        <span className="font-mono text-[10.5px] opacity-75">{hex}</span>
+        <span className="font-mono text-[11px] opacity-75">{hex}</span>
         <span
           aria-hidden
           className={`absolute right-2 top-2 transition-opacity ${copied ? "opacity-100" : "opacity-0 group-hover:opacity-80 group-focus-visible:opacity-80"}`}
@@ -636,9 +630,7 @@ function TagList({
 }) {
   return (
     <div className={first ? "" : "mt-4"}>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-        {label}
-      </p>
+      <p className="text-[11px] font-semibold text-muted-foreground">{label}</p>
       <ul className="mt-2 flex flex-wrap gap-1.5">
         {tags.map((tag) => (
           <Tag key={tag}>{tag}</Tag>

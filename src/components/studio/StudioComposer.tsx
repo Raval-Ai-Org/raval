@@ -292,7 +292,7 @@ export function StudioComposer() {
                       "transition-[width,height,border-radius,box-shadow] duration-[--motion-duration-slow] ease-[--motion-ease-emphasized]",
                       fullScreen
                         ? "h-dvh w-screen rounded-none"
-                        : "h-[min(88dvh,860px)] w-[min(94vw,1180px)] rounded-[22px] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.55)] ring-1 ring-border/70",
+                        : "h-[min(88dvh,860px)] w-[min(94vw,1180px)] rounded-[var(--ds-radius-tile)] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.55)] ring-1 ring-border/70",
                     )}
                   >
                     {/* A crash stays in Studio; the piece keeps being made on the server. */}
@@ -610,16 +610,16 @@ function StepIndicator({
             ) : null}
             <span
               className={cn(
-                "relative grid size-4 place-items-center rounded-full text-[9px] font-semibold tabular-nums transition-colors duration-[--motion-duration-slow]",
-                state === "done" && "bg-[var(--mox-green)] text-white",
-                state === "current" && "[background:var(--mox-gradient)] text-[var(--mox-ink)]",
+                "relative grid size-4 place-items-center rounded-full text-[11px] font-semibold tabular-nums transition-colors duration-[--motion-duration-slow]",
+                state === "done" && "bg-foreground/70 text-background",
+                state === "current" && "bg-foreground text-background",
                 state === "todo" && "text-muted-foreground ring-1 ring-border-strong",
               )}
             >
               {state === "done" ? (
                 <Check className="size-2.5" strokeWidth={3.5} />
               ) : state === "current" && working && s.id === "generating" ? (
-                <span className="size-1.5 animate-pulse rounded-full bg-white" />
+                <span className="size-1.5 animate-pulse rounded-full bg-background" />
               ) : (
                 i + 1
               )}
@@ -889,8 +889,8 @@ export function IntentStep({
                 <div
                   {...media.dropProps}
                   className={cn(
-                    "relative mt-5 rounded-[20px] border bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)] transition-[border-color,box-shadow]",
-                    "focus-within:border-primary-border focus-within:shadow-[0_0_0_4px_hsl(var(--primary)/0.12),0_22px_50px_-22px_hsl(var(--primary)/0.5)]",
+                    "relative mt-5 rounded-[14px] border bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)] transition-[border-color,box-shadow]",
+                    "focus-within:border-foreground/30 focus-within:shadow-[var(--ds-card-shadow-hover)]",
                     session.error ? "border-danger-border" : "border-input",
                   )}
                 >
@@ -1164,7 +1164,7 @@ export function IntentStep({
 
       {/* Holo: the price and one gradient pill float in the corner. */}
       <footer className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-end gap-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] @3xl/composer:px-6 @3xl/composer:pb-5">
-        <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-end gap-2.5 rounded-[28px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)]/85 p-1.5 pl-3 shadow-[0_18px_40px_-20px_rgb(0_0_0/0.35)] backdrop-blur-xl">
+        <div className="pointer-events-auto flex max-w-full flex-wrap items-center justify-end gap-2.5 rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)]/85 p-1.5 pl-3 shadow-[0_18px_40px_-20px_rgb(0_0_0/0.35)] backdrop-blur-xl">
           {missing ? (
             <span
               role="status"
@@ -1254,7 +1254,7 @@ function PanelHandle({ marked, onOpen }: { marked: boolean; onOpen: () => void }
         {marked ? (
           <span
             aria-hidden
-            className="absolute right-1.5 top-2 size-1.5 rounded-full [background:var(--mox-gradient)]"
+            className="absolute right-1.5 top-2 size-1.5 rounded-full bg-foreground"
           />
         ) : null}
       </button>
@@ -1278,7 +1278,7 @@ function PanelChip({
     <button
       type="button"
       onClick={onClick}
-      className="group inline-flex h-10 max-w-full items-center gap-2 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-3 pr-4 text-[13px] font-semibold text-foreground shadow-[var(--ds-card-shadow)] transition hover:-translate-y-px [&_svg]:size-4 [&_svg]:text-[var(--mox-green)]"
+      className="group inline-flex h-10 max-w-full items-center gap-2 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-3 pr-4 text-[13px] font-semibold text-foreground shadow-[var(--ds-card-shadow)] transition [&_svg]:size-4 [&_svg]:text-[var(--mox-green)]"
     >
       {icon}
       {label}
@@ -1355,7 +1355,7 @@ function StudioPrice({ session }: { session: StudioSession }) {
     return session.controls.paymentSource === "creation" ? (
       <span
         data-slot="cost-chip"
-        className="ml-auto shrink-0 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground"
+        className="ml-auto shrink-0 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
       >
         Storyboard ·{" "}
         {studioPriceLabel({
@@ -1381,7 +1381,7 @@ function StudioPrice({ session }: { session: StudioSession }) {
     return (
       <span
         data-slot="cost-chip"
-        className="ml-auto shrink-0 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground"
+        className="ml-auto shrink-0 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
       >
         {studioPriceLabel({
           type: session.type,

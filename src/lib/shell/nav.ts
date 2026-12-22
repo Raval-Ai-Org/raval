@@ -82,7 +82,6 @@ export const NAV_GROUPS: NavGroup[] = [
         target: { kind: "event", event: "open:create-launcher" },
         tour: "create",
         rail: true,
-        badge: "New",
       },
     ],
   },
@@ -133,7 +132,6 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: "campaigns",
         target: { kind: "route", place: "campaigns" },
         tour: "campaigns",
-        badge: "New",
       },
       {
         id: "inbox",

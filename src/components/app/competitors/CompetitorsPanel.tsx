@@ -16,7 +16,6 @@ import {
   BrainHero,
   BrainStage,
   BrainTabs,
-  BrainWord,
   OrbitChip,
 } from "@/components/app/brain/BrainStage";
 import { SiteMark } from "./competitors-ui";
@@ -277,11 +276,7 @@ function Panel({ workspaceId }: { workspaceId: string }) {
         <BrainHero
           brain="competitors"
           busy={bootstrapping || discover.isPending || researching > 0}
-          title={
-            <>
-              Your <BrainWord brain="competitors">rivals</BrainWord>
-            </>
-          }
+          title="Your rivals"
           line={
             data.competitors.length ? "What they launch, price and say." : "Who you're up against."
           }

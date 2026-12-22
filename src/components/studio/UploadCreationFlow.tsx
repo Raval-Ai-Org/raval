@@ -478,7 +478,7 @@ export function UploadCreationFlow({ open, onClose }: { open: boolean; onClose: 
                     kind === id && "ring-2 ring-primary/50",
                   )}
                 >
-                  <span className="mb-5 grid size-11 place-items-center rounded-[14px] bg-[var(--ds-well-bg)] text-foreground/80 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+                  <span className="mb-5 grid size-11 place-items-center rounded-[14px] bg-[var(--ds-well-bg)] text-foreground/80 transition-transform duration-300">
                     <Icon className="size-5" />
                   </span>
                   <span className="block text-[15px] font-bold tracking-[-0.01em]">{label}</span>

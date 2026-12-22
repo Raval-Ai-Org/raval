@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createHash, scrypt, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { after } from "next/server";
+import { clientIp } from "@/server/client-ip";
 import { consumeRateLimit } from "@/server/rate-limit";
 import { readJsonBody } from "@/server/request-body";
 import { assetPathsFromMeta, mediaKind } from "@/lib/shares/snapshot";
@@ -73,7 +74,7 @@ async function verifyPassword(
  * limiter call (src/server/rate-limit.ts).
  */
 async function tooManyPasswordAttempts(slug: string, request: Request): Promise<boolean> {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(request) ?? "unknown";
   const ipKey = createHash("sha256").update(ip).digest("hex").slice(0, 24);
   const perClient = await consumeRateLimit("share-password", `${slug}:${ipKey}`);
   if (!perClient.ok) return true;
@@ -90,7 +91,7 @@ function hasAssetPaths(snapshot: unknown): snapshot is { asset_paths: unknown[] 
 }
 
 function clientKey(request: Request): string {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(request) ?? "unknown";
   return createHash("sha256").update(ip).digest("hex").slice(0, 24);
 }
 
@@ -160,27 +161,27 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   const { data: share, error } = await supabaseAdmin
     .from("client_shares")
     .select(
-      "id, title, slug, token_hash, client_name, client_email, password_hash, expires_at, allow_comments, allow_approvals, allow_download, branding, status, workspace_id, view_count",
+      "id, title, slug, token_hash, client_name, password_hash, expires_at, allow_comments, allow_approvals, allow_download, branding, status, workspace_id, view_count",
     )
     .eq("slug", params.slug)
     .maybeSingle();
 
   // Same answer for "no such share" and "wrong token": a slug alone reveals nothing.
-  if (error || !share || !tokenMatches(token, (share as any).token_hash))
+  if (error || !share || !tokenMatches(token, share.token_hash))
     return json(404, { error: "Not found" });
-  if ((share as any).status !== "active") return new Response("Gone", { status: 410 });
-  if ((share as any).expires_at && new Date((share as any).expires_at).getTime() < Date.now())
+  if (share.status !== "active") return new Response("Gone", { status: 410 });
+  if (share.expires_at && new Date(share.expires_at).getTime() < Date.now())
     return new Response("Expired", { status: 410 });
 
-  const passwordRequired = !!(share as any).password_hash;
+  const passwordRequired = !!share.password_hash;
 
   // If a password is set, require it before returning items or tracking a view.
   if (passwordRequired) {
     if (!password) {
       return json(200, {
         share: {
-          id: (share as any).id,
-          title: (share as any).title,
+          id: share.id,
+          title: share.title,
           passwordRequired: true,
         },
         items: [],
@@ -196,7 +197,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
         },
       );
     }
-    if (!(await verifyPassword(password, (share as any).password_hash))) {
+    if (!(await verifyPassword(password, share.password_hash))) {
       return json(401, { error: "Invalid password", passwordRequired: true, locked: true });
     }
   }
@@ -205,13 +206,13 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   const { data: ws } = await supabaseAdmin
     .from("workspaces")
     .select("name")
-    .eq("id", (share as any).workspace_id)
+    .eq("id", share.workspace_id)
     .maybeSingle();
 
   const { data: items } = await supabaseAdmin
     .from("client_share_items")
     .select("id, kind, ref_id, title, description, position, snapshot, visible")
-    .eq("share_id", (share as any).id)
+    .eq("share_id", share.id)
     .eq("visible", true)
     .order("position", { ascending: true });
 
@@ -224,7 +225,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   }>;
   if (shareItems.some((i) => i.kind === "experiment_report")) {
     const { isProofEngineEnabled } = await import("@/lib/feature-flags");
-    const enabled = isProofEngineEnabled((share as any).workspace_id);
+    const enabled = isProofEngineEnabled(share.workspace_id);
     const { buildReport } = enabled
       ? await import("@/server/experiments/report.server")
       : { buildReport: null };
@@ -232,7 +233,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
       if (item.kind !== "experiment_report") continue;
       item.snapshot =
         buildReport && item.ref_id
-          ? ((await buildReport(item.ref_id, (share as any).workspace_id).catch(() => null)) ?? {
+          ? ((await buildReport(item.ref_id, share.workspace_id).catch(() => null)) ?? {
               unavailable: true,
             })
           : { unavailable: true };
@@ -242,7 +243,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   // Pictures and video are stored privately; the page gets short-lived links,
   // made now. The paths come from member-editable rows, so each one is checked
   // against this share's own workspace before it is signed.
-  const workspaceId = String((share as any).workspace_id);
+  const workspaceId = String(share.workspace_id);
   const liveRefs = shareItems
     .filter((i) => i.kind === "content_item" && i.ref_id && !hasAssetPaths(i.snapshot))
     .map((i) => i.ref_id as string);
@@ -276,7 +277,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
     .from("client_events")
     // No emails and no view pings: anyone holding the link sees this thread.
     .select("id, item_id, kind, body, actor_name, actor_type, marketer_decision, created_at")
-    .eq("share_id", (share as any).id)
+    .eq("share_id", share.id)
     .neq("kind", "viewed")
     .order("created_at", { ascending: false })
     .limit(200);
@@ -286,7 +287,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   await supabaseAdmin
     .from("client_events")
     .update({ client_read_at: new Date().toISOString() })
-    .eq("share_id", (share as any).id)
+    .eq("share_id", share.id)
     .eq("actor_type", "team")
     .is("client_read_at", null);
 
@@ -297,22 +298,21 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
       .from("client_shares")
       .update({
         last_viewed_at: new Date().toISOString(),
-        view_count: ((share as any).view_count ?? 0) + 1,
+        view_count: (share.view_count ?? 0) + 1,
       })
-      .eq("id", (share as any).id);
+      .eq("id", share.id);
   }
 
   return json(200, {
     share: {
-      id: (share as any).id,
-      title: (share as any).title,
-      clientName: (share as any).client_name,
-      clientEmail: (share as any).client_email,
-      allowComments: (share as any).allow_comments,
-      allowApprovals: (share as any).allow_approvals,
-      allowDownload: (share as any).allow_download,
-      branding: (share as any).branding ?? {},
-      expiresAt: (share as any).expires_at,
+      id: share.id,
+      title: share.title,
+      clientName: share.client_name,
+      allowComments: share.allow_comments,
+      allowApprovals: share.allow_approvals,
+      allowDownload: share.allow_download,
+      branding: share.branding ?? {},
+      expiresAt: share.expires_at,
       workspaceName: ws?.name ?? "Workspace",
       passwordRequired,
     },
@@ -339,7 +339,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ slug: stri
     )
     .eq("slug", params.slug)
     .maybeSingle();
-  if (!share || !tokenMatches(body.token, (share as any).token_hash))
+  if (!share || !tokenMatches(body.token, share.token_hash))
     return json(404, { error: "Not found" });
   // Anyone holding the link can write here, so the thread is bounded per
   // visitor and per link.
@@ -354,12 +354,12 @@ export async function POST(request: Request, ctx: { params: Promise<{ slug: stri
       { "Retry-After": String(perLink.retryAfterSeconds || 300) },
     );
   }
-  if ((share as any).status !== "active") return new Response("Gone", { status: 410 });
-  if ((share as any).expires_at && new Date((share as any).expires_at).getTime() < Date.now())
+  if (share.status !== "active") return new Response("Gone", { status: 410 });
+  if (share.expires_at && new Date(share.expires_at).getTime() < Date.now())
     return new Response("Expired", { status: 410 });
 
   // Enforce password when set on the share.
-  if ((share as any).password_hash) {
+  if (share.password_hash) {
     if (await tooManyPasswordAttempts(params.slug, request)) {
       return json(
         429,
@@ -369,17 +369,17 @@ export async function POST(request: Request, ctx: { params: Promise<{ slug: stri
         },
       );
     }
-    if (!(await verifyPassword(body.password, (share as any).password_hash))) {
+    if (!(await verifyPassword(body.password, share.password_hash))) {
       return json(401, { error: "Password required", passwordRequired: true });
     }
   }
 
   // Permission gates
-  if (body.kind === "commented" && !(share as any).allow_comments)
+  if (body.kind === "commented" && !share.allow_comments)
     return json(403, { error: "Comments disabled" });
   if (
     (body.kind === "approved" || body.kind === "rejected" || body.kind === "requested_changes") &&
-    !(share as any).allow_approvals
+    !share.allow_approvals
   )
     return json(403, { error: "Approvals disabled" });
 
@@ -390,13 +390,13 @@ export async function POST(request: Request, ctx: { params: Promise<{ slug: stri
       .from("client_share_items")
       .select("id")
       .eq("id", body.itemId)
-      .eq("share_id", (share as any).id)
+      .eq("share_id", share.id)
       .maybeSingle();
     if (!item) return json(404, { error: "Item not found" });
   }
 
   const { error: insErr } = await supabaseAdmin.from("client_events").insert({
-    share_id: (share as any).id,
+    share_id: share.id,
     item_id: body.itemId ?? null,
     kind: body.kind,
     body: body.body ?? null,
@@ -409,10 +409,10 @@ export async function POST(request: Request, ctx: { params: Promise<{ slug: stri
   if (body.kind !== "viewed") {
     after(() =>
       notifyTeam({
-        id: String((share as any).id),
-        title: String((share as any).title ?? "Shared work"),
-        owner_id: String((share as any).owner_id),
-        workspace_id: String((share as any).workspace_id),
+        id: String(share.id),
+        title: String(share.title ?? "Shared work"),
+        owner_id: String(share.owner_id),
+        workspace_id: String(share.workspace_id),
       }),
     );
   }

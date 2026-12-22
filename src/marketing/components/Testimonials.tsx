@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Star, Users } from "lucide-react";
 import "./testimonials.css";
 
@@ -60,7 +61,7 @@ function Card({ t }: { t: (typeof testimonials)[number] }) {
       </div>
       <blockquote>{t.quote}</blockquote>
       <figcaption>
-        <img loading="lazy" decoding="async" src={t.img} alt="" width={50} height={50} />
+        <Image src={t.img} alt="" width={50} height={50} />
         <span>
           <b>{t.name}</b>
           <small>{t.role}</small>

@@ -272,10 +272,15 @@ export async function listEngagePosts(workspaceId: string): Promise<EngagePost[]
     if (page.ig_user_id) {
       const media = await graphGet<
         GraphList<IgMedia & { media_url?: string; thumbnail_url?: string; media_type?: string }>
-      >(`${page.ig_user_id}/media`, token, {
-        fields: "id,caption,permalink,timestamp,media_url,thumbnail_url,media_type",
-        limit: String(POSTS_PER_SYNC * 2),
-      }).catch(() => ({ data: [] }));
+      >(
+        `${page.ig_user_id}/media`,
+        token,
+        {
+          fields: "id,caption,permalink,timestamp,media_url,thumbnail_url,media_type",
+          limit: String(POSTS_PER_SYNC * 2),
+        },
+        page.login,
+      ).catch(() => ({ data: [] }));
       for (const m of media.data ?? [])
         if (/^[0-9]{1,40}$/.test(m.id))
           posts.push({

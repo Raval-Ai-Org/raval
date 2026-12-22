@@ -163,9 +163,24 @@ export default function FooterPile({ socials }: { socials: Social[] }) {
       return fastest;
     };
 
-    const loop = () => {
+    // the physics always advances 60 steps a second, whatever the screen draws: the pile falls at the same speed
+    // on a slow laptop and on a 144 Hz screen
+    const STEP = 1000 / 60;
+    let last = 0;
+    let owed = 0;
+    const loop = (now: number) => {
       raf = 0;
-      const f = step();
+      owed = last ? Math.min(owed + now - last, STEP * 4) : STEP;
+      last = now;
+      if (owed < STEP - 1) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      let f = 0;
+      while (owed >= STEP - 1) {
+        f = step();
+        owed -= STEP;
+      }
       render();
       calm = f < 0.45 && !bodies.some((b) => b.drag) ? calm + 1 : 0;
       if (calm > 40) {
@@ -180,7 +195,10 @@ export default function FooterPile({ socials }: { socials: Social[] }) {
     };
     const wake = () => {
       calm = 0;
-      if (!raf && started) raf = requestAnimationFrame(loop);
+      if (raf || !started) return;
+      last = 0;
+      owed = 0;
+      raf = requestAnimationFrame(loop);
     };
     const begin = () => {
       if (started) return;

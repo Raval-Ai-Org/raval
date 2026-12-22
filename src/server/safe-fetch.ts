@@ -28,6 +28,7 @@ for (const [net, prefix] of [
   ["192.0.0.0", 24], // IETF protocol assignments
   ["192.168.0.0", 16], // RFC1918
   ["192.0.2.0", 24], // documentation
+  ["192.88.99.0", 24], // deprecated 6to4 relay
   ["198.18.0.0", 15], // benchmarking
   ["198.51.100.0", 24], // documentation
   ["203.0.113.0", 24], // documentation
@@ -37,8 +38,7 @@ for (const [net, prefix] of [
   blockedV4.addSubnet(net, prefix, "ipv4");
 }
 for (const [net, prefix] of [
-  ["::", 128], // unspecified
-  ["::1", 128], // loopback
+  ["::", 96], // unspecified, loopback and IPv4-compatible (::127.0.0.1)
   ["64:ff9b::", 96], // NAT64
   ["64:ff9b:1::", 48], // local-use NAT64
   ["100::", 64], // discard-only
@@ -98,7 +98,8 @@ export function assertPublicUrl(raw: string | URL): URL {
   if (url.username || url.password) {
     throw new SsrfBlockedError("URLs with credentials are not allowed");
   }
-  const host = url.hostname.replace(/^\[|\]$/g, "");
+  // A trailing dot is the same host ("localhost." is localhost).
+  const host = url.hostname.replace(/^\[|\]$/g, "").replace(/\.+$/, "");
   if (isIP(host)) {
     if (isBlockedAddress(host)) throw new SsrfBlockedError();
     return url;

@@ -73,7 +73,7 @@ function FilterMenu({
           <Filter className="h-3.5 w-3.5" />
           <span className="hidden @3xl:inline">Filter</span>
           {count > 0 && (
-            <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground">
+            <span className="grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold tabular-nums text-primary-foreground">
               {count}
             </span>
           )}

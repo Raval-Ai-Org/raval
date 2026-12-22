@@ -54,3 +54,4 @@
 .marketing-v2 .ft-extra.is-open { grid-template-rows: 1fr; opacity: 1; margin-top: 9px; visibility: visible; transition-delay: 0s; }
 .marketing-v2 .ft-toggle svg { transition: transform 0.9s cubic-bezier(0.45, 0, 0.55, 1); }
 @media (prefers-reduced-motion: reduce) { .marketing-v2 .ft-extra, .marketing-v2 .ft-toggle svg { transition: none; } }
+@media (pointer: coarse) { .marketing-v2 .ft-email { padding-block: 10px; margin-block: 4px -10px; } }

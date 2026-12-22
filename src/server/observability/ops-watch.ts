@@ -1,7 +1,10 @@
 // ops-watch.ts — the checks behind the ops-watch cron job and the readiness
-// probe: missed scheduler runs, AI spend anomalies, webhook rejection spikes
-// and output-quality regressions (truncation / parse failures).
+// probe: missed scheduler runs, AI spend anomalies, webhook rejection spikes,
+// output-quality regressions (truncation / parse failures) and AI provider
+// balances that are low or empty.
 import "server-only";
+import type { FundsProblem } from "@/server/ai/provider-funds.server";
+import type { Alert } from "./alerts";
 
 export type Heartbeat = {
   job: string;
@@ -38,12 +41,9 @@ export function spendAnomaly(
 
 export async function runOpsWatch(deps: {
   db: any;
-  alert: (a: {
-    key: string;
-    severity: "warning" | "critical";
-    title: string;
-    detail: string;
-  }) => Promise<boolean>;
+  alert: (a: Alert) => Promise<boolean>;
+  /** AI providers whose balance is low or empty (provider-funds.server.ts). */
+  funds?: () => Promise<FundsProblem[]>;
   now?: () => number;
 }) {
   const now = deps.now?.() ?? Date.now();
@@ -137,7 +137,28 @@ export async function runOpsWatch(deps: {
       alerts.push("webhooks");
   }
 
-  // 5. Retention for operational log tables.
+  // 5. AI balances. Once a day per provider while it stays low or empty: a
+  // person has to top up, and an empty balance stops everything people make.
+  for (const problem of deps.funds ? await deps.funds().catch(() => []) : []) {
+    const key = `funds:${problem.provider}:${problem.level}`;
+    const empty = problem.level === "empty";
+    if (
+      await deps.alert({
+        key,
+        severity: empty ? "critical" : "warning",
+        title: `${problem.label} balance is ${problem.level}`,
+        detail: empty
+          ? `$${problem.usd.toFixed(2)} left. Mellox can't rely on ${problem.label} until it is topped up.`
+          : `$${problem.usd.toFixed(2)} left. Top it up soon so making posts doesn't stop.`,
+        email: true,
+        action: ["Top up", problem.topUpUrl],
+        cooldownSeconds: 24 * 3600,
+      })
+    )
+      alerts.push(key);
+  }
+
+  // 6. Retention for operational log tables.
   const { data: pruned } = await deps.db.rpc("prune_operational_logs");
 
   return { alerts, pruned: pruned ?? null };

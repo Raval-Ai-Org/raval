@@ -39,7 +39,7 @@ function PointList({
   return (
     <div
       className={cn(
-        "rounded-[20px] p-4 sm:p-5",
+        "rounded-[14px] p-4 sm:p-5",
         tone === "success" ? "bg-success/[0.07]" : "bg-destructive/[0.07]",
       )}
     >

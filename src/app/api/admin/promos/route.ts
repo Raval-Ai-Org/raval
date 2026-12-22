@@ -32,7 +32,7 @@ const Create = z.object({
 export const POST = defineAdminRoute({
   name: "admin.promos.create",
   permission: "entitlements.override",
-  write: true,
+  stepUp: true,
   body: Create,
   handler: async ({ body, admin, audit }) => {
     const { createPromo } = await import("@/server/billing/promo.server");
@@ -70,7 +70,7 @@ const Update = z.object({
 export const PATCH = defineAdminRoute({
   name: "admin.promos.update",
   permission: "entitlements.override",
-  write: true,
+  stepUp: true,
   body: Update,
   handler: async ({ body, admin, audit }) => {
     const { updatePromo } = await import("@/server/billing/promo.server");

@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { SurfacePage, GroupLabel, Stat, Tile } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Stat, Tile } from "@/components/app/surface/SurfaceLayout";
 import { dsGhostBtn } from "@/components/app/surface/buttons";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -33,6 +33,8 @@ import type {
   AdminOverview,
 } from "@/lib/admin/types";
 import { cn } from "@/lib/utils";
+import { hasPermission } from "@/lib/admin/permissions";
+import { AdminPage } from "./AdminPage";
 import { adminApi, useAdminMe } from "./api";
 import { LoadError } from "./LoadError";
 import { ago, fmtDateTime, fmtNumber, fmtUsd } from "./format";
@@ -607,9 +609,8 @@ function PeriodSnapshot({ data }: { data: Extract<AdminFinanceOverview, { config
   return (
     <Tile className="overflow-hidden p-0">
       <div className="border-b border-border/60 px-4 py-4 sm:px-5">
-        <h5 className="text-[14px] font-semibold">Revenue pulse</h5>
-        <p className="mt-0.5 text-[12px] text-muted-foreground">
-          Exact Stripe balance activity in {data.currency.toUpperCase()}
+        <p className="text-[12px] text-muted-foreground">
+          Straight from Stripe, in {data.currency.toUpperCase()}
         </p>
       </div>
       <div className="grid sm:grid-cols-2 xl:grid-cols-5">
@@ -1140,22 +1141,22 @@ function FinanceDashboard({ data }: { data: Extract<AdminFinanceOverview, { conf
         </div>
       )}
 
-      <GroupLabel>Financial command center</GroupLabel>
+      <GroupLabel>Last 12 months</GroupLabel>
       <div className="grid gap-3 xl:grid-cols-[1.65fr_1fr]">
         <RevenueChart data={data} />
         <CashPositionVisual data={data} />
       </div>
 
-      <GroupLabel>Revenue pulse</GroupLabel>
+      <GroupLabel>Sales by period</GroupLabel>
       <PeriodSnapshot data={data} />
 
-      <GroupLabel>Profitability & recurring growth</GroupLabel>
+      <GroupLabel>Profit and subscriptions</GroupLabel>
       <div className="grid gap-3 xl:grid-cols-2">
         <ProfitVisual data={data} />
         <GrowthVisual data={data} />
       </div>
 
-      <GroupLabel>Customers & plan mix</GroupLabel>
+      <GroupLabel>Customers and plans</GroupLabel>
       <div className="grid gap-3 lg:grid-cols-[1.15fr_1fr]">
         <PlanMix data={data} />
         <Tile className="p-5">
@@ -1297,7 +1298,7 @@ function FinanceDashboard({ data }: { data: Extract<AdminFinanceOverview, { conf
       </div>
 
       <div id="finance-operations" className="scroll-mt-24">
-        <GroupLabel>Payments & collections</GroupLabel>
+        <GroupLabel>Payments</GroupLabel>
         <PaymentIntelligence data={data} />
       </div>
 
@@ -1339,7 +1340,7 @@ function FinanceDashboard({ data }: { data: Extract<AdminFinanceOverview, { conf
         </>
       )}
 
-      <GroupLabel>Withdrawals & payment health</GroupLabel>
+      <GroupLabel>Payment health and payouts</GroupLabel>
       <div className="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           label="Failed invoices · 30 days"
@@ -1433,7 +1434,7 @@ function FinanceDashboard({ data }: { data: Extract<AdminFinanceOverview, { conf
         )}
       </DetailDisclosure>
 
-      <GroupLabel>Exceptions requiring attention</GroupLabel>
+      <GroupLabel>Needs a look</GroupLabel>
       <RiskActivity data={data} />
     </section>
   );
@@ -1450,17 +1451,18 @@ export function RevenueScreen() {
     queryKey: ["admin", "overview"],
     queryFn: () => adminApi<AdminOverview>("/api/admin/overview"),
   });
+  const canSee = me.data ? hasPermission(me.data.permissions, "revenue.read") : false;
   const finance = useQuery({
     queryKey: ["admin", "finance", "overview"],
     queryFn: () => adminApi<AdminFinanceOverview>("/api/admin/finance"),
-    enabled: me.data?.billing === true,
+    enabled: canSee,
     retry: 1,
   });
   const financial = finance.data;
   const busy = overview.isFetching || finance.isFetching;
 
   return (
-    <SurfacePage
+    <AdminPage
       title="Revenue"
       subtitle="Stripe sales, subscriptions and the AI reserve"
       actions={
@@ -1469,7 +1471,7 @@ export function RevenueScreen() {
           className={cn(dsGhostBtn, "h-9 px-3 text-[12.5px]")}
           onClick={() => {
             void overview.refetch();
-            if (me.data?.billing) void finance.refetch();
+            if (canSee) void finance.refetch();
           }}
           disabled={busy}
         >
@@ -1478,13 +1480,13 @@ export function RevenueScreen() {
         </button>
       }
     >
-      {me.data && !me.data.billing && (
+      {me.data && !canSee && (
         <Tile className="mb-4 text-[13px] text-muted-foreground">
-          Stripe figures are for billing admins. You can still see the AI reserve below.
+          Your role doesn&apos;t include Stripe figures. You can still see the AI reserve below.
         </Tile>
       )}
-      {me.data?.billing && finance.isLoading && <FinanceSkeleton />}
-      {me.data?.billing && finance.error && (
+      {canSee && finance.isLoading && <FinanceSkeleton />}
+      {canSee && finance.error && (
         <LoadError error={finance.error} onRetry={() => void finance.refetch()} />
       )}
       {financial?.configured === false && (
@@ -1511,6 +1513,6 @@ export function RevenueScreen() {
           <FundingDashboard data={overview.data.funding} />
         </div>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

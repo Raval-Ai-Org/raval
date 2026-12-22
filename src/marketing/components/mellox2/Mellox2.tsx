@@ -82,9 +82,9 @@ export function Mellox2Sections() {
       {MELLOX2.map((s, i) => {
         const Icon = s.icon;
         return (
-          <section key={s.id} id={s.id} className="px-section m2">
+          <section key={s.id} id={s.id} className={`px-section m2${s.img ? "" : " is-plain"}`}>
             <div className="px-inner">
-              <div className={`m2-row${i % 2 ? " m2-flip" : ""}`} data-reveal>
+              <div className={`m2-row${i % 2 ? " m2-flip" : ""}${s.img ? "" : " is-plain"}`} data-reveal>
                 <div className="m2-row-copy">
                   <div className="m2-row-head">
                     <span className="m2-icon">
@@ -124,7 +124,7 @@ function initials(name: string) {
 
 function Logo({ name, logo, image }: { name: string; logo?: string; image?: string }) {
   return (
-    <span className="m2-logo">
+    <span className={`m2-logo${image?.startsWith("/logos/") && image.endsWith(".svg") ? " is-bare" : ""}`}>
       {image ? (
         <img loading="lazy" decoding="async" src={image} alt="" width={34} height={34} />
       ) : logo ? (

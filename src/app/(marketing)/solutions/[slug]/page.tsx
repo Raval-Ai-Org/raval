@@ -7,6 +7,7 @@ import JsonLd from "@/marketing/components/JsonLd";
 import PageHero, { type Scene } from "@/marketing/components/page/PageHero";
 import PricingReveal from "@/marketing/components/pricing/PricingReveal";
 import { SITE_NAME, SITE_URL } from "@/marketing/lib/seo";
+import { ideasByPlace, placePath } from "@/marketing/lib/locations";
 import { SITE_LANGUAGES } from "@/marketing/lib/languages";
 import { MARKETS, marketPath } from "@/marketing/lib/markets";
 import { PLANS } from "@/marketing/lib/pricing";
@@ -65,6 +66,7 @@ export default async function SolutionPage({ params }: Props) {
   const related = INDUSTRIES.filter((x) => x.group === i.group && x.slug !== i.slug);
   const url = `${SITE_URL}${solutionPath(i.slug)}`;
   const starter = PLANS[0];
+  const local = ideasByPlace(i.slug).slice(0, 9);
 
   return (
     <div className="px mx ft sl relative flex min-h-screen flex-col overflow-x-clip">
@@ -112,7 +114,7 @@ export default async function SolutionPage({ params }: Props) {
         </div>
       </PageHero>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="sl-sec" aria-labelledby="sl-answer">
           <div className="sl-answer">
             <img
@@ -296,6 +298,24 @@ export default async function SolutionPage({ params }: Props) {
                       </span>
                     ))}
                   </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {local.length > 0 && (
+          <section className="sl-sec" aria-labelledby="sl-local">
+            <header className="sl-head">
+              <h2 id="sl-local">Local ideas for {name}</h2>
+            </header>
+            <ul className="sl-grid is-wide">
+              {local.map(({ place, idea }) => (
+                <li key={place.slug} className="sl-card">
+                  <h3>
+                    <Link href={placePath(place.slug)}>{place.name}</Link>
+                  </h3>
+                  <p>{idea}</p>
                 </li>
               ))}
             </ul>

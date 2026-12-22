@@ -277,7 +277,7 @@ export function EntryEditor({
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: 40, opacity: 0 }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute inset-y-0 right-0 flex w-full flex-col overflow-hidden bg-card shadow-[0_24px_60px_-24px_rgb(0_0_0/0.28)] sm:inset-y-3 sm:right-3 sm:w-[min(440px,calc(100%-24px))] sm:rounded-[22px] sm:border sm:border-[var(--ds-card-border)]"
+        className="absolute inset-y-0 right-0 flex w-full flex-col overflow-hidden bg-card shadow-[0_24px_60px_-24px_rgb(0_0_0/0.28)] sm:inset-y-3 sm:right-3 sm:w-[min(440px,calc(100%-24px))] sm:rounded-[var(--ds-radius-tile)] sm:border sm:border-[var(--ds-card-border)]"
       >
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
@@ -604,7 +604,7 @@ export function EntryEditor({
       </motion.div>
 
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-        <AlertDialogContent className="rounded-[28px]">
+        <AlertDialogContent className="rounded-[var(--ds-radius-tile)]">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this post?</AlertDialogTitle>
             <AlertDialogDescription>

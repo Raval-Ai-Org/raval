@@ -45,10 +45,10 @@ export function McpConnector({ workspaceId }: { workspaceId: string }) {
   if (settings.isLoading)
     return (
       <div className="space-y-3" aria-busy="true">
-        <Skeleton className="h-44 w-full rounded-[20px]" />
+        <Skeleton className="h-44 w-full rounded-[14px]" />
         <div className="grid gap-3 sm:grid-cols-2">
-          <Skeleton className="h-28 rounded-[20px]" />
-          <Skeleton className="h-28 rounded-[20px]" />
+          <Skeleton className="h-28 rounded-[14px]" />
+          <Skeleton className="h-28 rounded-[14px]" />
         </div>
       </div>
     );

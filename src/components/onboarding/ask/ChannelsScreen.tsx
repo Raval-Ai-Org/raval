@@ -70,7 +70,7 @@ export function ChannelsScreen({
                 }}
                 whileTap={reduce ? undefined : { scale: 0.92 }}
                 className={cn(
-                  "ob-card relative flex aspect-square max-h-[132px] flex-col items-center justify-center gap-1.5 rounded-[22px] p-2 disabled:opacity-40",
+                  "ob-card relative flex aspect-square max-h-[132px] flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-tile)] p-2 disabled:opacity-40",
                   on && "ob-card-on",
                 )}
               >
@@ -88,7 +88,7 @@ export function ChannelsScreen({
                   aria-hidden
                   className={cn(
                     "absolute right-2 top-2 grid size-5 place-items-center rounded-full transition-all duration-300",
-                    on ? "scale-100 bg-primary text-primary-foreground" : "scale-0",
+                    on ? "scale-100 bg-foreground text-background" : "scale-0",
                   )}
                 >
                   <Check className="size-3" strokeWidth={3} />

@@ -26,17 +26,10 @@ const TODAY = "2026-11-02";
 const SCENES = ["home", "home-empty", "running", "draft", "designer", "edit"] as const;
 type Scene = (typeof SCENES)[number];
 
-/** A soft picture drawn inline, so the lab needs no network. */
+/** Real pictures Mellox already ships, one per seed. */
+const PICTURES = ["wagashi-sweet-1", "burger-1", "sunscreen-5", "nail-fit-1", "burger-4"];
 function art(seed: number): string {
-  const hues = [
-    [82, 160],
-    [30, 350],
-    [200, 260],
-    [140, 60],
-    [10, 45],
-  ][seed % 5];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hues[0]} 70% 62%)"/><stop offset="1" stop-color="hsl(${hues[1]} 60% 30%)"/></linearGradient></defs><rect width="160" height="160" fill="url(#g)"/><circle cx="${40 + ((seed * 23) % 80)}" cy="${50 + ((seed * 17) % 60)}" r="34" fill="white" fill-opacity="0.18"/></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  return `/Home/wall/${PICTURES[seed % PICTURES.length]}.webp`;
 }
 
 const MEDIA_IDS = Array.from(

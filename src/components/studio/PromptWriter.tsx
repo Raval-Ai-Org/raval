@@ -260,22 +260,15 @@ export function WriteForMeButton({
       whileTap={reduce ? undefined : { scale: 0.96 }}
       className={cn(
         "group relative inline-flex h-8 items-center gap-1.5 overflow-hidden rounded-full px-3 text-xs font-semibold transition-[box-shadow,background-color] duration-[--motion-duration-base]",
-        "bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_hsl(var(--primary)/0.8)] hover:shadow-[0_10px_24px_-8px_hsl(var(--primary)/0.9)]",
+        "bg-foreground text-background hover:bg-foreground/85",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 disabled:cursor-progress",
         className,
       )}
     >
-      {!reduce ? (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent opacity-0 transition-[left,opacity] duration-700 group-hover:left-[120%] group-hover:opacity-100"
-        />
-      ) : null}
       <motion.span
         className="relative"
         animate={writer.busy && !reduce ? { rotate: [0, 180, 360] } : { rotate: 0 }}
         transition={writer.busy ? { duration: 0.9, repeat: Infinity, ease: "easeInOut" } : {}}
-        whileHover={reduce || writer.busy ? undefined : { rotate: [0, -18, 14, 0] }}
       >
         <Icon className="size-3.5" />
       </motion.span>
@@ -343,7 +336,7 @@ export function WrittenNote({ writer }: { writer: PromptWriterState }) {
           transition={{ duration: duration.medium, ease: ease.emphasized }}
           className="mt-2 flex items-start gap-2 text-xs text-muted-foreground"
         >
-          <span className="mt-px shrink-0 rounded-full bg-primary-surface px-2 py-0.5 text-[10.5px] font-semibold text-foreground ring-1 ring-primary-border">
+          <span className="mt-px shrink-0 rounded-full bg-primary-surface px-2 py-0.5 text-[11px] font-semibold text-foreground ring-1 ring-primary-border">
             {r.basedOn}
           </span>
           <span className="min-w-0 leading-5">{r.why}</span>

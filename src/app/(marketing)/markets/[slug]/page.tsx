@@ -15,6 +15,7 @@ import {
   marketFaqs,
   marketPath,
 } from "@/marketing/lib/markets";
+import { placePath, placesIn } from "@/marketing/lib/locations";
 import { SITE_NAME, SITE_URL } from "@/marketing/lib/seo";
 import { lower, solutionPath } from "@/marketing/lib/solutions";
 import "@/marketing/components/pricing/pricing.css";
@@ -52,6 +53,7 @@ export default async function MarketPage({ params }: Props) {
   if (!m) notFound();
   const advice = marketAdvice(m);
   const questions = marketFaqs(m);
+  const places = placesIn(m.slug);
 
   return (
     <div className="px mx ft sl relative flex min-h-screen flex-col overflow-x-clip">
@@ -95,7 +97,7 @@ export default async function MarketPage({ params }: Props) {
           </Link>
         </div>
       </PageHero>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="sl-sec" aria-labelledby="mk-glance">
           <header className="sl-head">
             <h2 id="mk-glance">
@@ -158,6 +160,43 @@ export default async function MarketPage({ params }: Props) {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {places.length > 0 && (
+          <section className="sl-sec" aria-labelledby="mk-places">
+            <header className="sl-head">
+              <h2 id="mk-places">Local guides</h2>
+            </header>
+            <ul className={places.length < 4 ? "sl-grid is-wide" : "sl-grid"}>
+              {places.map((p) => (
+                <li key={p.slug}>
+                  <Link href={placePath(p.slug)} className="sl-card">
+                    <h3>{p.name}</h3>
+                    <p>{p.lede}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {m.rule && (
+          <section className="sl-sec" aria-labelledby="mk-rule">
+            <header className="sl-head">
+              <h2 id="mk-rule">An advertising rule to know</h2>
+            </header>
+            <div className="lo-rules">
+              <div className="sl-card">
+                <p>{m.rule.text}</p>
+                <a href={m.rule.href} target="_blank" rel="noopener noreferrer">
+                  {m.rule.source}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </div>
+              <p className="lo-small">General information, not legal advice. Rules change.</p>
+            </div>
           </section>
         )}
 

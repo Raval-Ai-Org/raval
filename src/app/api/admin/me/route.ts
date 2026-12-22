@@ -16,7 +16,6 @@ export const GET = defineAdminRoute({
     roleLabel: ROLE_PRESETS[admin.role].label,
     permissions: admin.permissions,
     source: admin.source,
-    billing: admin.billing,
     mfaRequired: adminMfaRequired(),
   }),
 });

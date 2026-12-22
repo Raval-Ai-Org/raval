@@ -79,7 +79,7 @@
 
 /* ===== Numbered steps ===== */
 .marketing-v2 .mx .ft-num { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 15px; letter-spacing: 0; color: #0d1114; background: color-mix(in srgb, var(--accent, #22c55e) 34%, #fff); }
-.marketing-v2 .mx .ft-step h3 { font-weight: 600; }
+.marketing-v2 .mx .ft-step h2 { font-weight: 600; }
 
 /* ===== Type on cards ===== */
 .marketing-v2 .mx :is(.ft-item h3, .ig-card h3, .uc-help-card h3, .bl-card h3, .dx-card h3, .cx-land h3, .cx-wins h3, .ft-more-card h3, .cl-card h2) { font-weight: 600; color: #0d1114; }
@@ -160,14 +160,14 @@
 }
 
 /* Mox page: updates with no picture become a balanced white card (words left, points right), not a half-empty row */
-.marketing-v2 .mx .m2-row:not(:has(.m2-row-art)) { display: block; padding: clamp(24px, 3.6vw, 52px); border-radius: clamp(28px, 3vw, 40px); background: #fff; box-shadow: 0 24px 60px -34px rgb(13 17 20 / 0.28), 0 2px 10px rgb(13 17 20 / 0.05); }
-.marketing-v2 .mx .m2-row:not(:has(.m2-row-art)) .m2-row-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(3, auto); align-content: center; column-gap: clamp(32px, 5vw, 80px); max-width: none; }
-.marketing-v2 .mx .m2-row:not(:has(.m2-row-art)) .m2-row-copy > :not(ul) { grid-column: 1; }
-.marketing-v2 .mx .m2-row:not(:has(.m2-row-art)) .m2-row-copy > ul { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0; }
-.marketing-v2 .mx .m2:not(:has(.m2-row-art)) { padding-block: clamp(10px, 1.4vw, 18px); }
+.marketing-v2 .mx .m2-row.is-plain { display: block; padding: clamp(24px, 3.6vw, 52px); border-radius: clamp(28px, 3vw, 40px); background: #fff; box-shadow: 0 24px 60px -34px rgb(13 17 20 / 0.28), 0 2px 10px rgb(13 17 20 / 0.05); }
+.marketing-v2 .mx .m2-row.is-plain .m2-row-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(3, auto); align-content: center; column-gap: clamp(32px, 5vw, 80px); max-width: none; }
+.marketing-v2 .mx .m2-row.is-plain .m2-row-copy > :not(ul) { grid-column: 1; }
+.marketing-v2 .mx .m2-row.is-plain .m2-row-copy > ul { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0; }
+.marketing-v2 .mx .m2.is-plain { padding-block: clamp(10px, 1.4vw, 18px); }
 @media (max-width: 820px) {
-  .marketing-v2 .mx .m2-row:not(:has(.m2-row-art)) .m2-row-copy { display: block; }
-  .marketing-v2 .mx .m2-row:not(:has(.m2-row-art)) .m2-row-copy > ul { margin-top: 18px; }
+  .marketing-v2 .mx .m2-row.is-plain .m2-row-copy { display: block; }
+  .marketing-v2 .mx .m2-row.is-plain .m2-row-copy > ul { margin-top: 18px; }
 }
 
 /* Compare: the Mellox card uses its full width, words left and the button right */

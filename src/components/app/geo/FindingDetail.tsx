@@ -111,9 +111,7 @@ function Section({
         className,
       )}
     >
-      <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {title}
-      </h4>
+      <h4 className="mb-2 text-[11px] font-semibold text-muted-foreground">{title}</h4>
       {children}
     </section>
   );

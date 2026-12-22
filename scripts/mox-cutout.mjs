@@ -42,7 +42,10 @@ for (let y = 0; y < h; y++) {
     }
     // A rim pixel next to the background keeps only its non-white part.
     const nearBg =
-      (x > 0 && bg[k - 1]) || (x < w - 1 && bg[k + 1]) || (y > 0 && bg[k - w]) || (y < h - 1 && bg[k + w]);
+      (x > 0 && bg[k - 1]) ||
+      (x < w - 1 && bg[k + 1]) ||
+      (y > 0 && bg[k - w]) ||
+      (y < h - 1 && bg[k + w]);
     if (nearBg) {
       const t = (255 - whiteness(i)) / (255 - 200);
       data[i + 3] = Math.round(255 * Math.max(0.35, Math.min(1, t)));

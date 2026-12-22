@@ -99,7 +99,7 @@ export function ColorPicker({
       <PopoverTrigger asChild disabled={disabled}>
         {children}
       </PopoverTrigger>
-      <PopoverContent align={align} className="w-[264px] rounded-[22px] p-3">
+      <PopoverContent align={align} className="w-[264px] rounded-[var(--ds-radius-tile)] p-3">
         <div
           role="slider"
           tabIndex={0}
@@ -295,7 +295,7 @@ export function PaletteEditor({
             >
               <button
                 type="button"
-                className={cn("group min-w-0 rounded-[18px] text-left", dsFocus)}
+                className={cn("group min-w-0 rounded-[14px] text-left", dsFocus)}
                 aria-label={`${label} colour${shown ? `, ${shown}` : ", not set"}`}
               >
                 <span
@@ -309,7 +309,7 @@ export function PaletteEditor({
                   {!shown && <Plus className="h-4 w-4 text-muted-foreground" />}
                 </span>
                 <span className="mt-1.5 block truncate text-[12px] font-medium">{label}</span>
-                <span className="block truncate font-mono text-[10.5px] uppercase text-muted-foreground">
+                <span className="block truncate font-mono text-[11px] uppercase text-muted-foreground">
                   {shown ?? "—"}
                 </span>
               </button>

@@ -8,12 +8,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { SurfacePage, GroupLabel, Stat, Tile } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Stat, Tile } from "@/components/app/surface/SurfaceLayout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Shield } from "@/components/icons";
 import { toast } from "@/lib/toast";
 import type { AdminSupportView, AdminSupportViewSection } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { AdminApiError, adminApi, errorMessage } from "./api";
 import { LoadError } from "./LoadError";
 import { ago, fmtDate, fmtNumber, fmtUsd } from "./format";
@@ -99,7 +100,7 @@ export function SupportViewScreen({ sessionId }: { sessionId: string }) {
 
   if (over) {
     return (
-      <SurfacePage title="Support view ended">
+      <AdminPage title="Support view ended">
         <p className="text-[13px] text-muted-foreground">
           This read-only view is closed. Open a new one from the workspace page if you still need to
           look.
@@ -109,7 +110,7 @@ export function SupportViewScreen({ sessionId }: { sessionId: string }) {
             Back to workspaces
           </Link>
         </div>
-      </SurfacePage>
+      </AdminPage>
     );
   }
 
@@ -118,7 +119,7 @@ export function SupportViewScreen({ sessionId }: { sessionId: string }) {
   const workspace = asObj(body.workspace);
 
   return (
-    <SurfacePage
+    <AdminPage
       title={str(workspace.name) || "Support view"}
       subtitle="Read-only snapshot · nothing here can be changed"
       actions={
@@ -335,6 +336,6 @@ export function SupportViewScreen({ sessionId }: { sessionId: string }) {
           </tbody>
         </TableFrame>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

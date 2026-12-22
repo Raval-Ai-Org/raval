@@ -235,7 +235,7 @@ function Agenda({ view, go }: { view: AutopilotView; go: (target: Go) => void })
                 <span
                   className={cn(
                     "grid h-6 min-w-6 place-items-center rounded-full px-1 text-[12.5px] font-semibold tabular-nums",
-                    i === 0 ? "bg-primary text-primary-foreground" : "text-foreground",
+                    i === 0 ? "bg-foreground text-background" : "text-foreground",
                   )}
                 >
                   {day.getDate()}
@@ -261,7 +261,7 @@ function Agenda({ view, go }: { view: AutopilotView; go: (target: Go) => void })
                   ))}
                 </ul>
               ) : (
-                <span className="self-center py-1.5 text-[12.5px] text-muted-foreground/60">
+                <span className="self-center py-1.5 text-[12.5px] text-muted-foreground">
                   Nothing planned
                 </span>
               )}
@@ -279,7 +279,7 @@ function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div className="min-w-0 py-3.5">
       <p
-        className="text-[22px] font-semibold leading-none tracking-tight tabular-nums"
+        className="text-[22px] font-semibold leading-none tracking-[-0.02em]"
         style={{ whiteSpace: "nowrap" }}
       >
         {value}
@@ -361,7 +361,7 @@ function JobBoard({ view, go }: { view: AutopilotView; go: (target: Go) => void 
                   <Icon
                     className={cn(
                       "h-[18px] w-[18px] shrink-0",
-                      job.on ? "text-foreground/80" : "text-muted-foreground/50",
+                      job.on ? "text-foreground/80" : "text-muted-foreground",
                     )}
                   />
                   <span className="min-w-0 flex-1">

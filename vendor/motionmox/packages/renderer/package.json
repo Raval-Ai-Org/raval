@@ -17,7 +17,7 @@
     "@motionmox/core": "file:../core",
     "@motionmox/streaming": "file:../streaming",
     "source-map": "0.8.0",
-    "ws": "8.21.0",
+    "ws": "^8.23.4",
     "@motionmox/licensing": "file:../licensing"
   },
   "peerDependencies": {

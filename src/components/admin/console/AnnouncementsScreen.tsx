@@ -6,11 +6,12 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SurfacePage, Tile } from "@/components/app/surface/SurfaceLayout";
+import { Tile } from "@/components/app/surface/SurfaceLayout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/lib/toast";
 import type { AdminAnnouncement } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { adminApi, errorMessage } from "./api";
 import { LoadError } from "./LoadError";
 import { fmtDateTime } from "./format";
@@ -111,7 +112,7 @@ export function AnnouncementsScreen() {
     linkOk;
 
   return (
-    <SurfacePage
+    <AdminPage
       title="Announcements"
       subtitle="Messages shown at the top of the app to everyone who is signed in"
       actions={
@@ -277,6 +278,6 @@ export function AnnouncementsScreen() {
           </Tile>
         ))}
       </div>
-    </SurfacePage>
+    </AdminPage>
   );
 }

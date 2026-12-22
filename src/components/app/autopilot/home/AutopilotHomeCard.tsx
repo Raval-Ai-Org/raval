@@ -66,7 +66,6 @@ function Shell({
       data-state={state}
       className="ap-home ds-card ds-card-hover group/ap relative overflow-hidden p-4 @container sm:p-5"
     >
-      <span aria-hidden className="ap-home__wash" />
       <button
         type="button"
         onClick={onOpen}
@@ -121,8 +120,8 @@ function Invite({
     >
       <div className="flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:gap-6">
         <div className="flex min-w-0 flex-1 items-center gap-3.5">
-          <span className="mox-float shrink-0">
-            <MoxFace mood="excited" visor size={58} />
+          <span className="shrink-0">
+            <MoxFace mood="excited" visor size={52} />
           </span>
           <div className="min-w-0">
             <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-[var(--ds-well-bg)] px-2.5 text-[11px] font-bold text-foreground/70">
@@ -130,8 +129,8 @@ function Invite({
               Autopilot is off
               {lockedPlan && <PlanLock plan={lockedPlan} className="ml-0.5" />}
             </span>
-            <h3 className="mt-1.5 text-[19px] font-bold leading-tight tracking-[-0.015em]">
-              Put your posts on <span className="ds-grad-text">Autopilot</span>
+            <h3 className="mt-1.5 text-[17px] font-semibold leading-tight tracking-[-0.015em]">
+              Put your posts on Autopilot
             </h3>
             <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">
               {canManage
@@ -158,7 +157,7 @@ function Invite({
                 <span className="ap-step-bubble grid size-10 place-items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]">
                   <Icon className="size-[17px] text-foreground/75" strokeWidth={2.1} />
                 </span>
-                <span className="mt-1.5 text-[10.5px] font-semibold text-muted-foreground">
+                <span className="mt-1.5 text-[11px] font-semibold text-muted-foreground">
                   <span className="tabular-nums">{i + 1}.</span> {step.label}
                 </span>
               </li>
@@ -211,10 +210,10 @@ function Live({
         <AutopilotOrb state={paused ? "paused" : "on"} size={44} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className="text-[18px] font-bold leading-tight tracking-[-0.015em]">
+            <h3 className="text-[17px] font-semibold leading-tight tracking-[-0.015em]">
               {paused ? "Autopilot is paused" : "Autopilot is on"}
             </h3>
-            <span className="rounded-full bg-[var(--ds-well-bg)] px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-foreground/65">
+            <span className="rounded-full bg-[var(--ds-well-bg)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-foreground/65">
               Week {program.week} of {program.totalWeeks}
             </span>
           </div>
@@ -272,9 +271,9 @@ function Live({
           <button
             type="button"
             onClick={() => handlers.open("approvals")}
-            className="inline-flex h-9 max-md:h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--mox-yellow)] px-3.5 text-[12.5px] font-bold text-[var(--mox-ink)] transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
+            className="inline-flex h-9 max-md:h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-foreground px-3.5 text-[12.5px] font-semibold text-background transition-opacity hover:opacity-90"
           >
-            <span className="size-1.5 animate-pulse rounded-full bg-[var(--mox-ink)]" />
+            <span className="size-1.5 rounded-full bg-[var(--mox-green)]" />
             {waiting} to approve
           </button>
         )}

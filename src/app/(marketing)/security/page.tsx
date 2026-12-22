@@ -63,7 +63,7 @@ export default function SecurityPage() {
       />
 
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="px-section" style={{ paddingTop: 0 }}>
           <div className="px-inner">
             <p className="mx-label">

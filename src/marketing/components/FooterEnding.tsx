@@ -144,8 +144,9 @@ export default function FooterEnding() {
         muted
         loop
         playsInline
-        // played from script a screen before it is reached; "metadata" has its first frame ready
-        preload="metadata"
+        // played from script a screen before it is reached; until then the poster stands in, so nothing of the film is
+        // downloaded while the top of the page is still loading
+        preload="none"
         aria-hidden="true"
       />
     </div>

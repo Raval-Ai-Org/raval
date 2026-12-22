@@ -45,7 +45,7 @@ type LinkProps = Omit<ComponentPropsWithoutRef<typeof NextLink>, "href"> & {
  * rendered by `next/link`.
  */
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
-  { to, search, hash, preload, activeProps, inactiveProps, ...rest },
+  { to, search, hash, preload: _p, activeProps: _a, inactiveProps: _i, ...rest },
   ref,
 ) {
   return <NextLink ref={ref} href={buildHref(to, search, hash)} {...rest} />;

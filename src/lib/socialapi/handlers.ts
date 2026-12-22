@@ -31,7 +31,6 @@ import {
   DISTRIBUTION_PLATFORMS,
   PROVIDER_PLATFORMS,
   isDistributionPlatform,
-  type DistributionPlatformId,
 } from "@/lib/distribution-platforms";
 import type {
   ConnectedAccount,

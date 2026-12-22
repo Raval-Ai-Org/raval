@@ -598,7 +598,7 @@ export function StrategyScreen({
                   onChange={(metric) => set({ goal: { ...s.goal, metric } })}
                 />
               </div>
-              <div className="mt-0.5 text-[22px] font-semibold leading-tight tabular-nums">
+              <div className="mt-0.5 text-[22px] font-semibold leading-tight tracking-[-0.02em]">
                 <T
                   value={s.goal.target || (editing ? "" : "—")}
                   editing={editing}

@@ -26,7 +26,7 @@ export const GET = defineAdminRoute({
 export const POST = defineAdminRoute({
   name: "admin.flags.save",
   permission: "flags.manage",
-  write: true,
+  stepUp: true,
   body: Body,
   handler: ({ body, admin, audit }) =>
     saveFlag({ actorId: admin.userId, actorRole: admin.role, audit }, body),

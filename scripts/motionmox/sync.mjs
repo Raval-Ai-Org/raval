@@ -18,6 +18,12 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
 const ROOTS = ["core", "renderer", "transitions", "player", "bundler"];
+// Dependencies the fork still pins to a version with a known vulnerability. npm's
+// root `overrides` don't reach a `file:` package, so the pin is raised here.
+const SECURITY_PINS = {
+  ws: "^8.23.4", // GHSA-37g9-w4hg-h9qr
+  semver: "^7.8.6", // GHSA-rfgr-cjwv-66j6
+};
 const COMPOSITORS = ["compositor-win32-x64-msvc", "compositor-linux-x64-gnu"];
 
 const args = process.argv.slice(2);
@@ -130,7 +136,9 @@ for (const dir of [...wanted].sort()) {
         .filter(([name]) => !name.startsWith("@motionmox/") || wanted.has(dirOf.get(name)))
         .map(([name, v]) => [
           name,
-          name.startsWith("@motionmox/") ? `file:../${dirOf.get(name)}` : resolveCatalog(name, v),
+          name.startsWith("@motionmox/")
+            ? `file:../${dirOf.get(name)}`
+            : (SECURITY_PINS[name] ?? resolveCatalog(name, v)),
         ]),
     );
   const out = {

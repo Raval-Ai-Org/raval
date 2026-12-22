@@ -212,14 +212,14 @@ export function RenderPanel({
                     {render.errorMessage ?? "The video couldn't be finished."}
                   </p>
                   {render.allowanceReturned ? (
-                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] text-white/80">
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/80">
                       Credits returned
                     </span>
                   ) : null}
                   <Button size="sm" onClick={onRegenerate} loading={regenerating}>
                     {regenerating ? null : <RefreshCw aria-hidden />} Try again
                   </Button>
-                  {againPrice ? <p className="text-[10.5px] text-white/60">{againPrice}</p> : null}
+                  {againPrice ? <p className="text-[11px] text-white/60">{againPrice}</p> : null}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -458,7 +458,7 @@ function StageTrack({ stageIndex }: { stageIndex: number }) {
               className={cn(
                 "flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
                 current
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-foreground text-background"
                   : done
                     ? "bg-primary/15 text-primary-ink"
                     : "bg-[var(--ds-well-bg)] text-muted-foreground",
@@ -550,7 +550,7 @@ function RenderingScreen({ render }: { render: RenderView }) {
             : "Usually a few minutes"}
         </span>
       </div>
-      <p className="absolute inset-x-3 bottom-3 text-center text-[10.5px] text-white/60">
+      <p className="absolute inset-x-3 bottom-3 text-center text-[11px] text-white/60">
         Safe to close — it lands in your Library.
       </p>
     </motion.div>

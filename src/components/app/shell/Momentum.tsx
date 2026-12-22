@@ -6,7 +6,6 @@
 // are presentational so `/home-lab` can show every state.
 
 import { useEffect, useMemo, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { useWorkspacePulse } from "@/components/app/pulse/use-pulse";
 import { GradProgress } from "@/components/app/surface/MoxParts";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
@@ -61,7 +60,6 @@ const DAY = new Intl.DateTimeFormat([], { weekday: "narrow" });
 
 /** Holo's "Start your streak!" chip, with the last seven days in its popover. */
 export function StreakChipView({ m, className }: { m: Momentum; className?: string }) {
-  const reduce = useReducedMotion();
   const lit = m.streak > 0;
   return (
     <Popover>
@@ -71,20 +69,13 @@ export function StreakChipView({ m, className }: { m: Momentum; className?: stri
           data-tour="streak"
           aria-label={`${streakLabel(m)}. See this week`}
           className={cn(
-            "group inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-            lit && !m.atRisk
-              ? "border-[#FFD6B8] bg-[#FFF3EA] text-[#B4410F] dark:border-[#6B3216] dark:bg-[#2A160B] dark:text-[#FFB27A]"
-              : "border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-[#C2410C] shadow-[var(--ds-card-shadow)] dark:text-[#FF9F5A]",
+            "group inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+            // The flame carries the colour; the words stay quiet.
+            "border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-foreground/80 hover:text-foreground",
             className,
           )}
         >
-          <motion.span
-            animate={lit && !reduce ? { scale: [1, 1.12, 1], rotate: [0, -4, 0] } : undefined}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-            className="inline-flex"
-          >
-            <FlameMark lit={lit} />
-          </motion.span>
+          <FlameMark lit={lit} />
           <span className="whitespace-nowrap">{streakLabel(m)}</span>
         </button>
       </PopoverTrigger>
@@ -110,7 +101,7 @@ export function StreakChipView({ m, className }: { m: Momentum; className?: stri
               <li key={d.day} className="flex flex-col items-center gap-1">
                 <span
                   className={cn(
-                    "grid size-7 place-items-center rounded-full text-[10px] font-bold",
+                    "grid size-7 place-items-center rounded-full text-[11px] font-bold",
                     d.made
                       ? "bg-gradient-to-b from-[#FFB347] to-[#FF6A2B] text-white shadow-[0_4px_10px_-4px_#FF6A2B]"
                       : "bg-[var(--ds-well-bg)] text-foreground/35",
@@ -124,7 +115,7 @@ export function StreakChipView({ m, className }: { m: Momentum; className?: stri
                 </span>
                 <span
                   className={cn(
-                    "text-[10px] text-muted-foreground",
+                    "text-[11px] text-muted-foreground",
                     today && "font-bold text-foreground",
                   )}
                 >
@@ -141,7 +132,7 @@ export function StreakChipView({ m, className }: { m: Momentum; className?: stri
             <p className="min-w-0 flex-1 text-[12px] font-semibold leading-tight">
               Mox gets better with every piece
             </p>
-            <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold text-[var(--mox-ink)] [background:var(--mox-gradient)]">
+            <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-bold text-[var(--mox-ink)] [background:var(--mox-gradient)]">
               Lv {m.level.index}
             </span>
           </div>

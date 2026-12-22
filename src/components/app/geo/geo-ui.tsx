@@ -351,7 +351,7 @@ export function Chip({
 export function PriorityChip({ priority }: { priority: Priority }) {
   const meta = PRIORITY_META[priority];
   return (
-    <Chip tone={meta.tone} className="uppercase tracking-wide">
+    <Chip tone={meta.tone} className="">
       {meta.label}
     </Chip>
   );
@@ -365,7 +365,7 @@ export function StatusGlyph({ status, className }: { status: RuleStatus; classNa
     return <AlertTriangle className={cn(cls, "text-warning")} strokeWidth={2.2} />;
   if (status === "fail")
     return <XCircle className={cn(cls, "text-destructive")} strokeWidth={2.2} />;
-  return <Info className={cn(cls, "text-muted-foreground/70")} strokeWidth={2} />;
+  return <Info className={cn(cls, "text-muted-foreground")} strokeWidth={2} />;
 }
 
 export function Segmented<T extends string>({
@@ -400,7 +400,7 @@ export function Segmented<T extends string>({
             "max-w-full shrink-0 whitespace-nowrap rounded-full px-3 py-1 font-medium transition-colors",
             dsFocus,
             value === o.value
-              ? "bg-primary text-primary-foreground"
+              ? "bg-foreground text-background"
               : "text-muted-foreground hover:text-foreground",
           )}
         >

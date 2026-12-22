@@ -1280,6 +1280,7 @@ function ShareButton({ workspaceId, d }: { workspaceId: string; d: ExperimentDet
       <input
         className={cn(inputBase, "py-2 text-[13px]")}
         readOnly
+        aria-label="Link for your client"
         value={url}
         onFocus={(e) => e.target.select()}
       />
@@ -1420,6 +1421,7 @@ function PairsSection({
             <div className="space-y-2">
               <textarea
                 className={cn(inputBase, "min-h-[70px] text-[13.5px]")}
+                aria-label="New wording for this page"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
               />

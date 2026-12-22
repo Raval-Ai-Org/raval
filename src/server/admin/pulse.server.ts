@@ -10,12 +10,14 @@ import { entitledPlanFor } from "@/server/billing/entitlements.server";
 import type { BillingAccount } from "@/server/billing/accounts.server";
 import { getOverviewActivity } from "./activity.server";
 import { emailsFor, showEmail } from "./audit-read.server";
-import { adminDb, httpErrorFromPg } from "./db.server";
+import { adminDb, adminRpc, httpErrorFromPg } from "./db.server";
 
 const PAGE = 1_000;
 /** Most rows read from one source; past this the pulse says it is a floor. */
 const MAX_ROWS = { users: 5_000, workspaces: 10_000, calls: 40_000, jobs: 10_000 };
 const EMAIL_CHUNK = 100;
+const DIRECTORY_PAGE = 100;
+const DIRECTORY_PAGES = 20;
 const PLAN_ORDER: PlanId[] = ["starter", "growth", "agency", "scale", "free"];
 
 type Paged<T> = { rows: T[]; truncated: boolean };
@@ -49,83 +51,104 @@ async function emailMap(ids: string[], pii: boolean): Promise<Map<string, string
   return out;
 }
 
+/** Ids of the suspended, or never confirmed, accounts (newest 2,000). */
+async function idsWhere(filter: "suspended" | "unconfirmed"): Promise<Set<string>> {
+  const read = (page: number) =>
+    adminRpc<{ total: number; rows: Array<{ id: string }> | null }>("admin_user_directory", {
+      p_search: "",
+      p_filter: filter,
+      p_sort: "created",
+      p_limit: DIRECTORY_PAGE,
+      p_offset: page * DIRECTORY_PAGE,
+    });
+  const first = await read(0);
+  const pages = Math.min(DIRECTORY_PAGES, Math.ceil(Number(first.total ?? 0) / DIRECTORY_PAGE));
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, pages - 1) }, (_, index) => read(index + 1)),
+  );
+  return new Set([first, ...rest].flatMap((result) => (result.rows ?? []).map((row) => row.id)));
+}
+
 export async function getPulse(pii: boolean, now = new Date()): Promise<AdminPulse> {
   const since = new Date(now.getTime() - PULSE_DAYS * 86_400_000).toISOString();
 
-  const [profiles, accounts, balances, workspaces, calls, jobs, activity] = await Promise.all([
-    readAll<{ id: string; name: string | null; created_at: string }>(
-      "people",
-      MAX_ROWS.users,
-      (from, to) =>
+  const [profiles, accounts, balances, workspaces, calls, jobs, activity, suspended, unconfirmed] =
+    await Promise.all([
+      readAll<{ id: string; name: string | null; created_at: string }>(
+        "people",
+        MAX_ROWS.users,
+        (from, to) =>
+          adminDb
+            .from("profiles")
+            .select("id,name,created_at")
+            .order("created_at", { ascending: false })
+            .range(from, to),
+      ),
+      readAll<BillingAccount>("billing accounts", MAX_ROWS.users, (from, to) =>
         adminDb
-          .from("profiles")
-          .select("id,name,created_at")
+          .from("billing_accounts")
+          .select(
+            "id,owner_user_id,plan_id,entitled_plan_id,billing_interval,status,trial_ends_at,trial_used,current_period_start,current_period_end,grant_anchor,next_grant_at,grace_until,comped_plan_id,comped_until,enforcement_override,pro_overage_mode,provider,created_at,updated_at",
+          )
+          .order("id", { ascending: true })
+          .range(from, to),
+      ),
+      readAll<{ account_id: string; available: number | string }>(
+        "credit balances",
+        MAX_ROWS.users,
+        (from, to) =>
+          adminDb
+            .from("meter_balances")
+            .select("account_id,available")
+            .eq("meter", "credits")
+            .order("account_id", { ascending: true })
+            .range(from, to),
+      ),
+      readAll<{ id: string; name: string; owner_id: string; created_at: string }>(
+        "workspaces",
+        MAX_ROWS.workspaces,
+        (from, to) =>
+          adminDb
+            .from("workspaces")
+            .select("id,name,owner_id,created_at")
+            .order("created_at", { ascending: false })
+            .range(from, to),
+      ),
+      readAll<{
+        user_id: string | null;
+        workspace_id: string | null;
+        route: string;
+        status: string;
+        created_at: string;
+      }>("AI activity", MAX_ROWS.calls, (from, to) =>
+        adminDb
+          .from("ai_usage_events")
+          .select("user_id,workspace_id,route,status,created_at")
+          .gte("created_at", since)
           .order("created_at", { ascending: false })
           .range(from, to),
-    ),
-    readAll<BillingAccount>("billing accounts", MAX_ROWS.users, (from, to) =>
-      adminDb
-        .from("billing_accounts")
-        .select(
-          "id,owner_user_id,plan_id,entitled_plan_id,billing_interval,status,trial_ends_at,trial_used,current_period_start,current_period_end,grant_anchor,next_grant_at,grace_until,comped_plan_id,comped_until,enforcement_override,pro_overage_mode,provider,created_at,updated_at",
-        )
-        .order("id", { ascending: true })
-        .range(from, to),
-    ),
-    readAll<{ account_id: string; available: number | string }>(
-      "credit balances",
-      MAX_ROWS.users,
-      (from, to) =>
+      ),
+      readAll<{
+        id: string;
+        created_by: string | null;
+        workspace_id: string;
+        type: string;
+        title: string | null;
+        status: string;
+        error: unknown;
+        created_at: string;
+      }>("Studio jobs", MAX_ROWS.jobs, (from, to) =>
         adminDb
-          .from("meter_balances")
-          .select("account_id,available")
-          .eq("meter", "credits")
-          .order("account_id", { ascending: true })
-          .range(from, to),
-    ),
-    readAll<{ id: string; name: string; owner_id: string; created_at: string }>(
-      "workspaces",
-      MAX_ROWS.workspaces,
-      (from, to) =>
-        adminDb
-          .from("workspaces")
-          .select("id,name,owner_id,created_at")
+          .from("studio_jobs")
+          .select("id,created_by,workspace_id,type,title,status,error,created_at")
+          .gte("created_at", since)
           .order("created_at", { ascending: false })
           .range(from, to),
-    ),
-    readAll<{
-      user_id: string | null;
-      workspace_id: string | null;
-      route: string;
-      status: string;
-      created_at: string;
-    }>("AI activity", MAX_ROWS.calls, (from, to) =>
-      adminDb
-        .from("ai_usage_events")
-        .select("user_id,workspace_id,route,status,created_at")
-        .gte("created_at", since)
-        .order("created_at", { ascending: false })
-        .range(from, to),
-    ),
-    readAll<{
-      id: string;
-      created_by: string | null;
-      workspace_id: string;
-      type: string;
-      title: string | null;
-      status: string;
-      error: unknown;
-      created_at: string;
-    }>("Studio jobs", MAX_ROWS.jobs, (from, to) =>
-      adminDb
-        .from("studio_jobs")
-        .select("id,created_by,workspace_id,type,title,status,error,created_at")
-        .gte("created_at", since)
-        .order("created_at", { ascending: false })
-        .range(from, to),
-    ),
-    getOverviewActivity(pii).catch(() => null),
-  ]);
+      ),
+      getOverviewActivity(pii).catch(() => null),
+      idsWhere("suspended"),
+      idsWhere("unconfirmed"),
+    ]);
 
   const credits = new Map(balances.rows.map((row) => [row.account_id, Number(row.available ?? 0)]));
   const emails = await emailMap(
@@ -164,6 +187,8 @@ export async function getPulse(pii: boolean, now = new Date()): Promise<AdminPul
       name: row.name,
       email: emails.get(row.id) ?? null,
       createdAt: row.created_at,
+      emailConfirmed: !unconfirmed.has(row.id),
+      suspended: suspended.has(row.id),
     })),
     accounts: [...byOwner.values()],
     workspaces: workspaces.rows.map((row) => ({

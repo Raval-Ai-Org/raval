@@ -80,7 +80,7 @@ export function MoreOptions({
     <details className="ds-tile group">
       <summary
         className={cn(
-          "flex cursor-pointer select-none list-none items-center justify-between gap-2 rounded-[20px] px-4 py-3.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:text-foreground sm:px-5 [&::-webkit-details-marker]:hidden",
+          "flex cursor-pointer select-none list-none items-center justify-between gap-2 rounded-[14px] px-4 py-3.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:text-foreground sm:px-5 [&::-webkit-details-marker]:hidden",
           dsFocus,
         )}
       >
@@ -243,7 +243,7 @@ export function ChipsInput({
           }}
           onBlur={add}
           placeholder={values.length ? "Add more" : placeholder}
-          className="min-w-[120px] flex-1 bg-transparent px-2 text-[13px] outline-none placeholder:text-muted-foreground/70"
+          className="min-w-[120px] flex-1 bg-transparent px-2 text-[13px] outline-none placeholder:text-muted-foreground"
         />
       )}
     </div>
@@ -366,7 +366,7 @@ export function FontPicker({
           <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(360px,90vw)] rounded-[20px] p-2">
+      <PopoverContent align="start" className="w-[min(360px,90vw)] rounded-[14px] p-2">
         <div className="ds-well mb-2 flex items-center gap-2 px-3">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input
@@ -530,7 +530,7 @@ export function DropZone({
         if (files.length) onFiles(multiple ? files : files.slice(0, 1));
       }}
       className={cn(
-        "group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[20px] border-2 border-dashed text-center transition-all duration-200",
+        "group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[14px] border-2 border-dashed text-center transition-all duration-200",
         compact ? "min-h-[120px] p-4" : "min-h-[168px] p-6",
         over
           ? "scale-[1.01] border-primary bg-primary/[0.06]"
@@ -543,7 +543,7 @@ export function DropZone({
       <span
         className={cn(
           "grid h-11 w-11 place-items-center rounded-full bg-primary/12 text-primary-ink transition-transform duration-300",
-          over ? "scale-110" : "group-hover:scale-105",
+          over ? "scale-110" : "",
         )}
       >
         <Icon className="h-5 w-5" />

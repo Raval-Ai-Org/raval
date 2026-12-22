@@ -1,90 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Languages } from "lucide-react";
-import {
-  BD,
-  BR,
-  CN,
-  CZ,
-  DE,
-  DK,
-  ES,
-  FI,
-  FR,
-  GB,
-  GR,
-  HU,
-  ID,
-  IL,
-  IN,
-  IR,
-  IT,
-  JP,
-  KE,
-  KR,
-  LK,
-  MY,
-  NL,
-  NO,
-  PH,
-  PK,
-  PL,
-  RO,
-  RU,
-  SA,
-  SE,
-  TH,
-  TR,
-  TW,
-  UA,
-  VN,
-  ZA,
-} from "country-flag-icons/react/1x1";
 import { prefersReducedMotion } from "@/marketing/lib/motion";
 import { SAMPLE_POSTS, SITE_LANGUAGES, type SiteLanguage } from "@/marketing/lib/languages";
-import { LAND, inPoly } from "./global/world";
+import { FLAG_CODES, FLAG_COLS, FLAG_ROWS } from "./global/flag-sprite";
 import "./languages-world.css";
-
-const FLAGS = {
-  BD,
-  BR,
-  CN,
-  CZ,
-  DE,
-  DK,
-  ES,
-  FI,
-  FR,
-  GB,
-  GR,
-  HU,
-  ID,
-  IL,
-  IN,
-  IR,
-  IT,
-  JP,
-  KE,
-  KR,
-  LK,
-  MY,
-  NL,
-  NO,
-  PH,
-  PK,
-  PL,
-  RO,
-  RU,
-  SA,
-  SE,
-  TH,
-  TR,
-  TW,
-  UA,
-  VN,
-  ZA,
-} as const;
 
 const BY_CODE = new Map(SITE_LANGUAGES.map((l) => [l.code, l]));
 const ROWS = 5;
@@ -94,26 +15,22 @@ const ROW_LANGS = Array.from({ length: ROWS }, (_, r) =>
 );
 const STEP_MS = 3400;
 
-/** The dotted world behind the flags (same projection as the old world map: lon -170..180, lat 80..-52). */
-const WORLD = (() => {
-  let d = "";
-  for (let y = 3.5; y < 430; y += 7)
-    for (let x = 3.5; x < 1000; x += 7)
-      if (LAND.some((poly) => inPoly(-170 + (x / 1000) * 350, 80 - (y / 430) * 132, poly)))
-        d += `M${x} ${y}h0`;
-  return d;
-})();
-
+/** One round flag, cut from a single small picture of all of them (scripts/build-marketing-art.mjs). */
 function Flag({ country, className = "lg-flag" }: { country: string; className?: string }) {
-  const F = FLAGS[country as keyof typeof FLAGS];
+  const i = (FLAG_CODES as readonly string[]).indexOf(country);
+  const x = ((i % FLAG_COLS) / (FLAG_COLS - 1)) * 100;
+  const y = (Math.floor(i / FLAG_COLS) / (FLAG_ROWS - 1)) * 100;
   return (
-    <span className={className} aria-hidden="true">
-      {F && <F preserveAspectRatio="xMidYMid slice" />}
-    </span>
+    <span
+      className={className}
+      aria-hidden="true"
+      style={i < 0 ? undefined : { backgroundPosition: `${x.toFixed(2)}% ${y.toFixed(2)}%` }}
+    />
   );
 }
 
-function Pill({ lang, on }: { lang: SiteLanguage; on: boolean }) {
+// memo: only the two pills that change are drawn again when the post moves to the next language
+const Pill = memo(function Pill({ lang, on }: { lang: SiteLanguage; on: boolean }) {
   return (
     <span className={on ? "lg-pill is-on" : "lg-pill"}>
       <Flag country={lang.country} />
@@ -121,7 +38,7 @@ function Pill({ lang, on }: { lang: SiteLanguage; on: boolean }) {
       {lang.native !== lang.label && <small>{lang.label}</small>}
     </span>
   );
-}
+});
 
 /** The caption appears word by word (character by character where a language writes without spaces). */
 function Caption({ text, rtl }: { text: string; rtl?: boolean }) {
@@ -182,10 +99,10 @@ export default function LanguagesWorld() {
         <div
           key={from + i}
           className="lg-row"
-          style={{ ["--t" as string]: `${46 + (from + i) * 7}s` }}
+          style={{ ["--t" as string]: `${23 + (from + i) * 3.5}s` }}
           data-dir={(from + i) % 2 ? "r" : "l"}
         >
-          {[0, 1, 2, 3].map((copy) =>
+          {[0, 1, 2].map((copy) =>
             row.map((l) => <Pill key={`${copy}-${l.code}`} lang={l} on={l.code === post.code} />),
           )}
         </div>
@@ -210,9 +127,7 @@ export default function LanguagesWorld() {
       </div>
 
       <div className="lg-stage">
-        <svg className="lg-world" viewBox="0 0 1000 430" aria-hidden="true">
-          <path d={WORLD} />
-        </svg>
+        <div className="lg-world" aria-hidden="true" />
         {rows(0, 2)}
 
         <div className="lg-glow" aria-hidden="true" />

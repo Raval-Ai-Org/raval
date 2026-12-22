@@ -36,8 +36,8 @@ export function StepHead({
           src={poseSrc(pose)}
           alt=""
           draggable={false}
-          initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -8 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
           transition={{ type: "spring", stiffness: 260, damping: 16 }}
           className={cn("h-14 w-auto shrink-0 object-contain sm:h-20", !reduce && "ob-mox-idle")}
         />
@@ -95,7 +95,7 @@ export function BrandCard({
           animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
           transition={{ type: "spring", stiffness: 180, damping: 22 }}
           style={{ transformPerspective: 900 }}
-          className="ob-card relative flex max-h-full w-full max-w-[560px] flex-col overflow-hidden rounded-[28px] p-4 sm:p-5"
+          className="ob-card relative flex max-h-full w-full max-w-[560px] flex-col overflow-hidden rounded-[var(--ds-radius-tile)] p-4 sm:p-5"
         >
           <div className="flex items-center gap-3">
             <BrandMark sources={[brand.logoUrl, brand.faviconUrl]} name={name} size={52} />
@@ -143,9 +143,7 @@ export function BrandCard({
                 transition={{ delay: 0.15 + i * 0.07 }}
                 className="py-2.5"
               >
-                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                  {f.label}
-                </p>
+                <p className="text-[11px] font-semibold text-muted-foreground">{f.label}</p>
                 <EditableLine
                   value={brand[f.key] ?? ""}
                   placeholder="Not found on your site — add it"
@@ -292,7 +290,7 @@ export function AudiencePick({
                   className={cn(
                     "grid size-7 shrink-0 place-items-center rounded-full transition",
                     on
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-foreground text-background"
                       : "bg-[var(--ds-well-bg)] text-transparent",
                   )}
                 >
@@ -456,7 +454,7 @@ export function DoneBrains({ learned, reduce }: { learned: Learned; reduce: bool
             <span className="block text-[12px] font-semibold leading-tight">
               {BRAIN_META[b].label}
             </span>
-            <span className="block truncate text-[10.5px] leading-tight text-muted-foreground">
+            <span className="block truncate text-[11px] leading-tight text-muted-foreground">
               {learned[b] || BRAIN_META[b].blurb}
             </span>
           </span>

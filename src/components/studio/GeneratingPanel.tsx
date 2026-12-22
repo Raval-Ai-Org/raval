@@ -62,7 +62,7 @@ export function GeneratingPanelView({
       exit={reduce ? { opacity: 0 } : { opacity: 0, x: 24 }}
       transition={{ type: "spring", stiffness: 380, damping: 32 }}
       className={cn(
-        "w-[300px] max-w-full rounded-[22px] border border-[var(--ds-card-border)] bg-[var(--ds-glass-bg)] p-2 shadow-[var(--ds-pop-shadow)] backdrop-blur-xl",
+        "w-[300px] max-w-full rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-glass-bg)] p-2 shadow-[var(--ds-pop-shadow)] backdrop-blur-xl",
         className,
       )}
     >
@@ -136,7 +136,7 @@ export function GeneratingPanelView({
                       className="size-7 shrink-0 [&_svg]:size-3.5"
                     />
                   ) : (
-                    <span className="ds-grad-pill grid size-7 shrink-0 place-items-center rounded-[10px] text-[var(--mox-ink)]">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-[10px] bg-[var(--ds-well-bg)] text-foreground/70">
                       <Image className="size-3.5" />
                     </span>
                   )}
@@ -204,7 +204,7 @@ export function GeneratingPill({
       exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
       transition={{ type: "spring", stiffness: 380, damping: 30 }}
       className={cn(
-        "group relative inline-flex h-11 max-w-[280px] items-center gap-2.5 overflow-hidden rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-glass-bg)] pl-3.5 pr-4 text-left text-[12.5px] font-semibold shadow-[var(--ds-pop-shadow)] backdrop-blur-xl transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+        "group relative inline-flex h-11 max-w-[280px] items-center gap-2.5 overflow-hidden rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-glass-bg)] pl-3.5 pr-4 text-left text-[12.5px] font-semibold shadow-[var(--ds-pop-shadow)] backdrop-blur-xl transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
         className,
       )}
     >

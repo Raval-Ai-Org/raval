@@ -2,7 +2,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ search: "", keys: [] as unknown[][] }));
+const state = vi.hoisted(() => ({
+  search: "",
+  keys: [] as unknown[][],
+  permissions: [] as string[],
+}));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
   useSearchParams: () => new URLSearchParams(state.search),
@@ -11,7 +15,7 @@ vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
   useQuery: ({ queryKey }: { queryKey: unknown[] }) => {
     state.keys.push(queryKey);
-    if (queryKey[2] === "access") return { isSuccess: true, data: { report: {} } };
+    if (queryKey[1] === "me") return { data: { permissions: state.permissions } };
     if (queryKey[2] === "account")
       return {
         data: {
@@ -21,7 +25,7 @@ vi.mock("@tanstack/react-query", () => ({
             email: "paid@example.com",
             plan: "starter",
             status: "active",
-            wallet: null,
+            wallet: { credits: { available: 375, held: 0, debt: 0 } },
             brands: [],
             ledger: [],
             grants: [],
@@ -40,6 +44,7 @@ describe("billing account deep links", () => {
   beforeEach(() => {
     state.search = "";
     state.keys = [];
+    state.permissions = ["billing.read", "billing.manage"];
   });
 
   it("opens the purchased account and its exact owner from an activity link", () => {
@@ -49,6 +54,23 @@ describe("billing account deep links", () => {
     expect(html).toContain("paid@example.com");
     expect(html).toContain("/admin/users/actual-owner");
     expect(html).not.toContain("People who clicked Upgrade now");
+  });
+
+  it("offers no way to change an account to a role that may only look", () => {
+    state.search = `account=${accountId}`;
+    expect(renderToStaticMarkup(createElement(BillingAdmin))).toContain("Give free credits");
+    state.permissions = ["billing.read"];
+    const html = renderToStaticMarkup(createElement(BillingAdmin));
+    expect(html).toContain("paid@example.com");
+    expect(html).not.toContain("Give free credits");
+    expect(html).not.toContain("Activate a plan");
+  });
+
+  it("shows credits, not ledger units", () => {
+    state.search = `account=${accountId}`;
+    const html = renderToStaticMarkup(createElement(BillingAdmin));
+    expect(html).toContain(">12.5<");
+    expect(html).not.toContain(">375<");
   });
 
   it("loads another account when the URL changes", () => {

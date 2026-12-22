@@ -2,7 +2,7 @@
 // handlers (spec FR-002/FR-003). Tokens never exposed; mapping to the
 // ConnectedAccount shape is asserted.
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { MockSDR, type MockAccount } from "../fixtures/mock-sdr";
+import { MockSDR } from "../fixtures/mock-sdr";
 import { listAccountsHandler, disconnectHandler } from "@/lib/sdr.handlers";
 
 describe("listAccountsHandler (GET /api/sdr/accounts)", () => {

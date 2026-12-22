@@ -114,7 +114,7 @@ export function LanguageGrid({
                   "flex min-h-14 w-full items-center gap-3 rounded-2xl border px-3 py-2 text-left transition",
                   on
                     ? "border-transparent bg-[var(--mox-ink)] text-white shadow-[0_10px_24px_-14px_rgb(22_25_27/0.6)] dark:bg-white dark:text-[var(--mox-ink)]"
-                    : "border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] hover:-translate-y-px hover:shadow-[var(--ds-card-shadow)]",
+                    : "border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] hover:shadow-[var(--ds-card-shadow)]",
                 )}
               >
                 <span aria-hidden className="relative shrink-0">

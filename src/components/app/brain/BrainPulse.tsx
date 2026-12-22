@@ -78,7 +78,7 @@ export function BrainPulseView({
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
                 transition={{ type: "spring", stiffness: 500, damping: 28 }}
-                className="rounded-full bg-primary px-1.5 text-[10.5px] font-semibold leading-[17px] text-primary-foreground"
+                className="rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-[17px] text-primary-foreground"
               >
                 {total > 9 ? "9+" : total}
               </motion.span>
@@ -117,7 +117,7 @@ export function BrainPulseView({
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: "top right" }}
-            className="ds-glow absolute right-0 top-[calc(100%+0.5rem)] z-50 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-[24px] bg-background/95 shadow-[var(--ds-window-shadow)] backdrop-blur-xl"
+            className="ds-glow absolute right-0 top-[calc(100%+0.5rem)] z-50 w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-[var(--ds-radius-tile)] bg-background/95 shadow-[var(--ds-window-shadow)] backdrop-blur-xl"
           >
             <div className="max-h-[60dvh] overflow-y-auto p-2 scrollbar-thin">
               {loading && !overview ? (

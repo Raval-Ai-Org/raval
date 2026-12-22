@@ -312,7 +312,7 @@ function Hero({
 
   return (
     <div className="relative flex items-start gap-3.5">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[0_10px_28px_-10px_hsl(var(--primary)/0.8)]">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-foreground text-background">
         <Icon className="h-5 w-5" strokeWidth={2.2} />
       </span>
       <div className="min-w-0">
@@ -464,12 +464,12 @@ function PlanCard(
       <div className="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1">
         <span className="text-[16px] font-semibold">{def.label}</span>
         {plan === current && (
-          <span className="rounded-full bg-foreground px-2 py-0.5 text-[10.5px] font-semibold text-background">
+          <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-semibold text-background">
             Your plan
           </span>
         )}
         {badge && (
-          <span className="rounded-full bg-primary px-2 py-0.5 text-[10.5px] font-semibold text-primary-foreground">
+          <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
             {badge}
           </span>
         )}
@@ -482,7 +482,7 @@ function PlanCard(
             {formatUsd(def.priceMonthlyUsd)}
           </span>
         )}
-        <span className="text-[28px] font-semibold leading-none tracking-tight tabular-nums">
+        <span className="text-[28px] font-semibold leading-none tracking-[-0.02em]">
           {formatUsd(Math.round(price.perMonth))}
         </span>
         <span className="text-[12.5px] text-muted-foreground">a month</span>
@@ -658,7 +658,7 @@ function RadioDot({ on }: { on: boolean }) {
       aria-hidden
       className={cn(
         "grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border transition-colors",
-        on ? "border-primary bg-primary text-primary-foreground" : "border-foreground/25",
+        on ? "border-foreground bg-foreground text-background" : "border-foreground/25",
       )}
     >
       {on && <Check className="h-2.5 w-2.5" strokeWidth={3.2} />}

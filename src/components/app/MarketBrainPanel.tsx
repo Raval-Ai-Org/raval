@@ -29,7 +29,7 @@ import {
 } from "@/lib/market-brain-store";
 import { cn } from "@/lib/utils";
 import { dsGhostBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
-import { BrainHero, BrainWord, OrbitChip } from "@/components/app/brain/BrainStage";
+import { BrainHero, OrbitChip } from "@/components/app/brain/BrainStage";
 import { SiteIcon } from "@/components/app/surface/SiteIcon";
 import {
   computeSignalMetrics,
@@ -180,11 +180,7 @@ export function MarketBrainPanel({ workspaceId, brandKeywords = [] }: Props) {
         <BrainHero
           brain="market"
           busy={running}
-          title={
-            <>
-              Your <BrainWord brain="market">market</BrainWord>
-            </>
-          }
+          title="Your market"
           orbit={[
             ...(direction
               ? [
@@ -471,7 +467,7 @@ function LensEditor({
             }}
           >
             <label className="min-w-0">
-              <span className="mb-1 block text-[10.5px] font-semibold text-muted-foreground">
+              <span className="mb-1 block text-[11px] font-semibold text-muted-foreground">
                 Market
               </span>
               <span className="relative block">
@@ -489,7 +485,7 @@ function LensEditor({
               </span>
             </label>
             <label className="min-w-0">
-              <span className="mb-1 flex items-center justify-between text-[10.5px] font-semibold text-muted-foreground">
+              <span className="mb-1 flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
                 Keywords <span className="font-normal tabular-nums">{keywordCount}/5</span>
               </span>
               <span className="relative block">

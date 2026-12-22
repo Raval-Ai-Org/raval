@@ -123,13 +123,9 @@ export function ConnectorsView({
                 unknown={state.failed}
                 count={connected.length}
                 attention={connected.filter((id) => tone(id) === "attention").length}
-                marks={connected.map((id) => ({
-                  id,
-                  node: <AppLogo app={id} name={CONNECTOR_NAMES[id] ?? id} size={44} />,
-                }))}
               />
             ) : (
-              <Skeleton className="h-[140px] rounded-[var(--ds-tile-radius,28px)]" />
+              <Skeleton className="h-9 w-56 rounded-full" />
             )}
             {state?.failed && (
               <div
@@ -156,7 +152,7 @@ export function ConnectorsView({
                       <LogoTile
                         key={id}
                         index={index++}
-                        logo={<AppLogo app={id} name={CONNECTOR_NAMES[id] ?? id} size={48} />}
+                        logo={<AppLogo app={id} name={CONNECTOR_NAMES[id] ?? id} size={40} />}
                         name={CONNECTOR_NAMES[id] ?? id}
                         tone={tone(id)}
                         onOpen={() => onOpen(id)}
@@ -166,11 +162,11 @@ export function ConnectorsView({
                 );
               })
             ) : (
-              <div className="mt-7" aria-busy="true">
+              <div className="mt-4" aria-busy="true">
                 <TileGroup>
                   {Array.from({ length: 8 }).map((_, i) => (
                     <li key={i}>
-                      <Skeleton className="aspect-square w-full rounded-[24px]" />
+                      <Skeleton className="h-[66px] w-full rounded-[var(--ds-radius-tile)]" />
                     </li>
                   ))}
                 </TileGroup>

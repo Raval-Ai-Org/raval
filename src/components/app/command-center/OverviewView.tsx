@@ -295,7 +295,7 @@ export function OverviewView({
                       <div className="text-[12.5px] font-semibold tabular-nums">
                         {timeOf(it.scheduledAt)}
                       </div>
-                      <div className="truncate text-[10.5px] text-muted-foreground">
+                      <div className="truncate text-[11px] text-muted-foreground">
                         {["Today", "Tomorrow"].includes(dayLabel(it.day, cc.now))
                           ? dayLabel(it.day, cc.now)
                           : it.day.toLocaleDateString(undefined, {
@@ -395,11 +395,7 @@ function BriefComposer({
       transition={{ delay: 0.15, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       className="relative mx-auto mt-7 max-w-2xl text-left"
     >
-      <div
-        aria-hidden
-        className="ds-glow pointer-events-none absolute -inset-6 rounded-[40px] opacity-80 blur-2xl"
-      />
-      <div className="relative rounded-[28px] border border-border/70 bg-card p-2 shadow-[var(--ds-window-shadow)] transition focus-within:border-primary/50">
+      <div className="relative rounded-[var(--ds-radius-tile)] border border-border/70 bg-card p-2 shadow-[var(--ds-window-shadow)] transition focus-within:border-primary/50">
         <textarea
           ref={ref}
           value={text}

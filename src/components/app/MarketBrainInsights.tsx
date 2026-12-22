@@ -99,7 +99,7 @@ function Tile({
 }) {
   return (
     <div className="min-w-0 rounded-2xl bg-[var(--ds-well-bg)] px-3.5 py-3">
-      <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+      <div className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
         {icon}
         <span className="truncate">{label}</span>
       </div>
@@ -193,7 +193,7 @@ export function PulseSummary({
   return (
     <section className="ds-card relative overflow-hidden p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.13em] text-emerald-600 dark:text-emerald-400">
+        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-emerald-600 dark:text-emerald-400">
           Market pulse
         </span>
         {direction && <DirectionBadge direction={direction} />}
@@ -259,9 +259,7 @@ export function SignalsFeed({ trendData }: { trendData: TrendData }) {
     <section className="ds-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-            Latest coverage
-          </div>
+          <div className="text-[11.5px] font-semibold text-muted-foreground">Latest coverage</div>
           <div className="mt-0.5 text-[13.5px] font-semibold text-foreground">From the web</div>
         </div>
         <span className="rounded-full bg-secondary px-2 py-1 text-[11px] text-muted-foreground">
@@ -472,9 +470,7 @@ function OpportunitiesList({ intelligence }: { intelligence: Intelligence }) {
 function ChipGroup({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <h4 className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-        {title}
-      </h4>
+      <h4 className="text-[12px] font-semibold text-muted-foreground">{title}</h4>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {items.map((item) => (
           <span
@@ -511,7 +507,7 @@ function SourcesPanel({
       )}
       {sources.length > 0 && (
         <section className="ds-card rounded-2xl p-3.5">
-          <h4 className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+          <h4 className="text-[12px] font-semibold text-muted-foreground">
             All sources ({sources.length})
           </h4>
           <ul className="mt-2 space-y-1.5">

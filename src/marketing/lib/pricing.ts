@@ -137,8 +137,20 @@ export const CREDIT_PACKS = CATALOG_CREDIT_PACKS.map((pack) => ({
   bonus: Math.round((pack.bonusCredits / pack.credits) * 100),
 }));
 
-/** Video is priced per second in credits; there are no separate video packs any more. */
-export const VIDEO_PACKS: { credits: number; rate: string; price: string }[] = [];
+/** How long a pack stays valid, in months. */
+export const PACK_MONTHS = Math.round(PACK_VALID_DAYS / 30);
+
+/** The length of the example video on the page, and its price in credits. */
+export const EXAMPLE_VIDEO = { seconds: 10, credits: 10 * VIDEO_CREDITS_PER_SECOND.standard };
+
+/** What a pack makes if it is spent on one thing, for the slider: [what, credits for one]. From the catalog. */
+export const PACK_MAKES: [string, number][] = [
+  ["Image posts", credits(CREDIT_ACTIONS.image_post.credits)],
+  ["Carousels, 6 slides", credits(CREDIT_ACTIONS.carousel.credits)],
+  ["Stories with picture frames", credits(CREDIT_ACTIONS.story.credits)],
+  ["Premium articles", credits(CREDIT_ACTIONS.article_premium.credits)],
+  [`Standard videos, ${EXAMPLE_VIDEO.seconds} seconds`, EXAMPLE_VIDEO.credits],
+];
 
 // What each add-on is, in a sentence. Only add-ons the product sells today are listed: one the catalog marks
 // "later" is never promised here.

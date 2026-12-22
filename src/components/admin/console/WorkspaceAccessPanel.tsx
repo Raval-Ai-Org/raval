@@ -19,8 +19,7 @@ import type {
   AdminWorkspaceAccess,
   AdminWorkspaceAccessMode,
 } from "@/lib/admin/types";
-import { AdminApiError, adminApi, errorMessage, useAdminMe } from "./api";
-import { MfaPanel } from "./MfaPanel";
+import { adminApi, errorMessage, useAdminMe } from "./api";
 import { ago } from "./format";
 import { Chip, Field, fieldClass, textareaClass } from "./parts";
 
@@ -60,7 +59,6 @@ export function WorkspaceAccessPanel({
   );
   const [reason, setReason] = useState("");
   const [viewReason, setViewReason] = useState("");
-  const [stepUp, setStepUp] = useState<Pending | null>(null);
   const can = (permission: Parameters<typeof hasPermission>[1]) =>
     me.data ? hasPermission(me.data.permissions, permission) : false;
 
@@ -79,7 +77,6 @@ export function WorkspaceAccessPanel({
       });
     },
     onSuccess: (result, pending) => {
-      setStepUp(null);
       if (pending.kind === "view" && result) {
         toast.success("Support view opened for 30 minutes.");
         router.push(`/admin/view/${result.sessionId}`);
@@ -89,13 +86,7 @@ export function WorkspaceAccessPanel({
       setReason("");
       void queryClient.invalidateQueries({ queryKey: ["admin"] });
     },
-    onError: (error, pending) => {
-      if (error instanceof AdminApiError && error.code === "reauth_required") {
-        setStepUp(pending);
-        return;
-      }
-      toast.error(errorMessage(error));
-    },
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   const canSuspend = can("workspaces.suspend");
@@ -120,18 +111,7 @@ export function WorkspaceAccessPanel({
           <p className="text-[12.5px] text-muted-foreground">Reason: “{access.reason}”</p>
         )}
 
-        {stepUp && (
-          <MfaPanel
-            mode="reauth"
-            onVerified={() => {
-              const pending = stepUp;
-              setStepUp(null);
-              run.mutate(pending);
-            }}
-          />
-        )}
-
-        {canSuspend && !stepUp && (
+        {canSuspend && (
           <div className="space-y-3 border-t border-border/50 pt-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Set access to">
@@ -169,7 +149,7 @@ export function WorkspaceAccessPanel({
           </div>
         )}
 
-        {canView && !stepUp && (
+        {canView && (
           <div className="space-y-3 border-t border-border/50 pt-4">
             <Field
               label="Read-only support view"

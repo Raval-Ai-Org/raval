@@ -32,7 +32,7 @@ const Body = z
 export const POST = defineAdminRoute({
   name: "admin.entitlements.override-create",
   permission: "entitlements.override",
-  write: true,
+  stepUp: true,
   body: Body,
   handler: async ({ body, admin, audit }) => {
     const row = await createOverride({ actorId: admin.userId, actorRole: admin.role, audit }, body);

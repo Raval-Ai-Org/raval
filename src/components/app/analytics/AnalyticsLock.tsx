@@ -266,7 +266,7 @@ export function GoogleConnectBanner({ reconnect = false }: { reconnect?: boolean
       data-no-rhythm
       className="flex flex-col gap-4 rounded-2xl border border-border bg-card/60 p-4 sm:flex-row sm:items-center sm:p-5"
     >
-      <div className="flex shrink-0 -space-x-2">
+      <div className="flex shrink-0 gap-1.5">
         {SOURCES.map(({ Mark, name }) => (
           <span
             key={name}

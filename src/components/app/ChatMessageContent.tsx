@@ -12,9 +12,7 @@ function CodeBlock({ children, className }: { children: string; className?: stri
   return (
     <div className="group relative my-3 overflow-hidden rounded-lg border border-border/70 bg-background">
       <div className="flex items-center justify-between border-b border-border/60 bg-secondary/40 px-3 py-1">
-        <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-          {lang}
-        </span>
+        <span className="font-sans text-[11px] font-semibold text-muted-foreground">{lang}</span>
         <button
           type="button"
           onClick={() => {
@@ -127,7 +125,7 @@ const MARKDOWN: Components = {
   h4: ({ children }) => <h4>{children}</h4>,
   ul: ({ children }) => <ul>{children}</ul>,
   ol: ({ children }) => (
-    <ol className="space-y-1.5 [counter-reset:step] [&>li]:[counter-increment:step] [&>li>i]:mt-[3px] [&>li>i]:grid [&>li>i]:h-[18px] [&>li>i]:w-[18px] [&>li>i]:place-items-center [&>li>i]:bg-secondary [&>li>i]:font-sans [&>li>i]:text-[10px] [&>li>i]:font-semibold [&>li>i]:not-italic [&>li>i]:text-foreground/75 [&>li>i]:before:[content:counter(step)]">
+    <ol className="space-y-1.5 [counter-reset:step] [&>li]:[counter-increment:step] [&>li>i]:mt-[3px] [&>li>i]:grid [&>li>i]:h-[18px] [&>li>i]:w-[18px] [&>li>i]:place-items-center [&>li>i]:bg-secondary [&>li>i]:font-sans [&>li>i]:text-[11px] [&>li>i]:font-semibold [&>li>i]:not-italic [&>li>i]:text-foreground/75 [&>li>i]:before:[content:counter(step)]">
       {children}
     </ol>
   ),
@@ -163,7 +161,7 @@ const MARKDOWN: Components = {
   ),
   thead: ({ children }) => <thead className="bg-secondary/60">{children}</thead>,
   th: ({ children }) => (
-    <th className="border-b border-border/60 px-2.5 py-1.5 text-left font-sans text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+    <th className="border-b border-border/60 px-2.5 py-1.5 text-left font-sans text-[11px] font-semibold text-muted-foreground">
       {children}
     </th>
   ),

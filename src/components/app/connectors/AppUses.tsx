@@ -78,9 +78,7 @@ export function AppUsesList({
   return (
     <div className={cn("space-y-2", className)}>
       {heading ? (
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-          {heading}
-        </p>
+        <p className="text-[11px] font-semibold text-muted-foreground">{heading}</p>
       ) : null}
       <ul className="grid gap-2 @lg:grid-cols-2">
         {uses.map((use) => {

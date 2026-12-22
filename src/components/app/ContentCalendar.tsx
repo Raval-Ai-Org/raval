@@ -926,13 +926,8 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
               shownSlug={range.slug}
               workspaceId={workspaceId}
             />
-            <Button
-              size="sm"
-              onClick={openPlan}
-              className="max-sm:px-2.5 lg:hidden"
-              aria-label={planLabel}
-            >
-              <span className="hidden sm:inline">{planLabel}</span>
+            <Button size="sm" onClick={openPlan} className="shrink-0 lg:hidden">
+              {planLabel}
             </Button>
           </>
         ) : undefined

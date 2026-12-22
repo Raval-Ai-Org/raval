@@ -331,10 +331,10 @@ export function CampaignsLoading() {
       <Skeleton className="h-9 w-48 rounded-full" />
       <Skeleton className="h-4 w-80 max-w-full rounded-full" />
       <div className="grid gap-3 md:grid-cols-2">
-        <Skeleton className="h-40 rounded-[20px]" />
-        <Skeleton className="h-40 rounded-[20px]" />
+        <Skeleton className="h-40 rounded-[14px]" />
+        <Skeleton className="h-40 rounded-[14px]" />
       </div>
-      <Skeleton className="h-48 rounded-[20px]" />
+      <Skeleton className="h-48 rounded-[14px]" />
     </div>
   );
 }

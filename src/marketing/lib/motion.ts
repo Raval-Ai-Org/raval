@@ -29,17 +29,45 @@ export function isWeakDevice(): boolean {
   if (typeof navigator === "undefined") return false;
   const nav = navigator as Navigator & {
     deviceMemory?: number;
-    connection?: { saveData?: boolean; effectiveType?: string };
   };
   const memory = nav.deviceMemory ?? 8;
   const cores = nav.hardwareConcurrency ?? 8;
   return (
+    wasSlow() ||
     memory <= 2 ||
     cores <= 2 ||
     (memory <= 4 && cores <= 4) ||
-    !!nav.connection?.saveData ||
-    /2g/.test(nav.connection?.effectiveType ?? "")
+    savesData()
   );
+}
+
+/** "Save data" is on, or the connection is 2G: films stay on their still picture instead of downloading megabytes. */
+export function savesData(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !!c?.saveData || /2g/.test(c?.effectiveType ?? "");
+}
+
+/** Sent on window when PerfGuard finds this computer can't keep up (see below). */
+export const LITE_EVENT = "mx-lite";
+const LITE_KEY = "mx-lite";
+
+/** Found slow earlier in this visit: start light at once instead of finding out again on every page. */
+export function wasSlow(): boolean {
+  try {
+    return sessionStorage.getItem(LITE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markSlow() {
+  try {
+    sessionStorage.setItem(LITE_KEY, "1");
+  } catch {
+    // private mode: it is measured again on the next page
+  }
+  window.dispatchEvent(new Event(LITE_EVENT));
 }
 
 export function isTouchFirst(): boolean {

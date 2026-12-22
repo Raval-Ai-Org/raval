@@ -70,7 +70,7 @@ export function MoxGauge({
         aria-label={
           preview ? `This will use ${preview.label}. Open Plan & billing` : "Plan & billing"
         }
-        className="group relative grid place-items-center rounded-2xl px-2 pt-1 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        className="group relative grid place-items-center rounded-2xl px-2 pt-1 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
       >
         <span className="relative z-10 -mb-3 transition-transform duration-300 group-hover:-translate-y-1">
           <MoxFace mood={mood} size={compact ? 30 : 42} track />
@@ -153,7 +153,7 @@ export function MoxGauge({
                   >
                     −{preview.label}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     {short ? "Not enough left" : "if you make this"}
                   </span>
                 </motion.span>
@@ -177,7 +177,7 @@ export function MoxGauge({
                   >
                     {w ? formatNumber(w.shown) : "…"}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     {w?.points !== null && w?.points !== undefined ? "points" : "credits"}
                   </span>
                 </motion.span>

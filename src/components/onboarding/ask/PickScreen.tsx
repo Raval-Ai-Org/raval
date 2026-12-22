@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type Ref } from "react";
 import { motion } from "framer-motion";
-import { Check, Star } from "@/components/icons";
+import { Check } from "@/components/icons";
 import type { Option, PickScreen as Screen } from "@/lib/onboarding/questions";
 import { cn } from "@/lib/utils";
 import { CardArt } from "./CardArt";
@@ -174,7 +174,7 @@ function OptionCard({
           : state === "picked"
             ? reduce
               ? { opacity: 1 }
-              : { opacity: 1, y: -4, scale: [1, 0.93, 1.04] }
+              : { opacity: 1, y: 0, scale: [1, 0.98, 1] }
             : { opacity: 1, y: 0, scale: 1 }
       }
       transition={
@@ -184,18 +184,16 @@ function OptionCard({
             ? { delay: index * 0.03, duration: 0.28, ease: [0.4, 0, 1, 1] }
             : { duration: 0.42, ease: [0.16, 1, 0.3, 1] }
       }
-      whileHover={reduce || state !== "idle" ? undefined : { y: -4 }}
+      whileHover={reduce || state !== "idle" ? undefined : { y: -2 }}
       whileTap={reduce ? undefined : { scale: 0.96 }}
       className={cn(
         "ob-card group relative isolate flex min-h-0 overflow-hidden text-left outline-none",
         wide
           ? "w-full max-w-[420px] shrink-0 flex-row items-center gap-3 rounded-full px-3 py-2"
-          : "flex-col items-stretch rounded-[22px] p-2 sm:rounded-[26px] sm:p-2.5",
+          : "flex-col items-stretch rounded-[var(--ds-radius-tile)] p-2 sm:rounded-[var(--ds-radius-tile)] sm:p-2.5",
         selected && "ob-card-on",
       )}
     >
-      {/* The glow that sweeps the card on hover and blooms on a pick. */}
-      <span aria-hidden className="ob-card-sheen pointer-events-none absolute inset-0 -z-10" />
       {art}
       <span
         className={cn(
@@ -203,12 +201,6 @@ function OptionCard({
           wide ? "flex-1 justify-center pr-10" : "justify-center px-1 pb-1 pt-1.5 text-center",
         )}
       >
-        {option.recommended && (
-          <Star
-            className="size-3.5 shrink-0 fill-[var(--mox-green)] text-[var(--mox-green)]"
-            aria-hidden
-          />
-        )}
         <span className="min-w-0">
           <span className="block truncate text-[13px] font-semibold leading-tight sm:text-[14px]">
             {option.label}
@@ -219,15 +211,9 @@ function OptionCard({
             </span>
           )}
         </span>
-        {option.recommended && (
-          <Star
-            className="size-3.5 shrink-0 fill-[var(--mox-green)] text-[var(--mox-green)]"
-            aria-hidden
-          />
-        )}
       </span>
       {option.recommended && !wide && (
-        <span className="absolute right-2.5 top-2.5 rounded-full bg-card/90 px-2 py-0.5 text-[10px] font-semibold text-foreground/70 shadow-sm backdrop-blur">
+        <span className="absolute right-2.5 top-2.5 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-semibold text-foreground/70 shadow-sm backdrop-blur">
           Mox suggests
         </span>
       )}
@@ -236,18 +222,10 @@ function OptionCard({
         className={cn(
           "absolute grid size-6 place-items-center rounded-full transition-all duration-300",
           wide ? "right-3 top-1/2 -translate-y-1/2" : "left-2.5 top-2.5",
-          selected
-            ? "scale-100 bg-primary text-primary-foreground opacity-100"
-            : "scale-50 opacity-0",
+          selected ? "scale-100 bg-foreground text-background opacity-100" : "scale-50 opacity-0",
         )}
       >
         <Check className="size-3.5" strokeWidth={3} />
-      </span>
-      <span
-        aria-hidden
-        className="absolute bottom-2 right-3 hidden text-[10px] font-semibold text-muted-foreground/60 lg:block"
-      >
-        {index + 1}
       </span>
     </motion.button>
   );

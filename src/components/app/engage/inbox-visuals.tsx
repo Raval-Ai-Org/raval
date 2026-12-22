@@ -18,16 +18,10 @@ import type { CustomerVoice } from "@/lib/engage/customer-voice";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** The soft Mox wash behind a hero card (lime bottom-left, teal top-right). */
-const WASH = {
-  backgroundImage:
-    "radial-gradient(60% 80% at 0% 100%, rgb(217 245 58 / 0.22), transparent 60%), radial-gradient(55% 70% at 100% 0%, rgb(31 214 196 / 0.18), transparent 62%)",
-} as const;
-
 /* ───────────────────────── the flow ───────────────────────── */
 
-const SAMPLE_IN = ["Open today?", "Price? 💬", "Do you ship?", "Love this!"];
-const SAMPLE_OUT = ["Yes, 9 to 9 ✨", "Sent you the link", "Across Pakistan 🚚", "Thank you! 💛"];
+const SAMPLE_IN = ["Open today?", "Price please?", "Do you ship?", "Love this!"];
+const SAMPLE_OUT = ["Yes, 9 to 9", "Sent you the link", "Yes, nationwide", "Thank you!"];
 
 /** A bubble that travels in, then the answer travels out. Loops; still when motion is reduced. */
 const bubble = (s: string) => {
@@ -49,7 +43,7 @@ function Travelling({
   const [i, setI] = useState(0);
   useEffect(() => {
     if (reduce) return;
-    const t = setInterval(() => setI((n) => (n + 1) % IN.length), 3200);
+    const t = setInterval(() => setI((n) => (n + 1) % IN.length), 5200);
     return () => clearInterval(t);
   }, [reduce, IN.length]);
   if (reduce) return null;
@@ -98,8 +92,8 @@ function Node({
     <>
       <span
         className={cn(
-          "relative grid size-[52px] place-items-center rounded-[18px] bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]",
-          glow && "ring-2 ring-[var(--mox-yellow,#f5d547)] ring-offset-2 ring-offset-transparent",
+          "relative grid size-[52px] place-items-center rounded-[14px] bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]",
+          glow && "ring-1 ring-foreground/25",
         )}
       >
         {children}
@@ -108,7 +102,7 @@ function Node({
             key={count}
             initial={{ scale: 0.4 }}
             animate={{ scale: 1 }}
-            className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-foreground px-1 text-[10.5px] font-bold tabular-nums text-background"
+            className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-foreground px-1 text-[11px] font-bold tabular-nums text-background"
           >
             {count > 99 ? "99+" : count}
           </motion.span>
@@ -164,27 +158,17 @@ export function InboxFlow({
   const mood: MoxMood = !autoReply ? "sleep" : asking ? "thinking" : "happy";
   return (
     <div
-      className="relative overflow-hidden rounded-[28px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-5 shadow-[var(--ds-card-shadow)]"
+      className="relative overflow-hidden rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-5 shadow-[var(--ds-card-shadow)]"
       data-testid="inbox-flow"
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={WASH} />
       <div className="relative flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[22px] font-bold leading-tight tracking-[-0.025em]">
-          {autoReply ? (
-            <>
-              Mox is <span className="ds-grad-text">answering</span>
-            </>
-          ) : (
-            <>
-              Mox is <span className="text-muted-foreground">resting</span>
-            </>
-          )}
+        <h2 className="text-[19px] font-semibold leading-tight tracking-[-0.02em]">
+          {autoReply ? "Mox is answering" : "Mox is resting"}
         </h2>
         {canEdit && (
           <label
             className={cn(
-              "inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-full px-4 text-[13px] font-bold shadow-[var(--ds-card-shadow)] transition-colors",
-              autoReply ? "studio-cta" : "bg-[var(--ds-well-bg)] text-foreground",
+              "inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-full bg-[var(--ds-well-bg)] px-4 text-[13px] font-semibold text-foreground transition-opacity",
               switching && "opacity-60",
             )}
             data-testid="inbox-auto-reply"
@@ -213,32 +197,19 @@ export function InboxFlow({
             transition={{ duration: 0.9, ease: EASE }}
           />
         </div>
-        {autoReply && !reduce && (
-          // a soft light that keeps running along the track while Mox works
-          <motion.span
-            aria-hidden
-            className="pointer-events-none absolute top-[24px] h-[15px] w-16 rounded-full blur-md"
-            style={{ backgroundImage: "var(--mox-gradient)" }}
-            initial={{ left: "14%", opacity: 0 }}
-            animate={{ left: ["14%", "80%"], opacity: [0, 0.7, 0] }}
-            transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-          />
-        )}
         {autoReply && <Travelling reduce={reduce} pairs={pairs} />}
 
         <div className="flex justify-center">
           <Node count={waiting} label="Needs you" glow={waiting > 0} onClick={onWaiting}>
-            <span className="flex -space-x-2">
-              <PlatformAppIcon platform="facebook" size={22} />
-              <PlatformAppIcon platform="instagram" size={22} />
+            <span className="flex gap-1">
+              <PlatformAppIcon platform="facebook" size={18} />
+              <PlatformAppIcon platform="instagram" size={18} />
             </span>
           </Node>
         </div>
         <div className="flex justify-center">
           <Node label={asking ? `${asking} to teach` : "Mox"} glow={asking > 0}>
-            <span className={cn(autoReply && !reduce && "mox-float")}>
-              <MoxFace mood={mood} size={40} track />
-            </span>
+            <MoxFace mood={mood} size={40} track />
           </Node>
         </div>
         <div className="flex justify-center">
@@ -277,6 +248,7 @@ export function ChannelChips({
   canEdit,
   waitingForMeta,
   onConnect,
+  onConnectInstagram,
   onDisconnect,
   checked,
 }: {
@@ -285,6 +257,7 @@ export function ChannelChips({
   waitingForMeta: boolean;
   onConnect: () => void;
   onDisconnect: () => void;
+  onConnectInstagram?: () => void;
   checked: string | null;
 }) {
   const chips = items.filter((i) => CHIP_LABEL[i.id]);
@@ -328,7 +301,8 @@ export function ChannelChips({
             key="ig-steps"
             canEdit={canEdit}
             waitingForMeta={waitingForMeta}
-            onConnect={onConnect}
+            onConnect={onConnectInstagram ?? onConnect}
+            direct={!!onConnectInstagram}
           />
         ) : (
           shown && (
@@ -339,7 +313,7 @@ export function ChannelChips({
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2, ease: EASE }}
               className={cn(
-                "flex flex-wrap items-center gap-3 rounded-[18px] px-4 py-3",
+                "flex flex-wrap items-center gap-3 rounded-[14px] px-4 py-3",
                 shown.state === "ok" ? "bg-[var(--ds-well-bg)]" : "bg-[var(--mox-yellow)]/25",
               )}
             >
@@ -415,28 +389,43 @@ function InstagramSteps({
   canEdit,
   waitingForMeta,
   onConnect,
+  direct,
 }: {
+  /** Instagram's own sign-in is set up: no Page to link. */
+  direct?: boolean;
   canEdit: boolean;
   waitingForMeta: boolean;
   onConnect: () => void;
 }) {
   const reduce = useReducedMotion();
+  // With Instagram's own sign-in there is no Page to link.
+  const steps = direct
+    ? [
+        IG_STEPS[0],
+        {
+          n: 2,
+          title: "Connect with Instagram",
+          line: "Sign in to that account and allow comments and messages.",
+          href: null,
+        },
+      ]
+    : IG_STEPS;
   return (
     <motion.div
       initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -4 }}
       transition={{ duration: 0.2, ease: EASE }}
-      className="rounded-[18px] bg-[var(--mox-yellow)]/20 p-4"
+      className="rounded-[14px] bg-[var(--mox-yellow)]/20 p-4"
       data-testid="instagram-steps"
     >
       <div className="flex items-center gap-2">
         <PlatformAppIcon platform="instagram" size={22} />
-        <p className="text-[13.5px] font-bold">Add Instagram in 3 steps</p>
+        <p className="text-[13.5px] font-bold">Add Instagram in {steps.length} steps</p>
         <span className="ml-auto text-[11.5px] text-muted-foreground">Facebook keeps working</span>
       </div>
-      <ol className="mt-3 grid gap-2 md:grid-cols-3">
-        {IG_STEPS.map((s, i) => (
+      <ol className={cn("mt-3 grid gap-2", direct ? "md:grid-cols-2" : "md:grid-cols-3")}>
+        {steps.map((s, i) => (
           <motion.li
             key={s.n}
             initial={reduce ? false : { opacity: 0, y: 6 }}
@@ -462,7 +451,7 @@ function InstagramSteps({
                     dsFocus,
                   )}
                 >
-                  {s.cta} ↗
+                  {"cta" in s ? s.cta : "Open"} ↗
                 </a>
               ) : canEdit ? (
                 <button
@@ -471,7 +460,11 @@ function InstagramSteps({
                   disabled={waitingForMeta}
                   className="studio-cta inline-flex h-8 items-center rounded-full px-4 text-[12.5px] font-bold disabled:opacity-60"
                 >
-                  {waitingForMeta ? "Waiting…" : "Connect again"}
+                  {waitingForMeta
+                    ? "Waiting…"
+                    : direct
+                      ? "Connect with Instagram"
+                      : "Connect again"}
                 </button>
               ) : null}
             </span>
@@ -500,19 +493,21 @@ export function ConnectFlow({
   canEdit,
   waiting,
   onConnect,
+  onConnectInstagram,
 }: {
   configured: boolean;
   canEdit: boolean;
   waiting: boolean;
   onConnect: () => void;
+  /** Present when Instagram's own sign-in is set up. */
+  onConnectInstagram?: () => void;
 }) {
   const reduce = useReducedMotion() ?? false;
   return (
     <div
-      className="relative mx-auto flex max-w-[760px] flex-col items-center overflow-hidden rounded-[32px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-6 pb-8 pt-8 text-center shadow-[var(--ds-card-shadow)]"
+      className="relative mx-auto flex max-w-[760px] flex-col items-center overflow-hidden rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-6 pb-8 pt-8 text-center shadow-[var(--ds-card-shadow)]"
       data-testid="inbox-connect"
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70" style={WASH} />
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 10, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -522,7 +517,7 @@ export function ConnectFlow({
         <Mox pose="wave" size={132} alt="" shadow />
       </motion.div>
       <h2 className="relative mt-3 text-[28px] font-bold leading-tight tracking-[-0.03em] sm:text-[32px]">
-        Every comment and DM, <span className="ds-grad-text">answered</span>
+        Every comment and DM, answered
       </h2>
 
       <ol className="relative mt-7 grid w-full grid-cols-3 gap-2.5">
@@ -532,13 +527,13 @@ export function ConnectFlow({
             initial={reduce ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 + i * 0.1, duration: 0.4, ease: EASE }}
-            className="flex flex-col items-center rounded-[22px] bg-[var(--ds-well-bg)] px-2 py-4"
+            className="flex flex-col items-center rounded-[var(--ds-radius-tile)] bg-[var(--ds-well-bg)] px-2 py-4"
           >
             <span className="grid size-12 place-items-center rounded-2xl bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]">
               {s.id === "connect" ? (
-                <span className="flex -space-x-2">
-                  <PlatformAppIcon platform="facebook" size={22} />
-                  <PlatformAppIcon platform="instagram" size={22} />
+                <span className="flex gap-1">
+                  <PlatformAppIcon platform="facebook" size={18} />
+                  <PlatformAppIcon platform="instagram" size={18} />
                 </span>
               ) : s.id === "teach" ? (
                 <MoxFace mood="thinking" size={34} />
@@ -571,8 +566,22 @@ export function ConnectFlow({
           Not set up on this server yet.
         </p>
       )}
+      {configured && canEdit && onConnectInstagram && (
+        <button
+          type="button"
+          onClick={onConnectInstagram}
+          disabled={waiting}
+          className="relative mt-2.5 inline-flex h-10 items-center gap-2 rounded-full border border-[var(--ds-card-border)] px-5 text-[13.5px] font-bold disabled:opacity-60"
+          data-testid="inbox-connect-instagram"
+        >
+          <PlatformAppIcon platform="instagram" size={18} />
+          Connect with Instagram
+        </button>
+      )}
       <p className="relative mt-3 text-[11.5px] text-muted-foreground">
-        Instagram must be a Professional account linked to your Facebook Page.
+        {onConnectInstagram
+          ? "Instagram must be a Professional account. A Facebook Page is only needed for Facebook."
+          : "Instagram must be a Professional account linked to your Facebook Page."}
       </p>
     </div>
   );
@@ -602,12 +611,11 @@ export function CustomerVoiceTile({
       : `A post about what our customers keep asking: "${q}" Don't state an answer we haven't given; invite them to message us.`;
   return (
     <div
-      className="relative overflow-hidden rounded-[24px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-4 shadow-[var(--ds-card-shadow)]"
+      className="relative overflow-hidden rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-4 shadow-[var(--ds-card-shadow)]"
       data-testid="inbox-customer-voice"
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-50" style={WASH} />
       <div className="relative flex items-center gap-2">
-        <span className="ds-grad-pill grid size-8 place-items-center rounded-full text-[var(--mox-ink)]">
+        <span className="grid size-8 place-items-center text-foreground/80">
           <MessageCircle className="size-4" />
         </span>
         <p className="text-[14px] font-bold">What customers ask</p>

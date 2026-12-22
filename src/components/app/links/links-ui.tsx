@@ -61,7 +61,7 @@ export function Card({
   return (
     <Tag
       className={cn(
-        "rounded-[20px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035]",
+        "rounded-[14px] border border-border/50 bg-surface-3 dark:border-white/[0.06] dark:bg-white/[0.035]",
         className,
       )}
     >
@@ -149,7 +149,7 @@ export function Field({
 
 export const inputBase = cn(
   "w-full rounded-xl border border-border bg-card px-4 py-3 text-[15px] text-foreground",
-  "placeholder:text-muted-foreground/70 transition-shadow",
+  "placeholder:text-muted-foreground transition-shadow",
   "focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent",
 );
 
@@ -403,7 +403,7 @@ export function Journey({ reached, failed }: { reached: JourneyKey; failed?: boo
               <span
                 className={cn(
                   "relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
-                  done && "border-primary bg-primary text-primary-foreground",
+                  done && "border-foreground bg-foreground text-background",
                   current && !failed && "border-primary bg-card text-primary-ink",
                   current && failed && "border-destructive bg-card text-destructive",
                   !done && !current && "border-border bg-card",

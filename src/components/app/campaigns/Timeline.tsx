@@ -44,7 +44,7 @@ export function Timeline({
       <div className="overflow-x-auto [scrollbar-width:thin]">
         <div className="min-w-[640px] px-4 pb-4 pt-3">
           {/* Week marks */}
-          <div className="relative ml-[148px] h-6 text-[10.5px] font-medium text-muted-foreground">
+          <div className="relative ml-[148px] h-6 text-[11px] font-medium text-muted-foreground">
             {weeks.map((w, i) => (
               <span
                 key={w}
@@ -69,7 +69,7 @@ export function Timeline({
                   style={{ left: `${(i * 7 * 100) / DAYS}%` }}
                 />
               ))}
-              <span className="absolute inset-y-0 left-0 w-0.5 rounded-full bg-primary shadow-[0_0_10px_hsl(var(--primary)/0.7)]" />
+              <span className="absolute inset-y-0 left-0 w-0.5 rounded-full bg-primary" />
             </div>
 
             <ul className="relative space-y-2">
@@ -97,7 +97,7 @@ export function Timeline({
                         onClick={() => onOpen(c.id)}
                         aria-label={`Open ${c.name}`}
                         className={cn(
-                          "absolute inset-y-0 flex origin-left overflow-hidden rounded-full ring-1 transition-shadow hover:shadow-[0_6px_20px_-10px_hsl(var(--primary)/0.8)]",
+                          "absolute inset-y-0 flex origin-left overflow-hidden rounded-full ring-1 transition-shadow hover:shadow-[var(--ds-card-shadow-hover)]",
                           paused ? "ring-border/70" : "ring-primary/30",
                         )}
                         style={{
@@ -122,7 +122,7 @@ export function Timeline({
                                 key={p.id}
                                 title={p.label}
                                 className={cn(
-                                  "h-full truncate border-r border-background/40 px-2 text-[10px] font-semibold leading-8 last:border-r-0",
+                                  "h-full truncate border-r border-background/40 px-2 text-[11px] font-semibold leading-8 last:border-r-0",
                                   paused
                                     ? "bg-[var(--ds-well-bg)] text-muted-foreground"
                                     : k % 2

@@ -87,7 +87,7 @@ export default function MoxPage() {
           </Link>
         </div>
       </PageHero>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="sl-sec" aria-labelledby="mox-who">
           <div className="sl-answer">
             <img

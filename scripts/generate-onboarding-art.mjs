@@ -183,7 +183,9 @@ const refs = ["mox-front.webp", "mox-sheet.webp"].map((f) => {
   return { type: "image_url", image_url: { url: `data:image/webp;base64,${b64}` } };
 });
 
-const ids = args.length ? args : Object.keys(ART).filter((id) => !existsSync(join(outDir, `${id}.webp`)));
+const ids = args.length
+  ? args
+  : Object.keys(ART).filter((id) => !existsSync(join(outDir, `${id}.webp`)));
 
 async function generate(id) {
   const [ratio, background, what] = ART[id];

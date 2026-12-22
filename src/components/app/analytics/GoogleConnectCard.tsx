@@ -224,7 +224,7 @@ function RunStatus({ source }: { source: AnalyticsSourceView }) {
             style={{ width: `${Math.max(4, run.progress * 100)}%` }}
           />
         </div>
-        <p className="text-[10.5px] text-muted-foreground">
+        <p className="text-[11px] text-muted-foreground">
           {waiting
             ? `Next attempt ${new Date(run.nextAttemptAt!).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`
             : run.trigger === "initial"
@@ -340,7 +340,7 @@ export function SourcePicker({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <div className="text-[12px] font-semibold">{title}</div>
-            <span className="rounded-full border border-border/70 bg-card/80 px-2 py-0.5 text-[9.5px] font-medium text-muted-foreground">
+            <span className="rounded-full border border-border/70 bg-card/80 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
               {isGa4 ? "Website traffic" : "Organic search"}
             </span>
           </div>
@@ -353,7 +353,7 @@ export function SourcePicker({
               >
                 {current.displayName}
               </div>
-              <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted-foreground">
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
                 {current.accountName && <span className="truncate">{current.accountName}</span>}
                 {current.siteHost && <span className="truncate">{current.siteHost}</span>}
               </div>
@@ -512,7 +512,7 @@ export function GoogleConnectCard({
                 </h2>
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium",
+                    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium",
                     conn?.status === "active"
                       ? "border-success/25 bg-success/10 text-success"
                       : "border-border/70 bg-card/70 text-muted-foreground",
@@ -589,7 +589,7 @@ export function GoogleConnectCard({
               Reports are scoped to this workspace; AI insights use the providers disclosed before
               connection.
             </p>
-            <p className="text-[10.5px] text-muted-foreground">Secure OAuth + encrypted tokens</p>
+            <p className="text-[11px] text-muted-foreground">Secure OAuth + encrypted tokens</p>
           </div>
         )}
       </header>

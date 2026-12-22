@@ -163,7 +163,7 @@ export function StudioTaskCard({
                 key="ready"
                 initial={{ scale: 0.6, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="relative grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"
+                className="relative grid size-10 place-items-center rounded-xl bg-foreground text-background"
               >
                 <DrawCheck className="size-5" delay={0.1} />
                 <Burst radius={28} count={10} />

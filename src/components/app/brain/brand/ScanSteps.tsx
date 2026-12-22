@@ -63,7 +63,7 @@ export function ScanSteps({
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ type: "spring", stiffness: 500, damping: 26 }}
-                    className="absolute -bottom-1 -right-1 grid h-3 w-3 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-background"
+                    className="absolute -bottom-1 -right-1 grid h-3 w-3 place-items-center rounded-full bg-foreground text-background ring-2 ring-background"
                   >
                     <Check className="h-2 w-2" strokeWidth={3.5} />
                   </motion.span>

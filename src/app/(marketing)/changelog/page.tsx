@@ -33,7 +33,7 @@ export default function ChangelogPage() {
       />
 
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="px-section" style={{ paddingTop: 0 }}>
           <div className="px-inner">
             <ol className="cl-list">

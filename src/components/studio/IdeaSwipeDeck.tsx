@@ -12,7 +12,6 @@ import {
   type PanInfo,
 } from "framer-motion";
 import { ArrowRight, Heart, RefreshCw, RotateCcw, X } from "@/components/icons";
-import { Illustration, type IlloKind } from "@/components/app/home/illustrations";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
@@ -165,7 +164,7 @@ export function IdeaSwipeDeck({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[460px] gap-4 overflow-hidden rounded-[28px] p-5 sm:p-6">
+      <DialogContent className="max-w-[460px] gap-4 overflow-hidden rounded-[var(--ds-radius-tile)] p-5 sm:p-6">
         <DialogTitle className="sr-only">Swipe through ideas</DialogTitle>
         <DialogDescription className="sr-only">
           Right to save, left to skip. Make the one you like.
@@ -354,7 +353,7 @@ function TopCard({
   onSwipe: (action: DeckAction) => void;
 }) {
   const x = useMotionValue(0);
-  const rotate = useTransform(x, [-220, 0, 220], [-12, 0, 12]);
+  const rotate = useTransform(x, [-220, 0, 220], [-4, 0, 4]);
   const saveOpacity = useTransform(x, [20, 110], [0, 1]);
   const skipOpacity = useTransform(x, [-110, -20], [1, 0]);
   const onDragEnd = (_: unknown, info: PanInfo) => {
@@ -377,7 +376,7 @@ function TopCard({
             ? { opacity: 0, transition: { duration: duration.fast } }
             : {
                 x: action === "save" ? 420 : -420,
-                rotate: action === "save" ? 18 : -18,
+                rotate: action === "save" ? 5 : -5,
                 opacity: 0,
                 transition: { duration: 0.32, ease: ease.emphasized },
               },
@@ -391,13 +390,13 @@ function TopCard({
       <CardFace idea={idea} top />
       <motion.span
         style={{ opacity: saveOpacity }}
-        className="pointer-events-none absolute left-4 top-16 -rotate-6 rounded-lg border-2 border-primary px-2 py-0.5 text-sm font-bold uppercase tracking-wide text-primary-ink"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground px-5 py-2 text-[14px] font-semibold text-background"
       >
         Save
       </motion.span>
       <motion.span
         style={{ opacity: skipOpacity }}
-        className="pointer-events-none absolute right-4 top-16 rotate-6 rounded-lg border-2 border-muted-foreground px-2 py-0.5 text-sm font-bold uppercase tracking-wide text-muted-foreground"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-5 py-2 text-[14px] font-semibold text-foreground"
       >
         Skip
       </motion.span>
@@ -405,50 +404,30 @@ function TopCard({
   );
 }
 
-const IDEA_ILLO: Record<StudioType, IlloKind> = {
-  video: "video",
-  script: "animate",
-  story: "story",
-  image: "post",
-  carousel: "carousel",
-  social: "swipe",
-  article: "article",
-  ad: "ad",
-};
-
 function CardFace({ idea, top }: { idea: StudioIdea; top?: boolean }) {
   return (
     <div
       className={cn(
-        `studio-tone-${idea.type} relative flex h-full flex-col overflow-hidden rounded-[22px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-5 select-none`,
+        `studio-tone-${idea.type} relative flex h-full flex-col overflow-hidden rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-5 select-none`,
         top && "shadow-[var(--ds-card-shadow-hover)]",
       )}
     >
-      {/* A picture for the format in the card's corner, Holo style. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-6 -top-6 size-36 rounded-full bg-[radial-gradient(closest-side,hsl(var(--tone)/0.18),transparent)]"
-      />
-      <Illustration
-        kind={IDEA_ILLO[idea.type]}
-        className="pointer-events-none absolute right-2 top-2 h-[78px] w-[96px]"
-      />
-      <div className="relative flex flex-wrap items-center gap-1.5 pr-24">
+      <div className="relative flex flex-wrap items-center justify-between gap-1.5">
         <span className="inline-flex items-center gap-1 text-[12px] font-medium text-foreground/80">
           <TypeGlyph type={idea.type} size="sm" className="size-6 [&_svg]:size-3.5" />
           {STUDIO_FORMATS[idea.type].label}
         </span>
-        <span className="rounded-full bg-[hsl(var(--tone)/0.12)] px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-[var(--tone-ink)] ring-1 ring-[hsl(var(--tone)/0.28)]">
+        <span className="text-[11.5px] font-medium text-muted-foreground">
           {IDEA_SOURCE_LABEL[idea.source]}
         </span>
       </div>
-      <p className="relative mt-6 text-[20px] font-bold leading-snug tracking-[-0.02em] text-foreground text-balance">
+      <p className="relative mt-5 text-[24px] font-semibold leading-[1.18] tracking-[-0.02em] text-foreground text-balance">
         {idea.title}
       </p>
       {idea.why ? (
         <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{idea.why}</p>
       ) : null}
-      <p className="mt-auto line-clamp-3 border-l-2 border-[hsl(var(--tone)/0.5)] pl-3 text-[12.5px] leading-relaxed text-foreground/80">
+      <p className="mt-auto line-clamp-3 border-t border-[var(--ds-card-border)] pt-3 text-[12.5px] leading-relaxed text-foreground/80">
         {idea.brief}
       </p>
     </div>
@@ -476,7 +455,7 @@ function PillButton({
       aria-label={label}
       whileTap={{ scale: 0.95 }}
       className={cn(
-        "inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[12.5px] font-bold uppercase tracking-wide transition-colors disabled:opacity-40",
+        "inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[12.5px] font-bold transition-colors disabled:opacity-40",
         tone === "save"
           ? "border-2 border-[var(--mox-green)] text-[var(--mox-green-deep)] hover:bg-[var(--mox-green)]/10 dark:text-[var(--mox-lime)]"
           : "bg-destructive/10 text-destructive hover:bg-destructive/15",

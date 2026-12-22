@@ -305,4 +305,39 @@ describe("ops-watch", () => {
     expect(result.alerts).toEqual([]);
     expect(alert).not.toHaveBeenCalled();
   });
+
+  it("emails staff once a day about a low or empty AI balance", async () => {
+    const alert = vi.fn(async () => true);
+    const result = await runOpsWatch({
+      db: fakeDb({ cron_heartbeats: [], ai_usage_daily: [], sdr_webhook_events: [] }),
+      now: () => NOW,
+      alert,
+      funds: async () => [
+        {
+          provider: "kie",
+          label: "KIE",
+          level: "empty",
+          usd: -0.01,
+          topUpUrl: "https://kie.ai/billing",
+        },
+      ],
+    });
+    expect(result.alerts).toEqual(["funds:kie:empty"]);
+    expect(alert).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: "critical", email: true, cooldownSeconds: 86_400 }),
+    );
+  });
+
+  it("keeps watching when the balances can't be read", async () => {
+    const result = await runOpsWatch({
+      db: fakeDb({ cron_heartbeats: [], ai_usage_daily: [], sdr_webhook_events: [] }),
+      now: () => NOW,
+      alert: async () => true,
+      funds: async () => {
+        throw new Error("down");
+      },
+    });
+    expect(result.alerts).toEqual([]);
+    expect(result.pruned).toEqual({ pruned: 3 });
+  });
 });

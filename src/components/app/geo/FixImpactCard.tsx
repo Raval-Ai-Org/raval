@@ -48,7 +48,7 @@ function Metric({
         <span aria-hidden className="text-muted-foreground/60">
           →
         </span>
-        <span className="text-[22px] font-semibold leading-none tabular-nums">{after}</span>
+        <span className="text-[22px] font-semibold leading-none tracking-[-0.02em]">{after}</span>
       </p>
       <p
         className={cn(
@@ -92,7 +92,7 @@ export function FixImpactView({
   return (
     <Tile className="ds-enter">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/15 text-primary-ink">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--ds-well-bg)] text-foreground/80">
           <BarChart className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">

@@ -98,7 +98,7 @@ function MomentLine({ moments }: { moments: MarketingMoment[] }) {
   if (!moments.length) return null;
   return (
     <span
-      className="flex min-w-0 items-center gap-1 truncate text-[10px] font-medium text-primary-ink"
+      className="flex min-w-0 items-center gap-1 truncate text-[11px] font-medium text-muted-foreground"
       title={moments.map((m) => m.name).join(", ")}
     >
       <Star className="h-2.5 w-2.5 shrink-0" />
@@ -144,7 +144,7 @@ export function MonthView({
   const days = grid[35].getMonth() === month ? grid : grid.slice(0, 35);
   return (
     <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 pt-2">
-      <div className="mb-1.5 grid grid-cols-7 gap-1.5">
+      <div className="mb-1.5 grid grid-cols-7">
         {DOW.map((d) => (
           <div key={d} className="ds-label px-2">
             {d}
@@ -152,7 +152,8 @@ export function MonthView({
         ))}
       </div>
       <div
-        className="grid min-h-0 flex-1 grid-cols-7 gap-1.5"
+        // One sheet with hairlines, not a wall of separate boxes.
+        className="grid min-h-0 flex-1 grid-cols-7 overflow-hidden rounded-[16px] border border-[var(--ds-tile-border)] bg-[var(--ds-tile-bg)]"
         style={{ gridTemplateRows: `repeat(${days.length / 7}, minmax(0, 1fr))` }}
       >
         {days.map((d) => {
@@ -172,26 +173,25 @@ export function MonthView({
               aria-label={longDay(d)}
               {...drop.props(date)}
               className={cn(
-                "group @container relative flex min-h-[72px] min-w-0 cursor-pointer flex-col gap-1 overflow-hidden rounded-2xl border p-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40",
+                "group @container relative flex min-h-[72px] min-w-0 cursor-pointer flex-col gap-1 overflow-hidden border-b border-r border-[var(--ds-tile-border)] p-2 text-left [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/40",
                 inMonth
-                  ? "border-[var(--ds-tile-border)] bg-[var(--ds-tile-bg)] hover:border-foreground/20"
-                  : "border-transparent text-muted-foreground/60 hover:bg-[var(--ds-well-bg)]",
-                selectedDate === date && "border-primary/60 hover:border-primary/60",
-                p.draggingId && "border-dashed",
-                drop.over === date && "border-solid border-primary bg-primary/10",
+                  ? "hover:bg-[var(--ds-well-bg)]"
+                  : "bg-[var(--ds-well-bg)]/50 text-muted-foreground hover:bg-[var(--ds-well-bg)]",
+                selectedDate === date && "bg-[var(--ds-well-bg)]",
+                drop.over === date && "bg-primary/10 ring-2 ring-inset ring-foreground",
               )}
             >
               <button
                 type="button"
                 onClick={() => onPickDate(date)}
                 aria-label={`${longDay(d)}, ${total} ${total === 1 ? "post" : "posts"}`}
-                className="absolute inset-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60"
+                className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/60"
               />
               <div className="pointer-events-none relative flex h-5 shrink-0 items-center gap-1">
                 <span
                   className={cn(
                     "grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1 text-[11px] font-semibold tabular-nums",
-                    isToday && "bg-primary text-primary-foreground",
+                    isToday && "bg-foreground text-background",
                   )}
                 >
                   {d.getDate()}
@@ -225,16 +225,15 @@ export function MonthView({
                       }}
                       title={`${clock(e.time)} · ${e.title}`}
                       className={cn(
-                        "flex h-[19px] shrink-0 items-center gap-1 rounded-md px-1 text-left text-[10.5px] font-medium text-foreground/90 transition hover:brightness-110",
+                        "flex h-[21px] shrink-0 items-center gap-1.5 rounded-[7px] px-1.5 text-left text-[11px] font-medium text-foreground/90 transition-colors",
+                        // Not approved yet: an outline. Approved or out: filled.
+                        // The channel's own icon says where it goes.
+                        open
+                          ? "bg-[var(--ds-tile-bg)] ring-1 ring-inset ring-foreground/15 hover:ring-foreground/30"
+                          : "bg-foreground/[0.07] hover:bg-foreground/[0.11]",
                         !isLocked(e.status) && "cursor-grab active:cursor-grabbing",
                         p.draggingId === e.id && "opacity-50",
                       )}
-                      // Not approved yet: an outline. Approved or out: filled.
-                      style={
-                        open
-                          ? { boxShadow: `inset 0 0 0 1px ${color}66` }
-                          : { background: `${color}2e` }
-                      }
                     >
                       {p.busyIds.has(e.id) ? (
                         <Loader2 className="h-2.5 w-2.5 shrink-0 animate-spin" />
@@ -247,7 +246,7 @@ export function MonthView({
                         />
                       ) : (
                         <span className="grid shrink-0 place-items-center">
-                          <ChannelIcon channel={e.channel} size={10} />
+                          <ChannelIcon channel={e.channel} size={12} />
                         </span>
                       )}
                       <span className="min-w-0 flex-1 truncate">{e.title}</span>
@@ -271,7 +270,7 @@ export function MonthView({
                       p.onPickPlanned(slot);
                     }}
                     title={`Autopilot · ${SLOT_STATE[slot.state]} · ${clock(slot.time)} · ${slot.title}`}
-                    className="flex h-[19px] shrink-0 items-center gap-1 rounded-md border border-dashed border-foreground/25 px-1 text-left text-[10.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    className="flex h-[21px] shrink-0 items-center gap-1.5 rounded-[7px] border border-dashed border-foreground/25 px-1.5 text-left text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {slot.state === "writing" ? (
                       <Loader2 className="h-2.5 w-2.5 shrink-0 animate-spin" />
@@ -282,7 +281,7 @@ export function MonthView({
                   </button>
                 ))}
                 {more > 0 && (
-                  <span className="px-1 text-[10px] font-medium text-muted-foreground">
+                  <span className="px-1 text-[11px] font-medium text-muted-foreground">
                     +{more} more
                   </span>
                 )}
@@ -327,7 +326,7 @@ export function WeekView({
                   <span
                     className={cn(
                       "grid h-6 min-w-6 place-items-center rounded-full text-[13px] font-semibold tabular-nums",
-                      isToday && "bg-primary text-primary-foreground",
+                      isToday && "bg-foreground text-background",
                     )}
                   >
                     {d.getDate()}
@@ -358,7 +357,7 @@ export function WeekView({
                     p.draggingId === e.id && "opacity-50",
                   )}
                 >
-                  <div className="flex items-center gap-1.5 text-[10.5px] text-muted-foreground">
+                  <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                     <ChannelIcon channel={e.channel} size={12} />
                     <span className="whitespace-nowrap tabular-nums">{clock(e.time)}</span>
                     {p.busyIds.has(e.id) && <Loader2 className="h-3 w-3 animate-spin" />}
@@ -377,7 +376,7 @@ export function WeekView({
                   onClick={() => p.onPickPlanned(slot)}
                   className="min-w-0 rounded-xl border border-dashed border-foreground/25 p-2 text-left text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  <div className="flex items-center gap-1.5 text-[10.5px]">
+                  <div className="flex items-center gap-1.5 text-[11px]">
                     <ChannelIcon channel={slot.channel} size={12} />
                     <span className="whitespace-nowrap tabular-nums">{clock(slot.time)}</span>
                     {slot.state === "writing" ? (
@@ -389,7 +388,7 @@ export function WeekView({
                   <div className="mt-1 line-clamp-3 text-[12px] font-medium leading-snug">
                     {slot.title}
                   </div>
-                  <div className="mt-1.5 text-[10.5px] font-medium">{SLOT_STATE[slot.state]}</div>
+                  <div className="mt-1.5 text-[11px] font-medium">{SLOT_STATE[slot.state]}</div>
                 </button>
               ))}
             </div>
@@ -415,7 +414,7 @@ function PlannedRow({ slot, onPick }: { slot: PlannedSlot; onPick: (slot: Planne
           {clock(slot.time)} · {slot.format}
         </span>
       </span>
-      <span className="col-start-2 flex w-fit max-w-full shrink-0 items-center gap-1 rounded-full bg-[var(--ds-well-bg)] px-2 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
+      <span className="col-start-2 flex w-fit max-w-full shrink-0 items-center gap-1 rounded-full bg-[var(--ds-well-bg)] px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
         {slot.state === "writing" ? (
           <Loader2 className="h-2.5 w-2.5 animate-spin" />
         ) : (
@@ -745,11 +744,11 @@ export function CalendarSkeleton({ view }: { view: "month" | "week" | "list" }) 
         ))}
       </div>
       <div
-        className="mt-1.5 grid min-h-0 flex-1 grid-cols-7 gap-1.5"
+        className="mt-1.5 grid min-h-0 flex-1 grid-cols-7 gap-px overflow-hidden rounded-[16px]"
         style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
       >
         {Array.from({ length: rows * 7 }).map((_, i) => (
-          <div key={i} className="animate-pulse rounded-lg bg-surface-2" />
+          <div key={i} className="animate-pulse bg-surface-2" />
         ))}
       </div>
     </div>

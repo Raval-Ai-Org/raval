@@ -122,7 +122,7 @@ export const SearchPill = forwardRef<
           <X className="size-3" />
         </button>
       ) : hotkey ? (
-        <kbd className="pointer-events-none absolute right-3 hidden rounded bg-surface-3 px-1.5 font-mono text-[10px] text-muted-foreground ring-1 ring-border sm:inline">
+        <kbd className="pointer-events-none absolute right-3 hidden rounded bg-surface-3 px-1.5 font-mono text-[11px] text-muted-foreground ring-1 ring-border sm:inline">
           /
         </kbd>
       ) : null}

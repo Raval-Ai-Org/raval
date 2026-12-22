@@ -268,6 +268,11 @@ Nothing in it ever schedules a post to a real account.
   failure of the maker itself counts (out of capacity, provider down); a piece
   that failed for its own reasons stops at once. After two tries it shows under
   "Needs a look" with Retry.
+- **Nothing starts while Mellox's own AI balance is empty** (`heldForFunds`,
+  `src/server/ai/provider-funds.server.ts`). The weekly plan and planned pieces
+  keep their place, say so once in the history and look again every hour, so
+  nothing is tried or charged. A piece whose time passes meanwhile is skipped.
+  A balance that can't be read never holds anything.
 - When the cron is late, reading the Autopilot view moves steps that are
   already more than 90 seconds overdue (`nudgeOverdue`, at most three, at most
   every 45 seconds per workspace). It is a safety net for a missed tick and

@@ -114,11 +114,9 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
             "linear-gradient(90deg, hsl(var(--aura-pink) / 0.10), hsl(var(--aura-indigo) / 0.10))",
         }}
       >
-        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-          Quick checks
-        </span>
+        <span className="text-[11px] font-semibold text-muted-foreground">Quick checks</span>
         {!done && (
-          <span className="ml-1 text-[11px] tabular-nums text-muted-foreground/70">
+          <span className="ml-1 text-[11px] tabular-nums text-muted-foreground">
             {Math.min(step + 1, total)} / {total}
           </span>
         )}
@@ -213,8 +211,8 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
                         whileTap={{ scale: 0.96 }}
                         className={`group inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition disabled:cursor-default ${
                           active
-                            ? "border-transparent bg-primary text-primary-foreground shadow-[0_2px_10px_-2px_hsl(var(--primary)/0.5)]"
-                            : "border-border bg-card text-foreground hover:-translate-y-px hover:border-foreground/25 hover:bg-secondary/60"
+                            ? "border-transparent bg-foreground text-background"
+                            : "border-border bg-card text-foreground hover:border-foreground/25 hover:bg-secondary/60"
                         }`}
                       >
                         <AnimatePresence initial={false}>
@@ -260,7 +258,7 @@ export function ClarifyCard({ payload, onSubmit, onSkip, done, submittedAnswers 
                             onClick={() => addOther(current)}
                             type="button"
                             aria-label="Add"
-                            className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground"
+                            className="grid h-8 w-8 place-items-center rounded-full bg-foreground text-background"
                           >
                             <Check className="h-2.5 w-2.5" />
                           </button>

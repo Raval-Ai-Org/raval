@@ -65,6 +65,16 @@
       ],
       "port": 8086,
       "autoPort": false
+    },
+    {
+      "name": "audit-h",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd /d H:\\MelloxWork\\audit-app&& set \"NODE_OPTIONS=--max-old-space-size=1536\"&& set TMP=H:\\MelloxWork\\tmp&& set TEMP=H:\\MelloxWork\\tmp&& node node_modules/next/dist/bin/next start -p 8087"
+      ],
+      "port": 8087,
+      "autoPort": false
     }
   ]
 }

@@ -12,7 +12,6 @@ import {
   Crown,
   MessageSquare,
   PenLine,
-  Rocket,
   Wallet,
   X,
   type LucideIcon,
@@ -45,13 +44,6 @@ import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { promoLine, trialEndDate, type PromoOffer } from "@/lib/billing/promo";
 import { CtaButton, MoxLoop, OutlineButton, PromiseRow } from "./checkout-parts";
-
-const PLAN_ICON: Record<PaidPlanId, LucideIcon> = {
-  starter: Bolt,
-  growth: Rocket,
-  agency: Building2,
-  scale: Crown,
-};
 
 export type PlanStepProps = {
   current: PlanId;
@@ -152,7 +144,6 @@ function PlanCard(props: PlanStepProps & { plan: PaidPlanId; featured: boolean; 
   const def = PLANS[plan];
   const price = planPrice(plan, interval);
   const made = planOutcomes(plan);
-  const Icon = PLAN_ICON[plan];
   const feature = asFeature(block?.feature);
   const missing = feature && !planAllows(plan, feature) ? feature : null;
   const below = PUBLIC_PLANS[PUBLIC_PLANS.indexOf(plan as (typeof PUBLIC_PLANS)[number]) - 1];
@@ -179,31 +170,23 @@ function PlanCard(props: PlanStepProps & { plan: PaidPlanId; featured: boolean; 
       data-testid={`plan-${plan}`}
       data-recommended={featured}
       className={cn(
-        "checkout-rise relative flex flex-col rounded-[26px]",
+        "checkout-rise relative flex flex-col rounded-[22px] border bg-card",
         featured
-          ? "checkout-frame shadow-[0_30px_60px_-30px_rgb(63_228_110/0.6)] max-lg:order-first lg:-mt-3"
-          : "border border-foreground/[0.08] bg-card shadow-[0_18px_40px_-30px_rgb(0_0_0/0.35)]",
+          ? "border-foreground ring-1 ring-foreground max-lg:order-first"
+          : "border-foreground/[0.1]",
       )}
       style={{ animationDelay: `${80 + index * 70}ms` }}
     >
-      {featured && (
-        <div className="checkout-cta -mx-px -mt-px rounded-t-[24px] py-1.5 text-center text-[11.5px] font-bold tracking-wide">
-          {feature ? `Unlocks ${FEATURES[feature].label}` : "Most popular"}
-        </div>
-      )}
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center gap-2.5">
-          <span
-            className={cn(
-              "grid h-9 w-9 place-items-center rounded-xl",
-              featured ? "checkout-cta" : "bg-foreground/[0.06] text-foreground",
-            )}
-          >
-            <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
-          </span>
-          <span className="text-[17px] font-semibold">{def.label}</span>
+          <span className="text-[20px] font-semibold tracking-[-0.015em]">{def.label}</span>
+          {featured && !isCurrent && (
+            <span className="ml-auto text-[12px] font-semibold text-foreground">
+              {feature ? `Unlocks ${FEATURES[feature].label}` : "Most popular"}
+            </span>
+          )}
           {isCurrent && (
-            <span className="rounded-full bg-foreground px-2 py-0.5 text-[10.5px] font-semibold text-background">
+            <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-semibold text-background">
               Your plan
             </span>
           )}
@@ -212,11 +195,11 @@ function PlanCard(props: PlanStepProps & { plan: PaidPlanId; featured: boolean; 
 
         <div className="mt-4 flex items-end gap-2">
           {interval === "year" && (
-            <span className="pb-1 text-[15px] font-semibold text-[#e5484d] line-through tabular-nums">
+            <span className="pb-1 text-[15px] font-medium text-muted-foreground line-through tabular-nums">
               {formatUsd(def.priceMonthlyUsd)}
             </span>
           )}
-          <span className="text-[34px] font-bold leading-none tracking-tight tabular-nums">
+          <span className="text-[40px] font-semibold leading-none tracking-[-0.035em]">
             {formatUsd(Math.round(price.perMonth))}
           </span>
           <span className="pb-1 text-[12.5px] text-muted-foreground">/month</span>
@@ -224,7 +207,7 @@ function PlanCard(props: PlanStepProps & { plan: PaidPlanId; featured: boolean; 
         <div className="mt-2 flex min-h-6 flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
           {interval === "year" ? (
             <>
-              <span className="rounded-full bg-[#30a46c]/12 px-2 py-0.5 font-semibold text-[#218358] dark:text-[#3dd68c]">
+              <span className="font-semibold text-[#218358] dark:text-[#3dd68c]">
                 Save {formatUsd(price.savings)}
               </span>
               <span>{formatUsd(price.billed)} billed yearly</span>
@@ -251,7 +234,7 @@ function PlanCard(props: PlanStepProps & { plan: PaidPlanId; featured: boolean; 
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <p className="mt-4 text-[12.5px] font-semibold text-foreground">
           {below ? `Everything in ${PLANS[below].label}, and` : "What you can do"}
         </p>
         <ul className="mt-2 space-y-1.5">
@@ -462,7 +445,7 @@ function PackCards(props: PlanStepProps) {
             <span className="text-[12px] font-semibold text-muted-foreground">
               {featured ? "Best value" : "Credit pack"}
             </span>
-            <span className="mt-2 text-[30px] font-bold leading-none tabular-nums">
+            <span className="mt-2 text-[30px] font-bold leading-none tracking-[-0.02em]">
               {formatNumber(credits)}
               <span className="ml-1.5 text-[13px] font-medium text-muted-foreground">credits</span>
             </span>
@@ -550,7 +533,7 @@ export function PlanStep(props: PlanStepProps) {
                   <span
                     className={cn(
                       "rounded-full px-1.5 py-px text-[10.5px] font-bold",
-                      interval === "year" ? "checkout-cta" : "bg-[#30a46c]/15 text-[#218358]",
+                      interval === "year" ? "bg-background/20" : "bg-[#30a46c]/15 text-[#218358]",
                     )}
                   >
                     -20%

@@ -172,7 +172,7 @@ for (const group of ["product", "public", "modules"] as const) {
       page.setDefaultNavigationTimeout(120_000);
       if (group !== "public") await prepareAppUi(page, "light");
       else {
-        await page.context().route(/^https?:\/\/(?!localhost:8080)/, (route) => route.abort());
+        await page.context().route(/^https?:\/\/(?!localhost:\d+)/, (route) => route.abort());
         await page.context().route("**/api/**", (route) => route.fulfill({ json: {} }));
       }
       const findings: Array<{ scene: string; problems: string[] }> = [];

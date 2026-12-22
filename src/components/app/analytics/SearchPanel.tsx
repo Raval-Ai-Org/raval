@@ -63,7 +63,7 @@ export function SearchPanel() {
           }
         >
           <TrendChart metric={active.metric} points={data.series[trend]} />
-          {lag && <p className="mt-2 text-[10.5px] text-muted-foreground">{lag}</p>}
+          {lag && <p className="mt-2 text-[11px] text-muted-foreground">{lag}</p>}
         </Card>
 
         <Card title="Search terms" source="gsc" window={data.window}>

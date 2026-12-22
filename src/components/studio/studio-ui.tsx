@@ -182,9 +182,7 @@ export function OptionCards<T extends string>({
               <span
                 className={cn(
                   "mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg",
-                  selected
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-surface-3 text-muted-foreground",
+                  selected ? "bg-foreground text-background" : "bg-surface-3 text-muted-foreground",
                 )}
               >
                 <Icon className="size-3.5" />
@@ -353,7 +351,7 @@ export function PlatformLogoGrid<T extends PlatformAppIconId>({
             whileHover={reduce || disabled ? undefined : { y: -2 }}
             whileTap={reduce || disabled ? undefined : { scale: 0.92 }}
             className={cn(
-              "group relative flex flex-col items-center gap-1 rounded-[18px] p-1 outline-none",
+              "group relative flex flex-col items-center gap-1 rounded-[14px] p-1 outline-none",
               "focus-visible:ring-2 focus-visible:ring-ring/55",
               "disabled:cursor-not-allowed",
             )}
@@ -391,15 +389,11 @@ export function PlatformLogoGrid<T extends PlatformAppIconId>({
               <span
                 aria-hidden
                 className={cn(
-                  // A Mox gradient border (masked to the edge), not a flat lime ring.
-                  "pointer-events-none absolute -inset-[3px] rounded-[calc(var(--r)+3px)] p-[2px] [background:var(--mox-gradient)] transition-opacity duration-[--motion-duration-fast]",
+                  "pointer-events-none absolute -inset-[4px] rounded-[calc(var(--r)+4px)] border-2 border-foreground transition-opacity duration-[--motion-duration-fast]",
                   selected ? "opacity-100" : "opacity-0",
                 )}
                 style={{
                   ["--r" as string]: `${Math.round(size * 0.26)}px`,
-                  WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
-                  WebkitMaskComposite: "xor",
-                  mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
                 }}
               />
               <motion.span
@@ -407,13 +401,13 @@ export function PlatformLogoGrid<T extends PlatformAppIconId>({
                 initial={false}
                 animate={selected ? { scale: 1, opacity: 1 } : { scale: 0.4, opacity: 0 }}
                 transition={spring.control}
-                className="absolute -right-1.5 -top-1.5 grid size-[18px] place-items-center rounded-full text-[var(--mox-ink)] shadow-[0_4px_10px_-3px_rgb(31_214_196/0.7)] ring-2 ring-white [background:var(--mox-gradient)] dark:ring-[var(--ds-card-bg)]"
+                className="absolute -right-1.5 -top-1.5 grid size-[18px] place-items-center rounded-full bg-foreground text-background ring-2 ring-[var(--ds-card-bg)]"
               >
                 <Check className="size-2.5" />
               </motion.span>
             </span>
             {sub ? (
-              <span className="max-w-[4.5rem] truncate text-[10px] leading-none text-muted-foreground">
+              <span className="max-w-[4.5rem] truncate text-[11px] leading-none text-muted-foreground">
                 {sub}
               </span>
             ) : null}
@@ -441,7 +435,7 @@ export function RatioPicker({
       aria-label="Size"
       // Never wider than its column. One row reads as a pill; when it has to
       // wrap it becomes a rounded box instead of a stretched blob.
-      className="flex max-w-full flex-wrap gap-1 rounded-[22px] border border-[var(--ds-card-border)] bg-[var(--ds-well-bg)] p-1 sm:inline-flex"
+      className="flex max-w-full flex-wrap gap-1 rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-well-bg)] p-1 sm:inline-flex"
     >
       {ratios.map((r) => {
         const meta = RATIOS[r];
@@ -468,7 +462,7 @@ export function RatioPicker({
               <span
                 className={cn(
                   "rounded-[3px] border-[1.5px]",
-                  selected ? "border-[var(--mox-green)]" : "border-current opacity-70",
+                  selected ? "border-foreground" : "border-current opacity-70",
                 )}
                 style={{ width: meta.w * scale, height: meta.h * scale }}
               />

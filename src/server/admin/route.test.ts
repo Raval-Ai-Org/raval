@@ -31,7 +31,6 @@ const ADMIN = {
   role: "support" as const,
   permissions: ["users.read", "users.notes.write"] as string[],
   source: "team" as const,
-  billing: false,
 };
 
 function req(body?: unknown, url = "http://localhost/api/admin/test") {
@@ -41,6 +40,10 @@ function req(body?: unknown, url = "http://localhost/api/admin/test") {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }
+
+const totp = (secondsAgo: number) => [
+  { method: "totp", timestamp: Math.floor(Date.now() / 1000) - secondsAgo },
+];
 
 function signedIn(claims: Record<string, unknown> = { aal: "aal2" }) {
   requireUserId.mockResolvedValue({ ok: true, userId: ADMIN.userId, claims, supabase: {} });
@@ -130,8 +133,39 @@ describe("defineAdminRoute", () => {
 
   it("lets a verified second factor through", async () => {
     adminMfaRequired.mockReturnValue(true);
-    signedIn({ aal: "aal2" });
+    signedIn({ aal: "aal2", amr: totp(3600) });
     expect((await route(req())).status).toBe(200);
+  });
+
+  it("ends an admin session 12 hours after the last second-factor check", async () => {
+    adminMfaRequired.mockReturnValue(true);
+    for (const claims of [{ aal: "aal2", amr: totp(12 * 3600 + 60) }, { aal: "aal2" }]) {
+      signedIn(claims);
+      const res = await route(req());
+      expect(res.status).toBe(403);
+      expect(((await res.json()) as { code: string }).code).toBe("mfa_required");
+    }
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("asks for a recent check on step-up routes, with the normal change limit", async () => {
+    adminMfaRequired.mockReturnValue(true);
+    const stepUp = defineAdminRoute({
+      name: "test.step-up",
+      permission: "users.read",
+      stepUp: true,
+      handler,
+    });
+    signedIn({ aal: "aal2", amr: totp(3600) });
+    const stale = await stepUp(req());
+    expect(((await stale.json()) as { code: string }).code).toBe("reauth_required");
+    expect(handler).not.toHaveBeenCalled();
+    signedIn({ aal: "aal2", amr: totp(30) });
+    expect((await stepUp(req())).status).toBe(200);
+    expect(enforceRateLimit.mock.calls.map((call) => call[0])).toEqual([
+      "admin-write",
+      "admin-write",
+    ]);
   });
 
   it("asks for a recent second-factor check on dangerous routes", async () => {

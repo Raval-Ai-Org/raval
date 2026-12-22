@@ -40,7 +40,7 @@ export default async function BlogPage() {
       />
 
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <h2 className="sr-only">Latest articles from Mellox</h2>
         <section className="px-section" style={{ paddingTop: 0 }}>
           <div className="px-inner">

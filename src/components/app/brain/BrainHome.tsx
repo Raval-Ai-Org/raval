@@ -82,7 +82,7 @@ function HealthRing({ value, color, locked }: { value: number; color: string; lo
 function Badge({ count }: { count: number }) {
   if (!count) return null;
   return (
-    <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10.5px] font-semibold leading-none text-primary-foreground">
+    <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-foreground px-1 text-[11px] font-semibold leading-none text-background">
       {count > 9 ? "9+" : count}
     </span>
   );
@@ -120,11 +120,6 @@ function BrainTile({
       )}
     >
       {/* The brain's colour, as a soft wash that brightens on hover. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full opacity-[0.12] blur-2xl transition-opacity duration-500 group-hover:opacity-30"
-        style={{ background: meta.color }}
-      />
       <span className="relative flex items-center justify-between">
         <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-[var(--ds-well-bg)]">
           <BrainMark
@@ -209,7 +204,8 @@ function Flow({ lit, columns }: { lit: boolean[]; columns: string }) {
   );
 }
 
-const tint = (i: number) => `hsl(var(--primary) / ${Math.max(0.3, 1 - i * 0.18)})`;
+/** Shares are counted things: ink, one step lighter each. */
+const tint = (i: number) => `hsl(var(--foreground) / ${Math.max(0.16, 0.9 - i * 0.22)})`;
 
 function StrategyBar({
   strategy,
@@ -226,18 +222,15 @@ function StrategyBar({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: 0.3, ease: EASE }}
-      className="ds-tile p-4 ring-1 ring-primary/20 sm:p-5"
+      className="ds-tile h-full p-5"
     >
       <div className="flex items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-primary/12">
-          <BrainIcon size={22} />
-        </span>
         <div className="min-w-0 flex-1">
           <div className="flex h-5 items-center gap-2">
             <h3 className="text-[15px] font-semibold leading-none tracking-tight">Strategy</h3>
             {strategy.status === "confirmed" && (
-              <span className="inline-flex h-5 items-center gap-1 rounded-full bg-primary/15 px-2 text-[11px] font-medium leading-none">
-                <Check className="h-3 w-3 text-primary-ink" /> In use
+              <span className="inline-flex h-5 items-center gap-1 rounded-full bg-[var(--ds-well-bg)] px-2 text-[11px] font-medium leading-none">
+                <Check className="h-3 w-3" /> In use
               </span>
             )}
             {strategy.status === "draft" && (
@@ -247,7 +240,7 @@ function StrategyBar({
             )}
             <Badge count={news} />
           </div>
-          <p className="mt-1.5 line-clamp-1 text-[12.5px] leading-5 text-muted-foreground">
+          <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-5 text-muted-foreground">
             {has ? strategy.headline : "One plan from all four brains."}
           </p>
         </div>
@@ -275,18 +268,19 @@ function StrategyBar({
               />
             ))}
           </div>
-          <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
+          <ul className="mt-3 divide-y divide-[var(--ds-card-border)]">
             {strategy.pillars.map((p, i) => (
-              <span
-                key={p.title}
-                className="inline-flex items-center gap-1.5 text-[12px] leading-5 text-muted-foreground"
-              >
-                <span className="h-2 w-2 rounded-full" style={{ background: tint(i) }} />
-                {p.title}
-                <span className="tabular-nums text-foreground/70">{p.share}%</span>
-              </span>
+              <li key={p.title} className="flex items-center gap-2.5 py-2.5 text-[13px] last:pb-0">
+                <span
+                  aria-hidden
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ background: tint(i) }}
+                />
+                <span className="min-w-0 flex-1 truncate font-medium">{p.title}</span>
+                <span className="font-semibold tabular-nums">{p.share}%</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
     </motion.div>
@@ -378,11 +372,57 @@ function ColumnTitle({ children, count }: { children: string; count?: number }) 
 export function BrainHome({ overview, news, locked = {}, onOpen, onEditGoal }: BrainHomeProps) {
   const shown = BRAINS.filter((b) => overview.brains[b].enabled);
   const columns = shown.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2 sm:grid-cols-3";
+  const wheel = shown.length === 4;
+  // With no goal yet, what to do next fills the space beside the wheel.
+  const beside = wheel && !overview.goal;
+  const next = (
+    <div role="region" aria-label="Next">
+      <ColumnTitle count={overview.needs.length}>Next</ColumnTitle>
+      {overview.needs.length ? (
+        <ul className="space-y-2">
+          {overview.needs.map((need, i) => (
+            <motion.li
+              key={need.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.2 + i * 0.05, ease: EASE }}
+            >
+              <button
+                type="button"
+                onClick={() => onOpen(need.brain)}
+                className={cn(
+                  "ds-tile ds-tile-hover grid min-h-[52px] w-full grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2.5 px-3 py-2 text-left",
+                  dsFocus,
+                )}
+              >
+                <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-[var(--ds-well-bg)]">
+                  {need.brain === "strategy" ? (
+                    <BrainIcon size={16} />
+                  ) : (
+                    <BrainMark brain={need.brain} size={15} />
+                  )}
+                </span>
+                <span className="min-w-0 text-[13px] font-medium leading-snug">{need.label}</span>
+                <span className="rounded-full bg-[var(--ds-well-bg)] px-2.5 text-[12px] font-semibold leading-6 text-foreground">
+                  {need.cta}
+                </span>
+              </button>
+            </motion.li>
+          ))}
+        </ul>
+      ) : (
+        <div className="ds-tile grid min-h-[52px] grid-cols-[28px_minmax(0,1fr)] items-center gap-2.5 px-3 py-2">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-[var(--ds-well-bg)] text-foreground">
+            <Check className="h-4 w-4" />
+          </span>
+          <span className="text-[13px] font-medium">All set</span>
+        </div>
+      )}
+    </div>
+  );
   return (
     <div className="mx-auto w-full max-w-[1040px] px-4 pb-10 pt-5 sm:px-6">
-      {shown.length === 4 ? (
-        <BrainRing overview={overview} news={news} locked={locked} onOpen={(b) => onOpen(b)} />
-      ) : (
+      {!wheel && (
         <>
           <div className={cn("grid auto-rows-fr gap-3", columns)}>
             {shown.map((brain, i) => (
@@ -405,14 +445,29 @@ export function BrainHome({ overview, news, locked = {}, onOpen, onEditGoal }: B
         </>
       )}
 
-      <StrategyBar
-        strategy={overview.strategy}
-        news={news.strategy}
-        onOpen={() => onOpen("strategy")}
-      />
-      {overview.goal && <GoalCard goal={overview.goal} onEdit={onEditGoal} />}
+      <div className={cn("grid gap-3", wheel && "lg:grid-cols-[400px_minmax(0,1fr)]")}>
+        {wheel && (
+          <div className="ds-tile grid place-items-center p-6">
+            <BrainRing overview={overview} news={news} locked={locked} onOpen={(b) => onOpen(b)} />
+          </div>
+        )}
+        <div className="flex min-w-0 flex-col gap-3 [&>*]:flex-1">
+          <StrategyBar
+            strategy={overview.strategy}
+            news={news.strategy}
+            onOpen={() => onOpen("strategy")}
+          />
+          {overview.goal && <GoalCard goal={overview.goal} onEdit={onEditGoal} />}
+          {beside && next}
+        </div>
+      </div>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div
+        className={cn(
+          "mt-6 grid items-start gap-6",
+          !beside && "lg:grid-cols-[minmax(0,1fr)_300px]",
+        )}
+      >
         <div role="region" aria-label="What's new">
           <ColumnTitle count={overview.updates.length}>What's new</ColumnTitle>
           {overview.updates.length ? (
@@ -433,51 +488,7 @@ export function BrainHome({ overview, news, locked = {}, onOpen, onEditGoal }: B
           )}
         </div>
 
-        <div role="region" aria-label="Next">
-          <ColumnTitle count={overview.needs.length}>Next</ColumnTitle>
-          {overview.needs.length ? (
-            <ul className="space-y-2">
-              {overview.needs.map((need, i) => (
-                <motion.li
-                  key={need.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: 0.2 + i * 0.05, ease: EASE }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => onOpen(need.brain)}
-                    className={cn(
-                      "ds-tile ds-tile-hover grid min-h-[52px] w-full grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2.5 px-3 py-2 text-left",
-                      dsFocus,
-                    )}
-                  >
-                    <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-[var(--ds-well-bg)]">
-                      {need.brain === "strategy" ? (
-                        <BrainIcon size={16} />
-                      ) : (
-                        <BrainMark brain={need.brain} size={15} />
-                      )}
-                    </span>
-                    <span className="min-w-0 text-[13px] font-medium leading-snug">
-                      {need.label}
-                    </span>
-                    <span className="rounded-full bg-primary/12 px-2.5 text-[12px] font-semibold leading-6 text-foreground">
-                      {need.cta}
-                    </span>
-                  </button>
-                </motion.li>
-              ))}
-            </ul>
-          ) : (
-            <div className="ds-tile grid min-h-[52px] grid-cols-[28px_minmax(0,1fr)] items-center gap-2.5 px-3 py-2">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/15 text-primary-ink">
-                <Check className="h-4 w-4" />
-              </span>
-              <span className="text-[13px] font-medium">All set</span>
-            </div>
-          )}
-        </div>
+        {!beside && next}
       </div>
     </div>
   );

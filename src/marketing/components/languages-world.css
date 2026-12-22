@@ -17,8 +17,8 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
 .marketing-v2 .lg-row { display: flex; gap: 12px; width: max-content; animation: lg-left var(--t, 50s) linear infinite; will-change: transform; }
 .marketing-v2 .lg-row[data-dir="r"] { animation-name: lg-right; }
-@keyframes lg-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes lg-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes lg-left { from { transform: translateX(0); } to { transform: translateX(calc(-100% / 3)); } } /* three copies of the row: two always fill the screen */
+@keyframes lg-right { from { transform: translateX(calc(-100% / 3)); } to { transform: translateX(0); } }
 
 .marketing-v2 .lg-pill { display: inline-flex; align-items: center; gap: 10px; flex: none; padding: 7px 18px 7px 7px; border-radius: 99px; background: var(--pill); white-space: nowrap;
   box-shadow: 0 0 0 1px var(--line), 0 10px 26px -16px rgb(16 40 24 / 0.35); transition: box-shadow 0.5s, transform 0.5s, background 0.5s; }
@@ -26,21 +26,19 @@
 .marketing-v2 .lg-pill small { font-size: 12.5px; color: var(--mut); }
 .marketing-v2 .lg-pill.is-on { background: #f6fde3; transform: translateY(-2px); box-shadow: 0 0 0 2px #cbe960, 0 14px 30px -14px rgb(101 163 13 / 0.55); }
 
-.marketing-v2 .lg-flag { position: relative; display: block; flex: none; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; background: #eef0f2; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
-.marketing-v2 .lg-flag svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.marketing-v2 .lg-flag { position: relative; display: block; flex: none; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; background: #eef0f2 url("/marketing/flags.webp") 0 0 / 800% 500% no-repeat; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
 .marketing-v2 .lg-flag::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(70% 55% at 35% 25%, rgb(255 255 255 / 0.45), transparent 60%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
 .marketing-v2 .lg-flag.is-sm { width: 20px; height: 20px; }
 
-/* the dotted world behind everything */
-.marketing-v2 .lg-world { position: absolute; left: 50%; top: 50%; width: min(1240px, 150%); transform: translate(-50%, -50%); pointer-events: none; opacity: 0.55;
-  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent); mask-image: radial-gradient(closest-side, #000 55%, transparent); }
-.marketing-v2 .lg-world path { fill: none; stroke: rgb(20 83 45 / 0.32); stroke-width: 3.2; stroke-linecap: round; }
-.marketing-v2[data-night]:not([data-dawn]) .lg-world path { stroke: rgb(134 239 172 / 0.25); }
+/* the dotted world behind everything: a picture used as a mask, so its colour follows day and night */
+.marketing-v2 .lg-world { position: absolute; left: 50%; top: 50%; width: min(1240px, 150%); aspect-ratio: 1000 / 430; transform: translate(-50%, -50%); pointer-events: none; opacity: 0.55; background: rgb(20 83 45 / 0.32);
+  -webkit-mask: url("/marketing/world-dots.svg") center / 100% 100% no-repeat, radial-gradient(closest-side, #000 55%, transparent); mask: url("/marketing/world-dots.svg") center / 100% 100% no-repeat, radial-gradient(closest-side, #000 55%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.marketing-v2 :is(html[data-sky] .mx-home, .night-zone) .lg-world { background: rgb(134 239 172 / 0.25); }
 @media (max-width: 700px) { .marketing-v2 .lg-world { width: 210%; } }
 
 /* a soft lime and sky glow behind the card, slowly breathing */
 .marketing-v2 .lg-glow { position: absolute; width: min(760px, 90%); aspect-ratio: 2 / 1; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgb(203 233 96 / 0.5), rgb(125 211 252 / 0.22) 60%, transparent); filter: blur(30px); animation: lg-breathe 9s ease-in-out infinite; }
+  background: radial-gradient(closest-side, rgb(203 233 96 / 0.5), rgb(125 211 252 / 0.22) 60%, transparent); animation: lg-breathe 9s ease-in-out infinite; }
 @keyframes lg-breathe { 50% { transform: scale(1.08) rotate(4deg); opacity: 0.75; } }
 
 /* the post */
@@ -81,9 +79,9 @@
 }
 
 /* night */
-.marketing-v2[data-night]:not([data-dawn]) .lg { --ink: var(--night-ink); --mut: var(--night-mut); --pill: #0e1311; --line: var(--night-line); background: var(--night); }
-.marketing-v2[data-night]:not([data-dawn]) .lg-eyebrow { background: #11291b; }
-.marketing-v2[data-night]:not([data-dawn]) .lg-eyebrow svg { color: #86efac; }
-.marketing-v2[data-night]:not([data-dawn]) .lg-pill.is-on { background: #1a2a10; }
-.marketing-v2[data-night]:not([data-dawn]) .lg-glow { opacity: 0.35; }
-.marketing-v2[data-night]:not([data-dawn]) .lg-chip { background: #1a2a10; }
+.marketing-v2 :is(html[data-sky] .mx-home, .night-zone) .lg { --ink: var(--night-ink); --mut: var(--night-mut); --pill: #0e1311; --line: var(--night-line); background: var(--night); }
+.marketing-v2 :is(html[data-sky] .mx-home, .night-zone) .lg-eyebrow { background: #11291b; }
+.marketing-v2 :is(html[data-sky] .mx-home, .night-zone) .lg-eyebrow svg { color: #86efac; }
+.marketing-v2 :is(html[data-sky] .mx-home, .night-zone) .lg-pill.is-on { background: #1a2a10; }
+.marketing-v2 :is(html[data-sky] .mx-home, .night-zone) .lg-glow { opacity: 0.35; }
+.marketing-v2 :is(html[data-sky] .mx-home, .night-zone) .lg-chip { background: #1a2a10; }

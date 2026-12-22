@@ -18,7 +18,6 @@ import { Brain, Compass, Wallet } from "@/components/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useTheme } from "@/hooks/use-theme";
 import { signOutAndRedirect } from "@/lib/auth";
-import { BASE_URL } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 type UserInfo = { email: string; name: string; avatar: string | null };

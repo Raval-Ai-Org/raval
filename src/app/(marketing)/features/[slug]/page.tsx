@@ -92,7 +92,7 @@ export default async function FeaturePage({ params }: Props) {
         </div>
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {/* product illustration */}
         <section className="px-section" style={{ paddingTop: 0 }}>
           <div className="px-inner">
@@ -111,7 +111,7 @@ export default async function FeaturePage({ params }: Props) {
               {f.steps.map((s, i) => (
                 <li key={s.title} className="px-card ft-step" data-reveal>
                   <span className="ft-num">{String(i + 1).padStart(2, "0")}</span>
-                  <h3>{s.title}</h3>
+                  <h2>{s.title}</h2>
                   <p>{s.text}</p>
                 </li>
               ))}

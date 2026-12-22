@@ -102,4 +102,52 @@ describe("viewer write guard", () => {
     expect(await as(VIEWER, deletePosts)).toBe(0);
     expect(await as(EDITOR, deletePosts)).toBe(1);
   });
+
+  it("keeps a viewer from changing a creator video project", async () => {
+    await db.query(
+      `insert into public.ugc_projects (workspace_id, title) values ($1, 'Launch video')`,
+      [ws],
+    );
+    const rename = async () =>
+      (
+        await db.query(
+          `update public.ugc_projects set title = 'Changed' where workspace_id = $1 returning id`,
+          [ws],
+        )
+      ).rows.length;
+    expect(await as(VIEWER, rename)).toBe(0);
+    expect(await as(EDITOR, rename)).toBe(1);
+  });
+});
+
+describe("access hardening (20261222120000)", () => {
+  const invite = (role: string) =>
+    db.query(
+      `insert into public.workspace_invites (workspace_id, email, role, invited_by)
+       values ($1, $2, $3, auth.uid())`,
+      [ws, `${role}@example.com`, role],
+    );
+
+  it("lets the owner invite an admin, never an owner", async () => {
+    await expect(as(OWNER, () => invite("admin"))).resolves.toBeDefined();
+    await expect(as(OWNER, () => invite("owner"))).rejects.toThrow(/role_check/);
+    await expect(as(EDITOR, () => invite("viewer"))).rejects.toThrow(/row-level security/);
+  });
+
+  it("leaves no table a signed-in person or visitor can truncate", async () => {
+    const { rows } = await db.query(
+      `select table_name from information_schema.role_table_grants
+        where table_schema = 'public' and grantee in ('anon', 'authenticated')
+          and privilege_type in ('TRUNCATE', 'REFERENCES', 'TRIGGER')`,
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it("doesn't tell a signed-out visitor who belongs to a workspace", async () => {
+    const { rows } = await db.query<{ anon: boolean; member: boolean }>(
+      `select has_function_privilege('anon', 'public.is_workspace_member(uuid, uuid)', 'execute') as anon,
+              has_function_privilege('authenticated', 'public.is_workspace_member(uuid, uuid)', 'execute') as member`,
+    );
+    expect(rows[0]).toEqual({ anon: false, member: true });
+  });
 });

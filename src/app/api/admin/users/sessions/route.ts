@@ -13,7 +13,7 @@ const Body = z.object({
 export const POST = defineAdminRoute({
   name: "admin.users.revoke-sessions",
   permission: "users.sessions.revoke",
-  write: true,
+  stepUp: true,
   body: Body,
   handler: ({ body, admin, audit }) =>
     revokeUserSessions(

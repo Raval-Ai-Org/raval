@@ -16,7 +16,6 @@ import type {
   AdminJobs,
   AdminAiControls,
   AdminSupportView,
-  AdminAnalytics,
   AdminAnnouncement,
   AdminTrend,
   AdminIntegrations,
@@ -51,7 +50,6 @@ export function labMe(role: AdminRoleKey): AdminMe {
     roleLabel: ROLE_PRESETS[role].label,
     permissions: effectivePermissions(role),
     source: "team",
-    billing: role === "super_admin" || role === "finance",
     mfaRequired: true,
   };
 }
@@ -117,11 +115,6 @@ function users(pii: boolean): AdminUserRow[] {
     },
   ];
   return raw.map((user) => ({ ...user, email: pii ? user.email : maskEmail(user.email) }));
-}
-
-export function labUsers(pii: boolean): Paged<AdminUserRow> {
-  const rows = users(pii);
-  return { total: 1284, page: 1, pageSize: 25, rows };
 }
 
 export function labUserDetail(pii: boolean): AdminUserDetail {
@@ -1154,30 +1147,6 @@ export const LAB_TRENDS: AdminTrend[] = [
     state: "draft",
   },
 ];
-
-export const LAB_ANALYTICS: AdminAnalytics = {
-  generatedAt: minutesAgo(0),
-  days: 30,
-  signupsByDay: [
-    { day: "2026-10-14", signups: 6 },
-    { day: "2026-10-15", signups: 11 },
-    { day: "2026-10-16", signups: 4 },
-    { day: "2026-10-17", signups: 9 },
-  ],
-  aiActive: { day: 48, week: 210, month: 530 },
-  signedIn: { day: 61, week: 260, month: 640 },
-  funnel: { signedUp: 220, hasWorkspace: 198, usedAi: 140, paying: 17 },
-  plans: [
-    { planId: "free", status: "free", accounts: 610 },
-    { planId: "growth", status: "active", accounts: 14 },
-    { planId: "starter", status: "trialing", accounts: 6 },
-  ],
-  adoption: [
-    { kind: "text", workspaces: 240, users: 300 },
-    { kind: "image", workspaces: 95, users: 120 },
-    { kind: "video", workspaces: 8, users: 9 },
-  ],
-};
 
 export const LAB_INTEGRATIONS: AdminIntegrations = {
   generatedAt: minutesAgo(0),

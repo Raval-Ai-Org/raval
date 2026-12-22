@@ -9,10 +9,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { SurfacePage, GroupLabel, Stat } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Stat } from "@/components/app/surface/SurfaceLayout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Gauge, Star } from "@/components/icons";
 import type { AdminQuality, AdminQualityGroup } from "@/lib/admin/types";
+import { AdminPage } from "./AdminPage";
 import { adminApi } from "./api";
 import { LoadError } from "./LoadError";
 import { ago, fmtDateTime, fmtNumber } from "./format";
@@ -97,7 +98,7 @@ export function QualityScreen() {
     .sort((a, b) => (a.key < b.key ? 1 : -1));
 
   return (
-    <SurfacePage
+    <AdminPage
       title="Picture quality"
       subtitle={
         data
@@ -217,6 +218,6 @@ export function QualityScreen() {
           )}
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

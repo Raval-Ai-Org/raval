@@ -1,29 +1,32 @@
 "use client";
 
-// Team & access — who may use the console and what each role can do. Changing
-// the team is a sensitive action: it asks for a written reason and, when two
-// steps are required, a fresh authenticator code.
+// Admin team — who may use the console and what each role can do, in plain words.
+// Changing the team asks for a written reason and a fresh authenticator code.
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SurfacePage, GroupLabel, Tile } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Tile } from "@/components/app/surface/SurfaceLayout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import {
   ADMIN_ROLE_KEYS,
   PERMISSIONS,
+  PERMISSION_GROUPS,
+  PERMISSION_INFO,
   ROLE_PRESETS,
   hasPermission,
   type AdminRoleKey,
   type Permission,
 } from "@/lib/admin/permissions";
 import type { AdminTeamMember } from "@/lib/admin/types";
-import { AdminApiError, adminApi, errorMessage, useAdminMe } from "./api";
+import { AdminPage } from "./AdminPage";
+import { adminApi, errorMessage, useAdminMe } from "./api";
 import { LoadError } from "./LoadError";
 import { ago } from "./format";
-import { MfaPanel } from "./MfaPanel";
 import { Chip, Field, fieldClass, textareaClass } from "./parts";
+import { Avatar } from "./pulse-ui";
 
 type Draft = {
   userId?: string;
@@ -77,7 +80,6 @@ export function TeamScreen() {
   });
 
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [stepUp, setStepUp] = useState(false);
 
   const save = useMutation({
     mutationFn: (value: Draft) =>
@@ -96,16 +98,9 @@ export function TeamScreen() {
     onSuccess: () => {
       toast.success("Saved.");
       setDraft(null);
-      setStepUp(false);
       void queryClient.invalidateQueries({ queryKey: ["admin"] });
     },
-    onError: (error) => {
-      if (error instanceof AdminApiError && error.code === "reauth_required") {
-        setStepUp(true);
-        return;
-      }
-      toast.error(errorMessage(error));
-    },
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   const set = (patch: Partial<Draft>) =>
@@ -125,9 +120,9 @@ export function TeamScreen() {
     : false;
 
   return (
-    <SurfacePage
-      title="Team & access"
-      subtitle="Roles are presets of permissions; the server checks the permission on every request"
+    <AdminPage
+      title="Admin team"
+      subtitle="Who can open this console, and what each of them can see and change."
       actions={
         canManage && !draft ? (
           <Button size="sm" onClick={() => setDraft({ ...EMPTY })}>
@@ -139,19 +134,7 @@ export function TeamScreen() {
       {team.isLoading && <Skeleton className="h-48 rounded-2xl" />}
       {team.error && <LoadError error={team.error} onRetry={() => void team.refetch()} />}
 
-      {draft && stepUp && (
-        <div className="mb-5">
-          <MfaPanel
-            mode="reauth"
-            onVerified={() => {
-              setStepUp(false);
-              save.mutate(draft);
-            }}
-          />
-        </div>
-      )}
-
-      {draft && !stepUp && (
+      {draft && (
         <form
           className="mb-5 space-y-4"
           onSubmit={(event) => {
@@ -201,39 +184,53 @@ export function TeamScreen() {
               </Field>
             </div>
 
-            <fieldset className="space-y-2">
+            <fieldset className="space-y-4">
               <legend className="text-[12.5px] font-medium text-foreground/80">
-                Permissions (the role&apos;s own are the default)
+                What they can do. The role decides; change a line only for an exception.
               </legend>
-              <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-                {PERMISSIONS.map((permission) => {
-                  const inRole = ROLE_PRESETS[draft.role].permissions.includes(permission);
-                  const mode = modeOf(draft, permission);
-                  return (
-                    <label
-                      key={permission}
-                      className="flex items-center justify-between gap-3 text-[13px]"
-                    >
-                      <span className="min-w-0 truncate font-mono text-[12px]">
-                        {permission}
-                        <span className="ml-1.5 font-sans text-muted-foreground">
-                          {inRole ? "in role" : ""}
-                        </span>
-                      </span>
-                      <select
-                        aria-label={`${permission} access`}
-                        value={mode}
-                        onChange={(event) => setMode(permission, event.target.value as typeof mode)}
-                        className="h-8 rounded-full bg-[var(--ds-well-bg)] px-2.5 text-[12.5px]"
-                      >
-                        <option value="default">Role default</option>
-                        <option value="allow">Always allow</option>
-                        <option value="deny">Never allow</option>
-                      </select>
-                    </label>
-                  );
-                })}
-              </div>
+              {PERMISSION_GROUPS.map((group) => (
+                <div key={group}>
+                  <p className="ds-label mb-1.5">{group}</p>
+                  <div className="grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
+                    {PERMISSIONS.filter((p) => PERMISSION_INFO[p].group === group).map(
+                      (permission) => {
+                        const inRole = ROLE_PRESETS[draft.role].permissions.includes(permission);
+                        const mode = modeOf(draft, permission);
+                        return (
+                          <label
+                            key={permission}
+                            className="flex items-center justify-between gap-3 text-[13px]"
+                          >
+                            <span className="min-w-0">
+                              {PERMISSION_INFO[permission].label}
+                              {PERMISSION_INFO[permission].changes && (
+                                <span className="text-muted-foreground"> · changes things</span>
+                              )}
+                            </span>
+                            <select
+                              aria-label={`${PERMISSION_INFO[permission].label}: access`}
+                              value={mode}
+                              onChange={(event) =>
+                                setMode(permission, event.target.value as typeof mode)
+                              }
+                              className={cn(
+                                "h-8 w-[9.5rem] shrink-0 rounded-full bg-[var(--ds-well-bg)] px-2.5 text-[12.5px]",
+                                mode !== "default" && "font-semibold ring-2 ring-primary/40",
+                              )}
+                            >
+                              <option value="default">
+                                {inRole ? "Yes, by role" : "No, by role"}
+                              </option>
+                              <option value="allow">Always allow</option>
+                              <option value="deny">Never allow</option>
+                            </select>
+                          </label>
+                        );
+                      },
+                    )}
+                  </div>
+                </div>
+              ))}
             </fieldset>
 
             <Field label="Note (optional)">
@@ -279,13 +276,15 @@ export function TeamScreen() {
                   key={member.userId}
                   className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 px-4 py-3 first:border-t-0"
                 >
-                  <div className="min-w-0">
+                  <Avatar name={member.email ?? "?"} id={member.userId} size={34} />
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-[13.5px] font-medium">
                       {member.email ?? member.userId}
                     </p>
                     <p className="text-[12.5px] text-muted-foreground">
-                      {ROLE_PRESETS[member.role].label} · {member.effectivePermissions.length}{" "}
-                      permissions
+                      {ROLE_PRESETS[member.role].label}
+                      {member.extraPermissions.length + member.deniedPermissions.length > 0 &&
+                        " with exceptions"}
                       {member.lastSeenAt ? ` · seen ${ago(member.lastSeenAt)}` : ""}
                     </p>
                     {member.note && (
@@ -315,14 +314,23 @@ export function TeamScreen() {
                 <p className="text-[12.5px] text-muted-foreground">
                   {ROLE_PRESETS[key].description}
                 </p>
-                <p className="break-words font-mono text-[11.5px] leading-relaxed text-muted-foreground">
-                  {ROLE_PRESETS[key].permissions.join(" · ")}
-                </p>
+                {key !== "super_admin" && (
+                  <details className="pt-1 text-[12.5px]">
+                    <summary className="cursor-pointer font-medium">
+                      {ROLE_PRESETS[key].permissions.length} of {PERMISSIONS.length} things
+                    </summary>
+                    <ul className="mt-2 grid gap-1 text-muted-foreground">
+                      {ROLE_PRESETS[key].permissions.map((permission) => (
+                        <li key={permission}>{PERMISSION_INFO[permission].label}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </Tile>
             ))}
           </div>
         </>
       )}
-    </SurfacePage>
+    </AdminPage>
   );
 }

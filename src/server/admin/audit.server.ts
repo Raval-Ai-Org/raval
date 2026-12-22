@@ -7,6 +7,7 @@
 // carry tokens, keys or message bodies.
 import "server-only";
 import { scrubAuditPayload } from "@/server/audit.server";
+import { clientIp } from "@/server/client-ip";
 import { adminDb } from "./db.server";
 
 export type AuditContext = {
@@ -16,8 +17,7 @@ export type AuditContext = {
 };
 
 export function auditContext(request: Request, requestId: string): AuditContext {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ip = forwarded || request.headers.get("x-real-ip")?.trim() || null;
+  const ip = clientIp(request);
   const userAgent = request.headers.get("user-agent");
   return { requestId, ip, userAgent: userAgent ? userAgent.slice(0, 300) : null };
 }

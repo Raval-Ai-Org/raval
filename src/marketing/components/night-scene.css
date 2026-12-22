@@ -1,7 +1,7 @@
 /* "Mox posts all day. And all night." (NightScene.tsx): the bridge into the dark page. A clock and a timeline run
-   from morning to 2 AM as the band scrolls up; once it passes evening NightScene sets data-night and the whole page
-   eases to night in one 0.7s fade (night.css), no cut or edge. Written per frame: --p (0..1). */
-.marketing-v2 .ns { position: relative; --k: calc(11 + 244 * var(--d, 0)); --ink: rgb(var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0))); --mute: rgb(var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0)) / calc(0.5 + 0.06 * var(--d, 0))); --line: rgb(var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0)) / calc(0.12 + 0.02 * var(--d, 0))); } /* --d (dusk) follows the scroll, so the text turns white with the page */
+   from morning to 2 AM as the band scrolls up. Only this band and one layer over the hero (.sky-dusk) change colour
+   with the scroll; everything below is already dark (night.css). Written per frame: --p, --n, --t, --d, --w (0..1). */
+.marketing-v2 .ns { position: relative; background: color-mix(in srgb, #050706 calc(var(--d, 0) * 100%), #ffffff); --k: calc(11 + 244 * var(--d, 0)); --ink: rgb(var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0))); --mute: rgb(var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0)) / calc(0.5 + 0.06 * var(--d, 0))); --line: rgb(var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0)) / calc(0.12 + 0.02 * var(--d, 0))); } /* --d (dusk) follows the scroll, so the text turns white with the page */
 
 .marketing-v2 .ns-inner { position: relative; z-index: 2; display: grid; justify-items: center; gap: clamp(10px, 1.6svh, 16px); max-width: 860px; margin: 0 auto; padding: clamp(36px, 5svh, 56px) 24px clamp(64px, 9svh, 90px); text-align: center; color: var(--ink); opacity: var(--w, 1); }
 .marketing-v2 .ns-title { margin: 0; font-size: clamp(1.6rem, 3.2vw, 2.5rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.04em; text-wrap: balance; }
@@ -58,4 +58,6 @@
 @media (prefers-reduced-motion: reduce) { .marketing-v2 .ns-chip { transition: none; } }
 
 /* covers the 1px seam phones can leave between the hero and this band (fractional heights) */
-.marketing-v2 .ns::before { content: ""; position: absolute; inset-inline: 0; top: -2px; height: 3px; background: var(--dusk-bg, var(--mx-bg)); pointer-events: none; }
+.marketing-v2 .ns::before { content: ""; position: absolute; inset-inline: 0; top: -2px; height: 3px; background: inherit; pointer-events: none; }
+/* the dark theme is night from the first paint, before any script runs */
+.marketing-v2:is(html[data-sky] *) .ns { --d: 1; --w: 1; }

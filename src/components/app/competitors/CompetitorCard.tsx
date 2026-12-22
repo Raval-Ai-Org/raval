@@ -28,13 +28,12 @@ export function CompetitorCard({
     competitor.profileStatus === "running" || competitor.profileStatus === "pending";
 
   return (
-    <article className="ds-card ds-card-hover group relative flex h-full min-h-[240px] flex-col overflow-hidden transition-all duration-200 motion-safe:hover:-translate-y-0.5">
+    <article className="ds-card ds-card-hover group relative flex h-full min-h-[240px] flex-col overflow-hidden transition-all duration-200">
       {/* Cover: the brain's colour, the site's own icon big on it. */}
       <div
         className="relative h-20 shrink-0"
         style={{
-          background:
-            "radial-gradient(80% 120% at 85% 0%, color-mix(in srgb, #EE3445 30%, transparent), transparent 70%), linear-gradient(135deg, color-mix(in srgb, #EE3445 10%, transparent), color-mix(in srgb, #FE7032 6%, transparent))",
+          background: "color-mix(in srgb, #EE3445 7%, transparent)",
         }}
       >
         <div className="absolute right-3 top-3 flex items-center gap-1.5">
@@ -45,7 +44,7 @@ export function CompetitorCard({
           )}
           <RelationshipChip relationship={competitor.relationship} />
         </div>
-        <span className="absolute -bottom-7 left-5 grid h-14 w-14 place-items-center overflow-hidden rounded-[18px] bg-[var(--ds-card-bg)] shadow-md ring-4 ring-[var(--ds-card-bg)]">
+        <span className="absolute -bottom-7 left-5 grid h-14 w-14 place-items-center overflow-hidden rounded-[14px] bg-[var(--ds-card-bg)] shadow-md ring-4 ring-[var(--ds-card-bg)]">
           <SiteMark domain={competitor.domain} size={44} />
         </span>
       </div>

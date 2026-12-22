@@ -100,7 +100,7 @@ export function RangeBar({ className }: { className?: string }) {
             className={cn(
               "min-h-11 rounded-full px-2.5 py-1 font-medium tabular-nums transition max-[359px]:w-full lg:min-h-0",
               active
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-foreground text-background shadow-sm"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -116,7 +116,7 @@ export function RangeBar({ className }: { className?: string }) {
             className={cn(
               "inline-flex min-h-11 items-center justify-center gap-1 rounded-full px-2.5 py-1 font-medium transition max-[359px]:w-full lg:min-h-0",
               isCustom
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-foreground text-background shadow-sm"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

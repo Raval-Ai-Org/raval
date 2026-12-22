@@ -72,7 +72,7 @@ export function CampaignArt({
       {/* A soft shade at the bottom so the icon chip reads on any photo. */}
       <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/35 to-transparent" />
       <span
-        className="absolute bottom-2.5 left-3 grid size-9 place-items-center overflow-hidden rounded-[13px] text-white shadow-[0_10px_20px_-10px_rgb(0_0_0/0.5)] ring-1 ring-white/50 transition-transform duration-500 group-hover:-rotate-6"
+        className="absolute bottom-2.5 left-3 grid size-9 place-items-center overflow-hidden rounded-[13px] text-white shadow-[0_10px_20px_-10px_rgb(0_0_0/0.5)] ring-1 ring-white/50 transition-transform duration-500"
         style={{ background: solid }}
       >
         <span className="pointer-events-none absolute inset-x-1 top-0.5 h-1/2 rounded-full bg-white/25 blur-[3px]" />

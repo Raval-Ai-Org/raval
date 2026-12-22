@@ -27,7 +27,7 @@ export default function PartnerPage() {
         scene="soft"
       />
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <h2 className="sr-only">Partner with Mellox</h2>
         <section className="px-section" style={{ paddingTop: 0 }}>
           <div className="px-inner ct-single">

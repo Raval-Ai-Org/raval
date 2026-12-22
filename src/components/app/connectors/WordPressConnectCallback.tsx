@@ -167,9 +167,7 @@ export function WordPressConnectCallback() {
             <Globe className="size-5" />
           </span>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              WordPress.com
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">WordPress.com</p>
             <h1 className="text-base font-semibold">
               {view.kind === "sites"
                 ? "Choose a WordPress site"
@@ -210,7 +208,7 @@ export function WordPressConnectCallback() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{site.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{site.url}</p>
-                    <p className="mt-1 text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                    <p className="mt-1 text-[11px] capitalize text-muted-foreground">
                       {site.status}
                     </p>
                   </div>

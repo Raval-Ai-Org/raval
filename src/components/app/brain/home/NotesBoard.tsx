@@ -133,7 +133,7 @@ function NoteCard({
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.22, ease: EASE }}
       className={cn(
-        "group flex h-full min-h-[112px] flex-col rounded-[18px] p-4 ring-1 transition-shadow focus-within:ring-2 hover:shadow-sm",
+        "group flex h-full min-h-[112px] flex-col rounded-[14px] p-4 ring-1 transition-shadow focus-within:ring-2 hover:shadow-sm",
         color.card,
       )}
     >
@@ -284,7 +284,7 @@ export function NotesBoard({ workspaceId }: { workspaceId: string }) {
       {/* ── write ── */}
       <div
         className={cn(
-          "rounded-[20px] p-4 ring-1 transition-shadow focus-within:shadow-sm focus-within:ring-2",
+          "rounded-[14px] p-4 ring-1 transition-shadow focus-within:shadow-sm focus-within:ring-2",
           COLOR[color].card,
         )}
       >
@@ -301,7 +301,7 @@ export function NotesBoard({ workspaceId }: { workspaceId: string }) {
           rows={2}
           placeholder="Write a note…"
           aria-label="New note"
-          className="block w-full resize-none bg-transparent text-[14px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/70"
+          className="block w-full resize-none bg-transparent text-[14px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
         />
         <div className="mt-2 flex h-9 items-center justify-between gap-3">
           <ColorDots value={color} onChange={setColor} />
@@ -327,7 +327,7 @@ export function NotesBoard({ workspaceId }: { workspaceId: string }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search"
               aria-label="Search notes"
-              className="h-full w-full bg-transparent pl-9 pr-9 text-[13px] outline-none placeholder:text-muted-foreground/70"
+              className="h-full w-full bg-transparent pl-9 pr-9 text-[13px] outline-none placeholder:text-muted-foreground"
             />
             {query && (
               <button
@@ -348,8 +348,8 @@ export function NotesBoard({ workspaceId }: { workspaceId: string }) {
 
       {/* ── the board ── */}
       {shown.length === 0 ? (
-        <div className="grid place-items-center rounded-[20px] border border-dashed border-border/70 px-4 py-14 text-center">
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-primary/12 text-primary-ink">
+        <div className="grid place-items-center rounded-[14px] border border-dashed border-border/70 px-4 py-14 text-center">
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--ds-well-bg)] text-foreground/75">
             {query ? <Search className="h-5 w-5" /> : <StickyNote className="h-5 w-5" />}
           </span>
           <p className="mt-3 text-[14px] font-medium">{query ? "No match" : "No notes yet"}</p>

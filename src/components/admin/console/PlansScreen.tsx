@@ -4,10 +4,11 @@
 // pricing catalog the product enforces (src/lib/billing/catalog.ts). To make an
 // exception for one customer, use Overrides on that workspace.
 
-import { SurfacePage, GroupLabel, Tile } from "@/components/app/surface/SurfaceLayout";
+import { GroupLabel, Tile } from "@/components/app/surface/SurfaceLayout";
 import { FEATURES, PLANS, PLAN_ORDER, planAllows, type FeatureKey } from "@/lib/billing/catalog";
 import { OVERRIDE_LIMIT_KEYS } from "@/lib/billing/overrides";
 import { creditsOf } from "@/lib/billing/catalog";
+import { AdminPage } from "./AdminPage";
 import { fmtNumber } from "./format";
 import { LIMIT_LABELS } from "./WorkspaceEntitlements";
 import { Chip, TableFrame, rowClass, td, th } from "./parts";
@@ -17,7 +18,7 @@ export function PlansScreen() {
     (key) => (FEATURES[key].availability ?? "launch") === "launch",
   );
   return (
-    <SurfacePage
+    <AdminPage
       title="Plans"
       subtitle="What each plan includes. Change a number in the pricing catalog; use an override for one customer."
     >
@@ -107,6 +108,6 @@ export function PlansScreen() {
           ))}
         </tbody>
       </TableFrame>
-    </SurfacePage>
+    </AdminPage>
   );
 }

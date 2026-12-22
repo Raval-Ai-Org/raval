@@ -305,7 +305,7 @@ export function RecentChats({
     );
   };
 
-  const sectionLabel = "px-2.5 pb-1 text-[11px] font-medium text-muted-foreground/70";
+  const sectionLabel = "px-2.5 pb-1 text-[11px] font-medium text-muted-foreground";
 
   return (
     <div className="flex flex-col gap-px">
@@ -314,7 +314,7 @@ export function RecentChats({
         onClick={newChat}
         className="group flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
       >
-        <span className="grid size-5 place-items-center rounded-full bg-primary text-primary-foreground transition-transform duration-200 group-hover:rotate-90">
+        <span className="grid size-5 place-items-center rounded-full bg-foreground text-background transition-transform duration-200 group-hover:rotate-90">
           <Plus className="size-3" strokeWidth={2.5} />
         </span>
         New chat
@@ -389,7 +389,7 @@ export function RecentChats({
                   type="button"
                   onClick={toggleRecents}
                   aria-expanded={recentsOpen}
-                  className="group/recents flex w-full items-center gap-1 rounded-md px-2.5 pb-1 text-left text-[11px] font-medium text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:text-foreground"
+                  className="group/recents flex w-full items-center gap-1 rounded-md px-2.5 pb-1 text-left text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:text-foreground"
                 >
                   Recents
                   <ChevronDown

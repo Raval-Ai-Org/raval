@@ -3,9 +3,9 @@ import { getBalances } from "@/server/admin/balances.server";
 
 export const dynamic = "force-dynamic";
 
-// Live OpenRouter / KIE balances; the Stripe balance only for billing admins.
+// Live OpenRouter / KIE balances; the Stripe balance only with revenue.read.
 export const GET = defineAdminRoute({
   name: "admin.balances",
   permission: "overview.read",
-  handler: ({ admin }) => getBalances(admin.billing),
+  handler: ({ can }) => getBalances(can("revenue.read")),
 });

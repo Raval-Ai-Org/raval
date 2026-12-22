@@ -29,7 +29,7 @@ export function BackPill({
       type="button"
       onClick={onClick}
       className={cn(
-        "group inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-2.5 pr-3.5 text-[12.5px] font-semibold text-foreground/80 shadow-[var(--ds-card-shadow)] transition-all hover:text-foreground hover:shadow-[var(--ds-card-shadow-hover)] active:scale-[0.97]",
+        "group inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] pl-2.5 pr-3.5 text-[12.5px] font-semibold text-foreground/80 shadow-[var(--ds-card-shadow)] transition-all hover:border-foreground/20 hover:text-foreground active:scale-[0.98]",
         dsFocus,
         className,
       )}
@@ -92,7 +92,7 @@ export function StepPills({
                   ? "text-foreground"
                   : done
                     ? "text-foreground/70 hover:text-foreground"
-                    : "text-muted-foreground/70",
+                    : "text-muted-foreground",
                 dsFocus,
               )}
             >
@@ -101,7 +101,7 @@ export function StepPills({
               ) : (
                 <span className="tabular-nums">{i + 1}.</span>
               )}
-              {s.label}
+              <span>{s.label}</span>
             </button>
           </li>
         );
@@ -165,9 +165,9 @@ export function MoxSpeech({
       )}
       <motion.div
         key={typeof children === "string" ? children : undefined}
-        initial={{ opacity: 0, x: -6, scale: 0.96 }}
-        animate={{ opacity: 1, x: 0, scale: 1 }}
-        transition={{ type: "spring", stiffness: 380, damping: 26, delay: 0.08 }}
+        initial={{ opacity: 0, x: -4 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1], delay: 0.06 }}
         className={cn(
           "relative max-w-[300px] rounded-2xl rounded-bl-md border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3.5 py-2.5 text-[13.5px] leading-snug text-foreground/85 shadow-[var(--ds-card-shadow)] [&_b]:font-bold [&_b]:text-foreground [&_strong]:font-bold [&_strong]:text-foreground",
           bubbleClassName,

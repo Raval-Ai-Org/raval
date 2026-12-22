@@ -133,7 +133,7 @@ export function AgentManageDialog({ agent, open, onOpenChange }: Props) {
                   <DialogTitle className="text-lg leading-none">{agent.name}</DialogTitle>
                   <Badge
                     variant="outline"
-                    className="border-0 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider"
+                    className="border-0 px-2 py-0.5 text-[11px] font-medium"
                     style={{ background: accentSoft, color: accent }}
                   >
                     {agent.role}
@@ -254,7 +254,7 @@ export function AgentManageDialog({ agent, open, onOpenChange }: Props) {
               </form>
 
               <section>
-                <h4 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="mb-2.5 text-[11px] font-semibold text-muted-foreground">
                   To do · {openTasks.length}
                 </h4>
                 {openTasks.length === 0 ? (
@@ -308,7 +308,7 @@ export function AgentManageDialog({ agent, open, onOpenChange }: Props) {
 
               {doneTasks.length > 0 && (
                 <section>
-                  <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <h4 className="mb-2 text-[11px] font-semibold text-muted-foreground">
                     Done · {doneTasks.length}
                   </h4>
                   <ul className="space-y-1">
@@ -360,7 +360,7 @@ export function AgentManageDialog({ agent, open, onOpenChange }: Props) {
                         <div className="mt-0.5 text-[11px] text-muted-foreground">
                           {m.description}
                         </div>
-                        <div className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground/80">
+                        <div className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground/80">
                           <Clock className="h-3 w-3" /> ~{m.durationSec}s
                         </div>
                       </div>
@@ -412,7 +412,7 @@ export function AgentManageDialog({ agent, open, onOpenChange }: Props) {
               </div>
 
               <div>
-                <h4 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <h4 className="mb-2.5 text-[11px] font-semibold text-muted-foreground">
                   Recent activity
                 </h4>
                 {runtime.events.length === 0 ? (
@@ -438,7 +438,7 @@ export function AgentManageDialog({ agent, open, onOpenChange }: Props) {
                           style={e.type === "deploy" ? { background: accent } : undefined}
                         />
                         <span className="flex-1 truncate">{e.message}</span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-[11px] text-muted-foreground">
                           {new Date(e.timestamp).toLocaleTimeString([], {
                             hour: "2-digit",
                             minute: "2-digit",
@@ -490,7 +490,7 @@ export function AgentManageDialog({ agent, open, onOpenChange }: Props) {
               </div>
 
               <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
-                <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="mb-1 text-xs font-semibold text-muted-foreground">
                   About {agent.name}
                 </div>
                 <p className="text-sm leading-relaxed text-foreground/80">{agent.description}</p>
@@ -516,7 +516,7 @@ function Stat({
 }) {
   return (
     <div className="rounded-xl border border-border bg-card p-3">
-      <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
         <span style={{ color: accent }}>{icon}</span>
         {label}
       </div>

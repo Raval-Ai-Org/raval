@@ -108,9 +108,7 @@ export function WebflowConnectCallback() {
             <Globe className="size-5" />
           </span>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Webflow
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">Webflow</p>
             <h1 className="text-base font-semibold">
               {error
                 ? "Couldn't connect Webflow"
