@@ -12,11 +12,31 @@
    Static visitors (reduced motion, touch-first; same list as lib/motion) get a flat, readable layout instead.
    ========================================================================================================== */
 
-@property --p-copy { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --p-cloud { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --p-hills { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --p-meadow { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --p-dash { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --p-copy {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --p-cloud {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --p-hills {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --p-meadow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --p-dash {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 
 .marketing-v2 .sky-scene {
   /* the page colour, resolved here before .hero-sky swaps the colour tokens for the bright sky */
@@ -27,13 +47,17 @@
 }
 
 /* dark mode hands over to a page that is already night: the hero's foot fades to that near-black, never to white */
-.marketing-v2:is(html[data-sky] *) .sky-scene { --page-bg: #050706; }
+.marketing-v2:is(html[data-sky] *) .sky-scene {
+  --page-bg: #050706;
+}
 
 .marketing-v2 .sky-stage {
   /* app window geometry: final resting place, and where it starts (peeking in below the copy) */
   --dash-top: clamp(96px, 12.5vh, 132px);
   --dash-w: min(80vw, 1180px, calc((100svh - var(--dash-top) - 9vh) * 1540 / 1040));
-  --dash-y0: calc(max(68svh, 680px) - var(--dash-top)); /* below the rating line, on a full-HD screen too */
+  --dash-y0: calc(
+    max(68svh, 680px) - var(--dash-top)
+  ); /* below the rating line, on a full-HD screen too */
   --dash-s0: 0.8;
   position: sticky;
   top: 0;
@@ -61,7 +85,8 @@
   transform-origin: 50% 100%;
   /* at rest it is pushed down by half its own height: the horizon sits 42% up the picture (x1.14 scale), so the
      flowers and the path stay fully out of frame until you scroll, at any window shape */
-  transform: translate3d(0, calc((1 - var(--p-meadow)) * 52%), 0) scale(calc(1.14 - 0.14 * var(--p-meadow)));
+  transform: translate3d(0, calc((1 - var(--p-meadow)) * 52%), 0)
+    scale(calc(1.14 - 0.14 * var(--p-meadow)));
   will-change: transform;
 }
 
@@ -84,32 +109,88 @@
   pointer-events: none;
   will-change: transform, opacity;
 }
-.marketing-v2 .sky-cloud :is(img, canvas) { display: block; width: 100%; height: auto; animation: sky-drift var(--drift, 16s) ease-in-out infinite; }
+.marketing-v2 .sky-cloud :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: sky-drift var(--drift, 16s) ease-in-out infinite;
+}
 /* CloudParting.tsx: on mouse screens a canvas twin takes the picture's place, so the cursor can stir the cloud like
    smoke. The picture stays (hidden) to keep the cloud's size; the canvas has 15% of the picture's width of room on
    every side (PAD in CloudParting.tsx), so wisps can drift past the picture's edge. */
-.marketing-v2 .sky-cloud.is-parting img { visibility: hidden; }
-.marketing-v2 .sky-cloud.is-parting > canvas { position: absolute; left: 0; top: 0; margin: -15% 0 0 -15%; width: 130%; max-width: none; height: auto; } /* margins in % follow the width */
-.marketing-v2 .sky-cloud-1 { left: -7vw; top: 5vh; width: 38vw; --drift: 17s;
-  transform: translate3d(calc(var(--p-cloud) * -30vw), calc(var(--p-cloud) * -12vh), 0) scale(calc(1 + 0.3 * var(--p-cloud)));
-  opacity: calc(0.96 - 0.6 * var(--p-cloud)); }
-.marketing-v2 .sky-cloud-2 { right: -6vw; top: 17vh; width: 33vw; --drift: 14s;
-  transform: translate3d(calc(var(--p-cloud) * 30vw), calc(var(--p-cloud) * -8vh), 0) scale(calc(1 + 0.3 * var(--p-cloud)));
-  opacity: calc(0.92 - 0.6 * var(--p-cloud)); }
-.marketing-v2 .sky-cloud-3 { right: 19vw; top: -2vh; width: 17vw; --drift: 21s;
+.marketing-v2 .sky-cloud.is-parting img {
+  visibility: hidden;
+}
+.marketing-v2 .sky-cloud.is-parting > canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: -15% 0 0 -15%;
+  width: 130%;
+  max-width: none;
+  height: auto;
+} /* margins in % follow the width */
+.marketing-v2 .sky-cloud-1 {
+  left: -7vw;
+  top: 5vh;
+  width: 38vw;
+  --drift: 17s;
+  transform: translate3d(calc(var(--p-cloud) * -30vw), calc(var(--p-cloud) * -12vh), 0)
+    scale(calc(1 + 0.3 * var(--p-cloud)));
+  opacity: calc(0.96 - 0.6 * var(--p-cloud));
+}
+.marketing-v2 .sky-cloud-2 {
+  right: -6vw;
+  top: 17vh;
+  width: 33vw;
+  --drift: 14s;
+  transform: translate3d(calc(var(--p-cloud) * 30vw), calc(var(--p-cloud) * -8vh), 0)
+    scale(calc(1 + 0.3 * var(--p-cloud)));
+  opacity: calc(0.92 - 0.6 * var(--p-cloud));
+}
+.marketing-v2 .sky-cloud-3 {
+  right: 19vw;
+  top: -2vh;
+  width: 17vw;
+  --drift: 21s;
   transform: translate3d(calc(var(--p-cloud) * 14vw), calc(var(--p-cloud) * -16vh), 0);
-  opacity: calc(0.55 - 0.55 * var(--p-cloud)); }
-.marketing-v2 .sky-cloud-3 :is(img, canvas) { transform: scaleX(-1); animation-direction: reverse; }
-.marketing-v2 .sky-cloud-2 :is(img, canvas), .marketing-v2 .sky-cloud-4 :is(img, canvas) { animation-direction: reverse; }
-.marketing-v2 .sky-cloud-4 { left: 14vw; top: 38vh; width: 15vw; --drift: 12s;
+  opacity: calc(0.55 - 0.55 * var(--p-cloud));
+}
+.marketing-v2 .sky-cloud-3 :is(img, canvas) {
+  transform: scaleX(-1);
+  animation-direction: reverse;
+}
+.marketing-v2 .sky-cloud-2 :is(img, canvas),
+.marketing-v2 .sky-cloud-4 :is(img, canvas) {
+  animation-direction: reverse;
+}
+.marketing-v2 .sky-cloud-4 {
+  left: 14vw;
+  top: 38vh;
+  width: 15vw;
+  --drift: 12s;
   transform: translate3d(calc(var(--p-cloud) * -22vw), calc(var(--p-cloud) * -6vh), 0);
-  opacity: calc(0.42 - 0.42 * var(--p-cloud)); }
+  opacity: calc(0.42 - 0.42 * var(--p-cloud));
+}
 /* a slow lazy loop: sideways sway with a soft bob and a breath of scale */
 @keyframes sky-drift {
-  0%, 100% { translate: 0 0; scale: 1; }
-  25% { translate: 2.6vw -1.2vh; scale: 1.02; }
-  50% { translate: 4.2vw 0.4vh; scale: 1; }
-  75% { translate: 1.6vw 1.3vh; scale: 0.985; }
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+  25% {
+    translate: 2.6vw -1.2vh;
+    scale: 1.02;
+  }
+  50% {
+    translate: 4.2vw 0.4vh;
+    scale: 1;
+  }
+  75% {
+    translate: 1.6vw 1.3vh;
+    scale: 0.985;
+  }
 }
 
 /* ---------- copy: lifts away first ---------- */
@@ -127,9 +208,13 @@
   opacity: calc(1 - var(--p-copy));
   will-change: transform, opacity;
 }
-.marketing-v2 .sky-scene.is-copy-gone .sky-copy { visibility: hidden; }
+.marketing-v2 .sky-scene.is-copy-gone .sky-copy {
+  visibility: hidden;
+}
 /* the copy sits above the hills (7) and the mist (8) */
-.marketing-v2 .sky-stage .sky-copy { z-index: 9; }
+.marketing-v2 .sky-stage .sky-copy {
+  z-index: 9;
+}
 
 /* ---------- dissolve: the meadow fades into the page colour inside the scene itself, below the app window, so
    there is no edge or join when the hero hands over to the next section. It rises in with the meadow. ---------- */
@@ -156,8 +241,24 @@
 
 /* ---------- dusk: as the band below turns to night, the whole picture darkens with it. One layer whose opacity
    NightScene moves, so the compositor does the work. Its foot is the night colour, the same mix as the band's. ---------- */
-.marketing-v2 .sky-dusk { position: absolute; inset: 0 0 -1px; z-index: 40; pointer-events: none; opacity: 0; will-change: opacity; background: linear-gradient(to bottom, rgb(4 10 32 / 0.66) 0%, rgb(4 9 26 / 0.7) 45%, rgb(5 8 14 / 0.86) 74%, #050706 94%); }
-.marketing-v2:is(html[data-sky] *) .sky-dusk { display: none; }
+.marketing-v2 .sky-dusk {
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background: linear-gradient(
+    to bottom,
+    rgb(4 10 32 / 0.66) 0%,
+    rgb(4 9 26 / 0.7) 45%,
+    rgb(5 8 14 / 0.86) 74%,
+    #050706 94%
+  );
+}
+.marketing-v2:is(html[data-sky] *) .sky-dusk {
+  display: none;
+}
 
 /* ---------- app window: grows from peeking-in to centre stage ---------- */
 .marketing-v2 .sky-dash {
@@ -167,8 +268,7 @@
   z-index: 6;
   width: var(--dash-w);
   transform-origin: 50% 0;
-  transform:
-    translate3d(-50%, calc((1 - var(--p-dash)) * var(--dash-y0)), 0)
+  transform: translate3d(-50%, calc((1 - var(--p-dash)) * var(--dash-y0)), 0)
     scale(calc(var(--dash-s0) + (1 - var(--dash-s0)) * var(--p-dash)));
   will-change: transform;
 }
@@ -181,9 +281,13 @@
     0 0 0 6px rgb(255 255 255 / 0.28),
     0 44px 110px -30px rgb(13 30 60 / 0.4); /* still: a shadow that changes with the scroll repaints the whole window */
 }
-.marketing-v2:not([data-theme="light"]) .sky-dash .hero-dash { background: #080c0b; }
+.marketing-v2:not([data-theme="light"]) .sky-dash .hero-dash {
+  background: #080c0b;
+}
 /* the app is fully solid here; the old scroll fade-in is replaced by the scene */
-.marketing-v2 .sky-dash .hero-dash-ui { opacity: 1; }
+.marketing-v2 .sky-dash .hero-dash-ui {
+  opacity: 1;
+}
 
 /* ---------- foreground hills: the camera flies through the gap between them ---------- */
 .marketing-v2 .sky-hills {
@@ -199,35 +303,92 @@
   /* at rest only the top 36% of the screen height shows, so the hilltops start two thirds of the way down */
   --hills-y0: calc(100% - 36vh);
   /* from resting low in the frame to completely below it (past 100% of its own, slightly grown, height) */
-  transform: translate3d(-50%, calc(var(--hills-y0) + var(--p-hills) * (122% - var(--hills-y0))), 0) scale(calc(1 + 0.15 * var(--p-hills)));
+  transform: translate3d(-50%, calc(var(--hills-y0) + var(--p-hills) * (122% - var(--hills-y0))), 0)
+    scale(calc(1 + 0.15 * var(--p-hills)));
   will-change: transform;
 }
 
 /* ---------- arrival: the scene assembles itself on load (animated visitors only) ---------- */
-@keyframes sky-rise { from { opacity: 0; transform: translate3d(0, 26px, 0); filter: blur(8px); } }
-@keyframes sky-fade-in { from { opacity: 0; } }
-@keyframes sky-up { from { translate: 0 18vh; } }
-@media not all and (prefers-reduced-motion: reduce) {
-  @media (pointer: fine) and (hover: hover) {
-    .marketing-v2 .sky-copy > * { animation: sky-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-    .marketing-v2 .sky-copy > :nth-child(2) { animation-delay: 0.08s; }
-    .marketing-v2 .sky-copy > :nth-child(3) { animation-delay: 0.18s; }
-    .marketing-v2 .sky-copy > :nth-child(4) { animation-delay: 0.26s; }
-    .marketing-v2 .sky-copy > :nth-child(5) { animation-delay: 0.32s; }
-    .marketing-v2 .sky-copy > :nth-child(6) { animation-delay: 0.4s; }
-    .marketing-v2 .sky-dash-in { animation: sky-up 1.3s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both, sky-fade-in 0.6s 0.25s both; }
-    .marketing-v2 .sky-hills-in { animation: sky-up 1.5s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
-    .marketing-v2 .sky-cloud { animation: sky-fade-in 1.6s both; }
+@keyframes sky-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    filter: blur(8px);
   }
 }
-.marketing-v2 .sky-hills-in { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+@keyframes sky-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sky-up {
+  from {
+    translate: 0 18vh;
+  }
+}
+@media not all and (prefers-reduced-motion: reduce) {
+  @media (pointer: fine) and (hover: hover) {
+    .marketing-v2 .sky-copy > * {
+      animation: sky-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .marketing-v2 .sky-copy > :nth-child(2) {
+      animation-delay: 0.08s;
+    }
+    .marketing-v2 .sky-copy > :nth-child(3) {
+      animation-delay: 0.18s;
+    }
+    .marketing-v2 .sky-copy > :nth-child(4) {
+      animation-delay: 0.26s;
+    }
+    .marketing-v2 .sky-copy > :nth-child(5) {
+      animation-delay: 0.32s;
+    }
+    .marketing-v2 .sky-copy > :nth-child(6) {
+      animation-delay: 0.4s;
+    }
+    .marketing-v2 .sky-dash-in {
+      animation:
+        sky-up 1.3s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both,
+        sky-fade-in 0.6s 0.25s both;
+    }
+    .marketing-v2 .sky-hills-in {
+      animation: sky-up 1.5s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .marketing-v2 .sky-cloud {
+      animation: sky-fade-in 1.6s both;
+    }
+  }
+}
+.marketing-v2 .sky-hills-in {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
 
 /* ---------- small screens with a mouse (narrow desktop windows) ---------- */
 @media (max-width: 760px) {
-  .marketing-v2 .sky-stage { --dash-w: 92vw; --dash-s0: 0.9; --dash-y0: calc(max(70svh, 560px) - var(--dash-top)); }
-  .marketing-v2 .sky-cloud-1 { width: 60vw; } .marketing-v2 .sky-cloud-2 { width: 55vw; top: 26vh; } .marketing-v2 .sky-cloud-3, .marketing-v2 .sky-cloud-4 { display: none; }
+  .marketing-v2 .sky-stage {
+    --dash-w: 92vw;
+    --dash-s0: 0.9;
+    --dash-y0: calc(max(70svh, 560px) - var(--dash-top));
+  }
+  .marketing-v2 .sky-cloud-1 {
+    width: 60vw;
+  }
+  .marketing-v2 .sky-cloud-2 {
+    width: 55vw;
+    top: 26vh;
+  }
+  .marketing-v2 .sky-cloud-3,
+  .marketing-v2 .sky-cloud-4 {
+    display: none;
+  }
   /* lower than on wide screens: here the copy runs further down, and the hills must not cover the proof pill */
-  .marketing-v2 .sky-hills { width: 240vw; --hills-y0: calc(100% - 20vh); }
+  .marketing-v2 .sky-hills {
+    width: 240vw;
+    --hills-y0: calc(100% - 20vh);
+  }
 }
 
 /* the foot of the picture always melts into the page, at rest too, so the hills never end on a ruled line */
@@ -257,7 +418,9 @@
 /* ---------- static: reduced motion and touch-first devices get a flat, complete layout ---------- */
 /* phones get the animated scene too: only a person who asked for reduced motion gets the flat layout */
 @media (prefers-reduced-motion: reduce) {
-  .marketing-v2 .sky-scene { height: auto; }
+  .marketing-v2 .sky-scene {
+    height: auto;
+  }
   .marketing-v2 .sky-stage {
     position: relative;
     height: auto;
@@ -267,16 +430,41 @@
     align-items: center;
     padding-bottom: clamp(56px, 12vw, 120px);
   }
-  .marketing-v2 .sky-copy { position: relative; inset: auto; transform: none; opacity: 1; filter: none; }
-  .marketing-v2 .sky-dash { position: relative; left: auto; top: auto; transform: none; width: min(92vw, 1100px); margin-top: clamp(36px, 7vw, 64px); }
-  .marketing-v2 .sky-meadow { transform: none; }
-  .marketing-v2 .sky-mist { opacity: 1; height: 32%; }
-  .marketing-v2 .sky-hills, .marketing-v2 .sky-hills-in { display: none; }
-  .marketing-v2 .sky-cloud, .marketing-v2 .sky-cloud img { transform: none; }
+  .marketing-v2 .sky-copy {
+    position: relative;
+    inset: auto;
+    transform: none;
+    opacity: 1;
+    filter: none;
+  }
+  .marketing-v2 .sky-dash {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(92vw, 1100px);
+    margin-top: clamp(36px, 7vw, 64px);
+  }
+  .marketing-v2 .sky-meadow {
+    transform: none;
+  }
+  .marketing-v2 .sky-mist {
+    opacity: 1;
+    height: 32%;
+  }
+  .marketing-v2 .sky-hills,
+  .marketing-v2 .sky-hills-in {
+    display: none;
+  }
+  .marketing-v2 .sky-cloud,
+  .marketing-v2 .sky-cloud img {
+    transform: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-
-  .marketing-v2 .sky-cloud, .marketing-v2 .sky-cloud img { animation: none;
+  .marketing-v2 .sky-cloud,
+  .marketing-v2 .sky-cloud img {
+    animation: none;
   }
 }
 
@@ -289,106 +477,390 @@
   transform: translate3d(0, calc(var(--p-cloud) * -12vh), 0);
   opacity: calc(1 - 1.6 * var(--p-cloud));
 }
-.marketing-v2 .sky-cur { position: absolute; left: 0; top: 0; will-change: transform; }
-.marketing-v2 .sky-cur svg { display: block; width: 13px; height: 14px; filter: drop-shadow(0 2px 3px rgb(13 30 60 / 0.25)); }
-.marketing-v2 .sky-cur em { position: absolute; left: 11px; top: 13px; padding: 2px 8px; border-radius: 99px; font-style: normal; font-size: 10.5px; font-weight: 600; white-space: nowrap; color: color-mix(in srgb, var(--c) 70%, #111); background: color-mix(in srgb, var(--c) 17%, #fff); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent), 0 4px 10px -5px rgb(13 30 60 / 0.35); }
+.marketing-v2 .sky-cur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.marketing-v2 .sky-cur svg {
+  display: block;
+  width: 13px;
+  height: 14px;
+  filter: drop-shadow(0 2px 3px rgb(13 30 60 / 0.25));
+}
+.marketing-v2 .sky-cur em {
+  position: absolute;
+  left: 11px;
+  top: 13px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--c) 70%, #111);
+  background: color-mix(in srgb, var(--c) 17%, #fff);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent),
+    0 4px 10px -5px rgb(13 30 60 / 0.35);
+}
 /* click ripple */
-.marketing-v2 .sky-cur i { position: absolute; left: -10px; top: -10px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 22%, transparent); opacity: 0; animation: sky-click var(--dur) infinite; }
+.marketing-v2 .sky-cur i {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+  opacity: 0;
+  animation: sky-click var(--dur) infinite;
+}
 
 /* Mox: loops over the left cloud */
-.marketing-v2 .sky-cur-a { --c: #8a929b; --dur: 19s; animation: sky-path-a var(--dur) infinite; }
+.marketing-v2 .sky-cur-a {
+  --c: #8a929b;
+  --dur: 19s;
+  animation: sky-path-a var(--dur) infinite;
+}
 @keyframes sky-path-a {
-  0%, 100% { transform: translate(9vw, 24vh); }
-  18% { transform: translate(19vw, 15vh); }
-  30% { transform: translate(19vw, 15vh); }
-  48% { transform: translate(23vw, 36vh); }
-  66% { transform: translate(11vw, 47vh); }
-  78% { transform: translate(11vw, 47vh); }
-  90% { transform: translate(4vw, 34vh); }
+  0%,
+  100% {
+    transform: translate(9vw, 24vh);
+  }
+  18% {
+    transform: translate(19vw, 15vh);
+  }
+  30% {
+    transform: translate(19vw, 15vh);
+  }
+  48% {
+    transform: translate(23vw, 36vh);
+  }
+  66% {
+    transform: translate(11vw, 47vh);
+  }
+  78% {
+    transform: translate(11vw, 47vh);
+  }
+  90% {
+    transform: translate(4vw, 34vh);
+  }
 }
 /* Maya: drifts around the right cloud */
-.marketing-v2 .sky-cur-b { --c: #8a929b; --dur: 23s; animation: sky-path-b var(--dur) infinite; }
-.marketing-v2 .sky-cur-b i { animation-delay: -6s; }
+.marketing-v2 .sky-cur-b {
+  --c: #8a929b;
+  --dur: 23s;
+  animation: sky-path-b var(--dur) infinite;
+}
+.marketing-v2 .sky-cur-b i {
+  animation-delay: -6s;
+}
 @keyframes sky-path-b {
-  0%, 100% { transform: translate(81vw, 27vh); }
-  20% { transform: translate(91vw, 33vh); }
-  34% { transform: translate(91vw, 33vh); }
-  52% { transform: translate(86vw, 52vh); }
-  70% { transform: translate(77vw, 42vh); }
-  82% { transform: translate(77vw, 42vh); }
+  0%,
+  100% {
+    transform: translate(81vw, 27vh);
+  }
+  20% {
+    transform: translate(91vw, 33vh);
+  }
+  34% {
+    transform: translate(91vw, 33vh);
+  }
+  52% {
+    transform: translate(86vw, 52vh);
+  }
+  70% {
+    transform: translate(77vw, 42vh);
+  }
+  82% {
+    transform: translate(77vw, 42vh);
+  }
 }
 /* Sam: skims the high sky on the right, then dips down past the cloud */
-.marketing-v2 .sky-cur-c { --c: #8a929b; --dur: 27s; animation: sky-path-c var(--dur) infinite; }
-.marketing-v2 .sky-cur-c i { animation-delay: -12s; }
-@keyframes sky-path-c {
-  0%, 100% { transform: translate(66vw, 12vh); }
-  22% { transform: translate(84vw, 10vh); }
-  34% { transform: translate(84vw, 10vh); }
-  56% { transform: translate(93vw, 20vh); }
-  76% { transform: translate(88vw, 62vh); }
-  88% { transform: translate(74vw, 16vh); }
+.marketing-v2 .sky-cur-c {
+  --c: #8a929b;
+  --dur: 27s;
+  animation: sky-path-c var(--dur) infinite;
 }
-.marketing-v2 .sky-cur-a, .marketing-v2 .sky-cur-b, .marketing-v2 .sky-cur-c { animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+.marketing-v2 .sky-cur-c i {
+  animation-delay: -12s;
+}
+@keyframes sky-path-c {
+  0%,
+  100% {
+    transform: translate(66vw, 12vh);
+  }
+  22% {
+    transform: translate(84vw, 10vh);
+  }
+  34% {
+    transform: translate(84vw, 10vh);
+  }
+  56% {
+    transform: translate(93vw, 20vh);
+  }
+  76% {
+    transform: translate(88vw, 62vh);
+  }
+  88% {
+    transform: translate(74vw, 16vh);
+  }
+}
+.marketing-v2 .sky-cur-a,
+.marketing-v2 .sky-cur-b,
+.marketing-v2 .sky-cur-c {
+  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+}
 /* a click at each pause */
 @keyframes sky-click {
-  0%, 20% { transform: scale(0.2); opacity: 0; }
-  21% { transform: scale(0.4); opacity: 0.9; }
-  25% { transform: scale(1.9); opacity: 0; }
-  68% { transform: scale(0.2); opacity: 0; }
-  69% { transform: scale(0.4); opacity: 0.9; }
-  73% { transform: scale(1.9); opacity: 0; }
-  100% { transform: scale(0.2); opacity: 0; }
+  0%,
+  20% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  21% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  25% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  68% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  69% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  73% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
 }
 
 /* the sides are too narrow for them on small windows; static visitors get no wandering cursors */
-@media (max-width: 900px) { .marketing-v2 .sky-curs { display: none; } }
-@media (prefers-reduced-motion: reduce) { .marketing-v2 .sky-curs { display: none; } }
+@media (max-width: 900px) {
+  .marketing-v2 .sky-curs {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .sky-curs {
+    display: none;
+  }
+}
 
 /* hero sizing, a step larger now the strip is gone: the copy owns the screen */
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-h1.hh { font-size: clamp(3.2rem, min(8.6vw, 14svh), 7.6rem); }
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-sky .hero-sub { max-width: 44rem; margin-top: clamp(16px, 2.6svh, 26px); font-size: clamp(17px, min(1.7vw, 3svh), 23px); }
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-sky .hero-start { width: min(100%, 620px); margin-top: clamp(20px, 3.6svh, 36px); padding: 7px; }
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-sky .hero-start input { font-size: 16.5px; padding: 0 24px; }
-@media (min-width: 521px) { .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-sky .hero-start button { padding: 15px 28px; font-size: 16px; } }
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points li { font-size: 15px; }
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-point-icon { width: 17px; height: 17px; }
-@media (max-width: 520px) { .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-sky .hero-sub { font-size: 16px; } .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points li { font-size: 13.5px; } }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-h1.hh {
+  font-size: clamp(3.2rem, min(8.6vw, 14svh), 7.6rem);
+}
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-sky
+  .hero-sub {
+  max-width: 44rem;
+  margin-top: clamp(16px, 2.6svh, 26px);
+  font-size: clamp(17px, min(1.7vw, 3svh), 23px);
+}
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-sky
+  .hero-start {
+  width: min(100%, 620px);
+  margin-top: clamp(20px, 3.6svh, 36px);
+  padding: 7px;
+}
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-sky
+  .hero-start
+  input {
+  font-size: 16.5px;
+  padding: 0 24px;
+}
+@media (min-width: 521px) {
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+    .hero-sky
+    .hero-start
+    button {
+    padding: 15px 28px;
+    font-size: 16px;
+  }
+}
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-points
+  li {
+  font-size: 15px;
+}
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-point-icon {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 520px) {
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+    .hero-sky
+    .hero-sub {
+    font-size: 16px;
+  }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+    .hero-points
+    li {
+    font-size: 13.5px;
+  }
+}
 
 /* the app window always fits the width it is given, from the first paint (no script needed): its UI is drawn 1540px
    wide and scaled by width / 1540, worked out in CSS with tan(atan2()). HeroDash writes the same number later. */
-.marketing-v2 .sky-dash { container-type: inline-size; }
-.marketing-v2 .sky-dash .hero-dash { --ui-s: tan(atan2(100cqw, 1540px)); }
+.marketing-v2 .sky-dash {
+  container-type: inline-size;
+}
+.marketing-v2 .sky-dash .hero-dash {
+  --ui-s: tan(atan2(100cqw, 1540px));
+}
 
 /* the rating bar: boxed stars + the score, next to the privacy note, on a soft pill so it reads on sky and hills */
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points { margin-top: clamp(16px, 2.8svh, 26px); padding: 6px 8px; border-radius: 99px; background: rgb(255 255 255 / 0.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 10px 28px -16px rgb(13 30 60 / 0.4); }
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points li { text-shadow: none; }
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-rating { gap: 9px; }
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-rating b { font-size: 15.5px; font-weight: 700; color: #0d1114; }
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .rate-star { width: 20px; height: 20px; }
-html[data-sky] .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points { background: rgb(10 16 36 / 0.6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
-html[data-sky] .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points li, html[data-sky] .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-rating b { color: #fff; }
-html[data-sky] .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points li + li { border-left-color: rgb(255 255 255 / 0.3); }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-points {
+  margin-top: clamp(16px, 2.8svh, 26px);
+  padding: 6px 8px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px -16px rgb(13 30 60 / 0.4);
+}
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-points
+  li {
+  text-shadow: none;
+}
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-rating {
+  gap: 9px;
+}
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-rating
+  b {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #0d1114;
+}
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .rate-star {
+  width: 20px;
+  height: 20px;
+}
+html[data-sky]
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-points {
+  background: rgb(10 16 36 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+html[data-sky]
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-points
+  li,
+html[data-sky]
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-rating
+  b {
+  color: #fff;
+}
+html[data-sky]
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-points
+  li
+  + li {
+  border-left-color: rgb(255 255 255 / 0.3);
+}
 
 /* the stars fill in one after another once the copy has risen, and the pill lifts a little on hover */
-@keyframes rate-pop { from { opacity: 0; transform: scale(0.4) rotate(-12deg); } 60% { transform: scale(1.18) rotate(2deg); } to { opacity: 1; transform: none; } }
+@keyframes rate-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  60% {
+    transform: scale(1.18) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .rate-star { animation: rate-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .rate-star:nth-child(1) { animation-delay: 0.7s; }
-  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .rate-star:nth-child(2) { animation-delay: 0.8s; }
-  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .rate-star:nth-child(3) { animation-delay: 0.9s; }
-  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .rate-star:nth-child(4) { animation-delay: 1s; }
-  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .rate-star:nth-child(5) { animation-delay: 1.1s; }
-  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points { transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s; }
-  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-points:hover { transform: translateY(-2px); }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+    .rate-star {
+    animation: rate-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+    .rate-star:nth-child(1) {
+    animation-delay: 0.7s;
+  }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+    .rate-star:nth-child(2) {
+    animation-delay: 0.8s;
+  }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+    .rate-star:nth-child(3) {
+    animation-delay: 0.9s;
+  }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+    .rate-star:nth-child(4) {
+    animation-delay: 1s;
+  }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+    .rate-star:nth-child(5) {
+    animation-delay: 1.1s;
+  }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+    .hero-points {
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.3s;
+  }
+  .marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+    .hero-points:hover {
+    transform: translateY(-2px);
+  }
 }
 
 /* real faces beside the stars, overlapping like an avatar stack */
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-rating .hero-proof-faces img { width: 28px; height: 28px; border-width: 2px; margin: 0; }
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-rating .hero-proof-faces img + img { margin-left: -9px; }
-.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2 .hero-rating { gap: 10px; }
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-rating
+  .hero-proof-faces
+  img {
+  width: 28px;
+  height: 28px;
+  border-width: 2px;
+  margin: 0;
+}
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-rating
+  .hero-proof-faces
+  img
+  + img {
+  margin-left: -9px;
+}
+.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2.marketing-v2
+  .hero-rating {
+  gap: 10px;
+}
 
 /* phones and small windows download phone-sized artwork (scripts/build-marketing-art.mjs) */
 @media (max-width: 760px) {
-  .marketing-v2 .sky-meadow { background-image: url("/Home/scene/meadow-m.webp"); }
-  .marketing-v2 .sky-hills { background-image: url("/Home/scene/hills-m.avif"); }
+  .marketing-v2 .sky-meadow {
+    background-image: url("/Home/scene/meadow-m.webp");
+  }
+  .marketing-v2 .sky-hills {
+    background-image: url("/Home/scene/hills-m.avif");
+  }
 }

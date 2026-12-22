@@ -134,7 +134,14 @@ export default function LanguagesWorld() {
 
         <article className="lg-card" aria-live="polite">
           <header>
-            <img loading="lazy" decoding="async" src="/brand/mox/shades-avatar.webp" alt="" width={40} height={40} />
+            <img
+              loading="lazy"
+              decoding="async"
+              src="/brand/mox/shades-avatar.webp"
+              alt=""
+              width={40}
+              height={40}
+            />
             <div>
               <b>Your brand</b>
               <span>Written by Mellox</span>

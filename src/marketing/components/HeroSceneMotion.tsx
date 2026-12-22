@@ -40,7 +40,13 @@ export default function HeroSceneMotion() {
         ["--p-meadow", ".sky-meadow, .sky-mist", 0.04, 0.7],
         ["--p-dash", ".sky-dash", 0, 0.74],
       ] as const
-    ).map(([key, find, from, to]) => ({ key, from, to, els: Array.from(scene.querySelectorAll<HTMLElement>(find)), now: "" }));
+    ).map(([key, find, from, to]) => ({
+      key,
+      from,
+      to,
+      els: Array.from(scene.querySelectorAll<HTMLElement>(find)),
+      now: "",
+    }));
 
     const apply = (p: number) => {
       for (const l of layers) {

@@ -1,98 +1,298 @@
 /* The parts of the night pages that are drawn by hand (appended to night-pages.css by scripts/build-night-pages.mjs). */
 
-.marketing-v2:is(html[data-sky] *) { background: #050706; }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen { --mx-bg: #050706; --mx-bg0: #050706; --mx-bg2: #0e1311; --mx-bg3: #121916; --mx-panel: #0e1311; --mx-bg-rgb: 5 7 6; --mx-w: 255 255 255; --mx-fg: #f2f5f3; --mx-lime-text: #cbe960; --mx-t1: #aab4b0; --mx-t2: #b4bdb9; --mx-t3: #8f9a95; --mx-t4: #a3ada9; --mx-t5: #9ba5a1; --mx-t6: #e6ebe8; --mx-t7: #d4dbd7; --mx-t8: #b4bdb9; color-scheme: dark; color: #f2f5f3; background-color: #050706; }
+.marketing-v2:is(html[data-sky] *) {
+  background: #050706;
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen {
+  --mx-bg: #050706;
+  --mx-bg0: #050706;
+  --mx-bg2: #0e1311;
+  --mx-bg3: #121916;
+  --mx-panel: #0e1311;
+  --mx-bg-rgb: 5 7 6;
+  --mx-w: 255 255 255;
+  --mx-fg: #f2f5f3;
+  --mx-lime-text: #cbe960;
+  --mx-t1: #aab4b0;
+  --mx-t2: #b4bdb9;
+  --mx-t3: #8f9a95;
+  --mx-t4: #a3ada9;
+  --mx-t5: #9ba5a1;
+  --mx-t6: #e6ebe8;
+  --mx-t7: #d4dbd7;
+  --mx-t8: #b4bdb9;
+  color-scheme: dark;
+  color: #f2f5f3;
+  background-color: #050706;
+}
 
 /* the blue sky at night: deep blue at the top, ending in the page's own black, so no line shows */
-.marketing-v2:is(html[data-sky="night"] *) .px.min-h-screen .pz-sky { color: #f2f5f3; background: linear-gradient(180deg, #020a1c 0%, #08162f 34%, #0a1526 62%, #060c10 86%, #050706 100%); }
-.marketing-v2:is(html[data-sky="dusk"] *) .px.min-h-screen .pz-sky { color: #f2f5f3; background: linear-gradient(180deg, #111846 0%, #262a62 32%, #3a2c55 58%, #150f1d 84%, #050706 100%); }
+.marketing-v2:is(html[data-sky="night"] *) .px.min-h-screen .pz-sky {
+  color: #f2f5f3;
+  background: linear-gradient(
+    180deg,
+    #020a1c 0%,
+    #08162f 34%,
+    #0a1526 62%,
+    #060c10 86%,
+    #050706 100%
+  );
+}
+.marketing-v2:is(html[data-sky="dusk"] *) .px.min-h-screen .pz-sky {
+  color: #f2f5f3;
+  background: linear-gradient(
+    180deg,
+    #111846 0%,
+    #262a62 32%,
+    #3a2c55 58%,
+    #150f1d 84%,
+    #050706 100%
+  );
+}
 
 /* stars where the clouds were */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-clouds { filter: none; opacity: 0.85; background:
-  radial-gradient(1.4px 1.4px at 6% 12%, #fff, transparent), radial-gradient(1px 1px at 13% 31%, #fff, transparent), radial-gradient(1px 1px at 19% 8%, #fff, transparent), radial-gradient(1.2px 1.2px at 24% 44%, #fff, transparent),
-  radial-gradient(1.5px 1.5px at 37% 5%, #fff, transparent), radial-gradient(1px 1px at 43% 29%, #fff, transparent), radial-gradient(1px 1px at 52% 11%, #fff, transparent), radial-gradient(1.2px 1.2px at 58% 37%, #fff, transparent),
-  radial-gradient(1.5px 1.5px at 69% 23%, #fff, transparent), radial-gradient(1px 1px at 73% 46%, #fff, transparent), radial-gradient(1.1px 1.1px at 79% 4%, #fff, transparent), radial-gradient(1.3px 1.3px at 86% 34%, #fff, transparent),
-  radial-gradient(1px 1px at 93% 19%, #fff, transparent), radial-gradient(1px 1px at 3% 52%, #fff, transparent), radial-gradient(1px 1px at 96% 48%, #fff, transparent), radial-gradient(1px 1px at 31% 58%, #fff, transparent);
-  -webkit-mask-image: linear-gradient(#000 30%, transparent 70%); mask-image: linear-gradient(#000 30%, transparent 70%); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-clouds {
+  filter: none;
+  opacity: 0.85;
+  background:
+    radial-gradient(1.4px 1.4px at 6% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 13% 31%, #fff, transparent),
+    radial-gradient(1px 1px at 19% 8%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 24% 44%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 37% 5%, #fff, transparent),
+    radial-gradient(1px 1px at 43% 29%, #fff, transparent),
+    radial-gradient(1px 1px at 52% 11%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 58% 37%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 69% 23%, #fff, transparent),
+    radial-gradient(1px 1px at 73% 46%, #fff, transparent),
+    radial-gradient(1.1px 1.1px at 79% 4%, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 86% 34%, #fff, transparent),
+    radial-gradient(1px 1px at 93% 19%, #fff, transparent),
+    radial-gradient(1px 1px at 3% 52%, #fff, transparent),
+    radial-gradient(1px 1px at 96% 48%, #fff, transparent),
+    radial-gradient(1px 1px at 31% 58%, #fff, transparent);
+  -webkit-mask-image: linear-gradient(#000 30%, transparent 70%);
+  mask-image: linear-gradient(#000 30%, transparent 70%);
+}
 
 /* the home page's clouds drifting across the same sky */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-clouds::before { content: ""; position: absolute; inset: 0; opacity: 0.22; filter: brightness(0.75) sepia(0.35) hue-rotate(180deg); background: url("/Home/scene/cloud-1.webp") -4% 16% / clamp(240px, 34vw, 520px) auto no-repeat, url("/Home/scene/cloud-3.webp") 103% 12% / clamp(220px, 30vw, 460px) auto no-repeat, url("/Home/scene/cloud-3.webp") 82% 46% / clamp(160px, 20vw, 320px) auto no-repeat, url("/Home/scene/cloud-1.webp") 14% 50% / clamp(140px, 18vw, 280px) auto no-repeat; animation: np-drift 14s ease-in-out infinite alternate; }
-@keyframes np-drift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
-@media (prefers-reduced-motion: reduce) { .marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-clouds::before { animation: none; } }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-clouds::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  filter: brightness(0.75) sepia(0.35) hue-rotate(180deg);
+  background:
+    url("/Home/scene/cloud-1.webp") -4% 16% / clamp(240px, 34vw, 520px) auto no-repeat,
+    url("/Home/scene/cloud-3.webp") 103% 12% / clamp(220px, 30vw, 460px) auto no-repeat,
+    url("/Home/scene/cloud-3.webp") 82% 46% / clamp(160px, 20vw, 320px) auto no-repeat,
+    url("/Home/scene/cloud-1.webp") 14% 50% / clamp(140px, 18vw, 280px) auto no-repeat;
+  animation: np-drift 14s ease-in-out infinite alternate;
+}
+@keyframes np-drift {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-clouds::before {
+    animation: none;
+  }
+}
 
 /* under the headings, the home page's own night hills (their sky is cut out, so ours shows through) */
 
 /* top bar: the lime mark, and a white button as on the home page's night */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .nb-mark-green { display: none; }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .nb-mark-lime { display: inline; }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .nb-cta { color: #0d1114; background: #ffffff; border-color: #ffffff; }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .nb-mark-green {
+  display: none;
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .nb-mark-lime {
+  display: inline;
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .nb-cta {
+  color: #0d1114;
+  background: #ffffff;
+  border-color: #ffffff;
+}
 
 /* the landscape at the foot of every page, by night */
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-scene { background-image: linear-gradient(180deg, rgb(5 7 6 / 0), rgb(10 26 51 / 0.85)); }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-cloud { opacity: 0.2; }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-box { color-scheme: light; }
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-scene {
+  background-image: linear-gradient(180deg, rgb(5 7 6 / 0), rgb(10 26 51 / 0.85));
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-cloud {
+  opacity: 0.2;
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-box {
+  color-scheme: light;
+}
 /* the waving film on black: "lighten" lets the page show wherever the film is darker than it */
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-mox { mix-blend-mode: lighten; }
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-mox {
+  mix-blend-mode: lighten;
+}
 /* the testimonials over their own meadow at night */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm { color: #f2f5f3; background-color: #050706; background-image: linear-gradient(rgb(4 10 22 / 0.35), rgb(4 10 22 / 0.35)), url("/Home/night/testi-meadow.avif"); }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm.tm-path { background-image: linear-gradient(rgb(4 10 22 / 0.25), rgb(4 10 22 / 0.25)), url("/Home/night/path-meadow.webp"); }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm::before { background: linear-gradient(180deg, #050706 0, rgb(5 7 6 / 0.82) 45%, rgb(5 7 6 / 0.4)); }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm::after { background: linear-gradient(180deg, rgb(5 7 6 / 0), #050706); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm {
+  color: #f2f5f3;
+  background-color: #050706;
+  background-image:
+    linear-gradient(rgb(4 10 22 / 0.35), rgb(4 10 22 / 0.35)), url("/Home/night/testi-meadow.avif");
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm.tm-path {
+  background-image:
+    linear-gradient(rgb(4 10 22 / 0.25), rgb(4 10 22 / 0.25)), url("/Home/night/path-meadow.webp");
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm::before {
+  background: linear-gradient(180deg, #050706 0, rgb(5 7 6 / 0.82) 45%, rgb(5 7 6 / 0.4));
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .tm.tm.tm::after {
+  background: linear-gradient(180deg, rgb(5 7 6 / 0), #050706);
+}
 
 /* the comparison table stands on the night itself, with its flowers by moonlight */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen #compare-plans::before { display: none; }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-sec.pz-sec .px-mx thead th { background: #050706; }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-sec.pz-sec .px-mx thead th::after { background: linear-gradient(180deg, #050706, transparent); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen #compare-plans::before {
+  display: none;
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-sec.pz-sec .px-mx thead th {
+  background: #050706;
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-sec.pz-sec .px-mx thead th::after {
+  background: linear-gradient(180deg, #050706, transparent);
+}
 
 /* the plan cards' frame, the tab above it and the billing switch */
 
 /* the numbers: the content counter beside the logos, and the About dials */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .cl.cl { --mx-w: 255 255 255; --mx-bg: #050706; background: #050706; }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ab-nums li b { background-image: linear-gradient(180deg, #ffffff 30%, #9aa6ad 130%); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .cl.cl {
+  --mx-w: 255 255 255;
+  --mx-bg: #050706;
+  background: #050706;
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ab-nums li b {
+  background-image: linear-gradient(180deg, #ffffff 30%, #9aa6ad 130%);
+}
 
 /* warm daytime paintings, turned down to evening so they sit in the page */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ct-hello { background-image: url("/Home/night/command-sunset.webp"); }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen :is(.ct-type, .ct-hello span) { color: #f2f5f3; text-shadow: 0 2px 18px rgb(0 0 0 / 0.8); }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .mv img, .marketing-v2:is(html[data-sky] *) .px.min-h-screen .bl-cover-hero, .marketing-v2:is(html[data-sky] *) .px.min-h-screen .bl-card img { filter: brightness(0.82); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ct-hello {
+  background-image: url("/Home/night/command-sunset.webp");
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen :is(.ct-type, .ct-hello span) {
+  color: #f2f5f3;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.8);
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .mv img,
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .bl-cover-hero,
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .bl-card img {
+  filter: brightness(0.82);
+}
 
 /* the website box above the footer, and the round social buttons */
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-box { color-scheme: dark; background: #0e1311; border-color: rgb(255 255 255 / 0.12); box-shadow: 0 12px 40px rgb(0 0 0 / 0.5); }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-box input { color: #f2f5f3; }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-box input::placeholder { color: rgb(242 245 243 / 0.45); }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-box-demo { color: #f2f5f3; background: rgb(255 255 255 / 0.08); }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-socials a { background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.14); }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-socials img { filter: brightness(0) invert(1); }
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-box {
+  color-scheme: dark;
+  background: #0e1311;
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-box input {
+  color: #f2f5f3;
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-box input::placeholder {
+  color: rgb(242 245 243 / 0.45);
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-box-demo {
+  color: #f2f5f3;
+  background: rgb(255 255 255 / 0.08);
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-socials a {
+  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.14);
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-socials img {
+  filter: brightness(0) invert(1);
+}
 
 /* the cookie card, on every page */
-.marketing-v2:is(html[data-sky] *) .ck-banner.ck-banner { color: #f2f5f3; background: #0e1311; border-color: rgb(255 255 255 / 0.12); box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.8); }
-.marketing-v2:is(html[data-sky] *) .ck-banner .ck-text :is(b, p) { color: #f2f5f3; }
-.marketing-v2:is(html[data-sky] *) .ck-banner .ck-btn { color: #c9d1cd; background: rgb(255 255 255 / 0.08); }
-.marketing-v2:is(html[data-sky] *) .ck-banner .ck-btn.dark { color: #0d1114; background: #f2f5f3; }
+.marketing-v2:is(html[data-sky] *) .ck-banner.ck-banner {
+  color: #f2f5f3;
+  background: #0e1311;
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.8);
+}
+.marketing-v2:is(html[data-sky] *) .ck-banner .ck-text :is(b, p) {
+  color: #f2f5f3;
+}
+.marketing-v2:is(html[data-sky] *) .ck-banner .ck-btn {
+  color: #c9d1cd;
+  background: rgb(255 255 255 / 0.08);
+}
+.marketing-v2:is(html[data-sky] *) .ck-banner .ck-btn.dark {
+  color: #0d1114;
+  background: #f2f5f3;
+}
 
 /* under the headings, the home page's night hills, whole: the box takes the picture's own shape, so no crest is sliced */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene:not(.has-night) { height: auto; aspect-ratio: 1953 / 767; min-height: 220px; margin-top: clamp(-90px, -4vw, -8px); background: url("/Home/scene/hills-night.avif") center bottom / cover no-repeat; }
-.marketing-v2:is(html[data-sky="dusk"] *) .px.min-h-screen .ph-scene:not(.has-night) { background-image: url("/Home/scene/hills-dusk.avif"); }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene:not(.has-night) img { visibility: hidden; }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene::after { inset: 68% 0 -1px; background: linear-gradient(180deg, rgb(5 7 6 / 0), rgb(5 7 6 / 0.7) 62%, #050706); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene:not(.has-night) {
+  height: auto;
+  aspect-ratio: 1953 / 767;
+  min-height: 220px;
+  margin-top: clamp(-90px, -4vw, -8px);
+  background: url("/Home/scene/hills-night.avif") center bottom / cover no-repeat;
+}
+.marketing-v2:is(html[data-sky="dusk"] *) .px.min-h-screen .ph-scene:not(.has-night) {
+  background-image: url("/Home/scene/hills-dusk.avif");
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene:not(.has-night) img {
+  visibility: hidden;
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene::after {
+  inset: 68% 0 -1px;
+  background: linear-gradient(180deg, rgb(5 7 6 / 0), rgb(5 7 6 / 0.7) 62%, #050706);
+}
 
 /* About: the same meadow by night in place of the daytime film, melting in at the top and out at the bottom */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-about-video::after { content: none; }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-loop { background: url("/Home/night/about-meadow-poster.webp") center bottom / cover no-repeat !important; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 34%, #000 74%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 34%, #000 74%, transparent 100%); }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-loop video { visibility: hidden; }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-about-video::after {
+  content: none;
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-loop {
+  background: url("/Home/night/about-meadow-poster.webp") center bottom / cover no-repeat !important;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 34%, #000 74%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 34%, #000 74%, transparent 100%);
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-loop video {
+  visibility: hidden;
+}
 
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .cl-image { filter: brightness(0.6) saturate(0.9); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .cl-image {
+  filter: brightness(0.6) saturate(0.9);
+}
 
 /* the billing switch's tab and the frame under it are one pane of night glass */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-stack.pz-stack { --pz-glass: rgb(255 255 255 / 0.07); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-stack.pz-stack {
+  --pz-glass: rgb(255 255 255 / 0.07);
+}
 
 /* a scene with its own night picture shows that, in the same place as the day one */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene.has-night img.ph-day { display: none; }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene.has-night img.ph-night { display: block; }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene.has-night img.ph-day {
+  display: none;
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .ph-scene.has-night img.ph-night {
+  display: block;
+}
 
 /* the flowers and the footer's lake: the same pictures, by night */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-hill, .marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-hill { content: url("/Home/night/dandelions.webp"); }
-.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-land-art img { content: url("/Home/night/mox-world.webp"); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .pz-hill,
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-hill {
+  content: url("/Home/night/dandelions.webp");
+}
+.marketing-v2:is(html[data-sky] *) :is(.px.min-h-screen, .night-scope) .ft-land-art img {
+  content: url("/Home/night/mox-world.webp");
+}
 
 /* the curves beside "Meet the founders", filled with the night card instead of white */
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-tab::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none'%3E%3Cpath d='M0 29.5A29.5 29.5 0 0 0 29.5 0H30V30H0Z' fill='%230e1311'/%3E%3Cpath d='M0 29.5A29.5 29.5 0 0 0 29.5 0' stroke='%23262b29'/%3E%3C/svg%3E"); }
-.marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-tab::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none'%3E%3Cpath d='M30 29.5A29.5 29.5 0 0 1 .5 0H0V30H30Z' fill='%230e1311'/%3E%3Cpath d='M30 29.5A29.5 29.5 0 0 1 .5 0' stroke='%23262b29'/%3E%3C/svg%3E"); }
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-tab::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none'%3E%3Cpath d='M0 29.5A29.5 29.5 0 0 0 29.5 0H30V30H0Z' fill='%230e1311'/%3E%3Cpath d='M0 29.5A29.5 29.5 0 0 0 29.5 0' stroke='%23262b29'/%3E%3C/svg%3E");
+}
+.marketing-v2:is(html[data-sky] *) .px.min-h-screen .fd-tab::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' fill='none'%3E%3Cpath d='M30 29.5A29.5 29.5 0 0 1 .5 0H0V30H30Z' fill='%230e1311'/%3E%3Cpath d='M30 29.5A29.5 29.5 0 0 1 .5 0' stroke='%23262b29'/%3E%3C/svg%3E");
+}

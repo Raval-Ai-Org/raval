@@ -1,23 +1,122 @@
 /* ---------- Cookie box: a small white card, bottom right. Always light, in the app and at night alike. ---------- */
-.marketing-v2 .ck-banner { position: fixed; right: 20px; bottom: 20px; z-index: 90; width: min(340px, calc(100vw - 24px)); padding: 24px; border: 1px solid rgb(13 17 20 / 0.09); border-radius: 26px; text-align: left; color: #16181d; background: #fff; box-shadow: 0 18px 50px -18px rgb(16 17 26 / 0.22); animation: ck-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-@keyframes ck-in { from { opacity: 0; transform: translateY(20px); } }
-.marketing-v2 .ck-text b { display: block; font-size: 18px; font-weight: 700; }
-.marketing-v2 .ck-text p { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: #2b2e35; }
-.marketing-v2 .ck-banner .ck-text p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.marketing-v2 .ck-lede a { color: var(--brand-lime, #cbe960); text-decoration: underline; text-underline-offset: 3px; }
-.marketing-v2 .ck-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
-.marketing-v2 .ck-btn { height: 44px; padding: 0 16px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; color: #6b6f76; background: #f2f2f2; cursor: pointer; transition: background-color 0.2s; }
-.marketing-v2 .ck-btn:hover { color: #16181d; background: #e8e8e8; }
-.marketing-v2 .ck-btn.dark { color: #fff; background: #1c1d21; }
-.marketing-v2 .ck-btn.dark:hover { background: #000; }
-.marketing-v2 .ck-btn:focus-visible { outline: 2px solid #22c55e; outline-offset: 3px; }
-@media (max-width: 480px) { .marketing-v2 .ck-banner { right: 12px; bottom: 12px; padding: 20px; border-radius: 22px; } }
-@media (prefers-reduced-motion: reduce) { .marketing-v2 .ck-banner { animation: none; } .marketing-v2 .ck-btn { transition: none; } }
+.marketing-v2 .ck-banner {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  width: min(340px, calc(100vw - 24px));
+  padding: 24px;
+  border: 1px solid rgb(13 17 20 / 0.09);
+  border-radius: 26px;
+  text-align: left;
+  color: #16181d;
+  background: #fff;
+  box-shadow: 0 18px 50px -18px rgb(16 17 26 / 0.22);
+  animation: ck-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ck-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+.marketing-v2 .ck-text b {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+}
+.marketing-v2 .ck-text p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #2b2e35;
+}
+.marketing-v2 .ck-banner .ck-text p a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.marketing-v2 .ck-lede a {
+  color: var(--brand-lime, #cbe960);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.marketing-v2 .ck-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+.marketing-v2 .ck-btn {
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6b6f76;
+  background: #f2f2f2;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.marketing-v2 .ck-btn:hover {
+  color: #16181d;
+  background: #e8e8e8;
+}
+.marketing-v2 .ck-btn.dark {
+  color: #fff;
+  background: #1c1d21;
+}
+.marketing-v2 .ck-btn.dark:hover {
+  background: #000;
+}
+.marketing-v2 .ck-btn:focus-visible {
+  outline: 2px solid #22c55e;
+  outline-offset: 3px;
+}
+@media (max-width: 480px) {
+  .marketing-v2 .ck-banner {
+    right: 12px;
+    bottom: 12px;
+    padding: 20px;
+    border-radius: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketing-v2 .ck-banner {
+    animation: none;
+  }
+  .marketing-v2 .ck-btn {
+    transition: none;
+  }
+}
 /* phones held sideways: one low strip along the bottom, not a card over half the screen */
 @media (max-height: 520px) and (min-width: 560px) {
-  .marketing-v2 .ck-banner { right: 12px; bottom: 12px; left: 12px; display: flex; align-items: center; gap: 18px; width: auto; padding: 12px 16px; border-radius: 18px; }
-  .marketing-v2 .ck-text { flex: 1; min-width: 0; }
-  .marketing-v2 .ck-text b { display: none; }
-  .marketing-v2 .ck-text p { margin: 0; font-size: 13px; }
-  .marketing-v2 .ck-actions { flex: none; margin-top: 0; }
+  .marketing-v2 .ck-banner {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: auto;
+    padding: 12px 16px;
+    border-radius: 18px;
+  }
+  .marketing-v2 .ck-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .marketing-v2 .ck-text b {
+    display: none;
+  }
+  .marketing-v2 .ck-text p {
+    margin: 0;
+    font-size: 13px;
+  }
+  .marketing-v2 .ck-actions {
+    flex: none;
+    margin-top: 0;
+  }
 }

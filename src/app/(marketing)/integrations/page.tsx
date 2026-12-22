@@ -53,7 +53,6 @@ export default function IntegrationsPage() {
         </div>
       </PageHero>
 
-
       <main id="main-content" tabIndex={-1}>
         <IntegrationSections />
 

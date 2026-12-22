@@ -22,9 +22,18 @@ export const metadata: Metadata = {
 const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL;
 
 const STEPS = [
-  { title: "Tell us about your team", text: "Share your website, how many brands you manage and what you want to solve." },
-  { title: "We reach out to arrange a time", text: "Someone from the Mellox team replies to your email to find a time that suits you." },
-  { title: "See it on your own brand", text: "We walk through Mellox using your website, then talk through the plan that fits." },
+  {
+    title: "Tell us about your team",
+    text: "Share your website, how many brands you manage and what you want to solve.",
+  },
+  {
+    title: "We reach out to arrange a time",
+    text: "Someone from the Mellox team replies to your email to find a time that suits you.",
+  },
+  {
+    title: "See it on your own brand",
+    text: "We walk through Mellox using your website, then talk through the plan that fits.",
+  },
 ];
 
 const SEE = [
@@ -43,7 +52,11 @@ const INTEREST_MAP: Record<string, string> = {
   business: DEMO_INTERESTS[2],
 };
 
-export default async function DemoPage({ searchParams }: { searchParams: Promise<{ interest?: string }> }) {
+export default async function DemoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ interest?: string }>;
+}) {
   const { interest } = await searchParams;
   const defaults = { interest: INTEREST_MAP[(interest ?? "").toLowerCase()] ?? "" };
 
@@ -60,13 +73,17 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       >
         {BOOKING_URL && (
           <div className="ph-actions">
-            <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="px-cta px-cta-lime">
+            <a
+              href={BOOKING_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-cta px-cta-lime"
+            >
               Pick a time now
             </a>
           </div>
         )}
       </PageHero>
-
 
       <main id="main-content" tabIndex={-1}>
         <WatchVideo />
@@ -77,8 +94,8 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
             <div className="dm-left">
               <div data-reveal>
                 <p className="mx-label">
-              <span className="pz-sec-pill">What happens next</span>
-            </p>
+                  <span className="pz-sec-pill">What happens next</span>
+                </p>
                 <ol className="dm-steps">
                   {STEPS.map((s, i) => (
                     <li key={s.title}>
@@ -105,8 +122,8 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
               </div>
 
               <p className="dm-alt" data-reveal>
-                Prefer to look around first? <a href="/signup">Get started</a>, or
-                read the <Link href="/docs">docs</Link> and <Link href="/pricing">pricing</Link>.
+                Prefer to look around first? <a href="/signup">Get started</a>, or read the{" "}
+                <Link href="/docs">docs</Link> and <Link href="/pricing">pricing</Link>.
               </p>
             </div>
 

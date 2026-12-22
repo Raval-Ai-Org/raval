@@ -52,7 +52,8 @@ export default async function BlogPostPage({ params }: Props) {
   const related = (await getPosts())
     .filter((p) => p.slug !== slug)
     .sort((a, b) => {
-      const shared = (p: typeof a) => (p.tags ?? []).filter((t) => (post.tags ?? []).includes(t)).length;
+      const shared = (p: typeof a) =>
+        (p.tags ?? []).filter((t) => (post.tags ?? []).includes(t)).length;
       return shared(b) - shared(a) || b.date.localeCompare(a.date);
     })
     .slice(0, 2)
@@ -83,10 +84,17 @@ export default async function BlogPostPage({ params }: Props) {
     author: post.author
       ? { "@type": "Person", name: post.author }
       : { "@type": "Organization", name: "Mellox Team", "@id": `${SITE}/#organization` },
-    publisher: { "@type": "Organization", "@id": `${SITE}/#organization`, name: "Mellox AI", logo: { "@type": "ImageObject", url: `${SITE}/icon-512.png` } },
+    publisher: {
+      "@type": "Organization",
+      "@id": `${SITE}/#organization`,
+      name: "Mellox AI",
+      logo: { "@type": "ImageObject", url: `${SITE}/icon-512.png` },
+    },
     isPartOf: { "@id": `${SITE}/#website` },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    ...(post.cover ? { image: post.cover.startsWith("http") ? post.cover : `${SITE}${post.cover}` } : {}),
+    ...(post.cover
+      ? { image: post.cover.startsWith("http") ? post.cover : `${SITE}${post.cover}` }
+      : {}),
   };
 
   return (
@@ -123,21 +131,34 @@ export default async function BlogPostPage({ params }: Props) {
         </div>
       </PageHero>
 
-
       <main id="main-content" tabIndex={-1}>
         {post.cover && (
           <div className="px-inner bl-cover-wrap">
             <div className="bl-cover-hero" data-reveal>
-              <BlogCover slug={slug} cover={post.cover} alt={post.coverAlt} sizes="(max-width: 1200px) 100vw, 1120px" priority />
+              <BlogCover
+                slug={slug}
+                cover={post.cover}
+                alt={post.coverAlt}
+                sizes="(max-width: 1200px) 100vw, 1120px"
+                priority
+              />
             </div>
             {post.coverCredit && (
               <p className="bl-credit">
                 Photo by{" "}
-                <a href={`${post.coverCredit.href}?utm_source=mellox&utm_medium=referral`} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={`${post.coverCredit.href}?utm_source=mellox&utm_medium=referral`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {post.coverCredit.name}
                 </a>{" "}
                 on{" "}
-                <a href="https://unsplash.com/?utm_source=mellox&utm_medium=referral" target="_blank" rel="noopener noreferrer">
+                <a
+                  href="https://unsplash.com/?utm_source=mellox&utm_medium=referral"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Unsplash
                 </a>
               </p>
@@ -152,13 +173,25 @@ export default async function BlogPostPage({ params }: Props) {
         <div className="px-inner">
           <div className="bl-share" aria-label="Share this article">
             <span>Share</span>
-            <a href={share("https://x.com/intent/tweet?url=")} target="_blank" rel="noopener noreferrer">
+            <a
+              href={share("https://x.com/intent/tweet?url=")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               X
             </a>
-            <a href={share("https://www.linkedin.com/sharing/share-offsite/?url=")} target="_blank" rel="noopener noreferrer">
+            <a
+              href={share("https://www.linkedin.com/sharing/share-offsite/?url=")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               LinkedIn
             </a>
-            <a href={share("https://www.facebook.com/sharer/sharer.php?u=")} target="_blank" rel="noopener noreferrer">
+            <a
+              href={share("https://www.facebook.com/sharer/sharer.php?u=")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Facebook
             </a>
           </div>
@@ -168,8 +201,8 @@ export default async function BlogPostPage({ params }: Props) {
           <section className="px-section">
             <div className="px-inner">
               <p className="mx-label">
-              <span className="pz-sec-pill">Keep reading</span>
-            </p>
+                <span className="pz-sec-pill">Keep reading</span>
+              </p>
               <div className="bl-grid bl-grid-2" style={{ marginTop: 40 }}>
                 {related.map((p) => (
                   <div key={p.slug} data-reveal>
@@ -180,7 +213,6 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
           </section>
         )}
-
       </main>
 
       <Footer />

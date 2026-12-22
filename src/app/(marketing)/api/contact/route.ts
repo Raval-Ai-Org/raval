@@ -34,7 +34,8 @@ export async function POST(req: Request) {
   }
 
   // honeypot: bots fill the hidden field. Pretend success so they do not retry.
-  if (typeof body.website_url === "string" && body.website_url.trim() !== "") return NextResponse.json({ ok: true });
+  if (typeof body.website_url === "string" && body.website_url.trim() !== "")
+    return NextResponse.json({ ok: true });
 
   const config = FORMS[body.form as FormKey];
   if (!config) return fail("Unknown form.");
@@ -48,8 +49,10 @@ export async function POST(req: Request) {
       continue;
     }
     if ("required" in f && f.required && !raw) return fail(`${f.label} is required.`);
-    if (f.type === "email" && !EMAIL_RE.test(raw)) return fail("Please enter a valid email address.");
-    if (f.type === "url" && raw && !/^https?:\/\/\S+\.\S+/i.test(raw)) return fail(`${f.label} must start with http:// or https://.`);
+    if (f.type === "email" && !EMAIL_RE.test(raw))
+      return fail("Please enter a valid email address.");
+    if (f.type === "url" && raw && !/^https?:\/\/\S+\.\S+/i.test(raw))
+      return fail(`${f.label} must start with http:// or https://.`);
     values[f.name] = raw;
   }
 

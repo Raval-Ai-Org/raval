@@ -11,7 +11,8 @@ import "@/marketing/components/contact/contact.css";
 
 export const metadata: Metadata = {
   title: "Press and media inquiries",
-  description: "Press and media inquiries for Mellox AI: interview, article and speaking requests for the founders and the team, answered by the Mellox communications contact.",
+  description:
+    "Press and media inquiries for Mellox AI: interview, article and speaking requests for the founders and the team, answered by the Mellox communications contact.",
   alternates: { canonical: "/contact/press" },
 };
 

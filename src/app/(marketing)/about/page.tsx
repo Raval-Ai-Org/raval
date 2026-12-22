@@ -37,7 +37,9 @@ export default function AboutPage() {
           <div className="pz-head">
             <p className="pz-pill">About</p>
             <h1 id="ab-title">Shaping the Future of AI Marketing</h1>
-            <p className="pz-lede">The AI marketing team, built so you stop paying for ten tools to do one job.</p>
+            <p className="pz-lede">
+              The AI marketing team, built so you stop paying for ten tools to do one job.
+            </p>
           </div>
           <div className="pz-about-video" data-reveal>
             <LoopVideo src="/Home/about-meadow.mp4" poster="/Home/about-meadow-poster.webp" />
@@ -55,7 +57,10 @@ export default function AboutPage() {
           <div className="ab-split-in">
             <div data-reveal>
               <h2>What we stand for</h2>
-              <p>Four ideas we hold ourselves to, in how we build the product and how we treat the people who use it.</p>
+              <p>
+                Four ideas we hold ourselves to, in how we build the product and how we treat the
+                people who use it.
+              </p>
               <Link href="/demo" className="ab-split-cta">
                 Book a demo
                 <i aria-hidden="true">→</i>
@@ -84,7 +89,6 @@ export default function AboutPage() {
         </section>
 
         <MissionVision />
-
       </main>
 
       <Footer />

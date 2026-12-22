@@ -29,7 +29,6 @@ export default function LegalPage({
 
       <PageHero icon={icon} pill={pill} title={title} lede={`Last updated ${updated}.`} />
 
-
       <main id="main-content" tabIndex={-1}>
         <section className="px-section">
           <div className="px-inner lg-wrap">

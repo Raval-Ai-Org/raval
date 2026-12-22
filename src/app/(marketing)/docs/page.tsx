@@ -42,7 +42,6 @@ export default function DocsPage() {
         scene="soft"
       />
 
-
       <main id="main-content" tabIndex={-1}>
         <h2 className="sr-only">Mellox guides and documentation</h2>
         <DocsExplorer />

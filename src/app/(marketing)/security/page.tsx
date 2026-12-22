@@ -62,7 +62,6 @@ export default function SecurityPage() {
         scene="brains"
       />
 
-
       <main id="main-content" tabIndex={-1}>
         <section className="px-section" style={{ paddingTop: 0 }}>
           <div className="px-inner">
@@ -85,13 +84,15 @@ export default function SecurityPage() {
             <div className="ft-head" data-reveal>
               <h2>How we handle your information.</h2>
               <p>
-                The measures below are the ones described in our <Link href="/privacy#security">Privacy Policy</Link>.
+                The measures below are the ones described in our{" "}
+                <Link href="/privacy#security">Privacy Policy</Link>.
               </p>
             </div>
             <Cards items={PROTECT} />
             <p className="sc-note" data-reveal>
-              No system is perfectly secure, so we do not promise the impossible. If you suspect a problem with your
-              account, tell us straight away at <a href="mailto:support@mellox.ai">support@mellox.ai</a>.
+              No system is perfectly secure, so we do not promise the impossible. If you suspect a
+              problem with your account, tell us straight away at{" "}
+              <a href="mailto:support@mellox.ai">support@mellox.ai</a>.
             </p>
           </div>
         </section>
@@ -118,9 +119,10 @@ export default function SecurityPage() {
               </Link>
             </div>
             <p className="sc-note" data-reveal>
-              This page does not list third-party certifications or audit reports. If your security team needs a
-              questionnaire answered, or details such as hosting and subprocessors, email{" "}
-              <a href="mailto:support@mellox.ai">support@mellox.ai</a> and tell us what you need.
+              This page does not list third-party certifications or audit reports. If your security
+              team needs a questionnaire answered, or details such as hosting and subprocessors,
+              email <a href="mailto:support@mellox.ai">support@mellox.ai</a> and tell us what you
+              need.
             </p>
           </div>
         </section>

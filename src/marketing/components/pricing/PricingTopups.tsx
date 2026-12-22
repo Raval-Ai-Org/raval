@@ -27,7 +27,10 @@ export default function PricingTopups() {
           <article className="px-card" data-reveal>
             <div className="px-pack-kicker">Credit packs</div>
             <h3 className="px-h3">Slide to pick your pack</h3>
-            <p className="px-sub">Bigger packs cost less per credit. One credit makes one image post, and video uses the same credits.</p>
+            <p className="px-sub">
+              Bigger packs cost less per credit. One credit makes one image post, and video uses the
+              same credits.
+            </p>
 
             <div className="px-pack-top">
               <div>
@@ -39,7 +42,9 @@ export default function PricingTopups() {
               </div>
               <div className="px-pack-price">
                 <div className="p">${d.price}</div>
-                <div className="r">${(Math.ceil((d.price / d.credits) * 100) / 100).toFixed(2)} a credit</div>
+                <div className="r">
+                  ${(Math.ceil((d.price / d.credits) * 100) / 100).toFixed(2)} a credit
+                </div>
               </div>
             </div>
 
@@ -72,7 +77,9 @@ export default function PricingTopups() {
           <article className="px-card" data-reveal style={{ transitionDelay: "90ms" }}>
             <div className="px-pack-kicker">What it makes</div>
             <h3 className="px-h3">What {fmt(d.credits)} credits make</h3>
-            <p className="px-sub">Any one of these, or a mix. Text posts, captions and scripts are free on every plan.</p>
+            <p className="px-sub">
+              Any one of these, or a mix. Text posts, captions and scripts are free on every plan.
+            </p>
             <div className="pz-makes">
               {PACK_MAKES.map(([label, each]) => (
                 <div key={label} className="px-m-row">
@@ -89,7 +96,12 @@ export default function PricingTopups() {
         </h3>
         <div className="px-ad-grid">
           {ADDONS.map((a, i) => (
-            <div key={a.name} className="px-ad" data-reveal style={{ transitionDelay: `${(i % 2) * 80}ms` }}>
+            <div
+              key={a.name}
+              className="px-ad"
+              data-reveal
+              style={{ transitionDelay: `${(i % 2) * 80}ms` }}
+            >
               <div>
                 <b>{a.name}</b>
                 <span>{a.desc}</span>

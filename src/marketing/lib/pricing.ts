@@ -92,7 +92,11 @@ export const ENTERPRISE_PLAN: Plan = {
   chips: [`${n(CATALOG_PLANS.scale.brands)}+ brands`, "Unlimited seats"],
   cta: "Talk to us",
   featuresIntro: `Everything in ${CATALOG_PLANS.agency.label}, plus:`,
-  features: ["A dedicated account manager", "Support with a guaranteed response time", "SSO and API access (coming soon)"],
+  features: [
+    "A dedicated account manager",
+    "Support with a guaranteed response time",
+    "SSO and API access (coming soon)",
+  ],
 };
 
 /** What one Starter replaces, for the value line on the page (public list prices, 2026-11). */
@@ -267,5 +271,8 @@ export const PRICING_FAQS: Faq[] = [
 
 /** Whole-percent saving of yearly over monthly billing, from the catalog (the cheapest plan's rate). */
 export const ANNUAL_SAVING_PCT = Math.round(
-  (1 - CATALOG_PLANS[PAID_PLANS[0]].priceAnnualUsd / (CATALOG_PLANS[PAID_PLANS[0]].priceMonthlyUsd * 12)) * 100,
+  (1 -
+    CATALOG_PLANS[PAID_PLANS[0]].priceAnnualUsd /
+      (CATALOG_PLANS[PAID_PLANS[0]].priceMonthlyUsd * 12)) *
+    100,
 );

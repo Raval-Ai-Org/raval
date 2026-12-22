@@ -45,18 +45,18 @@ advances it.
 
 ## Where things live
 
-| Part                                                           | Path                                                                               |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Pure rules (slots, limits, plan check, approval rule, scoring) | `src/lib/autopilot/`                                                               |
-| Worker (`runSweep`), store and port interfaces                 | `src/server/autopilot/engine.ts`                                                   |
-| Postgres store / in-memory store for tests                     | `store.server.ts` / `store.memory.ts`                                              |
-| Calls into Studio, content, publisher, Market Brain, the model | `ports.server.ts`                                                                  |
-| What a person can do, and the cron entry                       | `service.server.ts`                                                                |
-| RPC                                                            | `src/server/fns/autopilot.ts`, stubs `src/lib/autopilot.functions.ts`              |
-| Workspace UI                                                   | `src/components/app/autopilot/` at `/w/<id>/app/autopilot` (`?s=<section>`)        |
-| On Home, and the toolbar pill                                  | `src/components/app/autopilot/home/`, `composer/useComposerAutopilot`              |
-| Agency view                                                    | `src/components/app/command-center/AutopilotView.tsx` at `/agency?view=autopilot`  |
-| Migrations                                                     | `20261003090000_autopilot.sql`, `20261003090100_autopilot_rpcs.sql`                |
+| Part                                                           | Path                                                                              |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Pure rules (slots, limits, plan check, approval rule, scoring) | `src/lib/autopilot/`                                                              |
+| Worker (`runSweep`), store and port interfaces                 | `src/server/autopilot/engine.ts`                                                  |
+| Postgres store / in-memory store for tests                     | `store.server.ts` / `store.memory.ts`                                             |
+| Calls into Studio, content, publisher, Market Brain, the model | `ports.server.ts`                                                                 |
+| What a person can do, and the cron entry                       | `service.server.ts`                                                               |
+| RPC                                                            | `src/server/fns/autopilot.ts`, stubs `src/lib/autopilot.functions.ts`             |
+| Workspace UI                                                   | `src/components/app/autopilot/` at `/w/<id>/app/autopilot` (`?s=<section>`)       |
+| On Home, and the toolbar pill                                  | `src/components/app/autopilot/home/`, `composer/useComposerAutopilot`             |
+| Agency view                                                    | `src/components/app/command-center/AutopilotView.tsx` at `/agency?view=autopilot` |
+| Migrations                                                     | `20261003090000_autopilot.sql`, `20261003090100_autopilot_rpcs.sql`               |
 
 ## How a piece moves
 

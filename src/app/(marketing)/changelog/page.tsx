@@ -11,7 +11,8 @@ import CtaBand from "@/marketing/components/cta/CtaBand";
 
 export const metadata: Metadata = {
   title: "Changelog: new features and product updates",
-  description: "Everything new in Mellox AI: product updates, new features, improvements and fixes from the team, newest first.",
+  description:
+    "Everything new in Mellox AI: product updates, new features, improvements and fixes from the team, newest first.",
   alternates: { canonical: "/changelog" },
 };
 
@@ -32,15 +33,15 @@ export default function ChangelogPage() {
         scene="sunset"
       />
 
-
       <main id="main-content" tabIndex={-1}>
         <section className="px-section" style={{ paddingTop: 0 }}>
           <div className="px-inner">
             <ol className="cl-list">
               {releases.map((r) => {
-                const groups = ORDER.map((type) => ({ type, items: r.changes.filter((c) => c.type === type) })).filter(
-                  (g) => g.items.length > 0,
-                );
+                const groups = ORDER.map((type) => ({
+                  type,
+                  items: r.changes.filter((c) => c.type === type),
+                })).filter((g) => g.items.length > 0);
                 return (
                   <li key={r.date} id={r.date} className="cl-item" data-reveal>
                     <div className="cl-when">
@@ -52,7 +53,13 @@ export default function ChangelogPage() {
                       <h2>{r.title}</h2>
                       {r.summary && <p className="cl-summary">{r.summary}</p>}
                       {r.image && (
-                        <img className="cl-image" src={r.image} alt={r.imageAlt ?? ""} loading="lazy" decoding="async" />
+                        <img
+                          className="cl-image"
+                          src={r.image}
+                          alt={r.imageAlt ?? ""}
+                          loading="lazy"
+                          decoding="async"
+                        />
                       )}
                       {groups.map((g) => (
                         <div key={g.type} className="cl-group">

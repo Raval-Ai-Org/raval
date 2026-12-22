@@ -178,7 +178,11 @@ export default function AudienceToggle() {
   }, [word, rolling, pinned]);
 
   return (
-    <section ref={root} className={`at${pinned ? " is-pinned" : ""}`} aria-label={`${LEAD} for ${AUDIENCES.slice(0, -1).join(", ")} and ${AUDIENCES[AUDIENCES.length - 1]}`}>
+    <section
+      ref={root}
+      className={`at${pinned ? " is-pinned" : ""}`}
+      aria-label={`${LEAD} for ${AUDIENCES.slice(0, -1).join(", ")} and ${AUDIENCES[AUDIENCES.length - 1]}`}
+    >
       <div className="at-stick">
         <div className="at-pill" aria-hidden="true">
           <span>

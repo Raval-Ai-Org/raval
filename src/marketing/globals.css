@@ -224,10 +224,22 @@ html:not(.mx-live) .hero-bg *::after {
 
 /* long, plain sections far below the fold: the browser skips their layout and paint until they near the screen
    (none of these pins or sticks anything, which content-visibility would break) */
-.cc { content-visibility: auto; contain-intrinsic-size: auto 1560px; }
-.ih { content-visibility: auto; contain-intrinsic-size: auto 960px; }
-.lg { content-visibility: auto; contain-intrinsic-size: auto 1090px; }
-.fq { content-visibility: auto; contain-intrinsic-size: auto 1020px; }
+.cc {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1560px;
+}
+.ih {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 960px;
+}
+.lg {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1090px;
+}
+.fq {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1020px;
+}
 
 .tm {
   content-visibility: auto;

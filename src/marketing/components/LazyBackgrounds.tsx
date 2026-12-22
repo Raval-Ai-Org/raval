@@ -29,7 +29,9 @@ export default function LazyBackgrounds() {
       { rootMargin: "1400px 0px" },
     );
     const watch = () =>
-      document.querySelectorAll(`.marketing-v2 :is(${DEFERRED}):not([data-bg])`).forEach((n) => io.observe(n));
+      document
+        .querySelectorAll(`.marketing-v2 :is(${DEFERRED}):not([data-bg])`)
+        .forEach((n) => io.observe(n));
     watch();
     const t = window.setTimeout(watch, 1500); // sections that mount after the page does
     return () => {

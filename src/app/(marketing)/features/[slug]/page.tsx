@@ -8,7 +8,13 @@ import GlassFilter from "@/marketing/components/GlassFilter";
 import Navbar from "@/marketing/components/Navbar";
 import PricingHeroBackground from "@/marketing/components/pricing/PricingHeroBackground";
 import PricingReveal from "@/marketing/components/pricing/PricingReveal";
-import { FEATURES, FEATURE_BY_SLUG, PLAN_COLUMNS, matrixRow, type FeatureSlug } from "@/marketing/lib/features";
+import {
+  FEATURES,
+  FEATURE_BY_SLUG,
+  PLAN_COLUMNS,
+  matrixRow,
+  type FeatureSlug,
+} from "@/marketing/lib/features";
 import "@/marketing/components/pricing/pricing.css";
 import "@/marketing/components/features/features.css";
 import CtaBand from "@/marketing/components/cta/CtaBand";
@@ -57,7 +63,10 @@ export default async function FeaturePage({ params }: Props) {
   };
 
   return (
-    <div className="px ft relative flex min-h-screen flex-col overflow-x-clip" style={{ ["--accent" as string]: f.accent }}>
+    <div
+      className="px ft relative flex min-h-screen flex-col overflow-x-clip"
+      style={{ ["--accent" as string]: f.accent }}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
@@ -166,7 +175,11 @@ export default async function FeaturePage({ params }: Props) {
                       <span className="sr-only">Feature</span>
                     </th>
                     {PLAN_COLUMNS.map((c) => (
-                      <th key={c.name} scope="col" className={"highlight" in c && c.highlight ? "hl" : undefined}>
+                      <th
+                        key={c.name}
+                        scope="col"
+                        className={"highlight" in c && c.highlight ? "hl" : undefined}
+                      >
                         {c.name}
                         <small>{c.price}</small>
                       </th>
@@ -180,7 +193,12 @@ export default async function FeaturePage({ params }: Props) {
                       <tr key={label}>
                         <th scope="row">{row.label}</th>
                         {row.values.map((v, i) => (
-                          <td key={i} className={PLAN_COLUMNS[i] && "highlight" in PLAN_COLUMNS[i] ? "hl" : undefined}>
+                          <td
+                            key={i}
+                            className={
+                              PLAN_COLUMNS[i] && "highlight" in PLAN_COLUMNS[i] ? "hl" : undefined
+                            }
+                          >
                             <Cell v={v} />
                           </td>
                         ))}
@@ -221,7 +239,13 @@ export default async function FeaturePage({ params }: Props) {
               {others.map((o) => {
                 const OIcon = o.icon;
                 return (
-                  <Link key={o.slug} href={`/features/${o.slug}`} className="ft-more-card" style={{ ["--accent" as string]: o.accent }} data-reveal>
+                  <Link
+                    key={o.slug}
+                    href={`/features/${o.slug}`}
+                    className="ft-more-card"
+                    style={{ ["--accent" as string]: o.accent }}
+                    data-reveal
+                  >
                     <span className="ft-icon">
                       <OIcon size={22} strokeWidth={1.7} aria-hidden="true" />
                     </span>

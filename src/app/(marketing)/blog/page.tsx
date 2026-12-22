@@ -10,7 +10,8 @@ import "@/marketing/components/blog/blog.css";
 
 export const metadata: Metadata = {
   title: "Blog: AI search, GEO and social media guides",
-  description: "Guides, product news and practical ideas on AI search, GEO, AEO and social media marketing from the Mellox AI team.",
+  description:
+    "Guides, product news and practical ideas on AI search, GEO, AEO and social media marketing from the Mellox AI team.",
   alternates: { canonical: "/blog" },
 };
 
@@ -38,7 +39,6 @@ export default async function BlogPage() {
         lede="Guides, product news and practical tips for getting your brand recommended."
         scene="path"
       />
-
 
       <main id="main-content" tabIndex={-1}>
         <h2 className="sr-only">Latest articles from Mellox</h2>

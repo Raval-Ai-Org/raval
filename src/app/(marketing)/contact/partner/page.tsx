@@ -11,7 +11,8 @@ import "@/marketing/components/contact/contact.css";
 
 export const metadata: Metadata = {
   title: "Partner with Mellox: agency and technology",
-  description: "Partner with Mellox AI: integration, agency, technology and co-marketing partnerships. Tell the team what you want to build together and we will reply.",
+  description:
+    "Partner with Mellox AI: integration, agency, technology and co-marketing partnerships. Tell the team what you want to build together and we will reply.",
   alternates: { canonical: "/contact/partner" },
 };
 

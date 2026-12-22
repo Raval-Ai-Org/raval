@@ -32,19 +32,15 @@ export function isWeakDevice(): boolean {
   };
   const memory = nav.deviceMemory ?? 8;
   const cores = nav.hardwareConcurrency ?? 8;
-  return (
-    wasSlow() ||
-    memory <= 2 ||
-    cores <= 2 ||
-    (memory <= 4 && cores <= 4) ||
-    savesData()
-  );
+  return wasSlow() || memory <= 2 || cores <= 2 || (memory <= 4 && cores <= 4) || savesData();
 }
 
 /** "Save data" is on, or the connection is 2G: films stay on their still picture instead of downloading megabytes. */
 export function savesData(): boolean {
   if (typeof navigator === "undefined") return false;
-  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const c = (
+    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+  ).connection;
   return !!c?.saveData || /2g/.test(c?.effectiveType ?? "");
 }
 

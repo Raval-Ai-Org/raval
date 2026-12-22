@@ -12,14 +12,19 @@ import { useEffect } from "react";
  * - Uses `translate` (not `transform`), so it never fights an element's own transform animation.
  * - Skips the pinned, scroll-driven scenes (they animate themselves) and visitors who prefer reduced motion.
  */
-const TARGETS = "main h2, main .fc-bento > *, main [class*='-card']:not(.st-card):not(.tm-card), main .pz-sec-pill, main [class$='-pill']";
+const TARGETS =
+  "main h2, main .fc-bento > *, main [class*='-card']:not(.st-card):not(.tm-card), main .pz-sec-pill, main [class$='-pill']";
 const SKIP = ".sky-scene, .ba, .at, .pt, .fb, .st, .tm, .gm, nav, header, [data-no-reveal]";
 
 export default function Reveal() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    )
+      return;
 
     const seen = new WeakSet<Element>();
     const hidden: HTMLElement[] = [];
@@ -61,7 +66,12 @@ export default function Reveal() {
       if (document.hidden) return;
       const vh = window.innerHeight;
       for (const el of hidden)
-        if (el.classList.contains("rv") && !el.classList.contains("rv-in") && el.getBoundingClientRect().top < vh * 0.7) show(el);
+        if (
+          el.classList.contains("rv") &&
+          !el.classList.contains("rv-in") &&
+          el.getBoundingClientRect().top < vh * 0.7
+        )
+          show(el);
     }, 1500);
     return () => {
       clearTimeout(t0);

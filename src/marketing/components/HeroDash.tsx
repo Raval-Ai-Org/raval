@@ -22,7 +22,12 @@ export default function HeroDash() {
   }, []);
 
   return (
-    <div ref={ref} className="hero-dash relative" role="img" aria-label="The Mellox workspace: your brand, your content pipeline and Autopilot in one app">
+    <div
+      ref={ref}
+      className="hero-dash relative"
+      role="img"
+      aria-label="The Mellox workspace: your brand, your content pipeline and Autopilot in one app"
+    >
       <div className="hero-dash-ui">
         <AppMock />
       </div>

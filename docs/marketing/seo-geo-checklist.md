@@ -24,6 +24,7 @@ reviews and how good the competing pages are. SEO is never finished: plan an hou
 ## Do these, in this order
 
 ### Day 1
+
 1. **Deploy**, then open `https://mellox.ai/sitemap.xml` and check the new pages are listed.
 2. **Google Search Console** (search.google.com/search-console): add the property `mellox.ai` as a Domain property,
    verify with the DNS record it gives you, then Sitemaps → submit `https://mellox.ai/sitemap.xml`.
@@ -37,6 +38,7 @@ reviews and how good the competing pages are. SEO is never finished: plan an hou
 6. If Cloudflare or a firewall sits in front of the site, check it does not block AI bots.
 
 ### Week 1
+
 7. **Google Business Profile** for Mellox (Lahore), and **Bing Places**. Use the exact same company name, address,
    phone and website everywhere.
 8. Make every social profile say the same one-line description and link to `https://mellox.ai`.
@@ -46,6 +48,7 @@ reviews and how good the competing pages are. SEO is never finished: plan an hou
 11. Test rich results at search.google.com/test/rich-results for the home page, one solution page and a founder page.
 
 ### Month 1 onwards (off-page: this is what moves rankings)
+
 12. List Mellox on Product Hunt, G2, Capterra, GetApp, AlternativeTo, Crunchbase, There's An AI For That, Futurepedia.
 13. Ask real customers for reviews on G2 or Capterra. Never write them yourself.
 14. Get mentioned: Pakistani tech press, startup programmes you have joined, partner and agency pages, guest articles.
@@ -63,6 +66,7 @@ These are on the site today. If any is not true, change it: search engines and c
 - Brand pictures in `public/Home/wall` made from other companies' posts: you need their permission.
 
 ## Later, if you want more
+
 - Translated pages (Arabic, Japanese, Korean, German, Italian, French, Chinese) with `hreflang`. The country pages
   are in English today, so they will mostly be found by English searches.
 - Case studies with real numbers from real customers. These are the strongest pages you can add.

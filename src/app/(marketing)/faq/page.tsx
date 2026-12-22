@@ -10,7 +10,8 @@ import { faqJsonLd } from "@/marketing/lib/seo";
 
 export const metadata: Metadata = {
   title: "FAQ: questions about Mellox AI marketing",
-  description: "Answers to common questions about Mellox, the AI marketing platform: how it learns your brand, what it publishes, AI search visibility, pricing, security and support.",
+  description:
+    "Answers to common questions about Mellox, the AI marketing platform: how it learns your brand, what it publishes, AI search visibility, pricing, security and support.",
   alternates: { canonical: "/faq" },
 };
 
@@ -28,7 +29,12 @@ export default function FaqPage() {
       />
       <main id="main-content" tabIndex={-1}>
         <h2 className="sr-only">Frequently asked questions about Mellox</h2>
-        <Faq standalone items={faqs} title="All your questions, answered" blurb="Everything you need to know about how Mellox works." />
+        <Faq
+          standalone
+          items={faqs}
+          title="All your questions, answered"
+          blurb="Everything you need to know about how Mellox works."
+        />
       </main>
       <Footer />
     </div>

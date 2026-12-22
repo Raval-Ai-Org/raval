@@ -14,7 +14,11 @@ import "@/marketing/components/pricing/pricing.css";
 import "@/marketing/components/features/features.css";
 import "@/marketing/components/use-cases/use-cases.css";
 
-const SCENE: Record<UseCaseSlug, Scene> = { agencies: "agency", startups: "path", "in-house-teams": "blooms" };
+const SCENE: Record<UseCaseSlug, Scene> = {
+  agencies: "agency",
+  startups: "path",
+  "in-house-teams": "blooms",
+};
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -55,7 +59,10 @@ export default async function UseCasePage({ params }: Props) {
   };
 
   return (
-    <div className="px mx ft relative flex min-h-screen flex-col overflow-x-clip" style={{ ["--accent" as string]: u.accent }}>
+    <div
+      className="px mx ft relative flex min-h-screen flex-col overflow-x-clip"
+      style={{ ["--accent" as string]: u.accent }}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
@@ -78,7 +85,6 @@ export default async function UseCasePage({ params }: Props) {
           </Link>
         </div>
       </PageHero>
-
 
       <main id="main-content" tabIndex={-1}>
         <section className="px-section mx-lifted">
@@ -122,7 +128,13 @@ export default async function UseCasePage({ params }: Props) {
                 const f = FEATURE_BY_SLUG[h.feature];
                 const FIcon = f.icon;
                 return (
-                  <Link key={h.feature} href={`/features#${h.feature}`} className="uc-help-card" style={{ ["--accent" as string]: f.accent }} data-reveal>
+                  <Link
+                    key={h.feature}
+                    href={`/features#${h.feature}`}
+                    className="uc-help-card"
+                    style={{ ["--accent" as string]: f.accent }}
+                    data-reveal
+                  >
                     <span className="ft-icon">
                       <FIcon size={22} strokeWidth={1.7} aria-hidden="true" />
                     </span>
@@ -209,7 +221,13 @@ export default async function UseCasePage({ params }: Props) {
               {others.map((o) => {
                 const OIcon = o.icon;
                 return (
-                  <Link key={o.slug} href={`/use-cases/${o.slug}`} className="ft-more-card" style={{ ["--accent" as string]: o.accent }} data-reveal>
+                  <Link
+                    key={o.slug}
+                    href={`/use-cases/${o.slug}`}
+                    className="ft-more-card"
+                    style={{ ["--accent" as string]: o.accent }}
+                    data-reveal
+                  >
                     <span className="ft-icon">
                       <OIcon size={22} strokeWidth={1.7} aria-hidden="true" />
                     </span>
@@ -221,7 +239,6 @@ export default async function UseCasePage({ params }: Props) {
             </div>
           </div>
         </section>
-
       </main>
 
       <Footer />

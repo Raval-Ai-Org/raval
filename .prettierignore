@@ -20,3 +20,8 @@ tests/**/*-snapshots/
 
 # Generated email HTML is intentionally compact; edit the generator instead.
 supabase/email-templates/*.html
+
+# Written by scripts and compared with their output (build-night-pages.mjs,
+# build-industries.mjs); run the script instead of formatting the file.
+src/marketing/components/night-pages.css
+src/marketing/data/industries.generated.ts

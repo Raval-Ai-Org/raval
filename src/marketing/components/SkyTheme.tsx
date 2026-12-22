@@ -26,7 +26,9 @@ const lightNow = () => {
 
 /** The browser's own bars (phones) take the page's colour. */
 function tintBars(dark: boolean) {
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#050706" : "#ffffff"));
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((m) => m.setAttribute("content", dark ? "#050706" : "#ffffff"));
 }
 
 function apply(dark: boolean) {
@@ -51,7 +53,9 @@ function warm(dark: boolean) {
   if (warmed?.dark === dark) return warmed.done;
   const small = window.matchMedia("(max-width: 760px)").matches ? "-m" : "";
   const time = dark ? `-${lightNow()}` : "";
-  const files = document.querySelector(".sky-hills") ? [`hills${time}${small}.avif`, `meadow${time}${small}.webp`] : [];
+  const files = document.querySelector(".sky-hills")
+    ? [`hills${time}${small}.avif`, `meadow${time}${small}.webp`]
+    : [];
   const done = Promise.all(
     files.map((f) => {
       const img = new Image();
@@ -101,7 +105,11 @@ export function SkySwitch() {
     // wait a moment for the other sky's pictures, never long enough to feel stuck
     await Promise.race([warm(dark), new Promise((r) => setTimeout(r, 280))]);
     const site = document.querySelector(".marketing-v2");
-    const plain = !document.startViewTransition || prefersReducedMotion() || isWeakDevice() || site?.hasAttribute("data-lite");
+    const plain =
+      !document.startViewTransition ||
+      prefersReducedMotion() ||
+      isWeakDevice() ||
+      site?.hasAttribute("data-lite");
     if (plain) {
       apply(dark);
       return finish();
@@ -113,7 +121,15 @@ export function SkySwitch() {
   };
 
   return (
-    <button type="button" className="sky-switch" onClick={toggle} onPointerEnter={ready} onFocus={ready} aria-label="Switch between day and night" title="Day / night">
+    <button
+      type="button"
+      className="sky-switch"
+      onClick={toggle}
+      onPointerEnter={ready}
+      onFocus={ready}
+      aria-label="Switch between day and night"
+      title="Day / night"
+    >
       <Sun className="is-sun" size={18} aria-hidden="true" />
       <Moon className="is-moon" size={18} aria-hidden="true" />
     </button>

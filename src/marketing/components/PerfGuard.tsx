@@ -68,7 +68,9 @@ export default function PerfGuard() {
     );
     const watch = () =>
       document
-        .querySelectorAll<HTMLElement>("main > section, main > div > section, main section[class], footer")
+        .querySelectorAll<HTMLElement>(
+          "main > section, main > div > section, main section[class], footer",
+        )
         .forEach((s) => io.observe(s));
     watch();
     const t = window.setTimeout(watch, 1200);
