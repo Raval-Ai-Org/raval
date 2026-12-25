@@ -36,6 +36,8 @@ type ThemeContextValue = {
   toggle: () => void;
   /** Back-compat with call sites that only know about light/dark. */
   setTheme: (next: ResolvedTheme) => void;
+  /** Show light while a daylight screen is open; the preference is untouched. */
+  holdLight: (on: boolean) => void;
 };
 
 const ThemeContext = React.createContext<ThemeContextValue | null>(null);
@@ -71,6 +73,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [preference, setPreferenceState] = React.useState<ThemePreference>("light");
   const [system, setSystem] = React.useState<ResolvedTheme>("light");
   const [mounted, setMounted] = React.useState(false);
+  const [lightHeld, holdLight] = React.useState(false);
 
   React.useEffect(() => {
     setPreferenceState(readStoredPreference());
@@ -83,7 +86,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => query.removeEventListener("change", onChange);
   }, []);
 
-  const theme = resolve(preference, system);
+  const theme = lightHeld ? "light" : resolve(preference, system);
 
   React.useEffect(() => {
     if (!mounted) return;
@@ -108,6 +111,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setPreference,
       setTheme: setPreference,
       toggle: () => setPreference(theme === "dark" ? "light" : "dark"),
+      holdLight,
     }),
     [preference, theme, mounted, setPreference],
   );
@@ -128,5 +132,22 @@ export function useTheme(): ThemeContextValue {
     setPreference: () => {},
     setTheme: () => {},
     toggle: () => {},
+    holdLight: () => {},
   };
+}
+
+/** Before paint in the browser, silent on the server. */
+const useBeforePaint = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
+/**
+ * For a screen that is a daylight picture (onboarding): light while it is
+ * open, then back to what the person chose.
+ */
+export function useDaylight() {
+  const { holdLight } = useTheme();
+  useBeforePaint(() => {
+    document.documentElement.classList.remove("dark");
+    holdLight(true);
+    return () => holdLight(false);
+  }, [holdLight]);
 }

@@ -98,4 +98,23 @@ describe("video output duration", () => {
     expect(segmentVideoPrompt(crossing, clips[0], 20)).toContain('"one two three four five"');
     expect(segmentVideoPrompt(crossing, clips[1], 20)).toContain('"six seven eight nine ten"');
   });
+
+  it("shares a long beat between sentences, and never starts its action again", () => {
+    const prompt =
+      '[0–16s] BEAT: Opens the box. The host says: "One two three four five. Six seven eight nine ten eleven."\n[16–20s] BEAT: Smiles. No speech in this beat.';
+    const [first, last] = planVideoSegments(20, [10]).map((s) => segmentVideoPrompt(prompt, s, 20));
+    expect(first).toContain('"One two three four five."');
+    expect(last).toContain('"Six seven eight nine ten eleven."');
+    expect(last).toContain("[0–6s] Already under way from the clip before, not started again:");
+    expect(first).not.toContain("Already under way");
+  });
+
+  it("gives a line that barely crosses a join whole to one clip", () => {
+    const prompt =
+      '[0–8s] BEAT: Waits. No speech in this beat.\n[8–20s] BEAT: The host says: "One two three four five"';
+    const [first, last] = planVideoSegments(20, [10]).map((s) => segmentVideoPrompt(prompt, s, 20));
+    expect(first).not.toContain("says:");
+    expect(first).toContain("[8–10s] BEAT:  No speech in this beat.".replace("  ", " "));
+    expect(last).toContain('"One two three four five"');
+  });
 });

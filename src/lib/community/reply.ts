@@ -8,6 +8,7 @@
 //   * it fits the community (Quora answers can be longer than a Reddit comment).
 // Mellox never posts it. The person copies it and posts it themselves.
 import { withoutUnknownFacts } from "@/lib/autopilot/brief";
+import { foldDigits } from "@/lib/studio/video/text";
 import type { CommunitySource } from "./contracts";
 import { mentions } from "./signals";
 
@@ -26,10 +27,22 @@ export function disclosureLine(brandName: string): string {
   return `Full disclosure: I work at ${brandName}.`;
 }
 
-/** Every figure in a sentence ("40", "3x", "20%", "$12") — numerals only. */
+/** Every digit, in any script, as 0-9: the shared folds first, then the rest by their block of ten. */
+function plainDigits(text: string): string {
+  return foldDigits(text.normalize("NFKC"))
+    .replace(/٪/g, "%")
+    .replace(/(?!\d)\p{Nd}/gu, (digit) => {
+      const code = digit.codePointAt(0) ?? 0;
+      let value = 0;
+      while (value < 9 && /\p{Nd}/u.test(String.fromCodePoint(code - value - 1))) value += 1;
+      return String(value);
+    });
+}
+
+/** Every figure in a sentence ("40", "3x", "20%", "$12", "۵۰۰۰") — numerals only. */
 export function figuresIn(text: string): string[] {
-  return (text.match(/\d[\d,.]*\s*(%|x\b)?/gi) ?? [])
-    .map((f) => f.replace(/[\s,]/g, "").replace(/\.$/, "").toLowerCase())
+  return (plainDigits(text).match(/\d[\d,.]*\s*(%|x\b)?/gi) ?? [])
+    .map((f) => f.replace(/[\s,]/g, "").replace(/\.+$/, "").toLowerCase())
     .filter((f) => /\d/.test(f));
 }
 
@@ -47,13 +60,55 @@ function hostOf(url: string): string {
   }
 }
 
+function isOwnHost(host: string, allowedHosts: readonly string[]): boolean {
+  return allowedHosts
+    .map((h) => h.toLowerCase().replace(/^www\./, ""))
+    .filter(Boolean)
+    .some((a) => host === a || host.endsWith(`.${a}`));
+}
+
 /** Remove links that aren't the brand's own site (or the thread itself). */
 export function keepOwnLinks(text: string, allowedHosts: readonly string[]): string {
-  const allowed = allowedHosts.map((h) => h.toLowerCase().replace(/^www\./, "")).filter(Boolean);
-  return text.replace(/https?:\/\/[^\s)\]]+/g, (url) => {
-    const host = hostOf(url);
-    return allowed.some((a) => host === a || host.endsWith(`.${a}`)) ? url : "";
+  return text.replace(/https?:\/\/[^\s)\]]+/gi, (url) =>
+    isOwnHost(hostOf(url), allowedHosts) ? url : "",
+  );
+}
+
+/**
+ * An address written without http ("evil.com/deal", "hi@evil.com"). An @name
+ * with a dot in it ("@sara.khan") is a person, not an address.
+ */
+const BARE_LINK =
+  /(?<![\p{L}\p{N}\p{M}@._-])(?:[\p{L}\p{N}._%+-]+@)?((?:[\p{L}\p{N}\p{M}_-]+\.)+(?:xn--[a-z0-9-]+|\p{L}[\p{L}\p{M}]+))(?::\d+)?(?:[/?#][^\s)\]]*)?/giu;
+
+const tidyLink = (link: string) => link.toLowerCase().replace(/[.,!?;:'"]+$/, "");
+
+/**
+ * Links that aren't the brand's own, with or without http, for a reply nobody
+ * reads before it goes out. `trusted` is the team's own text: an address
+ * written there (their booking page, their Gmail) may be repeated. What looks
+ * like a missing space ("Thanks.We") keeps its words but still counts, so a
+ * person checks it.
+ */
+export function withoutForeignLinks(
+  text: string,
+  allowedHosts: readonly string[],
+  trusted = "",
+): { text: string; foreign: number } {
+  let foreign = 0;
+  const known = new Set([...trusted.matchAll(BARE_LINK)].map((m) => tidyLink(m[0])));
+  const own = text.replace(/https?:\/\/[^\s)\]]+/gi, (url) => {
+    if (isOwnHost(hostOf(url), allowedHosts)) return url;
+    foreign += 1;
+    return "";
   });
+  const out = own.replace(BARE_LINK, (link, host: string) => {
+    if (isOwnHost(host.toLowerCase().replace(/^www\./, ""), allowedHosts)) return link;
+    if (known.has(tidyLink(link))) return link;
+    foreign += 1;
+    return link === host && /\.\p{Lu}\p{Ll}+$/u.test(host) ? link : "";
+  });
+  return { text: out, foreign };
 }
 
 const PARA = "\n\n";

@@ -3,6 +3,8 @@
 // Round 9. The hashes in evals/creative/golden-off.json were made by running
 // this file on the last commit before the round (GOLDEN_WRITE=<path>).
 // A deliberate prompt change elsewhere regenerates them with that note.
+// 2026-12-25: sales-08, meme-15, educational-04 updated: a brief with a number no
+// longer says "states no figures", and "20 budget" is no longer read as a fact.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

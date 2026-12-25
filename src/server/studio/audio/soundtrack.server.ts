@@ -252,7 +252,12 @@ async function hasAudio(path: string): Promise<boolean> {
 export async function mixSoundtrack(
   dataUrl: string,
   sound: { voiceUrl?: string; musicUrl?: string },
-  opts: { seconds: number; keepClipAudio?: boolean },
+  opts: {
+    seconds: number;
+    keepClipAudio?: boolean;
+    /** Told which parts are really in the finished mix (one may not download). */
+    onMixed?: (parts: { voice: boolean; music: boolean }) => void;
+  },
 ): Promise<string> {
   if (!sound.voiceUrl && !sound.musicUrl) return dataUrl;
   const dir = await mkdtemp(join(tmpdir(), "mellox-soundtrack-"));
@@ -312,7 +317,9 @@ export async function mixSoundtrack(
       ],
       { timeout: 180_000, maxBuffer: 4 * 1024 * 1024, windowsHide: true },
     );
-    return `data:video/mp4;base64,${(await readFile(output)).toString("base64")}`;
+    const mixed = `data:video/mp4;base64,${(await readFile(output)).toString("base64")}`;
+    opts.onMixed?.({ voice: Boolean(files.voice), music: Boolean(files.music) });
+    return mixed;
   } catch (error) {
     log.warn("studio.soundtrack.mix_failed", { error: String(error).slice(0, 300) });
     return dataUrl;

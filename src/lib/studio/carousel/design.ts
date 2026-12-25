@@ -359,6 +359,60 @@ export function bodySize(chars: number, square: boolean): number {
   return Math.round(size * (square ? 0.9 : 1));
 }
 
+/** How many lines a text takes, wrapped by words; `em` is a letter's average width. */
+function wrappedLines(text: string, size: number, width: number, em: number): number {
+  let lines = 1;
+  let x = 0;
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const wide = word.length * size * em;
+    if (x > 0 && x + wide > width) {
+      lines += 1;
+      x = 0;
+    }
+    x += wide + size * 0.26;
+  }
+  return lines;
+}
+
+/**
+ * Room for a framed picture above a slide's words, in pixels. The picture keeps
+ * its usual height (`cap`) while the words fit under it; longer words make it
+ * smaller, and only when it would get too small does the text step down too.
+ * An estimate from letter widths, so the preview and the renderer agree.
+ */
+export function fitFramedSlide(args: {
+  /** The box holding the picture and the words. */
+  width: number;
+  height: number;
+  /** The picture's height when there is room. */
+  cap: number;
+  heading: string;
+  headingSize: number;
+  body: string;
+  bodySize: number;
+  /** Everything else in the box: kicker and gaps. */
+  fixed: number;
+}): { photoH: number; textScale: number } {
+  const { width, height, cap } = args;
+  const rtl = isRtlText(args.heading + args.body);
+  const left = (scale: number) => {
+    const h = args.headingSize * scale;
+    const b = args.bodySize * scale;
+    return (
+      height -
+      args.fixed -
+      wrappedLines(args.heading, h, width, 0.58) * h * (rtl ? 1.4 : 1.08) -
+      (args.body ? wrappedLines(args.body, b, width, 0.53) * b * (rtl ? 1.5 : 1.36) : 0)
+    );
+  };
+  const wanted = Math.min(cap, height * 0.36);
+  let textScale = 1;
+  while (textScale > 0.76 && left(textScale) < wanted) {
+    textScale = Math.round((textScale - 0.08) * 100) / 100;
+  }
+  return { photoH: Math.max(height * 0.18, Math.min(cap, left(textScale))), textScale };
+}
+
 /**
  * Scripts the slide fonts can draw. Slides in other scripts (Arabic, Devanagari,
  * CJK…) still preview in the browser, but are not turned into images.

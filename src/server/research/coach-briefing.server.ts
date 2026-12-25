@@ -13,6 +13,7 @@ import { assemble } from "@/lib/ai/prompts/assemble";
 import { COACH_OUTPUT_SCHEMA } from "@/lib/ai/output-schemas";
 import { AiGatewayError, llmJson } from "@/lib/ai-gateway.server";
 import { UNTRUSTED_DATA_RULE, wrapUntrusted } from "@/server/guardrails/untrusted";
+import { capBlock, CONTEXT_CAPS } from "@/lib/studio/caps";
 
 export type CoachIntent =
   | "geo-audit"
@@ -129,6 +130,35 @@ function cleanItems(items: CoachInsight[] | undefined, max = 3): CoachInsight[] 
     }));
 }
 
+const BRAND_CONTEXT_MAX = 9000;
+
+/**
+ * The brand half of the briefing, from the blocks every generator reads. Each
+ * has its own cap and the longest go last, so a full strategy never pushes
+ * Brand DNA out; only the end of a large catalogue can be cut.
+ */
+export function coachBrandContext(blocks: {
+  memory: string;
+  strategy: string;
+  goal: string;
+  campaigns: string;
+  dna: string;
+  catalog: string;
+}): string | undefined {
+  return (
+    [
+      blocks.memory,
+      capBlock(blocks.strategy, CONTEXT_CAPS.strategy),
+      capBlock(blocks.goal, CONTEXT_CAPS.goal),
+      capBlock(blocks.campaigns, CONTEXT_CAPS.campaigns),
+      capBlock(blocks.dna, 5000),
+      capBlock(blocks.catalog, CONTEXT_CAPS.catalog),
+    ]
+      .filter(Boolean)
+      .join("\n\n") || undefined
+  );
+}
+
 export type CoachSynthesisResult = {
   briefing: CoachBriefing;
   /** False when Claude returned nothing usable — the caller shouldn't cache a pure fallback. */
@@ -169,7 +199,10 @@ export async function synthesizeCoachBriefing(
     { label: "Workspace signals", body: JSON.stringify(signals) },
     {
       label: "Brand context (saved Brand DNA)",
-      body: wrapUntrusted("brand-dna", brandContext, { maxChars: 3500, route: "coach" }),
+      body: wrapUntrusted("brand-dna", brandContext, {
+        maxChars: BRAND_CONTEXT_MAX,
+        route: "coach",
+      }),
     },
     {
       label: "Site content (scraped just now)",

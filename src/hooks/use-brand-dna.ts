@@ -428,7 +428,9 @@ export function useBrandDna(workspaceId: string | null) {
 
   const { filled, total } = countBrandDnaFilled(dna);
 
-  return { dna, save, replace, filledCount: filled, total };
+  /** The stored copy was read (or could not be); until then this may be empty. */
+  const settled = ["ready", "error"].includes(workspaceId ? entryFor(workspaceId).status : "idle");
+  return { dna, save, replace, filledCount: filled, total, settled };
 }
 
 /** How many of the essential Brand DNA fields hold a value. */

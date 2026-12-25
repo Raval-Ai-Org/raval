@@ -70,7 +70,21 @@ describe("preflightPictureBrief", () => {
     expect(checked.notes).toContain("caption sentence removed from scene");
   });
 
-  it("keeps a short banner headline and drops long or caption-copy ones", () => {
+  it("keeps a headline the caption repeats, so the picture is not left without its words", () => {
+    for (const headline of ["رمضان كريم", "Ramadan Kareem!"]) {
+      const checked = preflightPictureBrief({
+        scene: "The headline sits large at the top in gold.",
+        headline,
+        caption: `${headline}\nFrom all of us.`,
+        topic: "t",
+        maxWords: 8,
+      });
+      expect(checked.headline).toBe(headline);
+      expect(checked.notes).toContain("headline is also a caption line");
+    }
+  });
+
+  it("keeps a short banner headline and drops one that is too long", () => {
     expect(
       preflightPictureBrief({ scene: "s", headline: "Dessert in a glass", caption, topic: "t" })
         .headline,
@@ -81,15 +95,6 @@ describe("preflightPictureBrief", () => {
         headline: "This is a far too long line for a banner picture",
         caption,
         topic: "t",
-      }).headline,
-    ).toBeNull();
-    expect(
-      preflightPictureBrief({
-        scene: "s",
-        headline: "Your 3pm slump has a new rival.",
-        caption,
-        topic: "t",
-        maxWords: 8,
       }).headline,
     ).toBeNull();
     expect(

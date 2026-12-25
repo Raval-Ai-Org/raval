@@ -46,7 +46,12 @@ export function planVideoSegments(
       });
       const target = start + length;
       const best = fits.sort((a, b) => Math.abs(a - target) - Math.abs(b - target))[0];
-      if (best !== undefined && Math.abs(best - target) <= 3) length = best - start;
+      // Further than 3 s only when neither side then needs paid padding.
+      const free =
+        best !== undefined &&
+        allowed.includes(best - start) &&
+        (left > 2 || allowed.includes(seconds - best));
+      if (best !== undefined && (free || Math.abs(best - target) <= 3)) length = best - start;
     }
     segments.push({
       start,
@@ -63,9 +68,34 @@ export function studioVideoUnits(seconds = DEFAULT_VIDEO_DURATION): number {
   return Math.ceil(seconds / DEFAULT_VIDEO_DURATION) * 200;
 }
 
+/** A beat reaching this little (seconds) past a join belongs whole to its other clip. */
+const SLIVER_SECONDS = 0.5;
+
+/** The sentence that ends a format video. Only the clip that ends the video keeps it. */
+export const PAYOFF_LINE = "The last beat lands the payoff and the video ends there.";
+
+const tenth = (n: number) => Math.round(n * 10) / 10;
+
+/**
+ * Which word of a line a join falls on. It moves to the nearest line boundary
+ * (the line's start, its end, or a sentence end) when that shifts no more than
+ * a quarter of the words; a longer line has to be shared. Both clips at a join
+ * ask the same question, so no word is lost or said twice.
+ */
+function wordAtCut(words: readonly string[], share: number): number {
+  const raw = Math.round(share * words.length);
+  const stops = [0, words.length];
+  words.forEach((word, i) => {
+    if (/[.!?…؟۔।。！？]['’”)]*$/.test(word)) stops.push(i + 1);
+  });
+  const nearest = stops.reduce((a, b) => (Math.abs(b - raw) < Math.abs(a - raw) ? b : a));
+  return Math.abs(nearest - raw) <= words.length / 4 ? nearest : raw;
+}
+
 /** Keep only the part of a timed UGC beat sheet belonging to this clip. */
 export function segmentVideoPrompt(prompt: string, segment: VideoSegment, total: number): string {
   const end = segment.start + segment.seconds;
+  const hasPayoff = prompt.split("\n").includes(PAYOFF_LINE);
   const scoped = prompt
     .split("\n")
     .flatMap((line) => {
@@ -74,27 +104,54 @@ export function segmentVideoPrompt(prompt: string, segment: VideoSegment, total:
         (line.startsWith("The hook must land") || line.startsWith("The first 1.5 seconds"))
       )
         return [];
+      if (end < total && line === PAYOFF_LINE) return [];
       const beat = /^\[([\d.]+)[–-]([\d.]+)s\](.*)$/.exec(line);
       if (!beat) return [line];
       const from = Number(beat[1]);
       const to = Number(beat[2]);
       if (from >= end || to <= segment.start) return [];
-      // Split spoken words proportionally when a beat crosses a clip boundary.
+      // Joins sit on whole seconds and beats don't, so a beat can poke a
+      // fraction of a second over one: it goes whole to the clip holding most of it.
+      const before = tenth(segment.start - from);
+      const after = tenth(to - end);
+      if (before > 0) {
+        const here = tenth(to - segment.start);
+        if (here <= SLIVER_SECONDS && here <= before) return [];
+      }
+      if (after > 0) {
+        const here = tenth(end - from);
+        if (here <= SLIVER_SECONDS && here < after) return [];
+      }
+      const continued = before > SLIVER_SECONDS;
+      const carriesOn = after > SLIVER_SECONDS;
+      if (!continued && !carriesOn)
+        return [
+          `[${tenth(Math.max(0, from - segment.start))}–${tenth(Math.min(segment.seconds, to - segment.start))}s]${beat[3]}`,
+        ];
+      // A beat that really spans the join shares its words, between sentences where it can.
       // Any speaker ("The creator says", "THE HOST says", "Voiceover:").
       const content = beat[3].replace(
         /((?:[\w' ]+ says)|Voiceover): "([^"]*)"/,
         (_, who: string, dialogue: string) => {
           const words = dialogue.split(/\s+/);
           const span = Math.max(0.1, to - from);
-          const a = Math.round(((Math.max(from, segment.start) - from) / span) * words.length);
-          const b = Math.round(((Math.min(to, end) - from) / span) * words.length);
-          return `${who}: "${words.slice(a, b).join(" ")}"`;
+          const a = continued ? wordAtCut(words, (segment.start - from) / span) : 0;
+          const b = carriesOn ? wordAtCut(words, (end - from) / span) : words.length;
+          return b > a ? `${who}: "${words.slice(a, b).join(" ")}"` : " No speech in this beat.";
         },
       );
       return [
-        `[${Math.max(0, from - segment.start)}–${Math.min(segment.seconds, to - segment.start)}s]${content}`,
+        `[${tenth(Math.max(0, from - segment.start))}–${tenth(Math.min(segment.seconds, to - segment.start))}s]${continued ? " Already under way from the clip before, not started again:" : ""}${content}`,
       ];
     })
     .join("\n");
-  return `Create ONLY seconds ${segment.start}–${end} of a ${total}-second video. This clip is ${segment.renderSeconds} seconds. Keep the same creator, clothing, voice, product, lighting and location across the video. ${segment.start === 0 ? "Open with the hook." : "Continue the story; do not repeat the introduction or hook."} ${end === total ? "Finish with the call to action." : "Do not conclude or deliver the final call to action yet."} Fit this section's speech inside the first ${segment.seconds} seconds, then hold naturally.\n\n${scoped}`;
+  const ending =
+    end === total
+      ? hasPayoff
+        ? "Finish on the last beat."
+        : "Finish with the call to action."
+      : hasPayoff
+        ? "Do not conclude yet."
+        : "Do not conclude or deliver the final call to action yet.";
+  return `Create ONLY seconds ${segment.start}–${end} of a ${total}-second video. This clip is ${segment.renderSeconds} seconds. Keep the same creator, clothing, voice, product, lighting and location across the video. ${segment.start === 0 ? "Open with the hook." : "Continue the story; do not repeat the introduction or hook."} ${ending} Fit this section's speech inside the first ${segment.seconds} seconds, then hold naturally.\n\n${scoped}`;
 }

@@ -19,3 +19,17 @@ export function capBlock(text: string | null | undefined, max: number): string {
   const lastLine = cut.lastIndexOf("\n");
   return (lastLine > max * 0.5 ? cut.slice(0, lastLine) : cut.replace(/\s+\S*$/, "")).trim();
 }
+
+/**
+ * `capBlock` that never loses the lines matching `keep`: when the cut would
+ * drop one, those lines go first, inside the same limit. Text that fits, or
+ * that keeps them anyway, comes back exactly as `capBlock` gives it.
+ */
+export function capKeeping(text: string | null | undefined, max: number, keep: RegExp): string {
+  const capped = capBlock(text, max);
+  const lines = (text ?? "").trim().split("\n");
+  const kept = lines.filter((line) => keep.test(line));
+  const have = new Set(capped.split("\n"));
+  if (kept.every((line) => have.has(line))) return capped;
+  return capBlock([...kept, ...lines.filter((line) => !keep.test(line))].join("\n"), max);
+}

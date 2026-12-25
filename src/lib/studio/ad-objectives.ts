@@ -262,9 +262,50 @@ const FROM_GOAL: Record<GoalId, AdObjectiveId> = {
   launch: "sales",
 };
 
+/** The brief asks for this in so many words ("register for our webinar"). */
+const PLAIN_ASK: [RegExp, AdObjectiveId][] = [
+  [
+    /\b(retarget\w*|re-target\w*|remarket\w*|abandon(ed)? (cart|basket)|win back|past visitors)\b/,
+    "retarget",
+  ],
+  [/\b(app installs?|(download|install) (our|the) app|app store|play store)\b/, "app"],
+  [
+    /\b(webinar|meetup|tickets?|registration|register (for|now|today|by|at|here)|(join|attend|come to|sign up (for|to)) ([\w-]+ ){0,4}(workshop|conference|event|class))\b/,
+    "event",
+  ],
+  [
+    /\b(visit (us|our (shop|store|salon|clinic|restaurant|showroom|caf[eé]|studio))(?! online)|walk[- ]ins? (welcome|today|now|only)|store visits?|foot traffic|book a table|get directions)(?![\w])/,
+    "local",
+  ],
+  [
+    /\b(sign[- ]?ups|(book|get|request) (a|your) (free )?(demo|quote|call|consultation)|free (trial|consultation|quote|demo))\b/,
+    "leads",
+  ],
+  [
+    /\b((drive|get|send|more) (more )?(traffic|clicks)|read (the|our)|blog post|landing page)\b/,
+    "traffic",
+  ],
+  [/\b((brand|raise|build|more) awareness|get known|brand video)\b/, "awareness"],
+];
+
+/** A word that only hints at a job; used when nobody chose a goal. */
+const HINT: [RegExp, AdObjectiveId][] = [
+  [/\b(leads?|sign[- ]?ups?|demo|enquir\w*|inquir\w*)\b/, "leads"],
+  [/(\b(sale|discount|buy|purchase|conversions?)\b|% off\b)/, "sales"],
+  [/\b(workshop|conference|event|register)\b/, "event"],
+  [/\b(walk[- ]ins?|near(by| you)|visit our|our (shop|store|salon|clinic|restaurant))\b/, "local"],
+  [/\b(traffic|clicks?|article)\b/, "traffic"],
+  [/\b(awareness|reach|introduce)\b/, "awareness"],
+];
+
+/** With a sales or leads goal, only a narrower way of reaching it may replace it. */
+const NARROWS_SELLING: ReadonlySet<AdObjectiveId> = new Set(["retarget", "app", "event", "local"]);
+
 /**
- * The person's choice, else what the brief plainly asks for, else the goal's,
- * else sales (the reason most people run an ad). Pure string work.
+ * The person's choice, else what the brief asks for in so many words, else
+ * the goal they picked, else a hint in the brief, else sales (the reason most
+ * people run an ad). A single word like "event" or "our shop" never replaces
+ * a chosen goal: it would change the method, the layout and the button. Pure.
  */
 export function resolveAdObjective(args: {
   chosen?: string | null;
@@ -274,28 +315,13 @@ export function resolveAdObjective(args: {
   const chosen = getAdObjective(args.chosen);
   if (chosen) return chosen;
   const brief = (args.brief ?? "").toLowerCase();
-  const signal: [RegExp, AdObjectiveId][] = [
-    [
-      /\b(retarget|re-target|remarket|abandon(ed)? (cart|basket)|win back|past visitors)\b/,
-      "retarget",
-    ],
-    [/\b(app install|download (our|the) app|install (our|the) app|app store|play store)\b/, "app"],
-    [/\b(webinar|workshop|conference|meetup|event|tickets?|register|registration)\b/, "event"],
-    [
-      /\b(visit (us|our)|walk[- ]in|store visit|foot traffic|near(by| you)|book a table|our (shop|store|salon|clinic|restaurant))\b/,
-      "local",
-    ],
-    [
-      /\b(lead|leads|sign[- ]?ups?|demo|free (trial|consultation|quote)|get a quote|book a call|enquir|inquir)\b/,
-      "leads",
-    ],
-    [/\b(traffic|clicks?|read (the|our)|blog post|article|landing page)\b/, "traffic"],
-    [/\b(awareness|reach|get known|brand video|introduce)\b/, "awareness"],
-    [/\b(sale|sell|buy|shop|discount|% off|offer|order|purchase|conversions?)\b/, "sales"],
-  ];
-  const hit = signal.find(([re]) => re.test(brief));
-  if (hit) return BY_ID.get(hit[1])!;
-  return BY_ID.get(args.goal ? FROM_GOAL[args.goal] : "sales")!;
+  const selling = args.goal === "offer" || args.goal === "leads";
+  const asked = PLAIN_ASK.find(
+    ([re, id]) => (!selling || NARROWS_SELLING.has(id)) && re.test(brief),
+  );
+  if (asked) return BY_ID.get(asked[1])!;
+  if (args.goal) return BY_ID.get(FROM_GOAL[args.goal])!;
+  return BY_ID.get(HINT.find(([re]) => re.test(brief))?.[1] ?? "sales")!;
 }
 
 /** For the copy model: what this ad is for and how to write it. */

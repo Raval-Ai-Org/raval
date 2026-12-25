@@ -142,7 +142,7 @@ export function VideoLook({
         </Block>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <Block label="Pace and voice">
+          <Block label="Pace and voice" step="video">
             <div className="grid grid-cols-3 gap-2">
               {PACES.map((p) => {
                 const on = vid.pacing === p.value;
@@ -455,7 +455,11 @@ export function VideoLook({
       </div>
 
       <LivePreview stamp={JSON.stringify(vid)}>
-        <VideoPreview resolved={resolved} />
+        {/* A real picture in the first style picked, never a plain colour. */}
+        <VideoPreview
+          resolved={resolved}
+          posterUrl={(KIND_ART[kinds[0] ?? ""] ?? KIND_ART["living-picture"]).poster}
+        />
       </LivePreview>
     </div>
   );

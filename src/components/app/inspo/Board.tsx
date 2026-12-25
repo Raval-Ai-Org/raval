@@ -3,7 +3,7 @@
 // Inspo → Board: everything the brand likes and wants to avoid, as one wall.
 import * as React from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { ArrowRight, Check, Globe, Monitor, Spinner, X } from "@/components/icons";
+import { Check, Globe, Monitor, Spinner, X } from "@/components/icons";
 import { dsFocus, dsGhostBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
 import {
   BOARD_CHIPS,
@@ -13,8 +13,6 @@ import {
   type InspoCard,
   type InspoChip,
 } from "@/lib/inspo/board";
-import type { InspoSection } from "@/lib/inspo/sections";
-import type { StrengthStep } from "@/lib/inspo/strength";
 import { cn } from "@/lib/utils";
 import { BibleNotes, DirectionArt } from "./DirectionCard";
 
@@ -59,7 +57,7 @@ function AdherencePill({
     </div>
   );
 }
-import { CardWall, EASE, InspoCardView, InspoDrop, StrengthRing, UploadCardView } from "./parts";
+import { CardWall, EASE, InspoCardView, InspoDrop, UploadCardView } from "./parts";
 import type { InspoHandlers, InspoView } from "./types";
 
 type Filter = "all" | "like" | "avoid";
@@ -182,17 +180,7 @@ function Price({ credits }: { credits: number }) {
   );
 }
 
-export function Board({
-  view,
-  steps,
-  strength,
-  handlers,
-}: {
-  view: InspoView;
-  steps: StrengthStep[];
-  strength: { score: number; level: string };
-  handlers: InspoHandlers;
-}) {
+export function Board({ view, handlers }: { view: InspoView; handlers: InspoHandlers }) {
   const [filter, setFilter] = React.useState<Filter>("all");
   const [addAs, setAddAs] = React.useState<InspoChip>("like");
   const taste = view.taste;
@@ -202,12 +190,11 @@ export function Board({
   const shown = filter === "all" ? board : board.filter((c) => c.chip === filter);
   const uploads = view.uploads.filter((u) => u.chip === "like" || u.chip === "avoid");
   const thumbs = board.filter((c) => c.kind === "image" && c.thumbUrl).map((c) => c.thumbUrl!);
-  const next = steps.filter((s) => !s.done).slice(0, 3);
   const learning = !!taste?.running || view.busy === "learn" || view.busy === "scan";
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div data-style-step="likes">
         <div className="space-y-2.5">
           <InspoDrop
             title={addAs === "avoid" ? "Drop looks to avoid" : "Drop posts you love"}
@@ -248,49 +235,12 @@ export function Board({
             </LayoutGroup>
           </div>
         </div>
-
-        <div className="flex flex-col gap-3 rounded-[var(--ds-radius-tile)] bg-[var(--ds-tile-bg)] p-5 ring-1 ring-[var(--ds-tile-border)]">
-          {/* The rail shows the ring on wide screens; here it leads on phones. */}
-          <div className="lg:hidden">
-            <StrengthRing score={strength.score} level={strength.level} />
-          </div>
-          <span className="hidden text-[13.5px] font-semibold lg:block">Next up</span>
-          <ul className="space-y-1.5">
-            {next.length ? (
-              next.map((s, i) => (
-                <motion.li
-                  key={s.id}
-                  initial={{ opacity: 0, x: -6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.15 + i * 0.06, duration: 0.35, ease: EASE }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => handlers.onSection(s.section as InspoSection)}
-                    className={cn(
-                      "group flex w-full items-center gap-2 rounded-full bg-[var(--ds-well-bg)] px-3 py-1.5 text-left text-[12.5px] font-medium transition-colors hover:bg-[var(--ds-well-bg-hover)]",
-                      dsFocus,
-                    )}
-                  >
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                    <span className="min-w-0 flex-1 truncate">{s.label}</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                  </button>
-                </motion.li>
-              ))
-            ) : (
-              <li className="flex items-center gap-2 text-[12.5px] font-medium text-primary-ink">
-                <Check className="h-4 w-4" /> All set
-              </li>
-            )}
-          </ul>
-        </div>
       </div>
 
       {/* Learning the style starts by itself after Love/Avoid uploads; the
           buttons stay for a re-learn by hand. */}
       {taste?.available !== false && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-style-step="direction">
           {learning ? (
             <motion.span
               initial={{ opacity: 0, y: 4 }}

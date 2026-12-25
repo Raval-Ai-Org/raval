@@ -3,6 +3,7 @@
 //
 // Pure and browser-safe. `askScreens` decides the sequence; the UI only draws
 // what it is given. Where each answer lands is in answers.ts.
+import type { StoryScene } from "./films";
 import { FOCUS_LABELS, GOAL_FOCUSES, type GoalFocus } from "@/lib/goals/contracts";
 import {
   recommendedRhythm,
@@ -55,7 +56,7 @@ export type PickScreen = {
   sub?: string;
   options: Option[];
   /** Cards per row on wide screens. */
-  columns: 2 | 3 | 4;
+  columns: 2 | 3 | 4 | 5;
 };
 
 export type ChannelsScreen = { kind: "channels"; id: "channels"; title: string; sub: string };
@@ -67,9 +68,8 @@ export type SayScreen = {
   id: string;
   /** Lines with **bold** parts; typed out one after the other. */
   lines: string[];
-  pose: string;
-  /** Where Mox stands. */
-  side: "right" | "center";
+  /** The living scene behind it (Mox small, in a real landscape). */
+  scene: StoryScene;
 };
 
 export type AskScreen = PickScreen | ChannelsScreen | StylesScreen | PhotosScreen | SayScreen;
@@ -204,20 +204,20 @@ const APPROVAL_OPTIONS: Option<Approval>[] = [
   {
     value: "autopilot",
     label: "I approve each post",
-    hint: "Mox plans and makes, you say yes",
+    hint: "Mox makes it, you say yes",
     art: { kind: "image", id: "pose-thumbs" },
     recommended: true,
   },
   {
     value: "assist",
     label: "I approve the plan too",
-    hint: "The week's plan first, then each post",
+    hint: "First the week, then each post",
     art: { kind: "image", id: "pose-calendar" },
   },
   {
     value: "full",
     label: "Fully automatic",
-    hint: "Safe posts go out, anything unsure waits",
+    hint: "Safe posts go out, unsure ones wait",
     art: { kind: "image", id: "goal-launch" },
   },
 ];
@@ -229,15 +229,6 @@ const SOURCE_OPTIONS: Option<SignupSource>[] = [
   { value: "ai", label: "An AI assistant", art: { kind: "icon", name: "sparkle" } },
   { value: "other", label: "Somewhere else", art: { kind: "icon", name: "more" } },
 ];
-
-/** Mox's answer to the tone pick (a short beat before the next question). */
-export const TONE_REACTION: Record<ToneChoice, string> = {
-  corporate: "Perfect. Mox will keep it **professional**.",
-  casual: "Nice. **Friendly but sharp** it is.",
-  personal: "Lovely. Mox will write like **a real person**.",
-  funny: "Ha. Mox will keep it **light and fun**.",
-  auto: "Got it. Mox will **match your site's voice**.",
-};
 
 export type AskContext = {
   mode: FlowMode;
@@ -256,11 +247,10 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
       lines: fromSite
         ? [
             "Hi, I'm **Mox**.",
-            "While I read your site, a few quick taps so your posts sound like **you**.",
+            "While I read your site, answer a few quick questions, so your posts sound like **you**.",
           ]
-        : ["Hi, I'm **Mox**.", "A few quick taps so your posts sound like **you**."],
-      pose: "wave",
-      side: "right",
+        : ["Hi, I'm **Mox**.", "Answer a few quick questions, so your posts sound like **you**."],
+      scene: "writing",
     },
     { kind: "pick", id: "role", title: "Pick your **role**", options: ROLE_OPTIONS, columns: 4 },
     {
@@ -274,7 +264,7 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
       kind: "pick",
       id: "focus",
       title: "What should your marketing **do**?",
-      sub: "Pick the one that matters most. Numbers can come later.",
+      sub: "Pick the most important one. You can add numbers later.",
       options: GOAL_FOCUSES.map((f) => ({
         value: f,
         label: FOCUS_LABELS[f].label,
@@ -282,6 +272,16 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
         art: { kind: "image", id: GOAL_ART[f] },
       })),
       columns: 3,
+    },
+    {
+      kind: "say",
+      id: "story-learn",
+      lines: fromSite
+        ? ["From your link, Mox learns **what you sell**, **who buys it** and **how you sound**."]
+        : [
+            "From what you tell Mox, it learns **what you sell**, **who buys it** and **how you sound**.",
+          ],
+      scene: "looking",
     },
     {
       kind: "pick",
@@ -294,7 +294,7 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
       kind: "pick",
       id: "rhythm",
       title: "How **often** should Mox post for you?",
-      sub: "You approve every post. Change it any time.",
+      sub: "You can change this any time.",
       options: ([7, 4, 3, 1] as const).map((n) => ({
         value: n,
         ...RHYTHM_LABELS[n],
@@ -311,39 +311,29 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
     },
     {
       kind: "say",
-      id: "story-learn",
-      lines: fromSite
-        ? ["From your link, Mox learns **what you sell**, **who buys it** and **how you sound**."]
-        : [
-            "From what you tell Mox, it learns **what you sell**, **who buys it** and **how you sound**.",
-          ],
-      pose: "pose-magnifier",
-      side: "right",
-    },
-    {
-      kind: "say",
       id: "story-plan",
       lines: ["Then Mox **plans, makes and schedules** your posts, ads and videos."],
-      pose: "pose-calendar",
-      side: "right",
-    },
-    {
-      kind: "say",
-      id: "story-approve",
-      lines: [
-        "Nothing goes out until **you approve it**.",
-        "You stay in control, Mox does the work.",
-      ],
-      pose: "pose-relax",
-      side: "right",
+      scene: "planning",
     },
     {
       kind: "pick",
       id: "approval",
-      title: "When Autopilot runs, **who says yes**?",
-      sub: "Autopilot starts with this. Change it any time.",
+      title: "Should Mox **ask you** before posting?",
+      sub: "This is for Autopilot. You can change it any time.",
       options: APPROVAL_OPTIONS,
       columns: 3,
+    },
+    {
+      kind: "say",
+      id: "story-approve",
+      lines:
+        a.approval === "full"
+          ? ["Safe posts go out by themselves.", "Anything unsure **waits for you**."]
+          : [
+              "Nothing goes out until **you approve it**.",
+              "You stay in control. Mox does the work.",
+            ],
+      scene: "relaxing",
     },
     {
       kind: "pick",
@@ -353,17 +343,14 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
       columns: 4,
     },
   ];
-  if (a.tone) {
-    screens.push({
-      kind: "say",
-      id: "tone-reaction",
-      lines: [TONE_REACTION[a.tone]],
-      pose: a.tone === "funny" ? "pose-jump" : "pose-thumbs",
-      side: "right",
-    });
-  }
   screens.push(
-    { kind: "pick", id: "emoji", title: "Now, **emoji**?", options: EMOJI_OPTIONS, columns: 4 },
+    {
+      kind: "pick",
+      id: "emoji",
+      title: "Do you want **emoji**?",
+      options: EMOJI_OPTIONS,
+      columns: 4,
+    },
     {
       kind: "pick",
       id: "length",
@@ -375,16 +362,13 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
       kind: "styles",
       id: "styles",
       title: "How should your **posts look**?",
-      sub: "Pick up to 3, or let Mox decide for your brand.",
+      sub: "Pick up to 5, or let Mox decide for your brand.",
     },
     {
       kind: "say",
       id: "look-learned",
-      lines: [
-        "Perfect. Mox makes every picture in **your styles** and rotates them, so posts never look the same.",
-      ],
-      pose: "pose-thinking",
-      side: "right",
+      lines: ["Got it. Mox **mixes the looks**, so your posts don't all look alike."],
+      scene: "looking",
     },
     {
       kind: "photos",
@@ -397,9 +381,9 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
     screens.push({
       kind: "pick",
       id: "source",
-      title: "Last one: where did you **hear about Mellox**?",
+      title: "Where did you **hear about Mellox**?",
       options: SOURCE_OPTIONS,
-      columns: 3,
+      columns: 5,
     });
   }
   return screens;
@@ -419,7 +403,6 @@ export function questionArtIds(): string[] {
   ];
   for (const s of all) {
     if (s.kind === "pick") for (const o of s.options) if (o.art.kind === "image") ids.add(o.art.id);
-    if (s.kind === "say" && s.pose.startsWith("pose-")) ids.add(s.pose);
   }
   return [...ids].sort();
 }

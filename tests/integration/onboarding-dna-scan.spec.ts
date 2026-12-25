@@ -277,7 +277,7 @@ test.describe("Onboarding URL to Brand DNA", () => {
 
     await expect(page.getByText("Where should your posts go?")).toBeVisible();
     await page
-      .getByRole("button", { name: /Skip for now/ })
+      .getByRole("button", { name: /Skip setup/ })
       .last()
       .click();
     await expect(page.getByText(/first three posts/)).toBeVisible();

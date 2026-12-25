@@ -500,13 +500,17 @@ export async function autoApplyVisualProfile(workspaceId: string, jobId: string)
   return true;
 }
 
-/** A look the person set themselves (anything beyond the photo-rotation switch). */
+/**
+ * A look the person set themselves. The photo-rotation switch is not one, and
+ * neither is "Let Mox decide" (`stylesAuto: true`): that hands Mox the choice.
+ */
 export function hasManualVisualLook(rawLook: unknown): boolean {
   const visual = parseLook(rawLook).visual as Record<string, unknown> | undefined;
   if (!visual) return false;
   return Object.entries(visual).some(
     ([key, value]) =>
       key !== "ownMedia" &&
+      !(key === "stylesAuto" && value === true) &&
       value !== undefined &&
       value !== "" &&
       !(Array.isArray(value) && !value.length) &&
@@ -820,7 +824,7 @@ export async function compileVisualSnapshot(
             referenceFitsFormat(s.formats, format),
         )
         .slice(0, 4)
-        .map((s) => `User's avoid instruction: ${s.notes}`),
+        .map((s) => `User's avoid instruction: ${s.notes.replace(/\s+/g, " ").trim()}`),
     ]
       .filter(Boolean)
       .join("\n"),
@@ -864,7 +868,7 @@ async function boardSnapshot(
         referenceFitsFormat(s.formats, format),
     )
     .slice(0, 4)
-    .map((s) => `User's avoid instruction: ${s.notes}`);
+    .map((s) => `User's avoid instruction: ${s.notes.replace(/\s+/g, " ").trim()}`);
   const direction = DirectionSchema.parse({
     name: "Inspo board",
     summary: "The brand's saved inspiration posts from Inspo.",

@@ -21,7 +21,7 @@ import { ACTIVE_RENDER_STATUSES, type RenderStatus } from "@/lib/ugc/schemas";
 import type { HookCue } from "@/lib/ugc/hook-text";
 import { log as defaultLog } from "@/server/observability/logger";
 import { withWorkflow } from "@/server/request-context";
-import type { VideoProvider } from "./providers/types";
+import type { SubmitResult, VideoProvider, VideoRenderRequest } from "./providers/types";
 import type { RenderPatch, RenderRow, UgcRenderStore } from "./store";
 
 export const MAX_SUBMIT_ATTEMPTS = 4;
@@ -182,7 +182,24 @@ export function createRenderEngine(deps: EngineDeps) {
     }
     const images = visual ? [...new Set([...imageUrls, ...visual.urls])] : imageUrls;
     const callbackUrl = deps.callbackUrl?.(current);
-    const result = await provider.submit({
+    if (callbackUrl) {
+      // Stored before the call: if this process dies during it, the render waits
+      // for its callback like any create with an unknown outcome, instead of
+      // being sent (and paid for) again when the lease ends. Every answer below
+      // overwrites it, counting this attempt once.
+      const latest = await store.getRender(current.id);
+      if (latest?.status !== "submitting" || latest.submit_attempts !== current.submit_attempts)
+        return latest ?? current;
+      const marked = await store.transition(current.id, ["submitting"], {
+        submit_attempts: current.submit_attempts + 1,
+        error_code: SUBMIT_UNKNOWN,
+        error_message:
+          "The video provider never confirmed this video. Your allowance was returned.",
+        next_attempt_at: iso(now() + UNKNOWN_SUBMIT_GRACE_MS),
+      });
+      if (!marked) return (await store.getRender(current.id)) ?? current;
+    }
+    const request: VideoRenderRequest = {
       model,
       prompt: [current.prompt, visual?.rules].filter(Boolean).join("\n\n"),
       durationSec: current.duration_sec,
@@ -197,7 +214,20 @@ export function createRenderEngine(deps: EngineDeps) {
       callbackUrl,
       // A format's long video joins its clips on beat boundaries, or chains one take.
       ...clipShape(current),
-    });
+    };
+    let result: SubmitResult;
+    try {
+      result = await provider.submit(request);
+    } catch (error) {
+      if (!callbackUrl) throw error;
+      // The call broke off part way: whether it was accepted is unknown.
+      result = {
+        ok: false,
+        code: "provider_error",
+        message: error instanceof Error ? error.message : String(error),
+        retryable: true,
+      };
+    }
     const t = now();
     if (result.ok) {
       const processing = await store.transition(current.id, ["submitting"], {

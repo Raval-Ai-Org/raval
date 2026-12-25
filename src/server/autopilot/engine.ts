@@ -53,10 +53,12 @@ import {
   reachableSlots,
   generateAt,
   isPastApproval,
+  namesRival,
   planVerdict,
   publishDecision,
   scheduleTime,
   weekOf,
+  withoutRivalNames,
   type CalendarPost,
   type CycleSlot,
   type PlanProposal,
@@ -276,6 +278,13 @@ export interface AutopilotPorts {
   campaignState?(workspaceId: string, campaignId: string): Promise<"running" | "paused" | "gone">;
   /** The global and per-workspace automation kill switches. */
   automationPaused(workspaceId: string): Promise<boolean>;
+  /**
+   * Whether billing would refuse Autopilot here because the plan ended.
+   * Asked before a step that costs something starts. Optional for tests.
+   */
+  planEnded?(workspaceId: string): Promise<boolean>;
+  /** Every competitor the workspace tracks: never named in a piece. Optional for tests. */
+  rivalNames?(workspaceId: string): Promise<string[]>;
   memberRole(workspaceId: string, userId: string): Promise<WorkspaceRole | null>;
   connectedPlatforms(workspaceId: string): Promise<string[]>;
 
@@ -401,8 +410,14 @@ const MAX_ERRORS = 5;
 const RETRY_AFTER_MS = [60 * MIN, 6 * HOUR];
 /** How often a step held for an empty AI balance looks again. */
 const HOLD_RETRY_MS = HOUR;
-/** A job that has not finished after this long is treated as failed. */
-const GENERATION_TIMEOUT_MS = 25 * MIN;
+/** After this long a piece is still waited for, but looked at less often. */
+const SLOW_JOB_MS = 25 * MIN;
+/**
+ * A weekly plan that kept failing is tried again twice a day for three days:
+ * one bad hour at the text provider must not cost the week.
+ */
+const PLAN_RETRY_MS = 12 * HOUR;
+const PLAN_MAX_ERRORS = MAX_ERRORS + 6;
 
 const PLATFORM_LABEL: Record<string, string> = {
   linkedin: "LinkedIn",
@@ -546,6 +561,8 @@ export async function actionsFromOpportunity(
     requestedBy: string | null;
     now: Date;
     cycle?: number;
+    /** Tracked competitors: their names never reach the writer. */
+    rivals?: readonly string[];
   },
 ): Promise<ActionRow[]> {
   const { opportunity, program, now } = args;
@@ -573,14 +590,29 @@ export async function actionsFromOpportunity(
   // A day's notice, then a day apart, so a campaign doesn't land all at once.
   const timeZone = program?.timezone ?? "UTC";
   const firstDay = addDaysYmd(ymdInZone(now, timeZone), 1);
+  // A competitor is never named in a piece. Their news is told as another
+  // company's, without its links (they carry the name), and the piece is
+  // titled by what to make, not by what the rival did. A competitor's title
+  // starts with its name ("Name: what happened").
+  const rival = opportunity.kind === "competitor";
+  const names = [
+    ...(args.rivals ?? []),
+    ...(rival && opportunity.title.includes(": ") ? [opportunity.title.split(": ")[0]] : []),
+  ];
+  const unnamed = (text: string) => withoutRivalNames(text, names);
+  const action = unnamed(opportunity.suggested_action);
+  const title = (rival && action.replace(/[?\s]+$/, "")) || unnamed(opportunity.title);
   const brief = [
-    opportunity.suggested_action || opportunity.title,
-    opportunity.summary && `What happened: ${opportunity.summary}`,
-    opportunity.why_relevant && `Why it matters to us: ${opportunity.why_relevant}`,
-    opportunity.evidence.length
+    action || title,
+    opportunity.summary &&
+      `What happened${rival ? " at another company (background only)" : ""}: ${unnamed(opportunity.summary)}`,
+    opportunity.why_relevant && `Why it matters to us: ${unnamed(opportunity.why_relevant)}`,
+    !rival && opportunity.evidence.length
       ? `Sources: ${opportunity.evidence.map((e) => e.url).join(" , ")}`
       : "",
-    "Use only facts from the sources above and the brand context. Do not invent figures.",
+    rival
+      ? "Use only facts about us from the brand context. Do not invent figures."
+      : "Use only facts from the sources above and the brand context. Do not invent figures.",
   ]
     .filter(Boolean)
     .join("\n")
@@ -598,7 +630,7 @@ export async function actionsFromOpportunity(
       planned_for: plannedFor,
       platform: piece.platform,
       content_type: piece.type,
-      title: opportunity.title.slice(0, 200),
+      title: title.slice(0, 200),
       brief,
       reason: opportunity.why_relevant.slice(0, 500),
       goal: program?.goal ?? null,
@@ -639,6 +671,32 @@ export async function enqueueScan(
 
 /* ───────────────────────── plan ───────────────────────── */
 
+/** Next week's plan, two days before that week starts. */
+async function queueNextPlan(
+  store: AutopilotStore,
+  program: ProgramRow,
+  cycle: number,
+): Promise<void> {
+  const nextStart = cycleStart(program, cycle + 1);
+  if (nextStart > program.ends_on) return;
+  await store.insertActions([
+    {
+      workspace_id: program.workspace_id,
+      program_id: program.id,
+      kind: "plan",
+      status: "planned",
+      dedupe_key: `plan:${program.id}:${cycle + 1}`,
+      cycle: cycle + 1,
+      title: "Plan the week",
+      next_attempt_at: zonedInstant(
+        addDaysYmd(nextStart, -2),
+        "09:00",
+        program.timezone,
+      ).toISOString(),
+    },
+  ]);
+}
+
 async function runPlan(ctx: Ctx, action: ActionRow, program: ProgramRow): Promise<void> {
   const { store, ports } = ctx;
   const now = ports.now();
@@ -650,6 +708,9 @@ async function runPlan(ctx: Ctx, action: ActionRow, program: ProgramRow): Promis
     await maybeComplete(ctx, program);
     return;
   }
+  // Queued before anything can fail, so a week that can't be planned never
+  // takes the weeks after it along. The dedupe key makes a retry harmless.
+  await queueNextPlan(store, program, cycle);
 
   let learnings: string[] = [];
   const stories = ports.storiesEnabled(program.workspace_id)
@@ -725,6 +786,9 @@ async function runPlan(ctx: Ctx, action: ActionRow, program: ProgramRow): Promis
       calendar,
       brains,
     });
+    // An unreadable answer comes back as no ideas at all. That is a failed
+    // try, not a week with nothing to say.
+    if (!proposals.length) throw new Error("The weekly plan came back empty.");
     const usage = await store.usage(program.id, cycle);
     const verdict = planVerdict({
       slots,
@@ -796,26 +860,6 @@ async function runPlan(ctx: Ctx, action: ActionRow, program: ProgramRow): Promis
       })),
   );
 
-  // Next week's plan, two days before that week starts.
-  const nextStart = cycleStart(program, cycle + 1);
-  if (nextStart <= program.ends_on) {
-    await store.insertActions([
-      {
-        workspace_id: program.workspace_id,
-        program_id: program.id,
-        kind: "plan",
-        status: "planned",
-        dedupe_key: `plan:${program.id}:${cycle + 1}`,
-        cycle: cycle + 1,
-        title: "Plan the week",
-        next_attempt_at: zonedInstant(
-          addDaysYmd(nextStart, -2),
-          "09:00",
-          program.timezone,
-        ).toISOString(),
-      },
-    ]);
-  }
   await store.updateProgram(program.id, { cycle });
 
   const pieces = `${planned} ${planned === 1 ? "piece" : "pieces"}`;
@@ -1064,6 +1108,7 @@ async function runScan(ctx: Ctx, action: ActionRow): Promise<void> {
     program.act_on_opportunities
   ) {
     const cycle = Math.max(1, weekOf(program, ymdInZone(now, program.timezone)));
+    const rivals = (await ports.rivalNames?.(workspaceId).catch(() => [])) ?? [];
     let room = AUTO_ACT_PER_WEEK - (await store.autoActedInCycle(program.id, cycle));
     for (const opportunity of [...inserted].sort((a, b) => b.score - a.score)) {
       if (room <= 0) break;
@@ -1085,6 +1130,7 @@ async function runScan(ctx: Ctx, action: ActionRow): Promise<void> {
         requestedBy: null,
         now,
         cycle,
+        rivals,
       });
       if (!made.length) continue;
       await store.updateOpportunity(opportunity.id, { status: "accepted" }, "new");
@@ -1194,13 +1240,12 @@ async function onJob(
     return;
   }
   if (job.status !== "succeeded") {
-    if (now.getTime() - Date.parse(job.createdAt) > GENERATION_TIMEOUT_MS) {
-      await fail(ctx, action, "It took too long to make. Try again.");
-      return;
-    }
+    // Studio decides when a job is lost (`studioJobIsStale`) and gives its hold
+    // back. Giving up here left a paid render running, and a retry paid twice.
+    const slow = now.getTime() - Date.parse(job.createdAt) > SLOW_JOB_MS;
     await store.release(action, ctx.worker, {
       studio_job_id: job.id,
-      next_attempt_at: inMs(now, 30_000),
+      next_attempt_at: inMs(now, slow ? 2 * MIN : 30_000),
       ...(credits === null ? {} : { credits_charged: credits }),
     });
     return;
@@ -1465,6 +1510,10 @@ async function awaitApproval(
     const connected = await ports.connectedPlatforms(action.workspace_id);
     let invented = 0;
     for (const item of items) invented += await ports.scan.inventedFacts(action.workspace_id, item);
+    // Names that can't be read can't be ruled out: the piece waits for a person.
+    const rivals = ports.rivalNames
+      ? await ports.rivalNames(action.workspace_id).catch(() => null)
+      : [];
     const story = action.content_type === "story";
     const decision = publishDecision({
       mode: ruled?.mode ?? "assist",
@@ -1473,6 +1522,14 @@ async function awaitApproval(
       contentType: action.content_type,
       warnings: Number(action.result.warnings ?? 0),
       inventedFacts: invented,
+      namesRival:
+        !rivals ||
+        items.some((i) =>
+          namesRival(
+            [i.title, i.body, i.meta.on_image_text].filter((t) => typeof t === "string").join("\n"),
+            rivals,
+          ),
+        ),
       // Stories have their own daily cap: the number a day the person chose.
       autoApprovedToday: await store.autoApprovedSince(
         action.workspace_id,
@@ -1777,6 +1834,45 @@ async function heldForFunds(
   return true;
 }
 
+/**
+ * The plan ended: writing next week's plan, or a piece billing will refuse,
+ * only costs money. The program pauses and says why; a person resumes it once
+ * there is a plan again (`setPaused` checks billing). An account that can't be
+ * read is no reason to spend or to pause: the step looks again soon.
+ */
+async function pausedForPlan(
+  ctx: Ctx,
+  action: ActionRow,
+  program: ProgramRow | null,
+): Promise<boolean> {
+  const { store, ports } = ctx;
+  const starting =
+    action.status === "planned" && (action.kind === "content" || action.kind === "plan");
+  if (!program || !starting || !ports.planEnded) return false;
+  const ended = await ports.planEnded(action.workspace_id).catch(() => null);
+  if (ended === false) return false;
+  if (ended) {
+    const paused = await store.updateProgram(
+      program.id,
+      { status: "paused", pause_reason: "plan" },
+      "running",
+    );
+    if (paused) {
+      await store.addEvent({
+        workspace_id: action.workspace_id,
+        program_id: program.id,
+        kind: "program_paused",
+        summary:
+          "Paused: your plan doesn't include Autopilot any more. Choose a plan, then resume Autopilot.",
+      });
+    }
+  }
+  await store.release(action, ctx.worker, {
+    next_attempt_at: inMs(ports.now(), (ended ? 30 : 15) * MIN),
+  });
+  return true;
+}
+
 async function resolveActor(
   ctx: Ctx,
   action: ActionRow,
@@ -1870,6 +1966,7 @@ export async function advance(ctx: Ctx, action: ActionRow): Promise<void> {
     return;
   }
 
+  if (await pausedForPlan(ctx, action, program)) return;
   if (await heldForFunds(ctx, action, program)) return;
 
   if (action.kind === "plan") return runPlan(ctx, action, program!);
@@ -1932,7 +2029,11 @@ export async function runSweep(
       const attempts = action.attempts + 1;
       const reason = message(error);
       console.error(`[autopilot] ${action.kind}/${action.status} ${action.id} failed:`, reason);
-      if (attempts >= MAX_ERRORS && canTransition(action.kind, action.status, "failed")) {
+      const plan = action.kind === "plan";
+      if (
+        attempts >= (plan ? PLAN_MAX_ERRORS : MAX_ERRORS) &&
+        canTransition(action.kind, action.status, "failed")
+      ) {
         const latest = (await store.getAction(action.workspace_id, action.id)) ?? action;
         await store
           .transition(latest, "failed", { attempts, last_error: reason })
@@ -1945,13 +2046,27 @@ export async function runSweep(
           summary: `A step kept failing and was stopped: ${reason}`.slice(0, 480),
         });
       } else {
+        const later = plan && attempts >= MAX_ERRORS;
         await store
           .release(action, opts.worker, {
             attempts,
             last_error: reason,
-            next_attempt_at: inMs(ports.now(), Math.min(60, 5 * attempts) * MIN),
+            next_attempt_at: inMs(
+              ports.now(),
+              later ? PLAN_RETRY_MS : Math.min(60, 5 * attempts) * MIN,
+            ),
           })
           .catch(() => undefined);
+        if (plan && attempts === MAX_ERRORS)
+          await store
+            .addEvent({
+              workspace_id: action.workspace_id,
+              program_id: action.program_id,
+              action_id: action.id,
+              kind: "piece_waiting",
+              summary: "Couldn't write the weekly plan yet. Trying again over the next days.",
+            })
+            .catch(() => undefined);
       }
     }
   }

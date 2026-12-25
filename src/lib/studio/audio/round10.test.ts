@@ -39,8 +39,8 @@ describe("voiceover in the brand's language", () => {
   });
 
   it("counts Chinese words by characters", () => {
-    const line = "这".repeat(40);
-    // 8 s holds about 18 words: 40 characters (20 word units) do not fit.
+    const line = "这".repeat(44);
+    // 8 s holds about 20 words: 44 characters (22 word units) do not fit.
     expect(voiceoverText([line], 8)).toBeNull();
     expect(voiceoverText(["这是一个很好的产品"], 8)).not.toBeNull();
   });

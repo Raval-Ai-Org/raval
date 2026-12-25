@@ -42,7 +42,14 @@ import { remainingUses } from "@/lib/inspo/media-rotation";
 import { loadInspoMediaPool } from "@/server/inspo/media-pool.server";
 import { phaseOf, playbookById, type Playbook } from "@/lib/campaigns/playbooks";
 import { campaignProgress, pieceState, UNMADE } from "@/lib/campaigns/progress";
-import { briefFacts, pieceBrief, planSystem, planUserPrompt } from "@/lib/campaigns/prompt";
+import {
+  briefFacts,
+  CAMPAIGN_BRAND_MAX,
+  pieceBrief,
+  planSystem,
+  planUserPrompt,
+  strategyFirst,
+} from "@/lib/campaigns/prompt";
 import { creativeSkillsFor } from "@/lib/feature-flags";
 import { buildCampaignSkeleton, takenBy, type TakenSlot } from "@/lib/campaigns/skeleton";
 import { suggestCampaigns } from "@/lib/campaigns/suggest";
@@ -65,6 +72,7 @@ import { runWithScope } from "@/server/request-context";
 import { assertPublicUrl } from "@/server/safe-fetch";
 import { loadStudioContext, invalidateStudioContext } from "@/server/studio/context.server";
 import { lookTextFor } from "@/server/brand-look/resolve.server";
+import { strategyBlockFor } from "@/server/strategy/context.server";
 
 const db = supabaseAdmin as unknown as SupabaseClient;
 const TABLE = "workspace_campaigns";
@@ -792,8 +800,9 @@ export async function planCampaign(
       route: "campaign.plan",
     },
     async () => {
-      const [ctx, voice] = await Promise.all([
+      const [ctx, strategy, voice] = await Promise.all([
         loadStudioContext(db, caller.workspaceId, null),
+        strategyBlockFor(caller.workspaceId),
         // How the brand writes (tone, emoji, length, point of view, language):
         // the onboarding answers and Inspo voice. A free read.
         lookTextFor(caller.workspaceId, "social"),
@@ -832,14 +841,11 @@ ${radarLines(ctx.radar, 3)}`
           .join("\n"),
         learnings,
         recentOpenings,
-        brandText: wrapUntrusted(
-          "brand-context",
-          [ctx.brandText, voice].filter(Boolean).join("\n\n"),
-          {
-            maxChars: 6000,
-            route: "campaign.plan",
-          },
-        ),
+        voiceText: wrapUntrusted("brand-look", voice, { maxChars: 3000, route: "campaign.plan" }),
+        brandText: wrapUntrusted("brand-context", strategyFirst(ctx.brandText, strategy), {
+          maxChars: CAMPAIGN_BRAND_MAX,
+          route: "campaign.plan",
+        }),
         productLines: products,
         mediaLines,
       });
@@ -924,7 +930,11 @@ export async function writeCampaignBrief(
       route: "campaign.write",
     },
     async () => {
-      const ctx = await loadStudioContext(db, caller.workspaceId, null);
+      const [ctx, strategy, voice] = await Promise.all([
+        loadStudioContext(db, caller.workspaceId, null),
+        strategyBlockFor(caller.workspaceId),
+        lookTextFor(caller.workspaceId, "social"),
+      ]);
       const products = await productLines(caller.workspaceId, (args.productIds ?? []).slice(0, 3));
       const out = await runWithScope(
         { workspaceId: caller.workspaceId, userId: caller.userId, route: "campaign.write" },
@@ -942,7 +952,13 @@ export async function writeCampaignBrief(
               args.name ? `Working name: ${args.name.slice(0, 80)}` : "",
               args.about ? wrapUntrusted("person-notes", args.about.slice(0, 800)) : "",
               products.length ? wrapUntrusted("products", products.join("\n")) : "",
-              wrapUntrusted("brand-context", ctx.brandText, { maxChars: 5000 }),
+              voice
+                ? `How the brand writes (its voice and language):\n${wrapUntrusted("brand-look", voice, { maxChars: 3000, route: "campaign.write" })}`
+                : "",
+              wrapUntrusted("brand-context", strategyFirst(ctx.brandText, strategy), {
+                maxChars: CAMPAIGN_BRAND_MAX,
+                route: "campaign.write",
+              }),
             ]
               .filter(Boolean)
               .join("\n\n"),

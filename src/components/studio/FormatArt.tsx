@@ -1,10 +1,14 @@
 // What each format looks like when it is done: a real picture shown upright,
 // with the one sign people know that format by (a play button, slide dots, a
 // Story's bars, an ad's button). Fills whatever box it is given. Decoration
-// only: the label next to it says the same in words.
+// only: the label next to it says the same in words. Inside a brand the
+// pictures are that brand's own (BrandPictures.tsx); these are the defaults.
 
+import { useState } from "react";
 import { Play } from "@/components/icons";
+import type { BrandPictures } from "@/lib/home/brand-pictures";
 import { cn } from "@/lib/utils";
+import { CardImage, useBrandPictures } from "./BrandPictures";
 
 export type FormatArtKind =
   | "post"
@@ -55,6 +59,13 @@ export function FormatArt({
 }) {
   const big = size === "lg";
   const pic = PICTURE[kind];
+  const brand = useBrandPictures();
+  const [broken, setBroken] = useState<string | null>(null);
+  const cards = brand?.cards as Record<string, BrandPictures["cards"]["post"]> | undefined;
+  const chosen = cards?.[kind];
+  const picture = chosen && chosen.src !== broken ? chosen : pic;
+  // Still finding out: a calm empty box, never another brand's picture first.
+  const waiting = brand === null;
   return (
     <span
       aria-hidden
@@ -62,18 +73,19 @@ export function FormatArt({
     >
       {pic ? (
         <>
-          <img
-            src={pic.src}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 size-full object-cover"
-            style={pic.at ? { objectPosition: pic.at } : undefined}
-          />
+          {picture && !waiting ? (
+            <CardImage picture={picture} onError={() => setBroken(picture.src)} />
+          ) : null}
           <SignMark sign={pic.sign} big={big} />
         </>
       ) : (
-        <Page kind={kind} big={big} />
+        <Page
+          kind={kind}
+          big={big}
+          cover={waiting ? null : chosen && chosen.src !== broken ? chosen : ARTICLE_COVER}
+          onCoverError={() => chosen && setBroken(chosen.src)}
+          headline={brand ? brand.headline : waiting ? "" : "How we shape each sweet by hand"}
+        />
       )}
       {/* A hairline, so a white picture never melts into a white card. */}
       <span className="absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-black/[0.06] dark:ring-white/10" />
@@ -159,27 +171,41 @@ function SignMark({ sign, big }: { sign: Sign; big: boolean }) {
   return null;
 }
 
+const ARTICLE_COVER = { src: "/Home/wall/wagashi-box-1.webp", at: "50% 88%" };
+
 /** Formats made of words are shown as the page itself. */
-function Page({ kind, big }: { kind: FormatArtKind; big: boolean }) {
+function Page({
+  kind,
+  big,
+  cover,
+  headline,
+  onCoverError,
+}: {
+  kind: FormatArtKind;
+  big: boolean;
+  /** The article's picture; null while it is being chosen. */
+  cover: { src: string; at?: string } | null;
+  headline: string;
+  onCoverError: () => void;
+}) {
   const line = "block rounded-full bg-black/15";
   const h = big ? "h-1.5" : "h-[3px]";
   const pad = big ? "p-3.5 gap-2" : "p-2 gap-[5px]";
   if (kind === "article")
     return (
       <span className="absolute inset-0 flex flex-col bg-white">
-        <span className="relative block h-[48%] shrink-0">
-          <img
-            src="/Home/wall/wagashi-box-1.webp"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 size-full object-cover object-[50%_88%]"
-          />
+        <span className="relative block h-[48%] shrink-0 overflow-hidden bg-black/5">
+          {cover ? (
+            <CardImage
+              picture={{ src: cover.src, at: cover.at ?? "50% 85%" }}
+              onError={onCoverError}
+            />
+          ) : null}
         </span>
         <span className={cn("flex flex-1 flex-col", pad)}>
           {big ? (
             <span className="font-serif text-[14px] font-semibold leading-[1.15] tracking-[-0.01em] text-black">
-              How we shape each sweet by hand
+              {headline}
             </span>
           ) : (
             <span className="block h-1 w-[85%] rounded-full bg-black/80" />

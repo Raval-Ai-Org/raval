@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { synthesizeCoachBriefing, type CoachSynthesisInput } from "./coach-briefing.server";
+import {
+  coachBrandContext,
+  synthesizeCoachBriefing,
+  type CoachSynthesisInput,
+} from "./coach-briefing.server";
 
 afterEach(() => {
   delete process.env.OPENROUTER_API_KEY;
@@ -53,6 +57,41 @@ function stubClaude(body: Record<string, unknown>) {
     ),
   );
 }
+
+describe("coachBrandContext", () => {
+  const line = (word: string, chars: number) => `${word} `.repeat(Math.ceil(chars / 6));
+
+  it("keeps goal and Brand DNA in the prompt beside a full strategy and catalogue", async () => {
+    process.env.OPENROUTER_API_KEY = "sk-or-test-key";
+    stubClaude({ headline: "Hi" });
+    const brandContext = coachBrandContext({
+      memory: line("memor", 1200),
+      strategy: line("strat", 2000),
+      goal: "Goal: 40 new patients",
+      campaigns: "Campaign: Open day",
+      dna: `${line("facts", 4000)}\nPositioning: calm dentistry`,
+      catalog: line("goods", 3000),
+    });
+    await synthesizeCoachBriefing({ ...baseInput, brandContext });
+    const sent = String(vi.mocked(fetch).mock.calls[0][1]?.body);
+    for (const kept of ["40 new patients", "Open day", "calm dentistry"])
+      expect(sent).toContain(kept);
+    expect(sent.match(/<untrusted_data /g)?.length).toBe(sent.match(/<\/untrusted_data>/g)?.length);
+  });
+
+  it("is undefined for a brand with nothing saved", () => {
+    expect(
+      coachBrandContext({
+        memory: "",
+        strategy: "",
+        goal: "",
+        campaigns: "",
+        dna: "",
+        catalog: "",
+      }),
+    ).toBeUndefined();
+  });
+});
 
 describe("synthesizeCoachBriefing", () => {
   it("normalizes a real model response and reports hasContent", async () => {

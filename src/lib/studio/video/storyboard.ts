@@ -11,7 +11,15 @@
 import { z } from "zod";
 import { videoKind, type PeopleRule, type VideoKindId } from "./kinds";
 import type { ClipPlan } from "./lengths";
-import { normalText, unknownNumbersIn, wholeWord, wordUnits } from "./text";
+import {
+  clipWords,
+  normalText,
+  unknownNumbersIn,
+  VOICE_WORDS_PER_SECOND,
+  voiceWordBudget,
+  wholeWord,
+  wordUnits,
+} from "./text";
 
 /** The people line every prompt carries, from the decided rule. */
 export function peopleDirection(people: PeopleRule): string {
@@ -33,7 +41,7 @@ const text = (max: number) =>
   z
     .string()
     .default("")
-    .transform((value) => value.replace(/\s+/g, " ").trim().slice(0, max));
+    .transform((value) => clipWords(value.replace(/\s+/g, " ").trim(), max));
 
 const ShotSchema = z.object({
   start: z.coerce.number().default(0),
@@ -49,8 +57,11 @@ const ClipSchema = z.object({
   endsOn: text(300),
   sound: text(200),
   onScreen: text(60),
-  /** Words a voiceover speaks in this clip, only when a voice was asked for. */
-  voiceover: text(160),
+  /**
+   * Words a voiceover speaks in this clip, only when a voice was asked for.
+   * Long enough for any clip: the word check asks for a shorter line, a cut never decides.
+   */
+  voiceover: text(600),
 });
 
 /** What the storyboard call returns (validated, then fitted and checked by code). */
@@ -244,7 +255,7 @@ export function storyboardIssues(sb: VideoStoryboard, ctx: StoryboardCheckContex
     }
     if (clip.voiceover) {
       // About 2.5 spoken words a second, with room to breathe.
-      const most = Math.floor((ctx.plan[i]?.seconds ?? 8) * 2.5);
+      const most = Math.floor((ctx.plan[i]?.seconds ?? 8) * VOICE_WORDS_PER_SECOND);
       if (words(clip.voiceover) > most)
         issues.push(`Clip ${n}'s voiceover must be ${most} words or fewer to be said in time.`);
       for (const number of unknownNumbers(clip.voiceover, ctx.knownFacts))
@@ -275,6 +286,15 @@ export function storyboardIssues(sb: VideoStoryboard, ctx: StoryboardCheckContex
     for (const claim of unknownClaims(`${clip.onScreen} ${clip.voiceover}`, ctx.knownFacts))
       issues.push(`Clip ${n} claims "${claim}", which the brand never said. Remove it.`);
   });
+
+  // One voice reads every line in one take: all of them must fit the video, or
+  // the last line (usually the call to action) could not be said.
+  const spoken = sb.clips.reduce((sum, clip) => sum + words(clip.voiceover), 0);
+  const room = voiceWordBudget(ctx.plan.reduce((sum, clip) => sum + clip.seconds, 0));
+  if (spoken > room)
+    issues.push(
+      `The voiceover must be ${room} words or fewer in all; it is ${spoken}. Shorten it and keep its last line.`,
+    );
 
   if (kind.ending === "end-card") {
     if (!sb.endCard?.headline) issues.push("An offer video needs the end card's exact headline.");

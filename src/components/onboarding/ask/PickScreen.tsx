@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type Ref } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { motion } from "framer-motion";
 import { Check } from "@/components/icons";
 import type { Option, PickScreen as Screen } from "@/lib/onboarding/questions";
@@ -53,7 +53,7 @@ export function PickScreen({
   };
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if ((e.target as HTMLElement)?.closest("input,textarea,[contenteditable]")) return;
       const n = Number(e.key);
@@ -68,11 +68,20 @@ export function PickScreen({
   }, [screen.id, picked]);
 
   const rows = Math.ceil(grid.length / screen.columns);
-  const phoneCols = grid.length === 3 ? 3 : 2;
+  // Phones: three answers, or answers that are only an icon, read as a list of
+  // rows (the words stay whole); the others stay two across.
+  const drawn = grid[0]?.art.kind !== "image" && grid[0]?.art.kind !== "team";
+  const asList = grid.length === 3 || grid[0]?.art.kind === "icon";
+  const phoneCols = asList ? 1 : 2;
   const phoneRows = Math.ceil(grid.length / phoneCols);
 
   return (
-    <div className="flex h-full min-h-0 flex-col items-center">
+    <div
+      className="ob-pick flex h-full min-h-0 flex-col items-center"
+      data-rows={rows}
+      data-drawn={drawn || undefined}
+      data-list={asList || undefined}
+    >
       <h1
         ref={headingRef}
         tabIndex={-1}
@@ -85,10 +94,13 @@ export function PickScreen({
           {screen.sub}
         </p>
       )}
-      <div className="mt-4 flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3 sm:mt-6">
+      <div
+        role="radiogroup"
+        aria-label={screen.title.replace(/\*\*/g, "")}
+        onKeyDown={moveFocus}
+        className="ob-pick-body mt-4 flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3 sm:mt-6"
+      >
         <div
-          role="radiogroup"
-          aria-label={screen.title.replace(/\*\*/g, "")}
           className="ob-grid grid min-h-0 w-full gap-2.5 sm:gap-3.5"
           style={
             {
@@ -129,6 +141,18 @@ export function PickScreen({
   );
 }
 
+/** Arrow keys walk the answers; Space or Enter picks. */
+function moveFocus(e: KeyboardEvent<HTMLDivElement>) {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (!step) return;
+  const all = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')];
+  const at = all.indexOf(document.activeElement as HTMLElement);
+  if (at < 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  all[(at + step + all.length) % all.length].focus();
+}
+
 function OptionCard({
   screenId,
   option,
@@ -156,7 +180,7 @@ function OptionCard({
         wide ? "size-12 shrink-0" : "w-full flex-1",
       )}
     >
-      <CardArt art={option.art} active={state === "picked" || selected} />
+      <CardArt art={option.art} active={state === "picked" || selected} small={wide} />
     </motion.span>
   );
   return (
@@ -197,30 +221,30 @@ function OptionCard({
       {art}
       <span
         className={cn(
-          "relative flex items-center gap-1.5",
+          "ob-card-words relative flex items-center gap-1.5",
           wide ? "flex-1 justify-center pr-10" : "justify-center px-1 pb-1 pt-1.5 text-center",
         )}
       >
         <span className="min-w-0">
-          <span className="block truncate text-[13px] font-semibold leading-tight sm:text-[14px]">
+          <span className="line-clamp-2 text-[13px] font-semibold leading-tight sm:text-[14px]">
             {option.label}
           </span>
           {option.hint && (
-            <span className="ob-card-hint mt-0.5 block truncate text-[11.5px] leading-tight text-muted-foreground">
+            <span className="ob-card-hint mt-0.5 line-clamp-2 text-[11.5px] leading-tight text-muted-foreground">
               {option.hint}
             </span>
           )}
         </span>
       </span>
       {option.recommended && !wide && (
-        <span className="absolute right-2.5 top-2.5 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-semibold text-foreground/70 shadow-sm backdrop-blur">
+        <span className="ob-card-tag absolute right-2.5 top-2.5 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-semibold text-foreground/70 shadow-sm backdrop-blur">
           Mox suggests
         </span>
       )}
       <span
         aria-hidden
         className={cn(
-          "absolute grid size-6 place-items-center rounded-full transition-all duration-300",
+          "ob-card-tick absolute grid size-6 place-items-center rounded-full transition-all duration-300",
           wide ? "right-3 top-1/2 -translate-y-1/2" : "left-2.5 top-2.5",
           selected ? "scale-100 bg-foreground text-background opacity-100" : "scale-50 opacity-0",
         )}

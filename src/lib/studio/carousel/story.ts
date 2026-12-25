@@ -344,6 +344,13 @@ function oneLine(value: unknown, max: number): string {
   return clean(typeof value === "string" ? value.replace(/\s*\n+\s*/g, " ") : value, max);
 }
 
+/**
+ * A list marker at the start of a recap line ("- ", "2. ", "3)"). Only the
+ * marker goes: a number that is part of the line ("24-hour reply", "50% off",
+ * "7.5 mg") stays.
+ */
+const LIST_MARKER = /^\s*(?:(?:[-–]|\d{1,2}[.)])(?=\s|\p{L})\s*)+/u;
+
 /** Words from the heading to highlight: only kept when they really are in it. */
 function emphasisIn(heading: string, raw: unknown): string | undefined {
   const words = oneLine(raw, 40);
@@ -379,7 +386,7 @@ export function normalizeSlides(raw: unknown, count?: number): CarouselSlide[] {
       role === "recap"
         ? clean(row.body, 320)
             .split(/\n+|\s*[•;]\s*/)
-            .map((line) => line.replace(/^[-–\d.)\s]+/, "").trim())
+            .map((line) => line.replace(LIST_MARKER, "").trim())
             .filter(Boolean)
             .slice(0, 5)
             .join("\n")

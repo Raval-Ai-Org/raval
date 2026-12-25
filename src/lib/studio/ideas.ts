@@ -10,6 +10,8 @@ import type { AspectRatio } from "./aspect";
 import { daysUntil } from "./moments";
 import { STUDIO_FORMATS, STUDIO_TYPE_ORDER, type StudioType } from "./formats";
 import type { GoalId } from "./jobs";
+import { genericPhrases } from "./copy-qa";
+import { inventedFigures } from "./prompt-writer";
 import type { StudioContext } from "./prompts";
 
 export type IdeaSource =
@@ -45,6 +47,8 @@ export type IdeaSignal = {
   weight: number;
   suggestedType?: StudioType;
   goal?: GoalId;
+  /** Which brand signal it is, where the shortlist treats it differently. */
+  kind?: "offer" | "persona";
 };
 
 type BrandLike = Record<string, unknown> | null | undefined;
@@ -126,10 +130,13 @@ export function collectSignals(
     signals.push({
       source: "radar",
       headline: t.title,
-      detail: [t.brief, t.whatToMake && `Make: ${t.whatToMake}`]
+      // The "never" list is a rule, so the length cut never touches it.
+      detail: [
+        [t.brief, t.whatToMake && `Make: ${t.whatToMake}`].filter(Boolean).join(" ").slice(0, 400),
+        t.doNots && `Never: ${t.doNots}`,
+      ]
         .filter(Boolean)
-        .join(" ")
-        .slice(0, 400),
+        .join(" "),
       weight: 95 + t.priority - Math.min(30, uses * 12),
       suggestedType: "image",
       goal: "engagement",
@@ -305,6 +312,7 @@ export function collectSignals(
       weight: 68,
       suggestedType: "image",
       goal: "offer",
+      kind: "offer",
     });
   }
 
@@ -333,10 +341,33 @@ export function collectSignals(
       detail: `Speak to ${name}'s ${pain ? `pain point, ${pain}` : `goal, ${goal}`}${voice ? ` in a ${voice} voice` : ""}.`,
       weight: 79,
       goal: "education",
+      kind: "persona",
     });
   }
 
   return signals.sort((a, b) => b.weight - a.weight);
+}
+
+/**
+ * The signals the idea writer is shown, in their given order. Rivals (2) and
+ * customer types (1) are capped while other signals can fill the list, and what
+ * the brand sells is always on it: a full Brand DNA used to push it out.
+ */
+export function signalsForIdeas(signals: IdeaSignal[], max = 10): IdeaSignal[] {
+  if (signals.length <= max) return signals;
+  let rivals = 0;
+  let personas = 0;
+  const first: IdeaSignal[] = [];
+  const spare: IdeaSignal[] = [];
+  for (const s of signals) {
+    const over =
+      (s.source === "competitor" && ++rivals > 2) || (s.kind === "persona" && ++personas > 1);
+    (over ? spare : first).push(s);
+  }
+  const chosen = [...first, ...spare].slice(0, max);
+  const offer = signals.find((s) => s.kind === "offer");
+  if (offer && !chosen.includes(offer)) chosen[chosen.length - 1] = offer;
+  return signals.filter((s) => chosen.includes(s));
 }
 
 /* ───────────────────────── Dedupe ───────────────────────── */
@@ -436,7 +467,10 @@ const FRAMES: Record<
 
 function topicFrom(signal: IdeaSignal): string {
   const raw = signal.headline
-    .replace(/^(Pain point|Objection|Job to be done|Offer|Rising):\s*/i, "")
+    .replace(
+      /^(Pain point|Objection|Job to be done|Buying trigger|Decision criteria|Why this brand|Offer|Rising):\s*/i,
+      "",
+    )
     .replace(/ is (today|in \d+ days?)$/i, "")
     .replace(/^Searches for "(.+)" are rising$/i, "$1")
     .trim();
@@ -505,4 +539,32 @@ export function sanitizeIdea(
     goal: raw.goal,
     source: sources.includes(raw.source as IdeaSource) ? (raw.source as IdeaSource) : "pillar",
   };
+}
+
+/** A format's own length ("30-second Reel", "6-slide carousel") is not a claim. */
+const FORMAT_LENGTH =
+  /\b\d{1,2}(?:[- ]second (?=reels?\b|videos?\b|clips?\b|scripts?\b|story\b|stories\b|shorts?\b)|[- ](?:slides?|frames?)\b)/gi;
+
+/**
+ * The free check on written ideas: a picked idea becomes the person's own
+ * brief, so a figure nobody gave would count as their fact. Drops an idea with
+ * such a figure, and one written in stock AI phrases unless fewer than two
+ * would be left. A source no supplied signal has reads as the brand's own.
+ */
+export function groundIdeas(
+  ideas: StudioIdea[],
+  given: { known: string; signals: IdeaSignal[] },
+): StudioIdea[] {
+  const known = [given.known, ...given.signals.map((s) => `${s.headline} ${s.detail}`)].join("\n");
+  const lower = known.toLowerCase();
+  const sources = new Set(given.signals.map((s) => s.source));
+  const honest = ideas.filter(
+    (i) => !inventedFigures(`${i.title}\n${i.brief}`.replace(FORMAT_LENGTH, " "), known).length,
+  );
+  const clean = honest.filter(
+    (i) => !genericPhrases(`${i.title} ${i.brief}`).some((p) => !lower.includes(p)),
+  );
+  return (clean.length >= 2 ? clean : honest).map((i) =>
+    sources.has(i.source) ? i : { ...i, source: "pillar" as const },
+  );
 }

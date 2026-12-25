@@ -39,6 +39,38 @@ describe("ad objectives", () => {
     );
   });
 
+  it("keeps a chosen selling goal over a stray word in the brief", () => {
+    const of = (goal: "offer" | "leads", brief: string) => resolveAdObjective({ goal, brief }).id;
+    expect(of("offer", "Shop 20% off everything in our shop this weekend")).toBe("sales");
+    expect(of("offer", "Summer sale event, 30% off all sofas")).toBe("sales");
+    expect(of("offer", "Introduce our new running shoe, buy one get one free")).toBe("sales");
+    expect(of("offer", "20% off walk-in showers, visit our website")).toBe("sales");
+    expect(of("leads", "Get a quote for a new boiler from our store")).toBe("leads");
+  });
+
+  it("still follows a plain ask that narrows the goal, and an explicit pick always wins", () => {
+    expect(resolveAdObjective({ goal: "leads", brief: "Register for our webinar" }).id).toBe(
+      "event",
+    );
+    expect(resolveAdObjective({ goal: "offer", brief: "Book a table this Friday" }).id).toBe(
+      "local",
+    );
+    expect(
+      resolveAdObjective({ chosen: "awareness", goal: "offer", brief: "Get tickets, 20% off" }).id,
+    ).toBe("awareness");
+  });
+
+  it("doesn't let one word turn an awareness goal into a sale", () => {
+    expect(resolveAdObjective({ goal: "awareness", brief: "We offer physiotherapy" }).id).toBe(
+      "awareness",
+    );
+  });
+
+  it("reads hints only when no goal was chosen, the sale before the place", () => {
+    expect(resolveAdObjective({ brief: "20% off everything in our shop" }).id).toBe("sales");
+    expect(resolveAdObjective({ brief: "Fresh bread from our shop" }).id).toBe("local");
+  });
+
   it("defaults to selling", () => {
     expect(resolveAdObjective({ brief: "Our new mug" }).id).toBe("sales");
     expect(getAdObjective("nope")).toBeNull();

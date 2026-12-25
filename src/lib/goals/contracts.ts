@@ -65,10 +65,10 @@ export type GoalsView = {
 };
 
 export const FOCUS_LABELS: Record<GoalFocus, { label: string; hint: string }> = {
-  followers: { label: "Grow my following", hint: "More people following the brand" },
+  followers: { label: "Grow my following", hint: "More people follow you" },
   reach: { label: "Reach more people", hint: "More views on every post" },
   leads: { label: "Get new customers", hint: "Enquiries, sign-ups, bookings" },
-  sales: { label: "Sell more", hint: "Orders from social and the site" },
+  sales: { label: "Sell more", hint: "More orders and sales" },
   engagement: { label: "Start conversations", hint: "Comments, replies and shares" },
   launch: { label: "Launch something", hint: "Make a new product land" },
 };

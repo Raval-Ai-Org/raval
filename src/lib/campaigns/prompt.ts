@@ -10,12 +10,28 @@
 import { shareAim } from "@/lib/studio/viral";
 import { HOOK_STYLES } from "@/lib/studio/memory";
 import { TRENDS_RULE } from "@/lib/studio/trends";
+import { capBlock, CONTEXT_CAPS } from "@/lib/studio/caps";
 import type { CampaignBrief, CampaignPiece, CampaignPlan } from "./contracts";
 import { GOAL_LABELS } from "./contracts";
 import { linkRule } from "./links";
 import { phaseOf, type Playbook } from "./playbooks";
 
 const hookLabel = (id: string) => HOOK_STYLES.find((h) => h.id === id)?.label ?? id;
+
+/** Most characters of brand context a campaign prompt carries (its writing style travels apart). */
+export const CAMPAIGN_BRAND_MAX = 7000;
+
+/**
+ * The Studio brand text with the confirmed strategy moved to the front. It
+ * sits near the end there, where a cap would drop it first.
+ */
+export function strategyFirst(brandText: string, strategy: string): string {
+  const block = capBlock(strategy, CONTEXT_CAPS.strategy);
+  if (!block) return brandText;
+  const at = brandText.indexOf(block);
+  const parts = at < 0 ? [brandText] : [brandText.slice(0, at), brandText.slice(at + block.length)];
+  return [block, ...parts.map((p) => p.trim())].filter(Boolean).join("\n\n");
+}
 
 /** The brief as plain lines: the only facts any piece may use. */
 export function briefFacts(brief: CampaignBrief, productLines: readonly string[] = []): string[] {
@@ -59,7 +75,10 @@ export function planUserPrompt(args: {
   brief: CampaignBrief;
   pieces: readonly CampaignPiece[];
   phases: CampaignPlan["phases"];
+  /** Already capped and fenced by the caller; never cut here, or the fence would stay open. */
   brandText: string;
+  /** How the brand writes, language included (lookTextFor), fenced by the caller. */
+  voiceText?: string;
   productLines: readonly string[];
   mediaLines: readonly string[];
   /** What is working on these channels now, from the stored trends snapshot (trendLines). */
@@ -103,8 +122,9 @@ export function planUserPrompt(args: {
     "RULES FOR THIS CAMPAIGN:",
     ...playbook.rules.map((r) => `- ${r}`),
     "",
+    args.voiceText ? `HOW THE BRAND WRITES (its voice and language):\n${args.voiceText}\n` : "",
     "BRAND CONTEXT:",
-    args.brandText.slice(0, 6000),
+    args.brandText,
     "",
     args.learnings?.length
       ? `WHAT HAS WORKED FOR THIS BRAND (its own measured posts):\n${args.learnings.map((l) => `- ${l}`).join("\n")}\n`

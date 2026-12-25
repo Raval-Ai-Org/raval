@@ -41,6 +41,7 @@ import {
   type BrainTileId,
 } from "@/lib/home/explore";
 import type { WorkspacePulse } from "@/lib/pulse/pulse";
+import { useBrandPictures } from "@/components/studio/BrandPictures";
 import type { StudioType } from "@/lib/studio/formats";
 import type { ComingUp } from "@/lib/studio/moments";
 import type { StudioControls } from "@/lib/studio/jobs";
@@ -151,8 +152,10 @@ function LayeredCard({
 
 /* ── Creator videos: faces and formats, previewed on the card ─────────── */
 
-/** Kinds of Reel shown beside the playing one (`public/ugc-formats`). */
-const REEL_KINDS = ["cook-with-me", "subway-interview", "storytime"] as const;
+/** The playing Reel, then other kinds beside it, when no brand is known. */
+const REELS = ["walk-and-talk", "cook-with-me", "subway-interview", "storytime"].map(
+  (id) => `/ugc-formats/${id}.jpg`,
+);
 
 const FORMAT_COUNTS = UGC_FORMAT_GROUPS.map((g) => ({
   ...g,
@@ -160,14 +163,12 @@ const FORMAT_COUNTS = UGC_FORMAT_GROUPS.map((g) => ({
 })).filter((g) => g.count > 0);
 
 function CreatorVideos({ create, index }: { create: HomeCreate; index: number }) {
+  // Kinds of Reel that suit the brand, others tomorrow.
+  const [playing, ...kinds] = useBrandPictures()?.reels ?? REELS;
   const lock = create.lockFor("ugc");
   return (
     <>
-      <SectionHead
-        index={index}
-        title="Creator videos"
-        line="A creator talks up your product, like a real Reel"
-      />
+      <SectionHead index={index} title="Creator videos" line="A creator presents your product" />
       <LayeredCard
         label="Make a creator video"
         onClick={() => create.open("ugc")}
@@ -197,11 +198,11 @@ function CreatorVideos({ create, index }: { create: HomeCreate; index: number })
           </div>
           {/* A Reel playing, then other kinds of Reel, side by side. */}
           <div className="flex shrink-0 items-center gap-2.5" aria-hidden>
-            <CreatorPhone photo="/ugc-formats/walk-and-talk.jpg" hook="Wait till you see this" />
-            {REEL_KINDS.map((id, i) => (
+            <CreatorPhone photo={playing} hook="Wait till you see this" />
+            {kinds.map((src, i) => (
               <img
-                key={id}
-                src={`/ugc-formats/${id}.jpg`}
+                key={src}
+                src={src}
                 alt=""
                 loading="lazy"
                 decoding="async"

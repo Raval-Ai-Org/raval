@@ -7,9 +7,10 @@
 // redrawn. Editing a slide therefore never publishes a stale image: the
 // publisher asks ensureCarouselMedia() right before it sends.
 //
-// Everything here fails open. A carousel that can't be drawn (a script the
-// fonts don't cover, a storage hiccup) keeps working exactly as it did before
-// slide images existed.
+// Drawing fails open: a carousel that can't be drawn (a script the fonts don't
+// cover, a storage hiccup) keeps working as it did before slide images existed.
+// Publishing doesn't: once slides were drawn and then edited, a redraw that
+// fails answers null and the publisher holds the post (see content_hash).
 import "server-only";
 import { creativeSkillsFor } from "@/lib/feature-flags";
 import { createHash } from "node:crypto";
@@ -113,6 +114,34 @@ export function carouselHash(
     .digest("hex");
 }
 
+/**
+ * What a person can change after the slides were drawn: words, order, pictures.
+ * Unlike carouselHash it leaves out the renderer's version and the look, so a
+ * mismatch always means the carousel was edited.
+ */
+export function carouselContentHash(
+  slides: CarouselSlide[],
+  photos: SlidePhoto[] | undefined,
+  coverPath: string | null,
+): string {
+  return createHash("sha256")
+    .update(
+      JSON.stringify([
+        slides.map((s) => [
+          s.role,
+          s.kicker ?? "",
+          s.heading,
+          s.emphasis ?? "",
+          s.body,
+          s.photo ?? null,
+        ]),
+        (photos ?? []).map((p) => [p.path, p.frame]),
+        coverPath ?? "",
+      ]),
+    )
+    .digest("hex");
+}
+
 /** The brand's own pictures from this workspace only; one that can't be read is skipped. */
 async function readPhotos(
   workspaceId: string,
@@ -202,6 +231,7 @@ export async function storeCarouselSlides(args: {
     const paths = stored.map((s) => s.path);
     await linkCarousel(workspaceId, args.contentItemIds, spec, {
       hash,
+      contentHash: carouselContentHash(slides, spec.photos, coverPath),
       paths,
       coverPath,
       firstAssetId: stored[0].id,
@@ -217,7 +247,13 @@ async function linkCarousel(
   workspaceId: string,
   contentItemIds: string[],
   spec: Spec,
-  link: { hash: string; paths: string[]; coverPath: string | null; firstAssetId: string },
+  link: {
+    hash: string;
+    contentHash: string;
+    paths: string[];
+    coverPath: string | null;
+    firstAssetId: string;
+  },
 ) {
   if (!contentItemIds.length) return;
   const { data: rows } = await db()
@@ -232,7 +268,13 @@ async function linkCarousel(
         media_url: null,
         meta: mergeMeta(row.meta, {
           // "drawn" replaces a "model" mark left by an earlier render of this row.
-          carousel: { ...spec, render_mode: "drawn", cover_path: link.coverPath, hash: link.hash },
+          carousel: {
+            ...spec,
+            render_mode: "drawn",
+            cover_path: link.coverPath,
+            hash: link.hash,
+            content_hash: link.contentHash,
+          },
           asset_storage_paths: link.paths,
           // The first slide stands for the post everywhere one picture is shown.
           asset_id: link.firstAssetId,
@@ -256,7 +298,9 @@ function record(value: unknown): Record<string, unknown> {
 /**
  * The slide images to publish for a content row, drawn again first if the
  * slides changed since they were stored. Null means "not a designed carousel"
- * or "couldn't draw": the caller then publishes the row as it always did.
+ * or "couldn't draw": the caller must not publish a row marked `model` or
+ * `drawn` then, because its stored pictures show the old words. A carousel
+ * nobody edited keeps its stored pictures even if a redraw fails.
  *
  * `item.meta` is user-editable, so every path is checked against the row's own
  * workspace and the look is re-validated before anything is drawn.
@@ -322,5 +366,10 @@ export async function ensureCarouselMedia(item: {
     spec,
     coverPath,
   });
-  return redrawn?.paths ?? null;
+  if (redrawn) return redrawn.paths;
+  const unedited =
+    stored.content_hash === carouselContentHash(slides, spec.photos, coverPath) &&
+    paths.length >= 2 &&
+    paths.every((p) => isWorkspaceStoragePath(p, item.workspace_id));
+  return unedited ? (paths as string[]) : null;
 }

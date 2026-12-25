@@ -34,7 +34,7 @@ export function ChannelsScreen({
   const toggle = (id: OnboardingChannel) =>
     onChange(value.includes(id) ? value.filter((c) => c !== id) : full ? value : [...value, id]);
   return (
-    <div className="flex h-full min-h-0 flex-col items-center">
+    <div className="ob-pick flex h-full min-h-0 flex-col items-center" data-rows="1">
       <h1
         ref={headingRef}
         tabIndex={-1}
@@ -45,11 +45,11 @@ export function ChannelsScreen({
       <p className="mt-1.5 shrink-0 px-4 text-center text-[13px] text-muted-foreground sm:text-[14px]">
         {full ? `Up to ${MAX_GOAL_CHANNELS} for now. You can add more later.` : screen.sub}
       </p>
-      <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+      <div className="ob-pick-body mt-[3cqh] flex min-h-0 w-full flex-1 flex-col items-center justify-start">
         <div
           role="group"
           aria-label="Channels"
-          className="mt-4 grid w-full max-w-[560px] grid-cols-4 gap-2.5 sm:gap-3.5"
+          className="ob-channels mt-4 grid w-full max-w-[560px] grid-cols-4 gap-2.5 sm:gap-3.5"
         >
           {ONBOARDING_CHANNELS.map((id, i) => {
             const on = value.includes(id);

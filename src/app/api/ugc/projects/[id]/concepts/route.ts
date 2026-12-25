@@ -66,7 +66,11 @@ export const POST = defineRoute({
         }
         const concepts = await generateConcepts(conceptCtx);
         await saveConcepts(supabase, workspaceId, id, concepts, ctx.brand);
-        return { project: await getProjectView(supabase, workspaceId, id), warnings: [] };
+        return {
+          project: await getProjectView(supabase, workspaceId, id),
+          // What the repair pass couldn't fix in the script the composer opens.
+          warnings: concepts[0]?.warnings ?? [],
+        };
       },
     );
     return Response.json(

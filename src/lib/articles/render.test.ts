@@ -93,3 +93,72 @@ describe("article rendering", () => {
     expect(thin.checks.find((c) => c.id === "substance")?.ok).toBe(false);
   });
 });
+
+describe("geoGate and other languages", () => {
+  const gateFor = (question: string, answer: string, body: string, title: string) => {
+    const a = {
+      title,
+      dek: "",
+      metaDescription: "m".repeat(130),
+      takeaways: [],
+      markdown: `## ${question}\n\n${body}`,
+      faq: [
+        { question, answer },
+        { question, answer },
+      ],
+      slug: "x",
+      category: null,
+      tags: [],
+    };
+    const url = "https://example.com/blog/x";
+    const ld = articleJsonLd({
+      article: a,
+      url,
+      origin: "https://example.com",
+      blogUrl: null,
+      brandName: "Brand",
+      authorName: null,
+      datePublished: "2026-01-01",
+    });
+    return geoGate(a, url, ld).checks;
+  };
+  const check = (checks: ReturnType<typeof gateFor>, id: string) =>
+    checks.find((c) => c.id === id)!;
+
+  it.each([
+    [
+      "¿Cada cuánto se revisa una caldera?",
+      "Conviene revisarla una vez al año.",
+      "Una caldera cuidada dura más. ".repeat(80),
+      "Cómo cuidar una caldera en casa",
+    ],
+    [
+      "كم مرة يجب فحص الغلاية؟",
+      "مرة كل سنة.",
+      "الغلاية تحتاج إلى عناية. ".repeat(100),
+      "كيف تعتني بالغلاية في المنزل",
+    ],
+    [
+      "锅炉多久检查一次？",
+      "每年一次。",
+      "定期检查锅炉可以让它用得更久。".repeat(60),
+      "如何在家保养锅炉的完整指南",
+    ],
+  ])("does not block %s", (question, answer, body, title) => {
+    const checks = gateFor(question, answer, body, title);
+    for (const id of ["direct_answer", "substance", "title"]) {
+      expect(check(checks, id).ok, id).toBe(true);
+    }
+  });
+
+  it("still judges English answers", () => {
+    const checks = gateFor(
+      "How often should you check the boiler?",
+      "Once a year, before the cold.",
+      "You should look after the boiler and keep it clean for the winter. ".repeat(40),
+      "How to look after your boiler",
+    );
+    expect(check(checks, "direct_answer").detail).toContain("answered directly");
+    expect(check(checks, "direct_answer").ok).toBe(false);
+  });
+});

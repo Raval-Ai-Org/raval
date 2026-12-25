@@ -54,41 +54,113 @@ export function computeNext(prev: Date, cadence: Cadence, now = new Date()): Dat
   return next;
 }
 
-async function loadBrandContext(workspaceId: string): Promise<string> {
-  try {
-    const { data: ws } = await supabaseAdmin
-      .from("workspaces")
-      .select("name, industry, audience, goals, website_url, brand_voice")
-      .eq("id", workspaceId)
-      .single();
-    if (!ws) return "";
-    const brand = (ws.brand_voice ?? {}) as Record<string, unknown>;
-    const list = (v: unknown) => (Array.isArray(v) ? (v as unknown[]).join(", ") : String(v));
-    const lines: string[] = [];
-    if (ws.name) lines.push(`Brand: ${ws.name}`);
-    if (ws.industry) lines.push(`Industry: ${ws.industry}`);
-    if (ws.audience) lines.push(`Audience: ${ws.audience}`);
-    if (ws.goals) lines.push(`Goals: ${ws.goals}`);
-    if (ws.website_url) lines.push(`Website: ${ws.website_url}`);
-    if (brand.voice) lines.push(`Voice: ${String(brand.voice)}`);
-    if (brand.values) lines.push(`Values: ${list(brand.values)}`);
-    if (brand.products) lines.push(`Products: ${list(brand.products)}`);
-    if (brand.do) lines.push(`Do: ${list(brand.do)}`);
-    if (brand.dont) lines.push(`Don't: ${list(brand.dont)}`);
-    // What the team told Mellox to remember (ADR-0033). "" when off or unset.
-    const { memoryBlockFor } = await import("@/server/memory/context.server");
-    const memory = await memoryBlockFor(workspaceId, "text");
-    return [memory, lines.join("\n")].filter(Boolean).join("\n\n");
-  } catch {
-    return "";
+/** A refusal that asking again in a few minutes can't change. */
+class ScheduleRefusedError extends Error {}
+
+/** Tries for one slot, then the schedule waits for its next one (or stops). */
+const MAX_TRIES = 3;
+const RETRY_BASE_MS = 15 * 60_000;
+
+type RetryState = { slot: string; failures: number; at: string };
+
+function metaOf(job: Pick<ClaimedJob, "meta">): Record<string, unknown> {
+  return job.meta && typeof job.meta === "object" && !Array.isArray(job.meta)
+    ? (job.meta as Record<string, unknown>)
+    : {};
+}
+
+/**
+ * The retry in progress, kept in `meta.retry`. It only counts while the job
+ * still waits for the retry it names: a changed time or "Run now" starts afresh.
+ */
+function retryOf(job: Pick<ClaimedJob, "meta" | "next_run_at">): RetryState | null {
+  const raw = metaOf(job).retry as Partial<RetryState> | null | undefined;
+  if (!raw || typeof raw !== "object") return null;
+  const slot = Date.parse(String(raw.slot));
+  const at = Date.parse(String(raw.at));
+  if (!Number.isFinite(slot) || slot > at || at !== Date.parse(job.next_run_at)) return null;
+  if (!Number.isSafeInteger(raw.failures) || Number(raw.failures) < 1) return null;
+  return { slot: String(raw.slot), at: String(raw.at), failures: Number(raw.failures) };
+}
+
+/** The time this run was planned for, before any retry moved it. */
+function slotOf(job: Pick<ClaimedJob, "meta" | "next_run_at">): Date {
+  return new Date(retryOf(job)?.slot ?? job.next_run_at);
+}
+
+function withoutRetry(job: Pick<ClaimedJob, "meta">): Record<string, unknown> {
+  const { retry: _retry, ...rest } = metaOf(job);
+  return rest;
+}
+
+/**
+ * What a failed run writes: another try after 15, then 30 minutes; after the
+ * third failure (or a refusal) the next planned time, keeping its hour. A
+ * one-time job has no next time, so it stops and says so.
+ */
+export function failurePatch(
+  job: Pick<ClaimedJob, "meta" | "next_run_at" | "cadence">,
+  message: string,
+  refused: boolean,
+  now = new Date(),
+) {
+  const slot = slotOf(job);
+  const failures = (retryOf(job)?.failures ?? 0) + 1;
+  const base = { last_run_at: now.toISOString(), last_run_status: "error" };
+  if (!refused && failures < MAX_TRIES) {
+    const at = new Date(now.getTime() + RETRY_BASE_MS * 2 ** (failures - 1)).toISOString();
+    return {
+      ...base,
+      last_run_error: message.slice(0, 500),
+      next_run_at: at,
+      meta: { ...withoutRetry(job), retry: { slot: slot.toISOString(), failures, at } },
+    };
   }
+  const next = computeNext(slot, job.cadence as Cadence, now);
+  const tried = refused ? "" : ` Tried ${failures} times.`;
+  const outcome = next
+    ? " Mellox will try again at the next planned time."
+    : " This schedule has stopped. Resume it to try again.";
+  return {
+    ...base,
+    last_run_error: message.slice(0, 380) + tried + outcome,
+    ...(next ? { next_run_at: next.toISOString() } : { active: false }),
+    meta: withoutRetry(job),
+  };
+}
+
+/** Save a run's outcome. A write that fails leaves the lease to run out. */
+async function saveOutcome(jobId: string, patch: Record<string, unknown>): Promise<void> {
+  const { error } = await supabaseAdmin
+    .from("scheduled_jobs")
+    .update(patch as never)
+    .eq("id", jobId);
+  if (error) console.error("scheduled job outcome not saved", jobId, error.message);
+}
+
+/**
+ * The same brand every Studio piece is written from: Brand DNA, catalogue,
+ * strategy, goal and memory, with the brand's look and content language first.
+ * A read that fails is retried with the job; it never becomes a generic post.
+ */
+async function loadBrandContext(
+  workspaceId: string,
+  taskType: string,
+): Promise<{ look: string; brand: string }> {
+  const { loadStudioContext } = await import("@/server/studio/context.server");
+  const { lookTextFor } = await import("@/server/brand-look/resolve.server");
+  const [context, look] = await Promise.all([
+    loadStudioContext(supabaseAdmin, workspaceId, null),
+    lookTextFor(workspaceId, taskType === "content-gen" ? "article" : "social"),
+  ]);
+  return { look, brand: context.brandText };
 }
 
 async function generateOne(args: {
   taskType: string;
   channel: string | null;
   prompt: string | null;
-  brandContext: string;
+  brandContext: { look: string; brand: string };
   jobTitle: string;
 }): Promise<{ title: string; body: string; hashtags: string[] }> {
   const system = SCHEDULE_SYSTEMS[args.taskType] ?? SCHEDULE_SYSTEMS["social-post"];
@@ -96,7 +168,8 @@ async function generateOne(args: {
     { body: `Scheduled task: ${args.jobTitle}` },
     { body: args.channel ? `Channel: ${args.channel}` : "" },
     { body: args.prompt ? `Specific instructions: ${args.prompt}` : "" },
-    { label: "Brand context", body: args.brandContext, maxChars: 3000 },
+    { label: "Brand look and language", body: args.brandContext.look },
+    { label: "Brand context", body: args.brandContext.brand, maxChars: 12_000 },
     { body: "Generate the piece now, specific to this brand, ready to publish." },
   ]);
 
@@ -188,13 +261,10 @@ async function claimJobs(opts: { onlyJobId?: string; max?: number }): Promise<{
  */
 async function runGeoScanJob(job: ClaimedJob, nowIso: string, leased: boolean): Promise<boolean> {
   const release = leased ? LEASE_RELEASE : {};
-  const meta = (job.meta && typeof job.meta === "object" ? job.meta : {}) as Record<
-    string,
-    unknown
-  >;
+  const meta = withoutRetry(job);
   try {
     const url = typeof meta.url === "string" ? meta.url : "";
-    if (!url) throw new Error("This monitor has no website URL");
+    if (!url) throw new ScheduleRefusedError("This monitor has no website URL.");
     const { createScan, GeoScanConflictError } = await import("@/server/geo/service.server");
 
     // Score change of the previous monitored scan, now that it has finished.
@@ -238,7 +308,7 @@ async function runGeoScanJob(job: ClaimedJob, nowIso: string, leased: boolean): 
       if (!(error instanceof GeoScanConflictError)) throw error;
       scanId = error.activeScanId;
     }
-    const next = computeNext(new Date(job.next_run_at), job.cadence as Cadence);
+    const next = computeNext(slotOf(job), job.cadence as Cadence);
     await supabaseAdmin
       .from("scheduled_jobs")
       .update({
@@ -256,22 +326,16 @@ async function runGeoScanJob(job: ClaimedJob, nowIso: string, leased: boolean): 
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("scheduled AI visibility scan failed", job.id, msg);
-    await supabaseAdmin
-      .from("scheduled_jobs")
-      .update({
-        last_run_at: nowIso,
-        last_run_status: "error",
-        last_run_error: msg.slice(0, 500),
-        ...release,
-      })
-      .eq("id", job.id);
+    const { BillingError } = await import("@/server/billing/errors");
+    const refused = e instanceof ScheduleRefusedError || e instanceof BillingError;
+    await saveOutcome(job.id, { ...failurePatch(job, msg, refused), ...release });
     return false;
   }
 }
 
 type ScheduleRole = "owner" | "admin" | "editor";
 
-/** The member a scheduled job acts for, while they are still an editor or above. */
+/** The member a scheduled job acts for: null once they are no longer an editor. */
 async function scheduleActor(
   job: ClaimedJob,
 ): Promise<{ userId: string; role: ScheduleRole } | null> {
@@ -283,7 +347,9 @@ async function scheduleActor(
     .eq("user_id", job.created_by)
     .maybeSingle();
   const role = (data as { role?: string } | null)?.role;
-  if (error || (role !== "owner" && role !== "admin" && role !== "editor")) return null;
+  // A failed read says nothing about their role: try again later.
+  if (error) throw new Error("Could not check who set up this schedule.");
+  if (role !== "owner" && role !== "admin" && role !== "editor") return null;
   return { userId: job.created_by, role };
 }
 
@@ -297,85 +363,77 @@ async function runJob(job: ClaimedJob, nowIso: string, leased: boolean): Promise
     // (runMetered: hold → run → capture, released on failure). Nobody left to
     // charge, or no balance, means no model call.
     const actor = await scheduleActor(job);
-    if (!actor) throw new Error("The person who set up this schedule is no longer an editor.");
+    if (!actor)
+      throw new ScheduleRefusedError("The person who set up this schedule is no longer an editor.");
     const { runMetered } = await import("@/server/billing/metered.server");
-    const { result: piece } = await runMetered(
+    const { result: inserted } = await runMetered(
       {
         workspaceId: job.workspace_id,
         userId: actor.userId,
         role: actor.role,
         action: job.task_type === "content-gen" ? "article_standard" : "post_set",
+        // A retry has its own time, so its own key; a run cut off half-way keeps it.
         idempotencyKey: `schedule:${job.id}:${job.next_run_at}`,
         route: `schedule.${job.task_type}`,
       },
       async () => {
-        const brandContext = await loadBrandContext(job.workspace_id);
-        return generateOne({
+        const brandContext = await loadBrandContext(job.workspace_id, job.task_type);
+        const piece = await generateOne({
           taskType: job.task_type,
           channel: job.channel,
           prompt: job.prompt,
           brandContext,
           jobTitle: job.title,
         });
+        // Saved inside the charge: a draft that can't be saved is never paid for.
+        const { data, error: insErr } = await supabaseAdmin
+          .from("content_items")
+          .insert({
+            workspace_id: job.workspace_id,
+            agent: job.agent,
+            kind: KIND_BY_TYPE[job.task_type] ?? "post",
+            channel: job.channel,
+            title: piece.title,
+            body: piece.body,
+            hashtags: piece.hashtags,
+            // Always lands in the approval queue: a scheduled job drafts, a human approves.
+            status: "pending",
+            created_by: job.created_by,
+            meta: { source: "schedule", scheduled_job_id: job.id, ran_at: nowIso } as never,
+          })
+          .select("id")
+          .single();
+        if (insErr) throw new Error(insErr.message);
+        return data;
       },
     );
 
-    const kind = KIND_BY_TYPE[job.task_type] ?? "post";
-    const { data: inserted, error: insErr } = await supabaseAdmin
-      .from("content_items")
-      .insert({
-        workspace_id: job.workspace_id,
-        agent: job.agent,
-        kind,
-        channel: job.channel,
-        title: piece.title,
-        body: piece.body,
-        hashtags: piece.hashtags,
-        // Always lands in the approval queue: a scheduled job drafts, a human approves.
-        status: "pending",
-        created_by: job.created_by,
-        meta: { source: "schedule", scheduled_job_id: job.id, ran_at: nowIso } as never,
-      })
-      .select("id")
-      .single();
-    if (insErr) throw new Error(insErr.message);
-
-    const next = computeNext(new Date(job.next_run_at), job.cadence as Cadence);
-    await supabaseAdmin
-      .from("scheduled_jobs")
-      .update({
-        last_run_at: nowIso,
-        last_run_status: "ok",
-        last_run_error: null,
-        last_content_item_id: inserted?.id ?? null,
-        run_count: (job.run_count ?? 0) + 1,
-        next_run_at: next ? next.toISOString() : job.next_run_at,
-        active: Boolean(next),
-        ...release,
-      })
-      .eq("id", job.id);
+    const next = computeNext(slotOf(job), job.cadence as Cadence);
+    await saveOutcome(job.id, {
+      last_run_at: nowIso,
+      last_run_status: "ok",
+      last_run_error: null,
+      last_content_item_id: inserted?.id ?? null,
+      run_count: (job.run_count ?? 0) + 1,
+      next_run_at: next ? next.toISOString() : job.next_run_at,
+      active: Boolean(next),
+      ...("retry" in metaOf(job) ? { meta: withoutRetry(job) } : {}),
+      ...release,
+    });
     return true;
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("scheduled job failed", job.id, msg);
-    // Release the lease; the job retries on the next sweep after its lease.
     // A refusal to charge (no balance, plan, or editor) waits for the next
-    // run instead of asking again every sweep.
+    // planned time. So does a 409: this run's charge already exists, and a
+    // retry under a new key could charge for it twice.
     const { BillingError } = await import("@/server/billing/errors");
-    const waitForNext = e instanceof BillingError || !job.created_by;
-    const next = waitForNext
-      ? computeNext(new Date(job.next_run_at), job.cadence as Cadence)
-      : null;
-    await supabaseAdmin
-      .from("scheduled_jobs")
-      .update({
-        last_run_at: nowIso,
-        last_run_status: "error",
-        last_run_error: msg.slice(0, 500),
-        ...(next ? { next_run_at: next.toISOString() } : {}),
-        ...release,
-      })
-      .eq("id", job.id);
+    const { HttpError } = await import("@/server/http-error");
+    const refused =
+      e instanceof ScheduleRefusedError ||
+      e instanceof BillingError ||
+      (e instanceof HttpError && e.status === 409);
+    await saveOutcome(job.id, { ...failurePatch(job, msg, refused), ...release });
     return false;
   }
 }

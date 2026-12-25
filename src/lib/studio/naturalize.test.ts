@@ -67,6 +67,49 @@ describe("extractProtectedTokens / checkPreservation", () => {
   });
 });
 
+describe("checkPreservation: nothing new either", () => {
+  const cases: [string, string, string][] = [
+    [
+      "an offer and a count",
+      "Order at mellox.ai/coffee",
+      "50% off for 10,000 customers. Order at mellox.ai/coffee",
+    ],
+    [
+      "another link",
+      "Order at mellox.ai/coffee",
+      "Order at mellox.ai/coffee or coffee-deals.com/x",
+    ],
+    ["a longer number", "Only 20 left, 5 days", "Only 2026 left, 15 days"],
+    ["a price turned into a percentage", "Now $20 today", "Now 20% today"],
+    ["a free offer", "Order your coffee", "Order your free coffee"],
+    ["an Arabic discount", "اطلب قهوتك اليوم", "خصم على قهوتك اليوم"],
+    ["an Arabic free offer", "اطلب قهوتك اليوم", "اطلب قهوتك مجانًا اليوم"],
+    ["a lost Arabic price", "قهوتك من ٢٠ ريال", "قهوتك بسعر جميل"],
+    ["a lost bare domain", "Book at mellox.ai/go", "Book with us"],
+    ["a new mention", "Book today", "Book today with @someone"],
+  ];
+  it.each(cases)("refuses %s", (_, original, rewritten) => {
+    expect(checkPreservation(original, rewritten).ok).toBe(false);
+  });
+
+  it("accepts the same facts written another way", () => {
+    expect(
+      checkPreservation(
+        "Order at mellox.ai/coffee, from ٢٠ ريال. 1,000 cups a day, feel at home",
+        "1000 cups a day, from 20 ريال. Feel free to order at mellox.ai/coffee.",
+      ),
+    ).toEqual({ ok: true, missing: [], added: [] });
+  });
+});
+
+describe("literal words", () => {
+  it("don't add up to a rewrite", () => {
+    expect(needsNaturalization("Unlock the bike in the app. Seamless leggings to ride in.")).toBe(
+      false,
+    );
+  });
+});
+
 describe("isBetterThanOriginal", () => {
   it("rejects an unchanged or empty rewrite", () => {
     const original = "Unlock your potential today.";

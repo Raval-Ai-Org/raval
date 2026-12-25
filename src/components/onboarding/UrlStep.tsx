@@ -3,9 +3,7 @@
 import { useEffect, useState, type Ref } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Globe } from "@/components/icons";
-import { dsPrimaryBtn } from "@/components/app/surface/buttons";
 import { duration, ease } from "@/lib/motion";
-import { cn } from "@/lib/utils";
 import { faviconFor } from "@/lib/site-screenshot";
 import { hostOf, validUrl } from "./url";
 
@@ -45,12 +43,12 @@ export function UrlStep({
       <h1
         ref={headingRef}
         tabIndex={-1}
-        className="mt-3 max-w-xl text-[clamp(1.75rem,4.6vw,2.9rem)] font-semibold leading-[1.04] tracking-[-0.035em] outline-none"
+        className="ob-url-title ob-serif max-w-xl text-[clamp(2rem,4.4vw,3.3rem)] leading-[1.02] outline-none"
       >
-        Let Mellox learn your brand.
+        Let Mellox learn <em>your brand.</em>
       </h1>
       <p className="mt-3 max-w-lg text-[14.5px] leading-relaxed text-muted-foreground">
-        Mellox learns your look, voice and audience from it.
+        Mox learns your look, voice and audience from your website.
       </p>
 
       <form
@@ -96,14 +94,13 @@ export function UrlStep({
             type="submit"
             disabled={!valid}
             aria-label="Scan my brand"
-            className={cn(
-              dsPrimaryBtn,
-              "h-11 shrink-0 gap-2 px-5 text-[13.5px] disabled:opacity-40",
-            )}
+            className="mx-cta mx-cta-sm shrink-0"
           >
             <span className="hidden sm:inline">Scan my brand</span>
             <span className="sm:hidden">Scan</span>
-            <ArrowRight className="h-4 w-4" aria-hidden />
+            <span className="mx-chip" aria-hidden>
+              <ArrowRight />
+            </span>
           </button>
         </motion.div>
       </form>

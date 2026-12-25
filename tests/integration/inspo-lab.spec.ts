@@ -66,6 +66,46 @@ for (const vp of VIEWPORTS) {
       await noSidewaysScroll(page);
     });
 
+    test("the preview shows a real post in the picked style", async ({ page }) => {
+      const frame = await open(page, "post");
+      const preview = frame.getByTestId("post-look-preview");
+      await expect(preview.getByText("Northside Roasters").first()).toBeVisible();
+      await preview.getByRole("button", { name: "Show Product hero" }).click();
+      await expect(preview.getByText("Product hero", { exact: true })).toBeVisible();
+      // A style a person locks is the one shown.
+      await frame.getByRole("button", { name: /^Illustrated/ }).click();
+      await expect(preview.getByText("Illustrated", { exact: true })).toBeVisible();
+      await noSidewaysScroll(page);
+    });
+
+    test("this or that ends with styles the person picked", async ({ page }) => {
+      const frame = await open(page, "post");
+      const strength = frame.getByTestId("inspo-strength");
+      const before = await strength.innerText();
+      await frame.getByRole("button", { name: "Play this or that" }).click();
+      const game = frame.getByTestId("style-game");
+      const picks = game.getByRole("button", { name: /^Pick / });
+      const bar = game.getByRole("progressbar");
+      while (!(await game.getByText("This is your style").isVisible())) {
+        const at = await bar.getAttribute("aria-valuenow");
+        await picks.first().click();
+        await expect(bar).not.toHaveAttribute("aria-valuenow", at ?? "");
+      }
+      await noSidewaysScroll(page);
+      await game.getByRole("button", { name: "Use these 3 styles" }).click();
+      await expect(page.getByTestId("lab-last")).toHaveText("look");
+      await expect(frame.getByText("3 of 5 picked")).toBeVisible();
+      await expect(strength).not.toHaveText(before);
+    });
+
+    test("the next step opens the place it lives in", async ({ page }) => {
+      const frame = await open(page, "voice");
+      await frame.getByRole("button", { name: /of 9 done/ }).click();
+      await frame.getByRole("button", { name: /^An example post/ }).click();
+      await expect(frame.getByLabel("Example post", { exact: true })).toBeVisible();
+      await noSidewaysScroll(page);
+    });
+
     test("a vibe changes the post look", async ({ page }) => {
       const frame = await open(page, "post");
       const bold = frame.getByRole("button", { name: "Bold", exact: true }).first();

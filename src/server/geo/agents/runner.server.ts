@@ -18,7 +18,11 @@ import { after } from "next/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Json } from "@/integrations/supabase/types";
 import { AiGatewayError } from "@/lib/ai-gateway.server";
-import { isLoopConversation, type LlmLoopMessage } from "@/lib/ai-gateway.tool-loop.server";
+import {
+  isLoopConversation,
+  llmToolLoop,
+  type LlmLoopMessage,
+} from "@/lib/ai-gateway.tool-loop.server";
 import { ownershipIsCurrent } from "@/lib/connectors/ownership";
 import type { AgentPlan, AgentRunStatus, AgentStage, AgentUsage } from "@/lib/geo/agent-contracts";
 import { nextStatus, statusFromProposal, type AgentEvent } from "@/lib/geo/agent-state";
@@ -131,6 +135,8 @@ export type AgentRunRow = {
     messages: LlmLoopMessage[];
     /** What the stage had read so far, so a resumed stage keeps its footing. */
     tool?: { filesRead: string[]; inspected: AgentFileInspected[]; blobsRead: number };
+    /** What the stage had spent, so a resumed stage counts it. */
+    stageCostUsd?: number;
   } | null;
   created_by: string | null;
   created_at: string;
@@ -463,6 +469,9 @@ function agentDeps(
   ruleText: string,
   stage: "investigate" | "implement",
   state: RepoToolState,
+  meter: ReturnType<typeof meteredLoop>,
+  /** What an earlier attempt at this stage spent. */
+  stageCarried = 0,
 ): AgentDeps {
   const installationId = connection.external_account_id;
   return {
@@ -502,6 +511,7 @@ function agentDeps(
         })),
       ruleInfo: () => ruleText,
     },
+    loop: meter.loop,
     onEvent: async (e: StageEvent) => {
       await logAgentEvent(run, {
         stage: e.stage,
@@ -531,7 +541,9 @@ function agentDeps(
               inspected: state.inspected,
               blobsRead: state.blobsRead,
             },
+            stageCostUsd: stageCarried + meter.ofStage().costUsd,
           } as unknown as Json,
+          usage: meter.spent(),
           lease_until: new Date(Date.now() + LEASE_SECONDS * 1000).toISOString(),
         })
         .eq("id", run.id)
@@ -560,6 +572,37 @@ function ruleInfoText(ctx: Omit<AgentContext, "inputs" | "feedback" | "previousP
 }
 
 const usageOf = (run: AgentRunRow): AgentUsage => ({ ...emptyUsage(), ...(run.usage ?? {}) });
+
+/**
+ * The tool loop with its spend counted as it goes: `spent()` is everything the
+ * run has paid for so far, `ofStage()` what this stage paid for since it began
+ * here. Saved with each checkpoint, so a resumed stage can't spend it again.
+ */
+export function meteredLoop(before: AgentUsage, loop: typeof llmToolLoop = llmToolLoop) {
+  let done = emptyUsage();
+  let current = emptyUsage();
+  const run: typeof llmToolLoop = async (opts) => {
+    const result = await loop({
+      ...opts,
+      onTurn: async (turn) => {
+        current = addUsage(done, turn.usage);
+        await opts.onTurn?.(turn);
+      },
+    });
+    done = addUsage(done, result.usage);
+    current = done;
+    return result;
+  };
+  return { loop: run, spent: () => addUsage(before, current), ofStage: () => current };
+}
+
+/**
+ * What the investigation may still spend. A resumed one gets its share less
+ * what it already used, and never more than is left of the run's cap.
+ */
+export function investigateBudget(cap: number, share: number, spentUsd: number, stageUsd: number) {
+  return Math.min(cap * share - stageUsd, cap - spentUsd);
+}
 
 /**
  * The stage's saved conversation, when it can be replayed. A checkpoint from
@@ -624,13 +667,31 @@ async function runInvestigation(run: AgentRunRow) {
     previousPlan: run.feedback ? run.plan : null,
   };
   const spent = usageOf(run);
-  const budget = geoAgentMaxCostUsd() * STAGE_LIMITS.investigate.maxCostShare;
   const resume = resumableCheckpoint(run, "investigate");
+  const stageSpent = resume ? (run.checkpoint?.stageCostUsd ?? 0) : 0;
+  const budget = investigateBudget(
+    geoAgentMaxCostUsd(),
+    STAGE_LIMITS.investigate.maxCostShare,
+    resume ? spent.costUsd : 0,
+    stageSpent,
+  );
+  if (resume && budget <= 0.02)
+    throw new AgentRunError("budget", "The run used its AI spend limit.");
   const state = resume ? toolStateFor(run, "investigate") : newToolState();
 
   const outcome = await investigateAndPlan(
     full,
-    agentDeps(run, connection, ctx.snapshot.repo, pages, ruleInfoText(ctx), "investigate", state),
+    agentDeps(
+      run,
+      connection,
+      ctx.snapshot.repo,
+      pages,
+      ruleInfoText(ctx),
+      "investigate",
+      state,
+      meteredLoop(spent),
+      stageSpent,
+    ),
     {
       state,
       budgetUsd: Math.max(0.05, budget),
@@ -767,7 +828,16 @@ async function runImplementation(run: AgentRunRow) {
   const outcome = await implementPlan(
     full,
     run.plan,
-    agentDeps(run, connection, ctx.snapshot.repo, pages, ruleInfoText(ctx), "implement", state),
+    agentDeps(
+      run,
+      connection,
+      ctx.snapshot.repo,
+      pages,
+      ruleInfoText(ctx),
+      "implement",
+      state,
+      meteredLoop(spent),
+    ),
     {
       state,
       budgetUsd: budget,

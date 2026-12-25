@@ -9,11 +9,15 @@ import { test, expect, type Page } from "@playwright/test";
 const VIEWPORTS = [
   { name: "small phone", width: 360, height: 640 },
   { name: "phone", width: 390, height: 844 },
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "phone on its side", width: 844, height: 390 },
   { name: "laptop", width: 1280, height: 720 },
   { name: "desktop", width: 1440, height: 900 },
+  { name: "ultra-wide", width: 2560, height: 1080 },
 ] as const;
 
 const SCREENS = [
+  "step=website",
   "step=ask&id=hello",
   "step=ask&id=role",
   "step=ask&id=focus",
@@ -21,7 +25,8 @@ const SCREENS = [
   "step=ask&id=channels",
   "step=ask&id=approval",
   "step=ask&id=tone",
-  "step=ask&id=look",
+  "step=ask&id=styles",
+  "step=ask&id=photos",
   "step=ask&id=source",
   "step=review&scan=ok",
   "step=audience&scan=ok",
@@ -115,11 +120,52 @@ test.describe("One-question onboarding — behaviour", () => {
 
   test("the scan dock shows the four brains and opens", async ({ page }) => {
     await openLab(page, "step=ask&id=role&scan=loading");
-    const dock = page.locator("footer [role=status] > button");
+    const dock = page.locator("footer .ob-dock");
     await expect(dock).toContainText("Researching your market");
     await dock.click();
     for (const brain of ["Brand", "Audience", "Competitors", "Market"]) {
       await expect(page.getByText(brain, { exact: true }).first()).toBeVisible();
     }
+  });
+
+  test("Mox's lines sit over a living scene, never a picture in a box", async ({ page }) => {
+    await openLab(page, "step=ask&id=hello");
+    const film = page.locator('[data-scene-layer="writing"] video');
+    await expect(film).toHaveCount(1);
+    const box = await page.locator('[data-scene-layer="writing"]').boundingBox();
+    expect(Math.round(box?.width ?? 0)).toBeGreaterThanOrEqual(1280);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.locator('[data-scene-layer="writing"]')).toHaveCount(0);
+  });
+
+  test("letting go early settles back; nobody pressing goes in by itself", async ({ page }) => {
+    await openLab(page, "step=done");
+    const hold = page.locator(".mx-hold");
+    await hold.hover();
+    await page.mouse.down();
+    await page.waitForTimeout(350);
+    await expect(hold).toContainText("Keep holding");
+    await page.mouse.up();
+    await expect(hold).toContainText("Hold to open Mellox");
+    await expect(page.getByTestId("lab-last")).not.toHaveText(/done:enter|entered/);
+    // No press from here: it fills and the film carries on into the app.
+    await expect(page.getByTestId("lab-last")).toHaveText("entered", { timeout: 30_000 });
+  });
+
+  test("Stay here stops it from going in by itself; holding still works", async ({ page }) => {
+    await openLab(page, "step=done");
+    await page.getByRole("button", { name: "Stay here" }).click();
+    await page.waitForTimeout(7000);
+    await expect(page.getByTestId("lab-last")).not.toHaveText(/done:enter|entered/);
+    await page.locator(".mx-hold").hover();
+    await page.mouse.down();
+    await expect(page.getByTestId("lab-last")).toHaveText("entered", { timeout: 30_000 });
+  });
+
+  test("reduced motion goes in without the film", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openLab(page, "step=done");
+    await expect(page.locator('[data-scene-layer="finish"] video')).toHaveCount(0);
+    await expect(page.getByTestId("lab-last")).toHaveText("entered", { timeout: 20_000 });
   });
 });

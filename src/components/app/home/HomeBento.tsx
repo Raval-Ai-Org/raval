@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { Heart, X } from "@/components/icons";
 import { Mox } from "@/components/brand/mox/Mox";
 import { FormatArt, type FormatArtKind } from "@/components/studio/FormatArt";
+import { SwipePictures } from "@/components/studio/BrandPictures";
 import { StartHereCard, type StartHereView } from "./StartHere";
 import { HomeExplore, type HomeCreate, type HomeCreateChoice } from "./HomeExplore";
 import type { BrainOverview } from "@/lib/brain/brain";
@@ -40,7 +41,7 @@ const POPULAR: {
     id: "creator",
     choice: "ugc",
     label: "Creator video",
-    line: "A creator talks up your product",
+    line: "A creator presents your product",
     art: "creator",
   },
   {
@@ -263,18 +264,8 @@ export function HomeBento({
                 </span>
               </span>
             </span>
-            {/* One idea, whole and upright. */}
-            <span
-              aria-hidden
-              className="relative block aspect-[64/83] h-[180px] shrink-0 self-center overflow-hidden rounded-[14px] @xl:h-[236px]"
-            >
-              <img
-                src="/Home/wall/burger-1.webp"
-                alt=""
-                decoding="async"
-                className="absolute inset-0 size-full object-cover"
-              />
-            </span>
+            {/* The brand's own posts (else its trade's), turning one by one. */}
+            <SwipePictures className="aspect-[64/83] h-[180px] shrink-0 self-center rounded-[14px] @xl:h-[236px]" />
           </OpenCard>
         </div>
 

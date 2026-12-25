@@ -19,7 +19,16 @@ const ICONS = {
  * (Mox figures for team size, a week of posts, caption lines, smiles).
  * Fills its box; the card decides the size.
  */
-export function CardArt({ art, active }: { art: Art; active?: boolean }) {
+export function CardArt({
+  art,
+  active,
+  small,
+}: {
+  art: Art;
+  active?: boolean;
+  /** A chip-sized box. */
+  small?: boolean;
+}) {
   switch (art.kind) {
     case "image": {
       const src = onboardingArt(art.id);
@@ -49,15 +58,15 @@ export function CardArt({ art, active }: { art: Art; active?: boolean }) {
     case "mox":
       return (
         <span className="grid h-full w-full place-items-center">
-          <MoxFace mood="excited" size={72} track />
+          <MoxFace mood="excited" size={small ? 40 : 72} track />
         </span>
       );
     case "icon": {
       const Icon = ICONS[art.name];
       return (
         <span className="grid h-full w-full place-items-center">
-          <span className="grid size-16 place-items-center rounded-[22px] bg-[var(--ds-well-bg)] shadow-inner">
-            <Icon className="size-7 text-foreground/80" aria-hidden />
+          <span className="grid size-12 sm:size-16 place-items-center rounded-[18px] bg-[var(--ds-well-bg)] sm:rounded-[22px] shadow-inner">
+            <Icon className="size-6 text-foreground/80 sm:size-7" aria-hidden />
           </span>
         </span>
       );

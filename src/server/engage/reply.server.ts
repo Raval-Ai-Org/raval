@@ -149,7 +149,9 @@ async function replyContext(args: ReplyArgs, route: string) {
   ]
     .filter(Boolean)
     .join("\n\n");
-  // Figures the comment or the post already state may be repeated back.
+  // What a figure or link in the reply is checked against: the brand's own
+  // words only (its post included). Never the comment: "You said 90% off?"
+  // would let a customer make up an offer that Mox then confirms.
   const facts = [
     brand.facts,
     catalog,
@@ -157,7 +159,6 @@ async function replyContext(args: ReplyArgs, route: string) {
     answersFacts(training.answers),
     guidelines,
     args.guidance ?? "",
-    args.comment.body,
     args.comment.postCaption ?? "",
     args.note ?? "",
   ].join("\n");

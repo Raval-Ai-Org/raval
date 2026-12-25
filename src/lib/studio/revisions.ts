@@ -18,6 +18,11 @@ export function retainStudioMedia(
     concept: previous.concept,
     visualConcept: previous.visualConcept,
     altText: previous.altText,
+    // The words drawn on the kept picture: a later picture edit redraws from
+    // these, so they must stay the words the person can see.
+    onImageText: previous.onImageText,
+    onImageLines: previous.onImageLines,
+    adOnImage: previous.adOnImage,
     artwork: previous.artwork,
     storyboard: previous.storyboard,
     visualTaste: previous.visualTaste,

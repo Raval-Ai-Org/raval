@@ -1486,8 +1486,10 @@ export const realPorts: AutopilotPorts = {
     async inventedFacts(workspaceId, item) {
       const ctx = await context(workspaceId);
       const brief = typeof item.meta.intent_brief === "string" ? item.meta.intent_brief : "";
+      // The words drawn on the picture are a claim too, not only the caption.
+      const drawn = typeof item.meta.on_image_text === "string" ? item.meta.on_image_text : "";
       return checkFragments(
-        [{ path: item.id, text: `${item.title}\n${item.body}` }],
+        [{ path: item.id, text: `${item.title}\n${item.body}\n${drawn}`.trim() }],
         [ctx.brandText, brief],
         0,
       ).ungrounded.length;

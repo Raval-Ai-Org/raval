@@ -32,15 +32,20 @@ export function StepHead({
   return (
     <div className="flex shrink-0 items-center justify-center gap-3 px-2">
       {pose && (
-        <motion.img
-          src={poseSrc(pose)}
-          alt=""
-          draggable={false}
-          initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
+        <motion.span
+          aria-hidden
+          initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: "spring", stiffness: 260, damping: 16 }}
-          className={cn("h-14 w-auto shrink-0 object-contain sm:h-20", !reduce && "ob-mox-idle")}
-        />
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="ob-art-paper relative block size-14 shrink-0 overflow-hidden rounded-full shadow-sm ring-2 ring-white sm:size-[72px]"
+        >
+          <img
+            src={poseSrc(pose)}
+            alt=""
+            draggable={false}
+            className="ob-art-img absolute inset-0 size-full object-contain"
+          />
+        </motion.span>
       )}
       <div className={pose ? "text-left" : "text-center"}>
         <h1 ref={headingRef} tabIndex={-1} className="ob-title outline-none">
@@ -216,7 +221,7 @@ function EditableLine({
         onEdit();
       }}
       className={cn(
-        "group flex w-full items-start gap-2 rounded-xl text-left transition hover:bg-[var(--ds-well-bg)]",
+        "ob-line-edit group flex w-full items-start gap-2 rounded-xl text-left transition hover:bg-[var(--ds-well-bg)]",
         className,
       )}
     >
@@ -224,7 +229,7 @@ function EditableLine({
         {value || placeholder}
       </span>
       <Pencil
-        className="mt-1 size-3.5 shrink-0 opacity-0 transition group-hover:opacity-60"
+        className="mt-1 size-3.5 shrink-0 opacity-40 transition group-hover:opacity-70"
         aria-hidden
       />
     </button>
@@ -331,7 +336,7 @@ export function AudiencePick({
             <button
               type="button"
               onClick={() => setTyping(true)}
-              className="flex items-center gap-3 rounded-full border border-dashed border-border py-2.5 pl-3 pr-4 text-left text-[13.5px] text-muted-foreground transition hover:border-foreground/30 hover:text-foreground"
+              className="flex items-center gap-3 rounded-full border border-dashed border-foreground/25 bg-white/70 py-2.5 pl-3 pr-4 text-left text-[13.5px] text-foreground/75 transition hover:border-foreground/30 hover:text-foreground"
             >
               <span className="grid size-7 place-items-center rounded-full bg-[var(--ds-well-bg)]">
                 <Plus className="size-3.5" aria-hidden />
@@ -380,7 +385,7 @@ export function LanguagePick({
         value={value}
         onChange={onChange}
         className="mt-4 flex min-h-0 w-full max-w-[720px] flex-1 flex-col"
-        listClassName="min-h-0 flex-1"
+        listClassName="ob-fade-list min-h-0 flex-1 pb-6"
       />
       {fonts && onFontsChange && (
         <div className="mt-4 w-full max-w-[720px] shrink-0">
@@ -413,7 +418,7 @@ export function ConnectStep({
     <div className="flex h-full min-h-0 flex-col items-center">
       <StepHead
         title="Where should your posts **go**?"
-        sub="Optional. Mox only posts what you approve."
+        sub="Optional. You can do this later."
         pose="pose-thumbs"
         reduce={reduce}
         headingRef={headingRef}
@@ -447,14 +452,14 @@ export function DoneBrains({ learned, reduce }: { learned: Learned; reduce: bool
             stiffness: 210,
             damping: 24,
           }}
-          className="ob-glass flex min-w-0 items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3 text-left"
+          className="ob-glass flex min-w-0 items-center gap-2 rounded-[20px] py-1.5 pl-1.5 pr-3 text-left"
         >
           <BrainRing brain={b} value={1} size={30} reduce={reduce} delay={0.5 + i * 0.12} />
           <span className="min-w-0">
             <span className="block text-[12px] font-semibold leading-tight">
               {BRAIN_META[b].label}
             </span>
-            <span className="block truncate text-[11px] leading-tight text-muted-foreground">
+            <span className="line-clamp-2 text-[11px] leading-tight text-muted-foreground">
               {learned[b] || BRAIN_META[b].blurb}
             </span>
           </span>

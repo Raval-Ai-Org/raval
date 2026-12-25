@@ -11,16 +11,25 @@ import {
 } from "./soundtrack";
 
 describe("voiceover", () => {
-  it("reads whole lines in order, only as many as fit at a natural pace", () => {
-    // 8 s: (8 - 0.3 - 0.6) * 2.5 = 17 words.
+  it("reads every line in order, or none when they cannot all be said in time", () => {
+    // 8 s: (8 - 0.3 - 0.6) * 2.5 * 1.15 = 20 words.
     const lines = ["Meet the bottle that keeps coffee hot", "all day long", "Order yours today"];
     expect(voiceoverText(lines, 8)).toBe(
       "Meet the bottle that keeps coffee hot. all day long. Order yours today.",
     );
-    // 4 s: 7 words, so the first line (7 words) fits and the second is left out whole.
-    expect(voiceoverText(lines, 4)).toBe("Meet the bottle that keeps coffee hot.");
+    // 4 s: 8 words. The call to action is never dropped quietly: no made voice.
+    expect(voiceoverText(lines, 4)).toBeNull();
     expect(voiceoverText(["", "  "], 8)).toBeNull();
     expect(voiceoverText(["far too many words for one short second of video"], 1)).toBeNull();
+  });
+
+  it("keeps the last line of every plan whose clips are full to their own limit", () => {
+    const line = Array(20).fill("word").join(" ");
+    for (const clips of [1, 2, 3, 4]) {
+      const text = voiceoverText(Array(clips).fill(line), clips * 8);
+      expect(text?.split(" ")).toHaveLength(clips * 20);
+      expect(voiceSpeed(text!, clips * 8)).toBeLessThanOrEqual(1.15);
+    }
   });
 
   it("keeps the same brand on the same voice and follows its tone and the chosen gender", () => {

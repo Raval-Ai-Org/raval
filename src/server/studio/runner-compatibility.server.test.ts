@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   review: vi.fn(),
   logo: vi.fn(),
   save: vi.fn(),
+  download: vi.fn(),
   events: [] as string[],
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
@@ -27,6 +28,10 @@ vi.mock("./logo-overlay.server", () => ({
     dataUrl: await mocks.logo(image, ...rest),
     placement: { corner: "bottom-right", moved: false, skipped: false },
   }),
+}));
+vi.mock("@/server/assets/storage.server", async (original) => ({
+  ...(await original<typeof import("@/server/assets/storage.server")>()),
+  downloadAssetObject: mocks.download,
 }));
 vi.mock("@/server/assets/persist.server", () => ({
   persistAsset: mocks.save,
@@ -265,4 +270,152 @@ it("saves new versions without touching the post, and a missed one is only a war
   expect(result.output?.warnings).toContain(
     "1 of 2 versions couldn't be made. You weren't charged for them.",
   );
+});
+
+/* ───────── a finished picture is never lost to its follow-up ───────── */
+
+const FIRST_PATH = `workspace/${workspace}/assets/first/original.png`;
+const firstRender = (hard: boolean) => ({
+  storagePath: FIRST_PATH,
+  score: 6.2,
+  hard,
+  review: { status: "warn", issues: ["The light is flat."] },
+});
+/** The first take's own bytes, unlike the redo's, so a test can tell them apart. */
+async function storedFirst() {
+  const bytes = await sharp({ create: { width: 10, height: 10, channels: 3, background: "#fff" } })
+    .png()
+    .toBuffer();
+  mocks.download.mockResolvedValue({ data: new Blob([new Uint8Array(bytes)]), error: null });
+  return `data:image/png;base64,${bytes.toString("base64")}`;
+}
+const savedPicture = () => mocks.save.mock.calls.at(-1)![0].dataUrl;
+
+it("works from the row its lease returned, never the older one it was handed", async () => {
+  const { row, client } = fixture();
+  const stale = structuredClone(row);
+  row.provider_tasks[0].taskId = "redo-already-started";
+  const leasing = {
+    from(table: string) {
+      const builder = client.from(table);
+      const then = builder.then.bind(builder);
+      builder.then = (resolve) =>
+        then((value) => resolve(table === "studio_jobs" ? { data: [row], error: null } : value));
+      return builder;
+    },
+  };
+  mocks.check.mockResolvedValue({ state: "pending" });
+  await advanceStudioJob(leasing, stale);
+  expect(mocks.check.mock.calls.map((call) => call[0])).toEqual(["redo-already-started"]);
+  expect(mocks.start).not.toHaveBeenCalled();
+
+  // Another poll finished everything in between: nothing is checked or reviewed again.
+  mocks.check.mockClear();
+  row.provider_tasks[0].state = "done";
+  await advanceStudioJob(leasing, stale);
+  expect(mocks.check).not.toHaveBeenCalled();
+  expect(mocks.review).not.toHaveBeenCalled();
+});
+
+it("keeps a finished picture when its redo cannot start", async () => {
+  const { row, client } = fixture(0);
+  mocks.review.mockResolvedValue({
+    status: "warn",
+    issues: ['The headline is misspelled: "Sumer".'],
+  });
+  mocks.start.mockRejectedValue(new Error("no budget left"));
+  const result = await advanceStudioJob(client, row);
+  expect(mocks.start).toHaveBeenCalledTimes(1);
+  expect(result.status).toBe("succeeded");
+  expect(result.output?.media?.[0].status).toBe("ready");
+  expect(result.output?.warnings).toContain('Visual review: The headline is misspelled: "Sumer".');
+});
+
+it("puts the first picture back when its redo is lost for good", async () => {
+  const { row, client } = fixture();
+  const first = await storedFirst();
+  Object.assign(row.provider_tasks[0], {
+    firstRender: firstRender(false),
+    lostRestarts: 1,
+    startedAt: Date.now() - 24 * 60 * 60_000,
+  });
+  mocks.check.mockResolvedValue({ state: "pending" });
+  const result = await advanceStudioJob(client, row);
+  expect(result.status).toBe("succeeded");
+  expect(savedPicture()).toBe(first);
+  expect(mocks.start).not.toHaveBeenCalled();
+});
+
+it.each([
+  { code: "safety_unavailable", status: "succeeded" },
+  { code: "refusal", status: "failed" },
+])("a redo ended by $code leaves the job $status", async ({ code, status }) => {
+  const { row, client } = fixture();
+  await storedFirst();
+  Object.assign(row.provider_tasks[0], { firstRender: firstRender(false), fallbacks: [] });
+  mocks.check.mockResolvedValue({ state: "failed", message: "Stopped", code, retryable: false });
+  expect((await advanceStudioJob(client, row)).status).toBe(status);
+});
+
+it("puts the first picture back when the redo's stand-in model cannot start", async () => {
+  const { row, client } = fixture();
+  const first = await storedFirst();
+  Object.assign(row.provider_tasks[0], { firstRender: firstRender(false) });
+  mocks.check.mockResolvedValue({ state: "failed", message: "Provider unavailable" });
+  mocks.start.mockRejectedValue(new Error("no budget left"));
+  const result = await advanceStudioJob(client, row);
+  expect(result.status).toBe("succeeded");
+  expect(savedPicture()).toBe(first);
+});
+
+it.each([
+  { hard: false, keepsFirst: true },
+  { hard: true, keepsFirst: false },
+])("an unreviewed redo of a first take (hard: $hard)", async ({ hard, keepsFirst }) => {
+  const { row, client } = fixture();
+  const first = await storedFirst();
+  Object.assign(row.provider_tasks[0], { firstRender: firstRender(hard) });
+  mocks.review.mockResolvedValue(null);
+  const result = await advanceStudioJob(client, row);
+  expect(result.status).toBe("succeeded");
+  expect(savedPicture() === first).toBe(keepsFirst);
+  expect(
+    result.output?.warnings?.some((note) => note.startsWith("Visual review was unavailable")),
+  ).toBe(!keepsFirst);
+});
+
+it("saves a reviewed picture again after a storage hiccup, without another render", async () => {
+  const { row, client } = fixture();
+  mocks.save.mockResolvedValueOnce({ ok: false, status: 502, message: "supabase upload 502" });
+  const result = await advanceStudioJob(client, row);
+  expect(result.status).toBe("succeeded");
+  expect(mocks.save).toHaveBeenCalledTimes(2);
+  expect(mocks.review).toHaveBeenCalledTimes(1);
+  expect(mocks.start).not.toHaveBeenCalled();
+});
+
+it("fails plainly when a picture still can't be saved", async () => {
+  const { row, client } = fixture();
+  mocks.save.mockResolvedValue({ ok: false, status: 502, message: "supabase upload 502" });
+  const result = await advanceStudioJob(client, row);
+  expect(result.status).toBe("failed");
+  expect(mocks.save).toHaveBeenCalledTimes(3);
+  expect(result.error).toMatchObject({ category: "provider", retryable: true });
+  expect(JSON.stringify([result.error, result.output?.media])).not.toMatch(/supabase/i);
+});
+
+it("never shows a supplier's own words on a post kept without its picture", async () => {
+  const { row, client } = fixture();
+  Object.assign(row, { type: "social" });
+  Object.assign(row.provider_tasks[0], { fallbacks: [], resubmits: 2 });
+  mocks.check.mockResolvedValue({
+    state: "failed",
+    message: "OpenRouter is out of credits. Add credits in OpenRouter.",
+    code: "insufficient_credits",
+    retryable: false,
+  });
+  const result = await advanceStudioJob(client, row);
+  expect(result.status).toBe("succeeded");
+  expect(result.output?.partial?.[0].target).toBe("media");
+  expect(JSON.stringify(result.output)).not.toMatch(/openrouter/i);
 });

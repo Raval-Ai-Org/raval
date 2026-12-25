@@ -40,6 +40,15 @@ describe("the design document", () => {
 });
 
 describe("static checks", () => {
+  it("keeps the brand's own prices and ratings, and still refuses an invented one", () => {
+    const known = { ...ctx, knownFacts: "It costs $19.99, rated 4.5 by 1,500 people since 2015." };
+    const says = (line: string) => staticIssues(doc({ copy: [line] }), known).join(" ");
+    expect(says("Now $19.99")).toBe("");
+    expect(says("4.5 stars from 1500 people")).toBe("");
+    expect(says("Only 5 left")).toMatch(/says 5/);
+    expect(says("Now $14.99")).toMatch(/says 14\.99/);
+  });
+
   it("passes a clean document", () => {
     expect(staticIssues(doc(), ctx)).toEqual([]);
   });

@@ -293,6 +293,66 @@ async function logShadow(args: {
   if (error) console.error("[billing] shadow event failed", error.code);
 }
 
+/** Waits before the second and third try at recording a finished charge. */
+const SETTLE_RETRY_MS = [200, 800];
+
+/**
+ * Settle a hold after the work is done. Every try uses the same key, which the
+ * database replays, so a lost answer can't charge twice. A 409 is a definite
+ * refusal and is not repeated.
+ */
+async function settleWithRetry<T>(settle: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await settle();
+    } catch (cause) {
+      const refused = cause instanceof HttpError && cause.status < 500;
+      if (refused || attempt >= SETTLE_RETRY_MS.length) throw cause;
+      await new Promise((resolve) => setTimeout(resolve, SETTLE_RETRY_MS[attempt]));
+    }
+  }
+}
+
+/**
+ * The work is done but its charge could not be confirmed. Log it and leave a
+ * row for staff. The hold is not touched: if the capture landed it stays
+ * charged, otherwise the expiry sweep returns it.
+ */
+async function flagUnsettled(args: {
+  accountId: string;
+  workspaceId?: string;
+  action: string;
+  meter: Meter;
+  amount: number;
+  holdId: string;
+  key: string;
+  cause: unknown;
+}): Promise<void> {
+  console.error("[billing] finished work left unsettled", {
+    accountId: args.accountId,
+    holdId: args.holdId,
+    action: args.action,
+    amount: args.amount,
+    cause: args.cause instanceof Error ? args.cause.message : String(args.cause),
+  });
+  try {
+    const { error } = await admin.from("billing_shadow_events").insert({
+      account_id: args.accountId,
+      workspace_id: args.workspaceId,
+      action: args.action,
+      meter: args.meter,
+      amount: args.amount,
+      decision: "capture_unsettled",
+      reason: `Hold ${args.holdId}`,
+      idempotency_key: `unsettled:${args.key}`,
+    });
+    if (error && error.code !== "23505")
+      console.error("[billing] unsettled charge not flagged", args.holdId, error.code);
+  } catch (cause) {
+    console.error("[billing] unsettled charge not flagged", args.holdId, cause);
+  }
+}
+
 /** The caller must verify workspace membership before calling this function. */
 export async function runMetered<T>(
   args: {
@@ -444,28 +504,55 @@ export async function runMetered<T>(
       reason: null,
     });
   }
-  if (!held?.id) return { result, balance: null, chargeId: null };
+  const holdId = held?.id;
+  if (!holdId) return { result, balance: null, chargeId: null };
+  // From here the work exists, so the person always gets it: a settlement that
+  // can't be confirmed is flagged, never thrown (a new click would pay again).
   if (capturedAmount === 0) {
-    const released = await releaseMeter({
-      accountId: entitlements.accountId,
-      holdId: held.id,
-      idempotencyKey: `${key}:zero`,
-      reason: "No successful work",
-    });
-    return { result, balance: Number(released.available ?? 0), chargeId: null };
+    try {
+      const released = await settleWithRetry(() =>
+        releaseMeter({
+          accountId: entitlements.accountId,
+          holdId,
+          idempotencyKey: `${key}:zero`,
+          reason: "No successful work",
+        }),
+      );
+      return { result, balance: Number(released.available ?? 0), chargeId: null };
+    } catch (cause) {
+      // Nothing is owed: the expiry sweep returns the hold.
+      console.error("[billing] unused hold not released", holdId, cause);
+      return { result, balance: null, chargeId: null };
+    }
   }
-  // An ambiguous capture response can be retried with this stable key.
+  // An ambiguous capture response is retried with this stable key.
   // Releasing here could undo a successful provider job.
-  const captured = await captureMeter({
-    accountId: entitlements.accountId,
-    holdId: held.id,
-    amount: capturedAmount,
-    idempotencyKey: key,
-    route: args.route,
-    chargeId: chargeId ?? undefined,
-  });
-  lowBalanceSoon(entitlements.accountId);
-  return { result, balance: Number(captured.available ?? 0), chargeId };
+  try {
+    const captured = await settleWithRetry(() =>
+      captureMeter({
+        accountId: entitlements.accountId,
+        holdId,
+        amount: capturedAmount,
+        idempotencyKey: key,
+        route: args.route,
+        chargeId: chargeId ?? undefined,
+      }),
+    );
+    lowBalanceSoon(entitlements.accountId);
+    return { result, balance: Number(captured.available ?? 0), chargeId };
+  } catch (cause) {
+    await flagUnsettled({
+      accountId: entitlements.accountId,
+      workspaceId: args.workspaceId,
+      action: priced.actionName,
+      meter: priced.meter,
+      amount: capturedAmount,
+      holdId,
+      key,
+      cause,
+    });
+    return { result, balance: null, chargeId: null };
+  }
 }
 
 /** Tell the owner once when a balance runs low (never blocks the response). */

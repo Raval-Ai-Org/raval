@@ -14,8 +14,9 @@
 // them by what the post is for, so a hiring post stays clear.
 import { briefReadLines, readBrief } from "./brief-read";
 import { HEADLINE_MAX_WORDS } from "./brief-fit";
-import { capBlock } from "./caps";
-import { visualStyleBlock } from "@/lib/brand-look/prompt";
+import { capBlock, capKeeping } from "./caps";
+import { imageStyleInput, visualStyleBlock } from "@/lib/brand-look/prompt";
+import { parseLook } from "@/lib/brand-look/spec";
 import { languageNote } from "@/lib/brand-look/languages";
 import { skillLinesBody } from "./skill-lines";
 import { businessKindOf, sellsNoThing } from "./sectors/kinds";
@@ -80,9 +81,65 @@ export function sellsService(args: Pick<BuildArgs, "ctx" | "skills">): boolean {
  */
 export function followsOwnDesign(args: BuildArgs): boolean {
   const custom = args.ctx.style?.pictureStyles?.ids?.[0] === "custom";
-  const bible = !!args.ctx.visualTaste?.direction?.bible;
+  const taste = args.ctx.visualTaste;
+  const learned = !!taste?.direction?.bible || taste?.profileId === "board";
   const auto = args.ctx.style?.pictureStyles?.auto !== false;
-  return custom || (bible && auto);
+  return custom || (learned && auto);
+}
+
+/** Lines of the visual rules a person typed themselves (service.server.ts writes them). */
+const PERSON_LINE = /^User's (?:avoid instruction|visual preference|note on a saved reference): /;
+
+/**
+ * What the person saved in Inspo → Post look, as stored on their Brand DNA
+ * (not `ctx.style`, whose colours and fonts may be Brand DNA fallbacks).
+ */
+function savedLookLines(args: BuildArgs): string[] {
+  const v = parseLook(args.ctx.brand?.look).visual;
+  if (!v) return [];
+  const p = v.palette ?? {};
+  const colours = [
+    ...(["primary", "secondary", "accent", "background", "text"] as const).map((role) =>
+      p[role] ? `${role} ${p[role]}` : "",
+    ),
+    p.extra?.length ? `extra ${p.extra.join(" ")}` : "",
+  ].filter(Boolean);
+  const fonts = [
+    v.typography?.heading ? `headline in ${v.typography.heading}` : "",
+    v.typography?.body ? `body in ${v.typography.body}` : "",
+  ].filter(Boolean);
+  const said: [string, string | undefined][] = [
+    ["Colours", colours.join(", ")],
+    ["Fonts", fonts.join(", ")],
+    ["Avoid", v.avoid?.join(", ")],
+    ["Notes", v.notes],
+    ["Mood", v.mood],
+    ["Lighting", v.lighting],
+    ["Texture", v.texture],
+    ["Background", v.background],
+    ["Composition", v.composition],
+  ];
+  return said.flatMap(([label, value]) => (value?.trim() ? [`${label}: ${value.trim()}`] : []));
+}
+
+/**
+ * The person's own words first, then what Mellox inferred, inside one cap.
+ * Their words take at most 60% of it, so the learned design keeps its room.
+ */
+function personFirst(args: BuildArgs, inferred: string, max: number): string | null {
+  const lines = inferred.split("\n");
+  const typed = lines.filter((line) => PERSON_LINE.test(line));
+  const said = capBlock([...savedLookLines(args), ...typed].join("\n"), Math.floor(max * 0.6));
+  if (!said) return inferred ? capBlock(inferred, max) : null;
+  const heading = "The person's own choices:";
+  const rest = lines.filter((line) => !PERSON_LINE.test(line)).join("\n");
+  return capBlock([heading, said, rest].filter(Boolean).join("\n"), max);
+}
+
+/** Most words this brand's headline may have (0: no words on pictures). */
+function headlineLimit(args: BuildArgs): number {
+  const look = args.ctx.style ? imageStyleInput(args.ctx.style)?.maxWords : undefined;
+  return Math.min(look ?? HEADLINE_MAX_WORDS, HEADLINE_MAX_WORDS);
 }
 
 /**
@@ -98,9 +155,9 @@ export function lookGuidance(args: BuildArgs): string | null {
     // The brand's own design is the post's style: give the director the room
     // to describe it (world, recurring figure, type), not a 700-character tail.
     const text = [own ? `The brand's own design: ${own}` : "", rules].filter(Boolean).join("\n");
-    return text ? capBlock(text, args.skills?.context ? 2200 : 1500) : null;
+    return personFirst(args, text, args.skills?.context ? 2200 : 1500);
   }
-  return rules ? capBlock(rules, args.skills?.context ? 1200 : 700) : null;
+  return personFirst(args, rules, args.skills?.context ? 1200 : 700);
 }
 
 /** The director's craft rules, with the brand's own world first when it has one. */
@@ -169,6 +226,7 @@ export function directorSystemLines(args: BuildArgs): string[] {
     service: sellsService(args) && !read.productAsked,
     trend,
     skills: args.skills,
+    logo: args.logoCorner,
   });
 }
 
@@ -202,6 +260,15 @@ export function buildPostPlanPrompt(
   const read = args.briefRead ?? readBrief(args.intent.brief);
   const campaign = args.controls.campaign?.trim();
   const platform = stylePlatform(args.controls.platforms?.[0]);
+  const maxWords = headlineLimit(args);
+  const wordless = maxWords === 0;
+  const range = maxWords > 2 ? `2 to ${maxWords} words` : maxWords === 2 ? "2 words" : "1 word";
+  const logoSpace =
+    args.logoCorner === undefined
+      ? "; where clear space is left for the small logo at the top"
+      : args.logoCorner
+        ? `; where clear space is left for the small logo in the ${args.logoCorner} corner`
+        : "";
   const system = [
     `You are the creative director for a brand's social media feed, at the level of the agencies behind the world's best brand feeds. A person asked for one post. You think of the idea, then write the single image prompt a top designer would hand to ${args.skills?.relevance ? "an image model" : "an image model (GPT Image)"} to make the finished post, typography included, plus the words on it.`,
     "",
@@ -214,9 +281,13 @@ export function buildPostPlanPrompt(
     "Work in this order:",
     `1. \`concepts\`: three different ideas for this post, each built on a different technique from the list (its id in \`technique\`), each with a one-sentence \`idea\` (what the picture shows and why it lands) and the \`headline\` it would carry. ${conceptTest(args.skills)} Put each total out of ${conceptMax(args.skills)} in \`score\`.`,
     "2. `technique`: the id of the winning concept's technique.",
-    `3. \`onImageText\`: the winning headline, 2 to ${HEADLINE_MAX_WORDS} words: the line a top copywriter would write, short, specific, with a twist or a strong verb when it fits; the person's own words when they gave some. Empty only when the picture must carry no words.`,
-    "4. `onImageLines`: 0 to 2 short supporting lines, only when the brief has details worth showing (a date and place, how to apply, the offer's condition) or one quiet line that completes the headline. Each line is the exact words, 12 words at most. Never a slogan, a generic call to action or brand description.",
-    "5. `concept`: the image prompt for the winning idea, 140 to 280 words of plain, concrete prose describing the finished post: the idea and subject; the composition and how much of the frame the subject fills; the background colour field or setting by the brand's hex values; exactly where the headline and lines sit and how they are set (type character, weight, size relationship, which word takes the accent colour, alignment, margins); the light; the one or two graphic accents; the finish; where clear space is left for the small logo at the top. Refer to the words as 'the headline' and 'the line': their exact text is added after your prompt, so do not repeat it. No lists, no rule checklists.",
+    wordless
+      ? "3. `onImageText`: an empty string: this brand's pictures carry no words."
+      : `3. \`onImageText\`: the winning headline, ${range}: the line a top copywriter would write, short, specific, with a twist or a strong verb when it fits; the person's own words when they gave some. Empty only when the picture must carry no words.`,
+    wordless
+      ? "4. `onImageLines`: an empty list."
+      : "4. `onImageLines`: 0 to 2 short supporting lines, only when the brief has details worth showing (a date and place, how to apply, the offer's condition) or one quiet line that completes the headline. Each line is the exact words, 12 words at most. Never a slogan, a generic call to action or brand description.",
+    `5. \`concept\`: the image prompt for the winning idea, 140 to 280 words of plain, concrete prose describing the finished post: the idea and subject; the composition and how much of the frame the subject fills; the background colour field or setting by the brand's hex values; ${wordless ? "" : "exactly where the headline and lines sit and how they are set (type character, weight, size relationship, which word takes the accent colour, alignment, margins); "}the light; the one or two graphic accents; the finish${logoSpace}.${wordless ? " The picture carries no words: do not describe any." : " Refer to the words as 'the headline' and 'the line': their exact text is added after your prompt, so do not repeat it."} No lists, no rule checklists.`,
     "6. `strategy`: one line: who it is for and the one thing they should take away. `title`: a short internal title. `altText`: what the finished picture shows.",
     "",
     "Plain everyday words in the brand's voice, no em dashes, no clichés ('elevate', 'unlock', 'game-changer').",
@@ -237,9 +308,11 @@ export function buildPostPlanPrompt(
     radarSection(args),
     {
       label: "Brand (facts, colours, fonts and voice)",
-      body: capBlock(
+      // The colours and fonts sit late in Brand DNA: a full one lost them to the cap.
+      body: capKeeping(
         args.ctx.visualBrandText || args.ctx.brandText || `Brand: ${args.ctx.brandName}`,
         2400,
+        /^- (?:Colors|Fonts): /,
       ),
     },
     {

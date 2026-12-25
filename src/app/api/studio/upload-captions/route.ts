@@ -5,6 +5,7 @@ import { runMetered } from "@/server/billing/metered.server";
 import { PlatformIdSchema } from "@/lib/studio/jobs";
 import { wrapUntrusted } from "@/server/guardrails/untrusted";
 import { loadStudioContext } from "@/server/studio/context.server";
+import { lookTextFor } from "@/server/brand-look/resolve.server";
 import { resolveStudioReferences, studioReferenceImages } from "@/server/studio/references.server";
 
 export const dynamic = "force-dynamic";
@@ -47,16 +48,23 @@ export const POST = defineRoute({
         route: "studio.upload-captions",
       },
       async () => {
-        const context = await loadStudioContext(supabase, workspaceId, null);
+        const [context, look] = await Promise.all([
+          loadStudioContext(supabase, workspaceId, null),
+          // How the brand writes, language included. A free read.
+          lookTextFor(workspaceId, "social"),
+        ]);
         return runStructuredPrompt({
           route: "studio.upload-captions",
           system:
             "Write ready-to-edit social captions for media the user already made. Return exactly one caption for each requested platform. Preserve their facts, wording preferences and any supplied copy. Do not invent product claims, prices or details of a visual you cannot see. Adapt length and style to each platform. Include a natural call to action only when appropriate. Return JSON matching the schema.",
           user: [
             `Media: ${body.mediaKind}. Platforms: ${body.platforms.join(", ")}.`,
+            look
+              ? `How the brand writes (its voice and language):\n${wrapUntrusted("brand-look", look, { route: "studio.upload-captions", maxChars: 3000 })}`
+              : "",
             wrapUntrusted("brand", context.brandText || context.brandName, {
               route: "studio.upload-captions",
-              maxChars: 1800,
+              maxChars: 6000,
             }),
             wrapUntrusted("upload-title", body.title, { route: "studio.upload-captions" }),
             wrapUntrusted("upload-description", body.description, {
@@ -66,7 +74,9 @@ export const POST = defineRoute({
             wrapUntrusted("existing-captions", JSON.stringify(body.existing ?? {}), {
               route: "studio.upload-captions",
             }),
-          ].join("\n\n"),
+          ]
+            .filter(Boolean)
+            .join("\n\n"),
           schema: Result,
           maxTokens: 1800,
           temperature: 0.7,

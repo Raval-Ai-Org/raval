@@ -14,6 +14,7 @@
 
 import { z } from "zod";
 import { unknownClaims } from "@/lib/studio/video/storyboard";
+import { unknownNumbersIn } from "@/lib/studio/video/text";
 import { END_HOLD_SECONDS, MIN_FONT_FRACTION, SAFE_AREA } from "./principles";
 
 export const MOTION_MAX_SECONDS = 30;
@@ -104,8 +105,7 @@ const normal = (value: string) =>
 
 /** Figures in a line the brand never gave (prices, percentages, counts, dates). */
 export function unknownFigures(line: string, known: string): string[] {
-  const facts = normal(known);
-  return (line.match(/\d+(?:[.,]\d+)?/g) ?? []).filter((n) => !facts.includes(n));
+  return unknownNumbersIn(line, known);
 }
 
 export type MotionCheckContext = {

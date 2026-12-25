@@ -343,12 +343,28 @@ export function houseCraft(skills?: { type?: boolean } | null): readonly string[
   return HOUSE_CRAFT.map((rule, i) => (i === 1 ? HOUSE_TYPE_LINE_VOICE : rule));
 }
 
+/**
+ * Where the finished picture carries the logo: a corner, `null` for none.
+ * Absent: not decided yet, the old wording ("at the top").
+ */
+export type LogoSpot = "top-left" | "top-right" | "bottom-left" | "bottom-right" | null;
+
+/** The house craft's logo line, once it is known where (or whether) the logo goes. */
+function logoLine(rule: string, logo: LogoSpot | undefined): string {
+  if (logo === undefined) return rule;
+  return logo
+    ? `Leave clear, calm space for the brand logo, small, in the ${logo} corner; never draw a logo yourself.`
+    : "Never draw a logo yourself.";
+}
+
 /** Lines for the director: the techniques that fit, the craft and the test. */
 export function creativeSystemLines(args: {
   deliverable?: DeliverableId | null;
   service?: boolean;
   trend?: boolean;
   skills?: { relevance?: boolean; type?: boolean } | null;
+  /** Where the logo goes, when it is already decided. */
+  logo?: LogoSpot;
 }): string[] {
   const relevance = !!args.skills?.relevance;
   const offered = techniquesFor({ ...args, relevance });
@@ -368,6 +384,8 @@ export function creativeSystemLines(args: {
     "Idea techniques that fit this post (consider them, pick the best for this brief):",
     ...offered.map((t) => `- ${t.id} (${t.label}): ${how(t)} Example: ${example(t)}`),
     "House craft:",
-    ...houseCraft(args.skills).map((rule) => `- ${rule}`),
+    ...houseCraft(args.skills).map(
+      (rule, i, all) => `- ${i === all.length - 1 ? logoLine(rule, args.logo) : rule}`,
+    ),
   ];
 }

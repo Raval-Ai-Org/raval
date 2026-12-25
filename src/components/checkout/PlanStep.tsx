@@ -172,7 +172,7 @@ function PlanCard(props: PlanStepProps & { plan: PaidPlanId; featured: boolean; 
       className={cn(
         "checkout-rise relative flex flex-col rounded-[22px] border bg-card",
         featured
-          ? "border-foreground ring-1 ring-foreground max-lg:order-first"
+          ? "border-[#1bb95c] ring-1 ring-[#1bb95c] max-lg:order-first"
           : "border-foreground/[0.1]",
       )}
       style={{ animationDelay: `${80 + index * 70}ms` }}
@@ -181,7 +181,7 @@ function PlanCard(props: PlanStepProps & { plan: PaidPlanId; featured: boolean; 
         <div className="flex items-center gap-2.5">
           <span className="text-[20px] font-semibold tracking-[-0.015em]">{def.label}</span>
           {featured && !isCurrent && (
-            <span className="ml-auto text-[12px] font-semibold text-foreground">
+            <span className="ml-auto rounded-full bg-[linear-gradient(180deg,#46df8c,#1bb95c_50%,#0c8f40)] px-2.5 py-1 text-[11.5px] font-semibold leading-none text-[#062a13]">
               {feature ? `Unlocks ${FEATURES[feature].label}` : "Most popular"}
             </span>
           )}

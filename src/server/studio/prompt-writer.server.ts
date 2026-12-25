@@ -143,7 +143,8 @@ export async function writeStudioPrompt(args: {
           seed: `${args.workspaceId}:${Date.now()}:${Math.random()}`,
           hasOccasion: picked?.source === "season",
           hasTrend: signals.some((s) => s.source === "radar"),
-          hasOffer: /\b(offer|discount|sale|% off|promo code|free shipping)\b/i.test(ctx.brandText),
+          // Not the bare word "offer": "We offer web design" states no offer.
+          hasOffer: /\b(discount|sale|% off|promo code|free shipping)\b/i.test(ctx.brandText),
           ...(skills.relevance ? { recent: recentSurprises, relevance: true } : {}),
         })
       : null;
@@ -159,7 +160,8 @@ export async function writeStudioPrompt(args: {
           ? picked
           : null
         : picked;
-  const sparks = mode === "expand" ? [] : pickSparks(args.type);
+  // A Surprise kind is already the angle; a random story device contradicted it.
+  const sparks = mode === "expand" ? [] : pickSparks(args.type, Math.random, !surprise);
   // Round 9 sectors: what this kind of business shows and why a piece sells
   // here (one line from the example-brief library), never for the person's own idea.
   const sectorLines =
@@ -254,7 +256,9 @@ export async function writeStudioPrompt(args: {
     {
       label: "Brand",
       body: wrapUntrusted("brand", ctx.brandText || `Brand: ${ctx.brandName}`, {
-        maxChars: 6000,
+        // Room for every brain block (each is capped on its own, caps.ts): the
+        // catalogue, strategy and goal come after memory and Brand DNA.
+        maxChars: 18_000,
         route: "studio.prompt",
       }),
     },
@@ -286,7 +290,8 @@ export async function writeStudioPrompt(args: {
             ? wrapUntrusted(
                 "signal",
                 `[${SIGNAL_LABEL[signal.source]}] ${signal.headline} — ${signal.detail}`,
-                { maxChars: 600, route: "studio.prompt" },
+                // A Trend Radar signal ends with what never to do (up to 800).
+                { maxChars: 1400, route: "studio.prompt" },
               )
             : "No live signal available — build on the brand's strongest product, value or audience need.",
     },
@@ -303,6 +308,16 @@ export async function writeStudioPrompt(args: {
       body: working
         ? `${TRENDS_RULE}\n${wrapUntrusted("social-trends", working, { maxChars: 2500, route: "studio.prompt" })}`
         : "",
+    },
+    {
+      label: "What worked for this brand",
+      body:
+        mode !== "expand" && ctx.performanceSignals?.length
+          ? wrapUntrusted("performance", ctx.performanceSignals.slice(0, 3).join("\n"), {
+              maxChars: 900,
+              route: "studio.prompt",
+            })
+          : "",
     },
     { label: "Creative direction for this one", body: sparks.map((s) => `- ${s}`).join("\n") },
     { label: "Settings", body: describeSettings(args.type, args.controls) },

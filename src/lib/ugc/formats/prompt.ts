@@ -8,6 +8,7 @@
 // It never calls the video an ad. Words on screen are drawn later by code.
 
 import { creatorPrompt, stockCreator } from "../creators";
+import { PAYOFF_LINE } from "../duration";
 import { CREATOR_VIBES, LANGUAGES, labelOf } from "../options";
 import {
   aspectPhrase,
@@ -189,7 +190,9 @@ export function buildFormatVideoPrompt(input: PromptInput, format: UgcFormat): s
     lines.push(parts.join(" "));
   });
   lines.push(
-    "The first 1.5 seconds already hold the hook: no intro, no logo, no fade from black. The last beat lands the payoff and the video ends there.",
+    "The first 1.5 seconds already hold the hook: no intro, no logo, no fade from black.",
+    // A line of its own: a joined video keeps it only in the clip that ends it.
+    PAYOFF_LINE,
   );
   lines.push("");
 

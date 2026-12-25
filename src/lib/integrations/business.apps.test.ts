@@ -71,6 +71,49 @@ describe("Google Ads", () => {
     expect(text.descriptions[0]).toBe("Made for sensitive skin. Order your bottle today.");
   });
 
+  it("uses only the lines written for Google once there are enough", () => {
+    const search = {
+      headlines: ["Roof repair in Leeds", "Free roof inspection", "Book this week"],
+      descriptions: ["Certified roofers. Book today.", "A dry home all winter. Call us now."],
+    };
+    expect(rsaText(ads, "Blume", search)).toEqual(search);
+  });
+
+  it("fills in with whole phrases only, never a cut one", () => {
+    const text = rsaText(
+      [
+        {
+          headline: "Keep your family warm and dry all winter long",
+          primaryText:
+            "Our certified roofers check every tile before the storms arrive. Book a free visit! It takes an hour.",
+          description: "x".repeat(90),
+        },
+        {
+          headline: "Roof check: dry by winter",
+          primaryText: "Small leaks grow fast. We find them first.",
+          description: "Free inspection this month.",
+        },
+      ],
+      "Dry Roofs",
+    )!;
+    expect(text.headlines).toEqual([
+      "Roof check: dry by winter",
+      "Book a free visit",
+      "It takes an hour",
+      "Small leaks grow fast",
+      "We find them first",
+      "Roof check",
+      "dry by winter",
+      "Dry Roofs",
+    ]);
+    expect(text.headlines.length).toBeGreaterThanOrEqual(3);
+    expect(text.descriptions[0]).toBe("Free inspection this month.");
+    expect(text.descriptions).toContain(
+      "Our certified roofers check every tile before the storms arrive. Book a free visit!",
+    );
+    expect(text.descriptions).not.toContain("x".repeat(90));
+  });
+
   it("refuses an ad too thin for a responsive search ad", () => {
     expect(rsaText([{ headline: "Hi", primaryText: "", description: "" }], "")).toBeNull();
   });

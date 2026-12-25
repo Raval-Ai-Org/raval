@@ -87,7 +87,10 @@ A card earns its box by showing something real. Pick one of these:
 
 Never: tilted, fanned or overlapping pictures; drawn stand-in art where a real
 picture fits; a faint colour behind an icon; coloured borders to show state.
-With no picture yet, show one plain icon and one line, not a mock-up.
+With no picture yet, show one plain icon and one line, not a mock-up. A preview
+of a look shows a real example post, whole, plus the brand's own name, fonts and
+colours (`PostLookPreview`), never shapes standing in for a post. It answers to
+the pointer: a style being looked at shows at once, marked "Trying".
 
 ## Motion
 
@@ -183,8 +186,15 @@ does not, so it renders exactly as before.
   Create, Grow, Team), drawn by `SidebarNav`. Add an entry there, keeping its
   `data-tour` value, event and plan lock. The bottom is `MoxGauge` (credits),
   the workspace switcher and the account menu.
+- **Credits gauge** (`MoxGauge`; words and mood are the pure `gaugeView`,
+  `src/lib/billing/gauge.ts`): Mox in a ring that fills with the month's
+  credits, acting out what is left (`MoxMood`: full, calm, wow, low, empty).
+  The films are real 3D clips cut out by `scripts/mox-moods.py` from
+  `docs/marketing/mox-moods/clips`; never hand-edit them. While something is
+  being set up, the slice it takes turns amber and the line says what stays.
+  `/home-lab?scene=credits` shows every state.
 - **Mox:** `Mox` (3D renders in `public/brand/mox/`: visor, face, hero, wave)
-  for heroes, and `MoxFace` (drawn SVG; moods happy, thinking, wow, sad,
+  for heroes, and `MoxFace` (the same 3D renders; moods happy, thinking, wow, sad,
   sleep, excited, scanning; `visor`, `track`) for avatars, loaders, empty
   states, the tour and toasts. `MoxSpeech` is Mox with a speech bubble.
 - **Home** is `HomeBento` (`src/components/app/home/`) above the docked
@@ -196,9 +206,11 @@ does not, so it renders exactly as before.
 - **Type:** page headings 22–28px bold, card titles 16–18px bold, body
   12–13px. Fewer words.
 - **Toasts** are white cards top-right (top-centre on phones).
-- **Entry:** onboarding ends with `HoldToEnter` and the `VisorTransition`
-  (Mox waves, puts the headset on, the camera flies through the visor), then
-  `StartHereModal` on Home. Reduced motion is a plain fade.
+- **Entry:** onboarding ends with `HoldToEnter`, which plays the teleport film
+  inside the finish picture (`Teleport`: Mox puts the headset on, the camera
+  flies through the visor and over a meadow into white), the app builds in from
+  that white (`EntryBloom`), then `StartHereModal` on Home. Reduced motion is a
+  plain fade.
 
 ## Checklist for a new surface
 

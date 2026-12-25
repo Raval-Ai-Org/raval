@@ -12,6 +12,7 @@ import {
   safeDesign,
   safeTheme,
   slideColors,
+  fitFramedSlide,
 } from "./design";
 import {
   CAROUSEL_STRUCTURES,
@@ -113,6 +114,23 @@ describe("carousel story", () => {
     expect(pointNumber(slides, 4)).toBeNull();
   });
 
+  it("keeps the number that starts a recap line and drops only list markers", () => {
+    const recap = (body: string) =>
+      normalizeSlides(
+        Array.from({ length: 7 }, (_, i) => ({
+          heading: `Slide ${i}`,
+          body: i === 5 ? body : "x",
+        })),
+        7,
+      )[5].body;
+    const kept = "24-hour reply\n3 nights from $99\n50% off\n7.5 mg dose";
+    expect(recap(kept)).toBe(kept);
+    const cleaned = recap("2. Book online\n- Pay later\n3)Relax\n- 4. 24-hour reply");
+    expect(cleaned).toBe("Book online\nPay later\nRelax\n24-hour reply");
+    // A second pass changes nothing, so a stored hash still matches.
+    expect(recap(cleaned)).toBe(cleaned);
+  });
+
   it("gives old slides roles without inventing a recap", () => {
     const old = Array.from({ length: 7 }, (_, i) => ({ heading: `Slide ${i}`, body: "text" }));
     const roles = withRoles(old).map((s) => s.role);
@@ -171,6 +189,25 @@ describe("carousel story", () => {
       ),
     );
     expect(fromData.has("insights")).toBe(true);
+  });
+});
+
+describe("fitFramedSlide", () => {
+  const box = { width: 800, height: 878, cap: 648, headingSize: 64, bodySize: 44, fixed: 106 };
+
+  it("keeps the usual picture over short words", () => {
+    const short = { heading: "Nine working days", body: "From old to new." };
+    expect(fitFramedSlide({ ...box, cap: 600, ...short })).toEqual({ photoH: 600, textScale: 1 });
+  });
+
+  it("makes the picture smaller first, then the text, and never drops the picture", () => {
+    const heading = "We rebuilt the whole kitchen in just nine working days";
+    const mid = fitFramedSlide({ ...box, heading, body: "New cabinets by Thursday." });
+    expect(mid.textScale).toBe(1);
+    expect(mid.photoH).toBeLessThan(648);
+    const long = fitFramedSlide({ ...box, heading, body: "new cabinets by Thursday ".repeat(13) });
+    expect(long.textScale).toBeLessThan(1);
+    expect(long.photoH).toBeGreaterThanOrEqual(878 * 0.18);
   });
 });
 

@@ -70,6 +70,12 @@ export function outputOpening(output: StudioJobOutput): string {
   return openingLine(output.variants?.[0]?.body);
 }
 
+/** Two openings that read as the same one; too-short lines never match. */
+export function sameOpening(a: string, b: string): boolean {
+  if (tokens(a).length < 4 || tokens(b).length < 4) return false;
+  return a.trim().toLowerCase() === b.trim().toLowerCase() || similarity(a, b) >= 0.75;
+}
+
 /**
  * Catch an opening the workspace has already used, in any format. A new idea
  * that starts the same way still reads as a repeat on the profile.
@@ -84,9 +90,7 @@ export function findRepeatedOpening(
   ].filter((o) => tokens(o).length >= 4);
   for (const opening of openings) {
     for (const item of recent) {
-      if (!item.hook || tokens(item.hook).length < 4) continue;
-      const same = opening.trim().toLowerCase() === item.hook.trim().toLowerCase();
-      if (same || similarity(opening, item.hook) >= 0.75)
+      if (item.hook && sameOpening(opening, item.hook))
         return { title: item.title, opening: item.hook };
     }
   }

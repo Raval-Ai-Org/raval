@@ -7,18 +7,22 @@
 // This is deliberately a quality *gate*, not a blanket rewrite: most
 // generated captions never cross the threshold below and ship unchanged.
 
+import { figuresIn } from "./brief-fit";
+import { SEAMLESS, UNLOCK } from "./copy-qa";
+import { foldDigits } from "./video/text";
+
 /** Phrases and structures that read as generic AI marketing copy. */
 const CLICHE_PATTERNS: { re: RegExp; label: string }[] = [
   {
     re: /\bin today'?s (?:fast-paced|digital|ever-evolving|competitive) \w+/i,
     label: "today's-world opener",
   },
-  { re: /\bunlock(?:ing)?\b/i, label: "unlock" },
+  { re: UNLOCK, label: "unlock" },
   { re: /\belevate\b/i, label: "elevate" },
   { re: /\bunleash(?:ing)?\b/i, label: "unleash" },
   { re: /\bsupercharge\b/i, label: "supercharge" },
   { re: /\bgame[- ]chang(?:er|ing)\b/i, label: "game-changer" },
-  { re: /\bseamless(?:ly)?\b/i, label: "seamless" },
+  { re: SEAMLESS, label: "seamless" },
   { re: /\bdive (?:in|into)\b/i, label: "dive into" },
   { re: /\bdelve into\b/i, label: "delve into" },
   { re: /\bit'?s (?:important|worth) (?:to note|noting)\b/i, label: "it's worth noting" },
@@ -65,31 +69,70 @@ export function needsNaturalization(text: string): boolean {
   return !!text.trim() && aiClicheScore(text).score >= NATURALIZE_THRESHOLD;
 }
 
-const URL_RE = /https?:\/\/[^\s)]+/gi;
+const LINK_RE =
+  /https?:\/\/[^\s)…]+|(?<![\w@.-])(?:[\w.+-]+@)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?![\w-])(?:\/[^\s)…]*)?/gi;
 const MENTION_RE = /(?<![\w@])@[\w.]{2,}/g;
-const HASHTAG_RE = /#[\p{L}\p{N}_]+/gu;
-// Standalone numbers worth preserving verbatim: currency, percentages, plain
-// figures with 2+ digits (so a lone "a" or list marker "1." isn't flagged).
-const NUMBER_RE = /[$€£]?\d[\d,.]*\d|\b\d\b%?/g;
-// Sentence punctuation a URL match can trail into ("...sale, tag" / "...sale.").
-const TRAILING_PUNCT_RE = /[,.!?;:'")\]]+$/;
+const HASHTAG_RE = /#[\p{L}\p{M}\p{N}_]+/gu;
+// Sentence punctuation a match can trail into ("...sale, tag" / "...sale.").
+const TRAILING_PUNCT_RE = /[,.!?;:'")\]،؟]+$/;
+const CURRENCY = "[$€£¥₹]";
+const PERCENT_AFTER = /^\s?(?:%|٪|per ?cent\b)/i;
 
-/** Facts a rewrite must not drop or alter: URLs, @mentions, #hashtags, numbers. */
+/** Words that make an offer or a promise without a figure. */
+const OFFER_RE =
+  /(?<!feel )(?<!-)\bfree\b(?!-)|\bhalf[- ](?:price|off)\b|\bdiscount(?:s|ed)?\b|\bbogo\b|\bbuy one\b|\bon sale\b|\bmoney[- ]back\b|\bguaranteed?\b|\bgratis\b|\bdescuentos?\b|\bkostenlos\p{L}*|\brabatt\p{L}*|خصم|مجان(?:ا|\u064B|ي)|مفت|رعایت/giu;
+
+/**
+ * Facts a rewrite must not drop, alter or add: links (bare domains and email
+ * addresses too), @mentions, #hashtags and numbers. A number is written one
+ * way ("1,000" and "١٠٠٠" are "1000"), and a price or percentage also gives a
+ * token with its sign, so "$20" never becomes "20%".
+ */
 export function extractProtectedTokens(text: string): string[] {
   const found = new Set<string>();
-  for (const m of text.matchAll(URL_RE)) found.add(m[0].replace(TRAILING_PUNCT_RE, ""));
-  for (const re of [MENTION_RE, HASHTAG_RE, NUMBER_RE]) {
-    for (const m of text.matchAll(re)) found.add(m[0]);
+  let rest = text;
+  // Links first, so the numbers and dots inside one are not read twice.
+  for (const re of [LINK_RE, MENTION_RE, HASHTAG_RE]) {
+    rest = rest.replace(re, (match) => {
+      found.add(match.replace(TRAILING_PUNCT_RE, ""));
+      return " ";
+    });
+  }
+  rest = foldDigits(rest);
+  for (const { value, start, end } of figuresIn(rest)) {
+    found.add(value);
+    if (PERCENT_AFTER.test(rest.slice(end))) found.add(`${value}%`);
+    const sign =
+      rest.slice(0, start).match(new RegExp(`(${CURRENCY})\\s?$`))?.[1] ??
+      rest.slice(end).match(new RegExp(`^\\s?(${CURRENCY})`))?.[1];
+    if (sign) found.add(`${sign}${value}`);
   }
   return [...found];
 }
 
-export type PreservationCheck = { ok: boolean; missing: string[] };
+export type PreservationCheck = { ok: boolean; missing: string[]; added: string[] };
 
-/** Every protected token from the original must appear verbatim in the rewrite. */
-export function checkPreservation(original: string, rewritten: string): PreservationCheck {
-  const missing = extractProtectedTokens(original).filter((token) => !rewritten.includes(token));
-  return { ok: missing.length === 0, missing };
+/**
+ * The rewrite carries exactly the original's facts: every protected token is
+ * still there, and no link, figure or offer is new. `alsoKnown` is text a new
+ * token may come from (the hashtags the post already carries).
+ */
+export function checkPreservation(
+  original: string,
+  rewritten: string,
+  alsoKnown = "",
+): PreservationCheck {
+  const before = extractProtectedTokens(original);
+  const after = extractProtectedTokens(rewritten);
+  const known = new Set([...before, ...extractProtectedTokens(alsoKnown)]);
+  const offers = (text: string) => (text.match(OFFER_RE) ?? []).map((o) => o.toLowerCase());
+  const offered = new Set(offers(original));
+  const missing = before.filter((token) => !after.includes(token));
+  const added = [
+    ...after.filter((token) => !known.has(token)),
+    ...offers(rewritten).filter((offer) => !offered.has(offer)),
+  ];
+  return { ok: !missing.length && !added.length, missing, added };
 }
 
 /**

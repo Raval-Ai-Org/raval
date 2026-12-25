@@ -3,24 +3,28 @@
 // browser-safe; src/server/studio/audio/soundtrack.server.ts makes and mixes it.
 //
 // Rules:
-//   - The voice says only the reviewed words, in order, and only as many as
-//     fit the video at a natural pace. A line that doesn't fit is left out
-//     whole, never cut mid-sentence.
+//   - The voice says exactly the reviewed words, all of them, in order. Words
+//     that can't all fit the video get no made voice (the clips speak their own
+//     lines instead): a line is never dropped or cut.
 //   - Music is always instrumental: a bed with words in it fights the voice
 //     and the captions.
 //   - The mix ducks the music under the voice and brings everything to the
 //     same loudness as every other Mellox video (-14 LUFS).
 
 import { LOUDNESS_FILTER } from "@/lib/studio/smart-cut";
-import { wordUnits } from "@/lib/studio/video/text";
+import {
+  VOICE_LEAD_SECONDS,
+  VOICE_MAX_SPEED,
+  VOICE_TAIL_SECONDS,
+  VOICE_WORDS_PER_SECOND,
+  voiceWordBudget,
+  wordUnits,
+} from "@/lib/studio/video/text";
 
 /* ─────────────────────────────── voice ─────────────────────────────── */
 
-/** A natural read: about 2.5 words a second (the storyboard's own limit). */
-export const VOICE_WORDS_PER_SECOND = 2.5;
-/** The voice starts a moment after the picture, and stops before the end. */
-export const VOICE_LEAD_SECONDS = 0.3;
-const VOICE_TAIL_SECONDS = 0.6;
+// The pace and the room a voice has are shared with the storyboard's own check.
+export { VOICE_LEAD_SECONDS, VOICE_WORDS_PER_SECOND };
 
 export type VoiceTone = "warm" | "calm" | "bright" | "bold";
 
@@ -173,31 +177,22 @@ export function voiceLanguageInput(model: string, code: string): { language_code
 }
 
 /**
- * The words the voice reads: the storyboard's lines in order, as many whole
- * lines as fit the video at a natural pace. Null when there is nothing to say.
+ * The words the voice reads: every line of the storyboard, in order. Null when
+ * there is nothing to say, or when the lines can't all be said in time: the last
+ * one is usually the call to action, so none is ever left out quietly.
  */
 export function voiceoverText(lines: readonly string[], seconds: number): string | null {
-  const budget = Math.floor(
-    Math.max(0, seconds - VOICE_LEAD_SECONDS - VOICE_TAIL_SECONDS) * VOICE_WORDS_PER_SECOND,
-  );
-  const kept: string[] = [];
-  let used = 0;
-  for (const raw of lines) {
-    const line = raw.replace(/\s+/g, " ").trim();
-    if (!line) continue;
-    const n = wordCount(line);
-    if (used + n > budget) break;
-    kept.push(/[.!?…]$/.test(line) ? line : `${line}.`);
-    used += n;
-  }
-  return kept.length ? kept.join(" ") : null;
+  const said = lines.map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const count = said.reduce((sum, line) => sum + wordCount(line), 0);
+  if (!count || count > voiceWordBudget(seconds)) return null;
+  return said.map((line) => (/[.!?…]$/.test(line) ? line : `${line}.`)).join(" ");
 }
 
 /** Reading speed for the provider (0.7-1.2): a little quicker when the words are many. */
 export function voiceSpeed(text: string, seconds: number): number {
   const room = Math.max(1, seconds - VOICE_LEAD_SECONDS - VOICE_TAIL_SECONDS);
   const pace = wordCount(text) / room / VOICE_WORDS_PER_SECOND;
-  return Math.round(Math.min(1.15, Math.max(0.95, pace)) * 100) / 100;
+  return Math.round(Math.min(VOICE_MAX_SPEED, Math.max(0.95, pace)) * 100) / 100;
 }
 
 /* ─────────────────────────────── music ─────────────────────────────── */

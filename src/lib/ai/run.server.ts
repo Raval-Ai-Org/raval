@@ -39,6 +39,15 @@ type Common = {
   images?: LlmImageInput[];
 };
 
+/**
+ * A timed-out generation may already be billed, so the same provider is never
+ * asked again; the spare provider gets one try (two calls at most, not six).
+ */
+const TIMEOUT_POLICY = { retryOnTimeout: false, spareOnTimeout: true } as const;
+
+/** The retry of a cut-off answer: more room, never less than the first call had. */
+const repairCeiling = (maxTokens: number) => Math.max(maxTokens, Math.min(maxTokens * 2, 6000));
+
 export type RunJsonOpts<T> = Common & { fallback: T };
 
 async function callJson(
@@ -75,6 +84,7 @@ async function callJson(
     noCache: opts.noCache || overrides.repair,
     regenerate: opts.regenerate && !overrides.repair,
     escalate: opts.escalate,
+    ...TIMEOUT_POLICY,
     task: isExtraction ? "extraction" : (opts.task ?? "generate"),
   });
   const raw = String(json?.choices?.[0]?.message?.content ?? "");
@@ -105,7 +115,7 @@ export async function runStructuredPrompt<T>(
     user: opts.user,
     schema: opts.schema,
     maxTokens,
-    maxRepairTokens: Math.min(maxTokens * 2, 6000),
+    maxRepairTokens: repairCeiling(maxTokens),
     call: (args) => callJson(opts, args),
   });
 }
@@ -130,7 +140,7 @@ export async function runJsonPrompt<T>(opts: RunJsonOpts<T>): Promise<T> {
 
   try {
     const second = await callJson(opts, {
-      maxTokens: first.truncated ? Math.min(maxTokens * 2, 6000) : maxTokens,
+      maxTokens: first.truncated ? repairCeiling(maxTokens) : maxTokens,
       repair: true,
       system: opts.system,
       user: `${opts.user}\n\n## Correction required\n${
@@ -194,6 +204,7 @@ export async function runTool<T>(opts: RunToolOpts): Promise<T | null> {
     temperature: opts.temperature,
     noCache: opts.noCache,
     route: opts.route,
+    ...TIMEOUT_POLICY,
   });
   const call = json?.choices?.[0]?.message?.tool_calls?.[0];
   const argsStr = call?.function?.arguments ?? "";

@@ -3,9 +3,11 @@
 import { useState, type Ref } from "react";
 import { motion } from "framer-motion";
 import { HoldToEnter } from "../HoldToEnter";
-import { Confetti } from "./Confetti";
 import { DoneBrains, type Learned } from "./AfterSteps";
 import { Highlighted } from "./text";
+
+/** Nobody pressing for this long: the button fills by itself and goes in. */
+const AUTO_ENTER_MS = 5000;
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -22,6 +24,7 @@ export function DoneStep({
   plan,
   reduce,
   headingRef,
+  onHoldChange,
   onEnter,
 }: {
   brandName: string;
@@ -30,6 +33,8 @@ export function DoneStep({
   plan: string | null;
   reduce: boolean;
   headingRef?: Ref<HTMLHeadingElement>;
+  /** The press began or was let go: the picture behind plays the way in. */
+  onHoldChange?: (holding: boolean) => void;
   onEnter: () => void;
 }) {
   const [hold, setHold] = useState(0);
@@ -44,7 +49,6 @@ export function DoneStep({
   return (
     <div className="ob-scene-content" data-side="left">
       <div className="ob-scene-panel relative">
-        <Confetti fire={reduce ? 0 : 1} />
         <motion.p
           {...rise(0.1)}
           className="ob-hide-short text-[12px] font-semibold text-[rgb(22_25_27/0.6)]"
@@ -55,8 +59,8 @@ export function DoneStep({
           ref={headingRef}
           tabIndex={-1}
           {...rise(0.18)}
-          style={{ scale: 1 + hold * 0.03 }}
-          className="ob-title ob-title-xl mt-2 outline-none"
+          style={reduce ? undefined : { scale: 1 + hold * 0.03 }}
+          className="ob-title ob-title-xl ob-serif mt-2 outline-none"
         >
           <Highlighted text={`**Done!** Mox knows ${brandName || "your brand"}.`} />
         </motion.h1>
@@ -75,8 +79,10 @@ export function DoneStep({
           <HoldToEnter
             onDone={onEnter}
             onProgress={setHold}
-            autoAfterMs={9000}
-            label="Hold to go in"
+            onHoldChange={onHoldChange}
+            autoAfterMs={AUTO_ENTER_MS}
+            label="Hold to open Mellox"
+            still={reduce}
           />
         </motion.div>
       </div>

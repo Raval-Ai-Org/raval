@@ -8,3 +8,6 @@ import type * as Handlers from "@/server/fns/pulse";
 
 export const getWorkspacePulse =
   serverFn<typeof Handlers.getWorkspacePulse>("pulse/getWorkspacePulse");
+
+export const getBrandPictures =
+  serverFn<typeof Handlers.getBrandPictures>("pulse/getBrandPictures");

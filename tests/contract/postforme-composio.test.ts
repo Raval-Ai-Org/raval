@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   cancelHandler,
+  composioMediaFor,
   disconnectHandler,
   listAccountsHandler,
   publishHandler,
@@ -248,5 +249,78 @@ describe("Composio accounts in the Post for Me handlers", () => {
         .status,
     ).toBe(204);
     expect(gone.provider.calls).toHaveLength(0);
+  });
+});
+
+describe("a carousel Mellox drew", () => {
+  const path = (n: number) => `workspace/${WS}/assets/slide-${n}.jpg`;
+  const carousel = (over: Record<string, unknown> = {}) =>
+    item({
+      kind: "carousel",
+      media_url: null,
+      meta: {
+        platform: "instagram",
+        media_type: "image",
+        carousel: { render_mode: "drawn" },
+        asset_storage_path: path(0),
+        asset_storage_paths: [path(0), path(1)],
+      },
+      ...over,
+    });
+  const publish = (deps: SocialApiDeps) =>
+    publishHandler(
+      {
+        workspaceId: WS,
+        userId: USER,
+        contentItemIds: ["item-1"],
+        selection: { type: "all" },
+      } as any,
+      deps,
+    );
+
+  it("is held with a plain reason when it was edited and can't be redrawn", async () => {
+    for (const pfmAccounts of [[], PFM_ACCOUNTS]) {
+      const { deps, deliver, provider, db } = setup({ items: [carousel()], pfmAccounts });
+      deps.designedMedia = async () => null;
+      const out = await publish(deps);
+      expect(out.body.results[0]).toMatchObject({
+        status: "skipped",
+        reason: expect.stringMatching(/was edited.*not posted.*open it in Studio/),
+      });
+      expect(deliver).not.toHaveBeenCalled();
+      expect(provider.find("POST /posts")).toHaveLength(0);
+      expect((await itemRow(db)).status).toBe("approved");
+    }
+  });
+
+  it("goes out with its slides when they are current", async () => {
+    const { deps, deliver } = setup({ items: [carousel()] });
+    deps.designedMedia = async () => [path(0), path(1)];
+    await publish(deps);
+    expect(deliver.mock.calls[0][0].media.images).toHaveLength(2);
+  });
+
+  it("gives a scheduled send no pictures rather than the old ones", async () => {
+    const { db } = setup();
+    expect(await composioMediaFor(carousel(), { db, designedMedia: async () => null })).toBeNull();
+    const current = await composioMediaFor(carousel(), {
+      db,
+      designedMedia: async () => [path(0), path(1)],
+    });
+    expect(current?.images).toHaveLength(2);
+    // An ordinary post is not a designed piece: nothing holds it.
+    const plain = await composioMediaFor(item(), { db, designedMedia: async () => null });
+    expect(plain?.images).toEqual([IMG]);
+  });
+
+  it("isn't retried with old slides", async () => {
+    const { deps, composio } = setup({ items: [carousel({ status: "failed" })] });
+    deps.designedMedia = async () => null;
+    const out = await retryHandler(
+      { workspaceId: WS, userId: USER, contentItemId: "item-1" } as any,
+      deps,
+    );
+    expect(out.status).toBe(409);
+    expect(composio.retry).not.toHaveBeenCalled();
   });
 });

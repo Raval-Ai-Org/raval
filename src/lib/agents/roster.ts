@@ -12,7 +12,8 @@
 // is set up, what runs, and what is missing with where to fix it.
 import type { Automation } from "@/lib/autopilot/contracts";
 
-export type AgentId = "strategist" | "creator" | "social" | "community" | "search" | "growth";
+export type AgentId =
+  "strategist" | "creator" | "quality" | "social" | "community" | "search" | "growth";
 
 /** Something an agent needs before it can work. */
 export type Need = "brand_dna" | "social_account" | "website" | "autopilot" | "crm" | "community";
@@ -60,8 +61,18 @@ export const AGENTS: readonly AgentDefinition[] = [
     place: "Studio and Campaigns",
     needs: ["brand_dna"],
     automations: ["repurpose"],
-    workers: ["content-fit"],
+    workers: [],
     reads: ["list_content", "list_campaigns", "get_campaign"],
+  },
+  {
+    id: "quality",
+    name: "Quality",
+    does: "Checks finished pieces against your brand's rules and spots repeats.",
+    place: "Studio and Library",
+    needs: ["brand_dna"],
+    automations: [],
+    workers: ["content-fit"],
+    reads: ["list_content"],
   },
   {
     id: "social",

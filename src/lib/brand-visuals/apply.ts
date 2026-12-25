@@ -18,18 +18,9 @@ export function applyVisualTaste(
   if (!snapshot) return base;
   const manual = parseLook(rawLook);
   const v = snapshot.direction.visual;
-  const ownDesign =
-    base.ownDesign ??
-    (snapshot.profileId === "board"
-      ? "Follow the design language of the brand's saved Inspo references (layout, type, colour blocks, graphic elements, photo treatment)."
-      : ownDesignLine(snapshot.direction));
   return {
-    ...base,
+    ...withOwnDesign(base, snapshot),
     customized: true,
-    pictureStyles: base.pictureStyles.auto
-      ? { ids: [CUSTOM_STYLE], auto: true }
-      : base.pictureStyles,
-    ownDesign,
     visual: {
       ...base.visual,
       ...v,
@@ -38,5 +29,24 @@ export function applyVisualTaste(
       typography: { ...base.visual.typography, ...v.typography, ...manual.visual?.typography },
     },
     video: { ...base.video, ...snapshot.direction.video, ...manual.video },
+  };
+}
+
+/**
+ * Only the choice of picture style: a brand on auto styles with a learned
+ * design or saved references is made in its own look. For the look the
+ * writers read, so they are not told a template style as well.
+ */
+export function withOwnDesign(base: BrandLook, snapshot: VisualSnapshot): BrandLook {
+  return {
+    ...base,
+    pictureStyles: base.pictureStyles.auto
+      ? { ids: [CUSTOM_STYLE], auto: true }
+      : base.pictureStyles,
+    ownDesign:
+      base.ownDesign ??
+      (snapshot.profileId === "board"
+        ? "Follow the design language of the brand's saved Inspo references (layout, type, colour blocks, graphic elements, photo treatment)."
+        : ownDesignLine(snapshot.direction)),
   };
 }

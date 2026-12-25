@@ -6172,28 +6172,6 @@ pre {
     animation: none;
   }
 }
-/* The finish button breathes until it is pressed (HoldToEnter). */
-.mox-hold-idle {
-  animation: mox-hold-idle 2.4s ease-in-out infinite;
-}
-@keyframes mox-hold-idle {
-  0%,
-  100% {
-    box-shadow:
-      0 18px 40px -18px rgb(22 25 27 / 0.7),
-      0 0 0 0 rgb(46 230 107 / 0.35);
-  }
-  50% {
-    box-shadow:
-      0 18px 40px -18px rgb(22 25 27 / 0.7),
-      0 0 0 10px rgb(46 230 107 / 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mox-hold-idle {
-    animation: none;
-  }
-}
 /* MoxFace (the small 3D head): breathing, visor light, mood badges. */
 .mox-breathe {
   animation: mox-breathe 3.8s ease-in-out infinite;
@@ -6244,9 +6222,6 @@ pre {
 }
 .mox-zzz {
   animation: mox-zzz 2.6s ease-in-out infinite;
-}
-.mox-sparkle {
-  animation: mox-sparkle 1.8s ease-in-out infinite;
 }
 @keyframes mox-breathe {
   0%,
@@ -6309,22 +6284,10 @@ pre {
     opacity: 0;
   }
 }
-@keyframes mox-sparkle {
-  0%,
-  100% {
-    transform: scale(0.4) rotate(0);
-    opacity: 0;
-  }
-  50% {
-    transform: scale(1) rotate(45deg);
-    opacity: 1;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .mox-breathe,
   .mox-visor-glint::after,
-  .mox-zzz,
-  .mox-sparkle {
+  .mox-zzz {
     animation: none !important;
   }
 }
@@ -6678,7 +6641,9 @@ pre {
 /* ═══════════════════════════════════════════════════════════════════════════
  * One-question onboarding (ADR-0049) — `ob-*`
  *   ob-root / ob-stage   the no-scroll shell; the stage is a size container
- *   ob-wash              the soft Mox wash behind the questions
+ *   ob-hills / ob-veil   the website's landscape behind the questions
+ *   ob-say / ob-story-*  Mox's lines in the sky of a living scene
+ *   ob-tele-*            the finish picture that becomes the way in
  *   ob-card              a big answer card; ob-card-on when chosen
  *   ob-glass             frosted pills (scan dock, Back, trail chips)
  *   ob-title             one centred question line
@@ -6696,17 +6661,47 @@ pre {
   container-type: size;
   container-name: ob-stage;
 }
-.ob-wash {
-  background:
-    radial-gradient(55% 45% at 12% 105%, rgb(198 242 78 / 0.14), transparent 70%),
-    radial-gradient(45% 40% at 95% -5%, rgb(25 214 230 / 0.08), transparent 70%),
-    linear-gradient(180deg, rgb(255 255 255 / 0.72), rgb(250 252 247 / 0.9));
+/* The website's own hills, sky and clouds, behind every question. */
+.ob-hills-land {
+  background: url("/Home/hills-sky-clean.webp") center bottom / cover no-repeat;
 }
-.dark .ob-wash {
+.ob-cloud {
+  position: absolute;
+  height: auto;
+  animation: ob-drift 38s ease-in-out infinite alternate;
+}
+.ob-cloud-1 {
+  top: 7%;
+  left: -8%;
+  width: max(30vw, 260px);
+  opacity: 0.9;
+}
+.ob-cloud-2 {
+  top: 20%;
+  right: -7%;
+  width: max(26vw, 220px);
+  opacity: 0.85;
+  animation-duration: 46s;
+  animation-direction: alternate-reverse;
+}
+@keyframes ob-drift {
+  from {
+    transform: translate3d(-3%, 0, 0);
+  }
+  to {
+    transform: translate3d(14%, 4%, 0);
+  }
+}
+/* Light over the middle, so words and cards read; the hills stay clear below. */
+.ob-veil {
   background:
-    radial-gradient(55% 45% at 12% 105%, rgb(124 194 26 / 0.22), transparent 70%),
-    radial-gradient(45% 40% at 95% -5%, rgb(14 127 110 / 0.24), transparent 70%),
-    linear-gradient(180deg, rgb(14 16 15 / 0.82), rgb(14 16 15 / 0.92));
+    radial-gradient(
+      70% 62% at 50% 40%,
+      rgb(255 255 255 / 0.62),
+      rgb(255 255 255 / 0.18) 72%,
+      transparent
+    ),
+    linear-gradient(180deg, rgb(255 255 255 / 0.4), transparent 26%);
 }
 .ob-title {
   font-size: clamp(1.35rem, 3.4vw, 2.25rem);
@@ -6714,9 +6709,22 @@ pre {
   line-height: 1.12;
   letter-spacing: -0.03em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* Mox's own lines speak in the website's headline voice: its serif, with the
+   key words in italic (questions stay in the app's sans, for quick reading). */
+.ob-serif {
+  font-family: var(--font-ob-serif), "EB Garamond", Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.ob-serif :is(em, strong, .font-bold) {
+  color: inherit;
+  font-style: italic;
+  font-weight: 400;
 }
 .ob-title-xl {
-  font-size: clamp(1.5rem, 4.4vw, 2.75rem);
+  font-size: clamp(1.9rem, 4.8vw, 3.3rem);
 }
 @container ob-stage (max-height: 420px) {
   .ob-title {
@@ -6725,7 +6733,7 @@ pre {
 }
 
 .ob-glass {
-  background: rgb(255 255 255 / 0.72);
+  background: rgb(255 255 255 / 0.86);
   border: 1px solid rgb(255 255 255 / 0.7);
   box-shadow:
     0 12px 32px -18px rgb(15 23 20 / 0.35),
@@ -6758,6 +6766,86 @@ pre {
     height: min(100%, calc(var(--rows) * 340px));
   }
 }
+/* Cards with a small drawing (a week, a caption, an icon) stay small too, so
+   the drawing fills its card instead of floating in an empty box. */
+.ob-pick[data-drawn] .ob-grid {
+  height: min(100%, calc(var(--prows) * 178px));
+}
+@container ob-stage (min-width: 720px) {
+  .ob-pick[data-drawn] .ob-grid {
+    max-width: min(100%, calc(var(--cols) * 268px));
+    height: min(100%, calc(var(--rows) * 196px));
+  }
+}
+/* On a phone, a list: picture on the left, the whole answer on the right. */
+@container ob-stage (max-width: 719.98px) {
+  .ob-pick[data-list] .ob-grid {
+    height: min(100%, calc(var(--prows) * 128px));
+  }
+  .ob-pick[data-list][data-drawn] .ob-grid {
+    height: min(100%, calc(var(--prows) * 78px));
+  }
+  .ob-pick[data-list] .ob-grid > .ob-card {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .ob-pick[data-list] .ob-grid .ob-card-art {
+    flex: 0 0 112px;
+  }
+  .ob-pick[data-list][data-drawn] .ob-grid .ob-card-art {
+    flex-basis: 64px;
+  }
+  .ob-pick[data-list] .ob-grid .ob-card-words {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
+    padding-right: 34px;
+    text-align: left;
+  }
+  .ob-pick[data-list] .ob-grid .ob-card-words .truncate {
+    white-space: normal;
+  }
+  .ob-pick[data-list] .ob-grid .ob-card-tick {
+    left: auto;
+    right: 12px;
+    top: calc(50% - 12px);
+  }
+}
+/* Every picture style keeps its picture: the grid scrolls inside its own box
+   when the screen can't hold them all, and softens at its lower edge. */
+.ob-styles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 134px;
+  padding-bottom: 28px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+@container ob-stage (min-width: 560px) {
+  .ob-styles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 158px;
+  }
+}
+@container ob-stage (min-width: 860px) {
+  .ob-styles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: clamp(150px, calc((100cqh - 150px) / 3), 200px);
+  }
+}
+/* A list that scrolls in its own box softens at the edge instead of cutting. */
+.ob-fade-list {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+/* One row of cards sits right under its question, not adrift below it. */
+@container ob-stage (min-width: 720px) and (min-height: 640px) {
+  .ob-pick[data-rows="1"] {
+    padding-top: clamp(0px, calc(17cqh - 76px), 130px);
+  }
+  .ob-pick[data-rows="1"] .ob-pick-body {
+    justify-content: flex-start;
+  }
+}
 .ob-card {
   background: var(--ob-card-bg);
   border: 1px solid var(--ob-card-border);
@@ -6772,7 +6860,7 @@ pre {
   box-shadow: 0 22px 44px -24px rgb(15 23 20 / 0.45);
 }
 .ob-card:focus-visible {
-  outline: 2px solid var(--mox-green);
+  outline: 2.5px solid var(--mox-ink);
   outline-offset: 3px;
 }
 .ob-card-on {
@@ -6797,7 +6885,7 @@ pre {
 }
 /* Short stages: the hint line goes, the cards keep their pictures. */
 @container ob-stage (max-height: 470px) {
-  .ob-card-hint {
+  .ob-pick:not([data-list]) .ob-card-hint {
     display: none;
   }
 }
@@ -6899,6 +6987,7 @@ pre {
   .ob-line,
   .ob-pop,
   .ob-spark,
+  .ob-cloud,
   .ob-caret {
     animation: none;
   }
@@ -6911,20 +7000,13 @@ pre {
  * world-day has Mox on the left, world-finish on the right (`data-side`
  * on the picture). Wide screens put the content on the other side; tall
  * screens give Mox the top of the screen and the content the bottom. */
-.ob-scene-blur {
-  filter: blur(28px) saturate(1.1);
-  transform: scale(1.12);
-}
 .ob-scene-wrap {
   height: 100%;
 }
 .ob-scene-wrap[data-side="left"] .ob-scene {
   object-position: 18% 50%;
 }
-.ob-scene-wrap[data-side="right"] .ob-scene {
-  object-position: 74% 50%;
-}
-.ob-scene-wrap[data-side="right"] .ob-scene-scrim {
+.ob-tele-scrim {
   background: linear-gradient(
     90deg,
     rgb(255 255 255 / 0.62) 0%,
@@ -6940,6 +7022,89 @@ pre {
     transparent 60%
   );
 }
+/* The finish picture and the film that starts from it, in the same place.
+   Wide screens: Mox stands right, and the camera centres on him as it goes.
+   Tall screens: the frame is drawn at its full size and shown at 56% (so the
+   film can grow over the whole screen with one transform). */
+.ob-tele-frame {
+  position: absolute;
+  inset: 0;
+}
+.ob-tele-pic {
+  object-position: 74% 50%;
+  transition:
+    object-position 1.7s cubic-bezier(0.45, 0, 0.3, 1),
+    opacity 0.3s ease;
+}
+.ob-tele-ground {
+  display: none;
+}
+.ob-tele-scrim {
+  transition: opacity 0.7s ease;
+}
+.ob-tele[data-going="true"] :is(.ob-tele-scrim, .ob-tele-ground) {
+  opacity: 0;
+}
+.ob-tele[data-going="true"] .ob-tele-pic {
+  object-position: 50% 50%;
+}
+.ob-tele[data-plain="true"] .ob-tele-frame {
+  transform: scale(1.12);
+  transition: transform 1.2s ease-in;
+}
+
+/* Mox's lines: words in the open sky, Mox small on the ground below. */
+.ob-story-pic {
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.ob-story-light {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.62), transparent 24%),
+    radial-gradient(
+      60% 30% at 50% 19%,
+      rgb(255 255 255 / 0.7),
+      rgb(255 255 255 / 0.32) 48%,
+      transparent 82%
+    );
+}
+/* Very wide or very short screens show the whole scene (a crop would push Mox
+   up into the words) and let the same landscape run on, out of focus, beside it. */
+.ob-story-wide {
+  display: none;
+}
+@media (min-aspect-ratio: 19/10) {
+  .ob-story-wide {
+    display: block;
+    object-fit: fill;
+    filter: blur(14px);
+    transform: scale(1.03);
+  }
+  .ob-story-pic {
+    object-fit: contain;
+    mask-image: linear-gradient(
+      90deg,
+      transparent calc(50% - 80vh),
+      #000 calc(50% - 52vh),
+      #000 calc(50% + 52vh),
+      transparent calc(50% + 80vh)
+    );
+  }
+}
+.ob-say {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(4px, 5cqh, 56px);
+  text-align: center;
+  color: var(--mox-ink);
+}
+.ob-say-line {
+  max-width: 21em;
+  font-size: clamp(1.6rem, min(4.9cqw, 7.6cqh), 3.5rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
 .ob-scene-content {
   display: flex;
   height: 100%;
@@ -6948,6 +7113,9 @@ pre {
   justify-content: flex-end;
   text-align: center;
   color: var(--mox-ink);
+}
+.ob-scene-panel > * {
+  max-width: 100%;
 }
 .ob-scene-panel {
   display: flex;
@@ -6987,11 +7155,53 @@ pre {
   .ob-scene-wrap[data-side="left"] .ob-scene {
     object-position: 22% 45%;
   }
-  .ob-scene-wrap[data-side="right"] .ob-scene {
-    object-position: 68% 45%;
-  }
-  .ob-scene-scrim {
+  .ob-scene-scrim,
+  .ob-tele-scrim {
     display: none;
+  }
+  .ob-tele-frame {
+    inset: 0 auto auto 50%;
+    width: 178.6%;
+    height: 100%;
+    margin-left: -89.3%;
+    /* A hair over the screen's width, so no edge of it can show. */
+    transform: scale(0.565);
+    transform-origin: 50% 0;
+  }
+  .ob-tele-pic {
+    object-position: 100% 50%;
+  }
+  /* Pale ground under the picture, and the picture's lower edge melting into
+     it. The melt travels with the picture as it grows, and clears once the
+     picture reaches the bottom of the screen, so no edge ever shows. */
+  .ob-tele {
+    background: #f8fcf3;
+  }
+  .ob-tele-ground {
+    display: block;
+    bottom: -2px;
+    background: linear-gradient(
+      180deg,
+      transparent 58%,
+      rgb(248 252 243 / 0.7) 84%,
+      #f8fcf3 98%,
+      #f8fcf3
+    );
+  }
+  .ob-tele[data-going="true"] .ob-tele-ground {
+    transition: opacity 0.25s ease 1.5s;
+  }
+  .ob-tele[data-going="true"] .ob-tele-frame {
+    transform: none;
+    /* Slow at first, so his face stays whole until the camera rushes in. */
+    transition: transform 1.5s cubic-bezier(0.5, 0, 0.75, 0.7);
+  }
+  /* No film: the picture stays as it is and opens into white. */
+  .ob-tele[data-plain="true"] .ob-tele-frame {
+    transform: scale(0.565);
+  }
+  .ob-tele[data-plain="true"] .ob-tele-ground {
+    opacity: 1;
   }
 }
 @media (max-height: 640px) {
@@ -7003,11 +7213,95 @@ pre {
 .dark [data-ob-stage][data-scene="finish"] .ob-scene-content {
   color: var(--mox-ink);
 }
+/* A phone on its side: one compact line top and bottom, words beside Mox. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .ob-head {
+    height: 44px;
+  }
+  /* Kept in the grid (it holds a row), just with no height. */
+  .ob-trail {
+    height: 0;
+  }
+  .ob-dock-extra {
+    display: none;
+  }
+  .ob-foot {
+    padding-bottom: 10px;
+  }
+  .ob-dock {
+    width: 300px;
+    padding: 6px 12px 8px;
+  }
+  .ob-dock-bar {
+    margin-top: 6px;
+    height: 3px;
+  }
+  .ob-channels {
+    max-width: 100%;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .ob-say {
+    align-items: flex-start;
+    width: 41%;
+    padding-top: 7cqh;
+    text-align: left;
+  }
+  .ob-say-line {
+    font-size: 1.45rem;
+  }
+  .ob-story-light {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.86) 18%, transparent 52%);
+  }
+  .ob-url-title {
+    margin-top: 0;
+    font-size: 1.35rem;
+  }
+  .ob-scene-panel.ob-glass {
+    padding: 16px 20px;
+  }
+  .ob-scene-panel form,
+  .ob-scene-panel form + div {
+    margin-top: 12px;
+  }
+  .ob-pick .ob-pick-body {
+    margin-top: 10px;
+  }
+}
 /* The no-scroll stage sizes its pictures and single lines exactly: take back
    the global narrow-screen rules (img height:auto, truncate wraps) here. */
 [data-ob-stage] img {
   max-width: revert-layer;
   height: revert-layer;
+}
+[data-ob-stage] .ob-skip {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+/* A phone on its side: two rows of answers put the picture beside the words. */
+@container ob-stage (min-width: 560px) and (max-height: 470px) {
+  .ob-pick:not([data-rows="1"]) .ob-grid > .ob-card {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .ob-pick:not([data-rows="1"]) .ob-grid .ob-card-art {
+    flex: 0 0 72px;
+  }
+  .ob-pick[data-drawn]:not([data-rows="1"]) .ob-grid .ob-card-art {
+    flex-basis: 136px;
+  }
+  .ob-pick:not([data-rows="1"]) .ob-grid .ob-card-words {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .ob-pick:not([data-rows="1"]) .ob-card-tag {
+    display: none;
+  }
+}
+[data-ob-stage] .ob-line-edit {
+  min-height: 0;
 }
 [data-ob-stage] .truncate {
   overflow: hidden;
@@ -7474,6 +7768,269 @@ pre {
   .mx-cta::after,
   .mx-cta .mx-chip {
     animation: none !important;
+    transition: none;
+  }
+}
+
+/* The press-and-hold is the same main button: light pours in from the left as
+   it is held, and the ring closes with it. */
+.mx-cta.mx-hold {
+  gap: 10px;
+  padding: 0 24px 0 7px;
+}
+/* The glossy pill and the frosted ones draw their own shadow, which hid the
+   app's focus ring: they get a plain ink line instead. */
+:is(.mx-cta, .ob-glass, .ob-stage .mx-cta):focus-visible {
+  outline: 2.5px solid var(--mox-ink) !important;
+  outline-offset: 4px;
+}
+.dark :is(.mx-cta, .ob-glass):focus-visible {
+  outline-color: #fff !important;
+}
+/* Under the button: it goes in by itself, unless the person wants to stay. */
+.mx-hold-note {
+  margin-top: 10px;
+  min-height: 1.4em;
+  font-size: 12.5px;
+  color: rgb(22 25 27 / 0.72);
+  transition: opacity 0.3s ease;
+}
+.mx-hold-note[data-quiet] {
+  opacity: 0;
+  pointer-events: none;
+}
+.mx-hold-note button {
+  min-height: 0;
+  padding: 2px 4px;
+  font-weight: 600;
+  color: var(--mox-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mx-hold-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.12), rgb(214 255 120 / 0.75));
+}
+
+/* The credits gauge (MoxGauge): Mox in a cradle that fills with the month's
+   credits. Every part is a share of --g, so it scales in one place. */
+.mox-gauge {
+  --g: 50px;
+  --tint: 46 230 107;
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  border-radius: 16px;
+  /* Room on top for his hair, which stands out of the ring. */
+  padding: 9px 8px 5px;
+  text-align: left;
+  outline: none;
+  transition: background 160ms;
+}
+.mox-gauge:hover {
+  background: var(--ds-well-bg);
+}
+.mox-gauge:focus-visible {
+  box-shadow: 0 0 0 2px rgb(22 160 80 / 0.7);
+}
+.mox-gauge[data-tone="low"] {
+  --tint: 245 165 36;
+}
+.mox-gauge[data-tone="empty"] {
+  --tint: 229 72 77;
+}
+.mox-gauge[data-compact] {
+  --g: 40px;
+  width: auto;
+  padding: 7px 3px 3px;
+}
+.mox-gauge-stage {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--g);
+  height: var(--g);
+}
+.mox-gauge-glow {
+  position: absolute;
+  inset: 11%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 50% 30%,
+    rgb(var(--tint) / 0.07),
+    rgb(var(--tint) / 0.24) 100%
+  );
+  transition: background 400ms;
+}
+.mox-gauge-track,
+.mox-gauge-take,
+.mox-gauge-fill,
+.mox-gauge-light {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.mox-gauge-track {
+  stroke: color-mix(in srgb, currentColor 9%, transparent);
+}
+.mox-gauge-fill {
+  stroke: url(#mox-gauge-ok);
+  transition: stroke-dasharray 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: mox-gauge-in 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mox-gauge[data-tone="low"] .mox-gauge-fill {
+  stroke: #f5a524;
+}
+.mox-gauge[data-tone="empty"] .mox-gauge-fill {
+  stroke: #e5484d;
+}
+.mox-gauge-take {
+  stroke: #f5a524;
+  animation: mox-gauge-pulse 1.4s ease-in-out infinite;
+}
+.mox-gauge[data-tone="empty"] .mox-gauge-take {
+  stroke: #e5484d;
+}
+.mox-gauge-light {
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 2.4;
+  stroke-dasharray: 5 200;
+  opacity: 0;
+  animation: mox-gauge-run 7s ease-in-out 1.2s infinite;
+}
+/* Below the middle Mox stays inside the circle; his head stands out of it. */
+.mox-gauge-mox {
+  position: absolute;
+  left: 50%;
+  bottom: 9.5%;
+  width: 98%;
+  height: 98%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  border-radius: 0 0 50% 50% / 0 0 44% 44%;
+}
+.mox-gauge-film {
+  position: absolute;
+  inset: 0;
+}
+.mox-gauge-words {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.mox-gauge-number {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.mox-gauge-line {
+  margin-top: 1px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.35;
+  color: color-mix(in srgb, currentColor 66%, transparent);
+}
+.mox-gauge[data-tone="low"] .mox-gauge-line {
+  color: #9a5b00;
+}
+.mox-gauge[data-tone="empty"] .mox-gauge-line {
+  font-weight: 600;
+  color: #c62f35;
+}
+.dark .mox-gauge[data-tone="low"] .mox-gauge-line {
+  color: #f5b95a;
+}
+.dark .mox-gauge[data-tone="empty"] .mox-gauge-line {
+  color: #ff8a8e;
+}
+.mox-gauge-chip {
+  position: absolute;
+  left: calc(100% + 5px);
+  top: 4px;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: #fdf0d8;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #8a5200;
+}
+.mox-gauge-chip[data-short] {
+  background: #fde4e5;
+  color: #b3262c;
+}
+.mox-gauge-chip[data-plus] {
+  background: #dcf7e5;
+  color: #0b6b34;
+}
+@keyframes mox-gauge-in {
+  from {
+    stroke-dasharray: 0 200;
+  }
+}
+@keyframes mox-gauge-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes mox-gauge-run {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  17% {
+    opacity: 1;
+  }
+  22%,
+  100% {
+    stroke-dashoffset: var(--to, -60);
+    opacity: 0;
+  }
+}
+
+/* Digits that roll to their new value (RollingNumber). */
+.rolling-digit {
+  display: inline-block;
+  height: 1.2em;
+  overflow: hidden;
+  line-height: 1.2;
+}
+.rolling-strip {
+  display: block;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: rolling-in 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes rolling-in {
+  from {
+    transform: translateY(0);
+  }
+}
+.rolling-strip > span {
+  display: block;
+  height: 1.2em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mox-gauge-fill,
+  .mox-gauge-take,
+  .mox-gauge-light {
+    animation: none;
+  }
+  .rolling-strip {
+    animation: none;
     transition: none;
   }
 }

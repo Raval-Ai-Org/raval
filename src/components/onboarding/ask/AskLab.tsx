@@ -133,6 +133,8 @@ export function AskLab({
   const [language, setLanguage] = useState("English");
   const [flash, setFlash] = useState(0);
   const [site, setSite] = useState("");
+  const [holding, setHolding] = useState(false);
+  const [entering, setEntering] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus({ preventScroll: true }), [index]);
 
@@ -165,7 +167,19 @@ export function AskLab({
   return (
     <LayoutGroup>
       <Stage
-        scene={step === "done" ? "finish" : step === "website" ? "world" : "wash"}
+        scene={
+          step === "done"
+            ? "finish"
+            : step === "website"
+              ? "world"
+              : step === "ask" && screen.kind === "say"
+                ? screen.scene
+                : "hills"
+        }
+        teleport={entering ? "going" : holding ? "holding" : "idle"}
+        onArrived={() => onLast("entered")}
+        // `?step=done&film=2.4`: hold the way in at that second.
+        freezeAt={step === "done" && params.has("film") ? Number(params.get("film")) : undefined}
         progress={step === "ask" ? 0.06 + (0.64 * index) / screens.length : 0.8}
         minutes={step === "done" ? null : 2}
         hideHeader={step === "done"}
@@ -311,7 +325,11 @@ export function AskLab({
             plan="3 posts a week · you approve each post"
             reduce={reduce}
             headingRef={headingRef}
-            onEnter={() => onLast("done:enter")}
+            onHoldChange={setHolding}
+            onEnter={() => {
+              onLast("done:enter");
+              setEntering(true);
+            }}
           />
         )}
       </Stage>

@@ -47,15 +47,97 @@ export function normalText(value: string): string {
     .trim();
 }
 
-/** Numbers in a line (any digit script), as 0-9. */
+/**
+ * One figure as written: digits with their separators, or groups of three set
+ * apart by a space or an apostrophe ("1 500", "1'500"), with a "k", "M" or
+ * "million" that belongs to it.
+ */
+const FIGURE =
+  /(?<!\d)[1-9]\d{0,2}(?:[ '’]\d{3})+(?:[.,]\d{1,2})?(?!\d)|\d+(?:[.,]\d+)*(?:[kK](?![\p{L}\p{N}])|M(?![\p{L}\p{N}])| ?[mM]illions?(?![\p{L}]))?/gu;
+
+/** Digits folded, and the no-break and thin spaces typographers put in figures made plain. */
+const figureText = (value: string) => foldDigits(value).replace(/[\u00a0\u2009\u202f]/g, " ");
+
+/** Numbers in a line (any digit script), as 0-9, with their separators. */
 export function numbersIn(line: string): string[] {
-  return foldDigits(line).match(/\d+(?:[.,]\d+)?/g) ?? [];
+  return figureText(line).match(FIGURE) ?? [];
 }
 
-/** Numbers in a line that the brand never gave (both sides compared as 0-9). */
+/** "007" → "7", "19.90" → "19.9", "20.00" → "20"; never through a float. */
+function plainNumber(whole: string, decimals = ""): string {
+  const head = whole.replace(/^0+(?=\d)/, "");
+  const tail = decimals.replace(/0+$/, "");
+  return tail ? `${head}.${tail}` : head;
+}
+
+/** The value times ten to a power, on the digits themselves. */
+function scaled(value: string, zeros: number): string {
+  const [whole, decimals = ""] = value.split(".");
+  const digits = decimals.padEnd(zeros, "0");
+  return plainNumber(whole + digits.slice(0, zeros), digits.slice(zeros));
+}
+
+/**
+ * What a written figure can mean: each reading is the numbers it stands for.
+ * "1,500" is 1500; "1.500" is 1500 or 1.5, depending on the country; a date or
+ * a list ("12.05.2026") is its parts.
+ */
+function figureReadings(figure: string): string[][] {
+  const unit = figure.match(/[kK]$|M$| ?[mM]illions?$/)?.[0] ?? "";
+  const body = figure.slice(0, figure.length - unit.length);
+  const zeros = !unit ? 0 : /^k$/i.test(unit) ? 3 : 6;
+  const one = (whole: string, decimals = "") => [
+    scaled(plainNumber(whole.replace(/\D/g, ""), decimals), zeros),
+  ];
+  const parts = body.split(/\D/).map((part) => plainNumber(part));
+
+  const spaced = body.match(/^(\d{1,3}(?:[ '’]\d{3})+)(?:[.,](\d+))?$/);
+  // "1 500" can also be two numbers side by side ("buy 1 500 ml bottle").
+  if (spaced) return [one(spaced[1], spaced[2]), ...(body.includes(" ") ? [parts] : [])];
+  // 1,500 · 1,500,000.50 · 1,50,000 (South Asian grouping)
+  const commas = body.match(/^([1-9]\d{0,2}(?:,\d{2,3})*,\d{3})(?:\.(\d+))?$/);
+  if (commas) return [one(commas[1], commas[2])];
+  // 1.500,50 · 1.500.000
+  const dots = body.match(/^([1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d+))?$/);
+  const decimal = body.match(/^(\d+)[.,](\d+)$/);
+  if (dots) return [one(dots[1], dots[2]), ...(decimal ? [one(decimal[1], decimal[2])] : [])];
+  if (decimal) return [one(decimal[1], decimal[2])];
+  return parts.length === 1 ? [one(body)] : [parts];
+}
+
+/**
+ * Numbers in a line that the brand never gave. Compared as values, never as
+ * pieces of text: "$20" is "$20.00" and "1,500" is "1500", but "5" is not
+ * known because the brand opened in 2015.
+ */
 export function unknownNumbersIn(line: string, known: string): string[] {
-  const facts = normalText(known);
-  return numbersIn(line).filter((n) => !facts.includes(n));
+  const facts = new Set(numbersIn(known).flatMap((figure) => figureReadings(figure).flat()));
+  return numbersIn(line).filter(
+    (figure) => !figureReadings(figure).some((reading) => reading.every((n) => facts.has(n))),
+  );
+}
+
+/** A natural read: about 2.5 spoken words a second. */
+export const VOICE_WORDS_PER_SECOND = 2.5;
+/** The voice starts a moment after the picture, and stops before the end. */
+export const VOICE_LEAD_SECONDS = 0.3;
+export const VOICE_TAIL_SECONDS = 0.6;
+/** The quickest read that still sounds natural; the voice is asked for this at most. */
+export const VOICE_MAX_SPEED = 1.15;
+
+/** The most words one voiceover can say in a video this long, at its quickest natural read. */
+export function voiceWordBudget(seconds: number): number {
+  const room = Math.max(0, seconds - VOICE_LEAD_SECONDS - VOICE_TAIL_SECONDS);
+  return Math.floor(room * VOICE_WORDS_PER_SECOND * VOICE_MAX_SPEED + 1e-6);
+}
+
+/** Text held to a length at the end of a word; a script without spaces is cut between letters. */
+export function clipWords(value: string, max: number): string {
+  if (value.length <= max) return value;
+  const cut = value.slice(0, max);
+  if (/\s/.test(value[max])) return cut.trimEnd();
+  const space = cut.lastIndexOf(" ");
+  return (space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:–-]+$/, "");
 }
 
 /** Chinese, Japanese (kana and kanji) and full-width forms: no spaces between words. */

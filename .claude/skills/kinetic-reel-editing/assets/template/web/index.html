@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf8" />
+    <link rel="stylesheet" href="engine.css" />
+    <script src="a/gsap.min.js"></script>
+    <script src="a/timing.js"></script>
+    <script src="engine.js"></script>
+  </head>
+  <body>
+    <div id="st">
+      <div class="f" id="light"></div>
+      <div class="f h" id="dark"></div>
+      <div class="f" id="cam">
+        <div class="f" id="back"></div>
+        <div class="f" id="ppl"></div>
+        <div class="f" id="front"></div>
+      </div>
+      <div class="f" id="flash"></div>
+    </div>
+    <script>
+      // Three example scenes: replace with the reel's own. p1 = web/a/p1.png.
+      reel(["p1"], (size) => {
+        const fit = (name, tall) => tall / size[name][1]; // scale for a height in px
+        const s2 = w(1, 0) - 0.06;
+        const s3 = w(2, 0) - 0.06;
+
+        // 1. the hook: a number on the very first frame (it is the cover)
+        person("p1", 0, s2, [
+          [0, 540, 760, fit("p1", 1250)],
+          [s2, 540, 800, fit("p1", 1180), "none"],
+        ]);
+        const at = S("At", 96, 300, 120);
+        show(at, 0);
+        const num = C(B("13", 0, 262, 800, "back"), 528);
+        show(num, 0);
+        out([at, num], w(0, 2), { y: -90, s: 0.9 });
+        const lead = small(S("I was making", 236, 400, 90), w(0, 2));
+        const word = big(C(B("Videos", 0, 480, 250)), w(0, -1));
+        fx(0, "boom");
+        fx(w(0, -1), "thud");
+        out([lead, word], s2 - 0.17);
+
+        // 2. "Now": flash, push in, pills pop on the words
+        flash(s2);
+        fx(s2, "boom");
+        fx(s2 - 0.32, "riser", 0.8);
+        person("p1", s2, s3, [
+          [s2, 540, 700, fit("p1", 1500)],
+          [s2 + 0.5, 540, 820, fit("p1", 1150), "power4.out"],
+        ]);
+        big(C(B("Now", 0, 260, 420, "back")), s2, { y: 120, s: 0.9 });
+        ["Plans", "Creates", "Publishes"].forEach((label, i) => {
+          const pill = el(
+            `<div class="pill" style="left:${[60, 720, 70][i]}px;top:${[760, 900, 1120][i]}px">${label}</div>`,
+          );
+          const t = w(1, 2) + i * 0.12;
+          pop(pill, t, { r: [-4, 4, -3][i], dr: [-12, 12, -9][i] });
+          fx(t, "pop", 0.7 + i * 0.1);
+          out(pill, s3 - 0.17);
+        });
+        cutAt($("#back").lastChild, s3);
+
+        // 3. the sign-off on a dark backdrop
+        dark(s3);
+        fx(s3, "whoosh");
+        fx(s3, "sub");
+        person(
+          "p1",
+          s3,
+          D + 1,
+          [
+            [s3, 540, 980, fit("p1", 1150)],
+            [D, 540, 950, fit("p1", 1200), "none"],
+          ],
+          { blow: 0.26 },
+        );
+        const built = small(S("built in", 150, 300, 96, "front", "dk"), w(2, 0));
+        const city = big(C(B("Lahore", 0, 384, 270, "front", "dk")), w(2, 2));
+        fx(w(2, 2), "thud");
+        out([built, city], w(2, 3) - 0.12);
+        small(S("for the", 214, 270, 96, "front", "dk"), w(2, 3));
+        big(C(B("World", 0, 344, 270, "front", "dk")), w(2, -1));
+        const link = el(
+          `<div class="pill lime" style="left:300px;top:1500px;width:480px;height:130px;justify-content:center;font-size:64px">mellox.ai</div>`,
+        );
+        pop(link, w(2, -1) + 0.16, { y: 120, s: 0.6 });
+        fx(w(2, -1), "chime");
+      });
+    </script>
+  </body>
+</html>

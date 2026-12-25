@@ -28,8 +28,9 @@ import { styleSteps, styleStrength } from "@/lib/inspo/strength";
 import { cn } from "@/lib/utils";
 import { Board } from "./Board";
 import { Media } from "./Media";
-import { EASE, StrengthRing } from "./parts";
+import { EASE } from "./parts";
 import { PostLook } from "./PostLook";
+import { StyleLevel } from "./StyleLevel";
 import type { InspoHandlers, InspoView } from "./types";
 import { VideoLook } from "./VideoLook";
 import { Voice } from "./Voice";
@@ -96,25 +97,16 @@ export function InspoScreen({
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative h-full min-h-0" data-testid="inspo-screen">
-        <SurfaceLayout
-          label="Inspo"
-          items={items}
-          value={section}
-          onChange={handlers.onSection}
-          railTop={
-            <button
-              type="button"
-              onClick={() => handlers.onSection("board")}
-              className={cn(
-                "w-full rounded-[14px] p-2 text-left transition-colors hover:bg-[var(--ds-well-bg)]",
-                dsFocus,
-              )}
-            >
-              <StrengthRing score={strength.score} level={strength.level} size={44} />
-            </button>
-          }
-        >
+        <SurfaceLayout label="Inspo" items={items} value={section} onChange={handlers.onSection}>
           <SurfacePage title={TITLES[section]} key={section} className="ds-enter">
+            {!loading && !failed && !unavailable && (
+              <StyleLevel
+                steps={steps}
+                strength={strength}
+                section={section}
+                onSection={handlers.onSection}
+              />
+            )}
             {failed ? (
               <ErrorState
                 title="Couldn't load your inspo"
@@ -126,7 +118,7 @@ export function InspoScreen({
             ) : unavailable ? (
               <p className="text-[13px] text-muted-foreground">Not available for this brand yet.</p>
             ) : section === "board" ? (
-              <Board view={view} steps={steps} strength={strength} handlers={handlers} />
+              <Board view={view} handlers={handlers} />
             ) : section === "post" ? (
               <PostLook view={view} spec={view.look} resolved={resolved} handlers={handlers} />
             ) : section === "video" ? (

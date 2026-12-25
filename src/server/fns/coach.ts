@@ -9,12 +9,15 @@ import { cache, digest } from "@/server/cache/store";
 import { fetchPublicText } from "@/server/safe-fetch";
 import { webSearch, webAnswer } from "@/server/research/web-search.server";
 import {
+  coachBrandContext,
   synthesizeCoachBriefing,
   type CoachBriefing,
   type CoachSynthesisInput,
 } from "@/server/research/coach-briefing.server";
 import { marketingCoachWorkflowEnabled } from "@/server/workflows/marketing-coach-flags.server";
 import { requireBillingFeature } from "@/server/billing/feature.server";
+import { loadBrandLook } from "@/server/brand-look/resolve.server";
+import { serializeBrandContext, type BrandCtxDna } from "@/lib/ai/brand-context";
 
 export type {
   CoachIntent,
@@ -213,6 +216,7 @@ export const getCoachBriefing = createServerFn({ method: "POST" })
     z
       .object({
         workspaceId: uuid,
+        /** Ignored: Brand DNA is read on the server. Older pages still send it. */
         brandContext: z.string().max(8000).optional(),
         force: z.boolean().optional(),
         /** Ask for the deeper (high-effort) strategy briefing. */
@@ -315,13 +319,21 @@ export const getCoachBriefing = createServerFn({ method: "POST" })
       feature: deepStrategy ? "pro_chat" : "market_brain",
     });
 
-    /* 2. Reuse today's briefing while nothing it was built from has changed */
+    // Brand DNA comes from the server by the verified workspace, never the browser.
+    const dnaText = serializeBrandContext(
+      (await loadBrandLook(data.workspaceId)).dna as BrandCtxDna | null,
+      { siteUrl, maxCharsPerField: 320 },
+    );
+
+    /* 2. Reuse today's briefing while the activity and Brand DNA are the same.
+     * Memory, strategy, goal and campaigns are left out of the key on purpose:
+     * chat saves memories by itself, and that must not bill a new briefing. */
     const briefingKey = `coach:briefing:${await digest(
       JSON.stringify({
         workspaceId: data.workspaceId,
         day: today.toISOString().slice(0, 10),
         signals,
-        brandContext: data.brandContext ?? "",
+        brandContext: dnaText,
         model,
       }),
     )}`;
@@ -358,7 +370,7 @@ export const getCoachBriefing = createServerFn({ method: "POST" })
          * default: synthesizeCoachBriefing() is called directly, byte-for-byte
          * the same code path as before this extraction. */
         // The confirmed marketing strategy leads, so the day's advice serves the plan.
-        const [strategyText, memoryText] = await Promise.all([
+        const [strategy, memory, goal, catalog, campaigns] = await Promise.all([
           import("@/server/strategy/context.server").then((m) =>
             m.strategyBlockFor(data.workspaceId),
           ),
@@ -366,6 +378,13 @@ export const getCoachBriefing = createServerFn({ method: "POST" })
           import("@/server/memory/context.server").then((m) =>
             m.memoryBlockFor(data.workspaceId, "text", { maxChars: 1200 }),
           ),
+          import("@/server/goals/context.server").then((m) => m.goalBlockFor(data.workspaceId)),
+          import("@/server/products/context.server").then((m) =>
+            m.catalogBlockFor(data.workspaceId),
+          ),
+          import("@/server/campaigns/context.server")
+            .then(async (m) => m.campaignBlockText(await m.runningCampaignsFor(data.workspaceId)))
+            .catch(() => ""),
         ]);
         const synthesisInput: CoachSynthesisInput = {
           today,
@@ -375,8 +394,14 @@ export const getCoachBriefing = createServerFn({ method: "POST" })
           model,
           deepStrategy,
           signals,
-          brandContext:
-            [memoryText, strategyText, data.brandContext].filter(Boolean).join("\n\n") || undefined,
+          brandContext: coachBrandContext({
+            memory,
+            strategy,
+            goal,
+            campaigns,
+            dna: dnaText,
+            catalog,
+          }),
           siteText,
           siteMeta,
           compResults,

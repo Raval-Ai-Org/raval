@@ -9,7 +9,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: mocks.from } }));
 vi.mock("@/server/assets/storage.server", () => ({ signStoragePath: vi.fn() }));
 
-import { loadVisualFeedbackRules, recordVisualFeedback } from "./service.server";
+import {
+  hasManualVisualLook,
+  loadVisualFeedbackRules,
+  recordVisualFeedback,
+} from "./service.server";
 
 const caller = { workspaceId: "workspace-a", userId: "editor-a", role: "editor" as const };
 let jobQuery: Record<string, ReturnType<typeof vi.fn>>;
@@ -114,5 +118,14 @@ describe("Brand Fit feedback", () => {
     expect(feedbackQuery.is).toHaveBeenCalledWith("profile_id", null);
     expect(rules).toContain("Reduce incidental background clutter");
     expect(rules).toContain("Use fewer props");
+  });
+});
+
+describe("hasManualVisualLook", () => {
+  it("does not count Let Mox decide as a look the person set", () => {
+    expect(hasManualVisualLook({ visual: { stylesAuto: true } })).toBe(false);
+    expect(hasManualVisualLook({ visual: { stylesAuto: true, ownMedia: "often" } })).toBe(false);
+    expect(hasManualVisualLook({ visual: { stylesAuto: true, mood: "calm" } })).toBe(true);
+    expect(hasManualVisualLook({ visual: { styles: ["flat-lay"], stylesAuto: false } })).toBe(true);
   });
 });

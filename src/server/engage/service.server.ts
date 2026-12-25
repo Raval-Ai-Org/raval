@@ -206,6 +206,25 @@ export async function canMessageFor(workspaceId: string) {
   return messagingFrom(conn?.permissions?.scopes);
 }
 
+/** No send takes this long (Meta's calls time out in seconds): the run was cut off. */
+const SENDING_STALE_MS = 10 * 60 * 1000;
+const UNCONFIRMED =
+  "Meta didn't confirm this reply. Press Send again: Mellox checks first, so it won't post twice.";
+
+/**
+ * A send cut off half way (a restart) leaves its comment `sending`. After a
+ * while it becomes `unknown`: it may be out, so the next Send looks for it
+ * under the comment first. `updated_at` is set by the table's own trigger.
+ */
+async function releaseStaleSends(workspaceId: string) {
+  await db
+    .from("engage_comments")
+    .update({ status: "unknown", last_error: UNCONFIRMED })
+    .eq("workspace_id", workspaceId)
+    .eq("status", "sending")
+    .lt("updated_at", new Date(Date.now() - SENDING_STALE_MS).toISOString());
+}
+
 // ── Inbox ─────────────────────────────────────────────────────────────────
 
 export async function getEngageHome(
@@ -301,7 +320,8 @@ export async function getEngageHome(
       postPermalink: c.post_permalink,
       status: c.status,
       draft: c.draft,
-      replyText: c.reply_text,
+      // While a send is unconfirmed this column holds the words tried.
+      replyText: c.status === "replied" ? c.reply_text : null,
       repliedAt: c.replied_at,
       lastError: c.last_error,
       ruleId: c.rule_id,
@@ -964,6 +984,7 @@ export async function syncEngage(
   workspaceId: string,
   opts: { deadline?: number } = {},
 ): Promise<EngageSyncResult> {
+  await releaseStaleSends(workspaceId);
   const conn = await activeConnection(workspaceId);
   if (!conn) throw new HttpError(409, "Connect Instagram and Facebook first.");
   const pages = await pagesFor(workspaceId);
@@ -1079,6 +1100,7 @@ export async function saveEngageDraft(workspaceId: string, commentId: string, dr
 }
 
 export async function dismissEngageComment(workspaceId: string, commentId: string) {
+  await releaseStaleSends(workspaceId);
   await db
     .from("engage_comments")
     .update({ status: "dismissed" })
@@ -1094,9 +1116,17 @@ export async function dismissEngageComment(workspaceId: string, commentId: strin
     .eq("dm_status", "pending");
 }
 
-/** Does the brand already have a reply under this comment with these words? */
-async function findOwnReply(page: PageRow, comment: CommentDbRow, token: string, text: string) {
-  const norm = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+const norm = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+const sameWords = (said: string | undefined, texts: readonly string[]) =>
+  texts.some((t) => norm(t) === norm(said));
+
+/** Does the brand already have a reply under this comment with any of these words? */
+async function findOwnReply(
+  page: PageRow,
+  comment: CommentDbRow,
+  token: string,
+  texts: readonly string[],
+): Promise<{ id: string; text: string } | null> {
   if (comment.platform === "instagram") {
     const replies = await graphGet<GraphList<{ id: string; text?: string; username?: string }>>(
       `${comment.external_id}/replies`,
@@ -1104,23 +1134,29 @@ async function findOwnReply(page: PageRow, comment: CommentDbRow, token: string,
       { fields: "id,text,username", limit: "50" },
       page.login,
     );
-    return (replies.data ?? []).find(
+    const own = (replies.data ?? []).find(
       (r) =>
-        norm(r.text) === norm(text) &&
+        sameWords(r.text, texts) &&
         (!page.ig_username || r.username?.toLowerCase() === page.ig_username.toLowerCase()),
     );
+    return own ? { id: own.id, text: own.text ?? "" } : null;
   }
   const replies = await graphGet<
     GraphList<{ id: string; message?: string; from?: { id?: string } }>
   >(`${comment.external_id}/comments`, token, { fields: "id,message,from{id}", limit: "50" });
-  return (replies.data ?? []).find(
-    (r) => norm(r.message) === norm(text) && r.from?.id === page.page_id,
+  const own = (replies.data ?? []).find(
+    (r) => sameWords(r.message, texts) && r.from?.id === page.page_id,
   );
+  return own ? { id: own.id, text: own.message ?? "" } : null;
 }
 
-/** Does the conversation already hold this message from the brand, after theirs? */
-async function findOwnMessage(page: PageRow, comment: CommentDbRow, token: string, text: string) {
-  const norm = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+/** Does the conversation already hold one of these messages from the brand, after theirs? */
+async function findOwnMessage(
+  page: PageRow,
+  comment: CommentDbRow,
+  token: string,
+  texts: readonly string[],
+): Promise<{ id: string; text: string } | null> {
   const conv = await graphGet<{
     messages?: {
       data?: { id: string; message?: string; created_time?: string; from?: { id?: string } }[];
@@ -1132,18 +1168,20 @@ async function findOwnMessage(page: PageRow, comment: CommentDbRow, token: strin
     page.login,
   );
   const own = [page.page_id, page.ig_user_id].filter(Boolean);
-  return (conv.messages?.data ?? []).find(
+  const found = (conv.messages?.data ?? []).find(
     (m) =>
-      norm(m.message) === norm(text) &&
+      sameWords(m.message, texts) &&
       own.includes(m.from?.id ?? "") &&
       Date.parse(m.created_time ?? "") >= Date.parse(comment.commented_at),
   );
+  return found ? { id: found.id, text: found.message ?? "" } : null;
 }
 
 /**
  * Post a public reply. `new|drafted|unknown → sending` is a compare-and-set,
  * so a double click (or a click racing the automation) sends once. An unclear
- * outcome is kept as `unknown`; the next try first looks for the reply.
+ * outcome is kept as `unknown` with the words tried (`reply_text`); the next
+ * try first looks for those words, even when the new ones differ.
  * `userId` is null for an automation's send.
  */
 export async function deliverReply(args: {
@@ -1153,7 +1191,11 @@ export async function deliverReply(args: {
   userId: string | null;
   brandDomain: string | null;
 }): Promise<{ status: EngageStatus }> {
-  const { comment, page } = await commentFor(args.workspaceId, args.commentId);
+  let { comment, page } = await commentFor(args.workspaceId, args.commentId);
+  if (comment.status === "sending") {
+    await releaseStaleSends(args.workspaceId);
+    ({ comment, page } = await commentFor(args.workspaceId, args.commentId));
+  }
   if (comment.status === "replied") return { status: "replied" };
   if (comment.status === "dismissed") throw new HttpError(409, "This comment was dismissed.");
   if (comment.status === "sending") throw new HttpError(409, "This reply is already being sent.");
@@ -1178,23 +1220,35 @@ export async function deliverReply(args: {
       throw new HttpError(409, "Messages aren't allowed yet. Connect again and allow messages.");
   }
 
+  // Read before the claim: a token that can't be read must not leave the
+  // comment locked in `sending`.
+  const token = await pageToken(args.workspaceId, page.id);
+  const auto = args.userId === null;
+  const wasUnknown = comment.status === "unknown";
   const { data: claimed } = await db
     .from("engage_comments")
-    .update({ status: "sending", last_error: null })
+    .update({
+      status: "sending",
+      last_error: null,
+      // Kept with the claim, so a cut-off send can be looked for later. An
+      // earlier unconfirmed send keeps its own words until it is ruled out.
+      draft: ok.text,
+      ...(wasUnknown && comment.reply_text ? {} : { reply_text: ok.text }),
+    })
     .eq("workspace_id", args.workspaceId)
     .eq("id", comment.id)
     .eq("status", comment.status)
     .select("id");
   if (!claimed?.length) throw new HttpError(409, "This reply is already being sent.");
 
-  const auto = args.userId === null;
-  const token = await pageToken(args.workspaceId, page.id);
-  const done = async (replyId: string) => {
-    await db
+  // The reply is out. Nothing here may put the comment back to unsent: if the
+  // row can't be saved it stays `sending` and is later looked for on Meta.
+  const done = async (replyId: string, text: string) => {
+    const { error } = await db
       .from("engage_comments")
       .update({
         status: "replied",
-        reply_text: ok.text,
+        reply_text: text,
         reply_external_id: replyId,
         replied_at: new Date().toISOString(),
         replied_by: args.userId,
@@ -1203,25 +1257,37 @@ export async function deliverReply(args: {
       })
       .eq("workspace_id", args.workspaceId)
       .eq("id", comment.id);
+    if (error) console.error("[engage] a sent reply wasn't saved", error.message);
     await recordAudit({
       workspaceId: args.workspaceId,
       userId: args.userId,
       action: auto ? "engage.reply.auto_sent" : "engage.reply.sent",
       entity: `engage_comments:${comment.id}`,
       payload: { platform: comment.platform, reply_id: replyId, rule_id: comment.rule_id },
-    });
+    }).catch((e) => console.error("[engage] audit failed", e));
     // A person's own words teach Mox the brand's voice.
-    if (!auto && worthKeeping(ok.text)) await keepExample(args.workspaceId, comment, ok.text);
+    if (!auto && worthKeeping(text)) await keepExample(args.workspaceId, comment, text);
     return { status: "replied" as const };
   };
 
+  let posting = false;
+  let sentId: string;
   try {
-    if (comment.status === "unknown") {
+    if (wasUnknown) {
+      const texts = [comment.reply_text, ok.text].filter((t): t is string => !!t);
       const found = dm
-        ? await findOwnMessage(page, comment, token, ok.text)
-        : await findOwnReply(page, comment, token, ok.text);
-      if (found) return await done(found.id);
+        ? await findOwnMessage(page, comment, token, texts)
+        : await findOwnReply(page, comment, token, texts);
+      if (found) return await done(found.id, found.text);
+      // The earlier words aren't there: from here on, these are the ones tried.
+      const { error } = await db
+        .from("engage_comments")
+        .update({ reply_text: ok.text })
+        .eq("workspace_id", args.workspaceId)
+        .eq("id", comment.id);
+      if (error) throw new HttpError(500, "Couldn't save the reply before sending. Try again.");
     }
+    posting = true;
     if (dm) {
       // Send API: the person who wrote, as a response inside Meta's 24-hour window.
       const res = await graphPost<{ message_id?: string }>(
@@ -1234,38 +1300,37 @@ export async function deliverReply(args: {
         },
         page.login,
       );
-      return await done(typeof res.message_id === "string" ? res.message_id.slice(0, 100) : "");
+      sentId = typeof res.message_id === "string" ? res.message_id.slice(0, 100) : "";
+    } else {
+      const path =
+        comment.platform === "instagram"
+          ? `${comment.external_id}/replies`
+          : `${comment.external_id}/comments`;
+      const res = await graphPost<{ id?: string }>(path, token, { message: ok.text }, page.login);
+      sentId = typeof res.id === "string" ? res.id.slice(0, 100) : "";
     }
-    const path =
-      comment.platform === "instagram"
-        ? `${comment.external_id}/replies`
-        : `${comment.external_id}/comments`;
-    const res = await graphPost<{ id?: string }>(path, token, { message: ok.text }, page.login);
-    return await done(typeof res.id === "string" ? res.id.slice(0, 100) : "");
   } catch (error) {
-    const unknown = error instanceof GraphError && error.kind === "unknown";
+    // Once the call to post has started, only Meta's own refusal is a clear no.
+    const unknown = posting && !(error instanceof GraphError && error.kind !== "unknown");
     if (error instanceof GraphError) await markTokenProblem(args.workspaceId, error);
     const message =
       error instanceof Error ? error.message.slice(0, 300) : "Couldn't send the reply.";
     await db
       .from("engage_comments")
       .update({
-        status: unknown
-          ? "unknown"
-          : comment.status === "unknown"
-            ? "unknown"
-            : comment.draft
-              ? "drafted"
-              : "new",
-        last_error: unknown
-          ? "Meta didn't confirm this reply. Press Send again: Mellox checks first, so it won't post twice."
-          : message,
+        // A person's refused reply stays their draft; an automatic one goes
+        // back to where it was, for its caller to decide.
+        status: unknown || wasUnknown ? "unknown" : auto ? comment.status : "drafted",
+        last_error: unknown ? UNCONFIRMED : message,
+        ...(unknown || wasUnknown ? {} : { reply_text: null }),
       })
       .eq("workspace_id", args.workspaceId)
-      .eq("id", comment.id);
+      .eq("id", comment.id)
+      .eq("status", "sending");
     if (unknown) return { status: "unknown" };
     throw new HttpError(error instanceof GraphError && error.kind === "limit" ? 429 : 502, message);
   }
+  return await done(sentId, ok.text);
 }
 
 /** A person pressed Send. The private message the automation prepared goes with it. */

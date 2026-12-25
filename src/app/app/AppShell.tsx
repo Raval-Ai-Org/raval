@@ -123,7 +123,7 @@ import { StreakChip } from "@/components/app/shell/Momentum";
 import { MoxGauge } from "@/components/app/shell/MoxGauge";
 import { SidebarNav } from "@/components/app/shell/SidebarNav";
 import { StartHereModal } from "@/components/app/home/StartHere";
-import { EntryBloom } from "@/components/brand/mox/VisorTransition";
+import { EntryBloom } from "@/components/brand/mox/EntryBloom";
 import { activeNavId, type NavItem } from "@/lib/shell/nav";
 import { useEntitlements } from "@/lib/billing/use-entitlements";
 import { useAppTourSeen } from "@/hooks/use-app-tour";

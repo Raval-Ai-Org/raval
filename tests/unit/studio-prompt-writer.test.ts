@@ -6,6 +6,7 @@ import {
   PROMPT_MAX_CHARS,
   cleanPrompt,
   describeSettings,
+  inventedFigures,
   pickSignal,
   pickSparks,
 } from "@/lib/studio/prompt-writer";
@@ -38,6 +39,11 @@ describe("prompt writer blueprints", () => {
     const video = pickSparks("video", seq([0.2, 0.4, 0.9]));
     expect(video.some((s) => s.startsWith("Camera:"))).toBe(true);
     expect(pickSparks("article", seq([0.3]))).toHaveLength(1);
+  });
+
+  it("leave the story device out when the kind of post is already chosen", () => {
+    expect(pickSparks("image", seq([0.1]), false)).toEqual([]);
+    expect(pickSparks("video", seq([0.2]), false)).toHaveLength(2);
   });
 
   it("vary the creative direction with the random source", () => {
@@ -95,6 +101,14 @@ describe("cleanPrompt", () => {
     const out = cleanPrompt(long);
     expect(out.length).toBeLessThanOrEqual(PROMPT_MAX_CHARS);
     expect(out.endsWith("detail")).toBe(true);
+  });
+});
+
+describe("inventedFigures", () => {
+  it("finds figures nobody gave and leaves given ones, years and small counts", () => {
+    const known = "Plans start at $49 a month.";
+    expect(inventedFigures("Join 4,200 teams, 93% happier.", known)).toEqual(["4,200", "93%"]);
+    expect(inventedFigures("3 reasons in 2026, from $49.", known)).toEqual([]);
   });
 });
 

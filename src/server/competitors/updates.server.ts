@@ -92,6 +92,31 @@ function asKind(value: unknown): CompetitorUpdateKind {
 }
 
 /**
+ * Results worth reading: not a page already in this competitor's feed. The
+ * stored title is the model's own wording, so the fingerprint alone rarely
+ * matches a search result; the address does. A page on the competitor's own
+ * site (pricing, changelog) changes in place, so there only the fingerprint counts.
+ */
+export function freshSources(
+  sources: readonly WebSource[],
+  known: {
+    domain: string;
+    fingerprints?: readonly string[];
+    urls?: readonly (string | null)[];
+  },
+): WebSource[] {
+  const fingerprints = new Set(known.fingerprints ?? []);
+  const urls = new Set((known.urls ?? []).flatMap((url) => (url ? [normalizeSourceUrl(url)] : [])));
+  const own = hostOf(/^https?:\/\//i.test(known.domain) ? known.domain : `https://${known.domain}`);
+  return sources.filter((source) => {
+    if (fingerprints.has(updateFingerprint(source.url, source.title))) return false;
+    const host = hostOf(source.url);
+    const ownPage = own !== "" && (host === own || host.endsWith(`.${own}`));
+    return ownPage || !urls.has(normalizeSourceUrl(source.url));
+  });
+}
+
+/**
  * Search for what changed and keep only what matters. Never throws: a
  * monitoring sweep that cannot reach the web reports nothing new, and the
  * caller decides when to look again.
@@ -102,6 +127,8 @@ export async function detectCompetitorUpdates(input: {
   lastCheckedAt: string | null;
   /** Fingerprints already stored, so a known item is never re-sent to the model. */
   knownFingerprints?: readonly string[];
+  /** Source addresses already stored for this competitor. */
+  knownUrls?: readonly (string | null)[];
 }): Promise<{ updates: DetectedUpdate[]; days: number; sourcesSeen: number }> {
   const days = lookbackDays(input.lastCheckedAt);
   let sources: WebSource[] = [];
@@ -124,7 +151,11 @@ export async function detectCompetitorUpdates(input: {
   const known = new Set(input.knownFingerprints ?? []);
   // Filter before the model call: paying to classify something already in the
   // feed is pure waste, and it is the most common case on a repeat sweep.
-  const fresh = sources.filter((source) => !known.has(updateFingerprint(source.url, source.title)));
+  const fresh = freshSources(sources, {
+    domain: input.domain,
+    fingerprints: input.knownFingerprints,
+    urls: input.knownUrls,
+  });
   if (!fresh.length) return { updates: [], days, sourcesSeen: sources.length };
 
   const evidence = fresh

@@ -34,6 +34,10 @@ export type AdFormat = {
   tagline: string;
   /** Needs a product photo to work. Without one it is never picked automatically. */
   needsProduct: boolean;
+  /** Built around a real quote or figure. Without one it is never picked automatically. */
+  needsFact?: "quote" | "figure";
+  /** The picture has no drawn button; the platform's own button still shows. */
+  noButton?: boolean;
   goals: GoalId[];
   /** The composition, sent to the image model. */
   layout: string;
@@ -92,6 +96,7 @@ export const AD_FORMATS: AdFormat[] = [
     label: "Customer quote",
     tagline: "A real customer's words, front and centre",
     needsProduct: false,
+    needsFact: "quote",
     goals: ["leads", "engagement", "offer"],
     layout:
       "A large quote card taking most of the frame on a brand-colour background, the quote in big readable type with oversized quotation marks. The product (if supplied) small in a lower corner, partly overlapping the card edge. The attribution line in small type under the quote. No stars, ratings or faces unless they are supplied.",
@@ -125,6 +130,7 @@ export const AD_FORMATS: AdFormat[] = [
     label: "Big number",
     tagline: "One striking figure the brand can stand behind",
     needsProduct: false,
+    needsFact: "figure",
     goals: ["awareness", "leads", "education"],
     layout:
       "One huge figure as the visual centre, taking a third of the frame, in the accent colour. The headline under it explaining the figure. The product (if supplied) smaller to one side. Minimal background with plenty of space.",
@@ -136,6 +142,7 @@ export const AD_FORMATS: AdFormat[] = [
     label: "Simple note",
     tagline: "Looks like a quick handwritten-style list, reads like a friend",
     needsProduct: false,
+    noButton: true,
     goals: ["engagement", "education", "awareness"],
     layout:
       "A plain note card or paper sheet seen straight on, filling most of the frame, with a slightly off-white tone and subtle paper texture. The headline as the note's title, then 3 short list lines with simple bullets or hand-drawn ticks, in a clean casual typeface. The product (if supplied) resting at the bottom edge, partly over the note. Looks native and unpolished on purpose, but stays legible. No app interface, status bar or buttons.",
@@ -236,6 +243,7 @@ export const AD_FORMATS: AdFormat[] = [
     label: "Not the same",
     tagline: "Two things people confuse, set as an equation",
     needsProduct: false,
+    noButton: true,
     goals: ["education", "engagement", "awareness"],
     layout:
       "A calm, airy photo set acting out balance (two stones balanced on a plank over still water, or a soft plant shadow on a pale wall), low contrast. Centred in the upper two thirds: the first idea, a large ≠ sign in the accent colour, the second idea, stacked on three lines in one heavy typeface; optionally a thin accent-colour circle loosely around them. Logo small in the top-right corner, added later. No button.",
@@ -247,6 +255,7 @@ export const AD_FORMATS: AdFormat[] = [
     label: "Right now",
     tagline: "A real figure about today, set big on a real photo",
     needsProduct: false,
+    needsFact: "figure",
     goals: ["awareness", "offer", "engagement"],
     layout:
       "A full-bleed, sunny, real photograph of the experience (people enjoying the place, a hand on the water, a view). Top-left over the calm part of the photo (sky or water): one large figure in the accent colour followed by the headline in heavy white caps, with a small simple line icon beside it; under it one short white line. The logo in white bottom-left, added later. No panel and no box behind the words.",
@@ -269,6 +278,8 @@ export const AD_FORMATS: AdFormat[] = [
     label: "Photo with a figure",
     tagline: "A close, real moment with one proof figure on a small card",
     needsProduct: false,
+    needsFact: "figure",
+    noButton: true,
     goals: ["leads", "education"],
     layout:
       "A close, candid photograph of the product or service in use (hands, a phone, a tool) filling the frame, with shallow depth of field. In the lower-right, a small dark rounded card holding one huge figure in the accent colour and two short lines in white under it, with a thin accent line at the bottom of the card. Nothing else on the picture.",
@@ -286,6 +297,37 @@ export function getAdFormat(id: string | null | undefined): AdFormat | null {
 /** Formats that work for this piece: product formats only when there is a product. */
 export function adFormatsFor(hasProduct: boolean): AdFormat[] {
   return AD_FORMATS.filter((f) => hasProduct || !f.needsProduct);
+}
+
+const QUOTED = /"([^"\n]*)"|“([^”\n]*)”|«([^»\n]*)»/g;
+const SAID_BEFORE =
+  /\b(said|says|wrote|reviews?|testimonials?|feedback|quotes? from|(customer|client)('s)? (quote|words))\b[^\n.]{0,40}$/i;
+const SAID_AFTER = /^[\s,.]*(?:[-–—]\s*[\p{Lu}\p{Lo}]|(?:said|says|wrote)\b)/u;
+const BRAND_LINE = /\b(headline|tagline|slogan|motto|title|button|line|caption)\b[^\n.]{0,40}$/i;
+
+/** A customer's own words with a sign of who said them, not any quoted phrase. */
+export function hasRealQuote(facts: string): boolean {
+  return [...facts.matchAll(QUOTED)].some((m) => {
+    const words = (m[1] ?? m[2] ?? m[3] ?? "").trim().split(/\s+/).length;
+    if (words < 4) return false;
+    const before = facts.slice(Math.max(0, m.index - 80), m.index);
+    const after = facts.slice(m.index + m[0].length, m.index + m[0].length + 40);
+    return SAID_AFTER.test(after) || (SAID_BEFORE.test(before) && !BRAND_LINE.test(before));
+  });
+}
+
+const FIGURE =
+  /(?<![\d#.,-])\d[\d.,]*\s?(?:%|\+|x\b|h\b|(?:hours?|minutes?|days?|weeks?|months?|years?|homes|customers|clients|patients|guests|members|families|businesses|companies|teams|users|orders|projects|reviews|countries|cities|places|seats|spots)\b)/i;
+
+/** A figure that says something about the brand, not any digit (a date, a postcode, a colour). */
+export function hasRealFigure(facts: string): boolean {
+  return FIGURE.test(facts);
+}
+
+function factsAllow(format: AdFormat, facts: string | null | undefined): boolean {
+  // Not told what the brand can back up: no opinion.
+  if (!format.needsFact || facts == null) return true;
+  return format.needsFact === "quote" ? hasRealQuote(facts) : hasRealFigure(facts);
 }
 
 function hash(seed: string): number {
@@ -309,15 +351,21 @@ export function pickAdFormat(args: {
   recent?: (string | null | undefined)[];
   /** The brand's taste for ad layouts (ADR-0038). */
   lean?: Lean | null;
+  /** The brief and brand details: quote and figure layouts need theirs to exist. */
+  facts?: string | null;
 }): AdFormat {
   const chosen = getAdFormat(args.chosen);
   if (chosen && (args.hasProduct || !chosen.needsProduct)) return chosen;
-  const usable = adFormatsFor(args.hasProduct);
-  const byObjective = args.objective
-    ? usable.filter((f) => args.objective!.formats.includes(f.id))
-    : [];
+  const usable = adFormatsFor(args.hasProduct).filter((f) => factsAllow(f, args.facts));
+  const listed = args.objective ? usable.filter((f) => args.objective!.formats.includes(f.id)) : [];
   const goal = args.goal ?? args.objective?.goal;
   const byGoal = goal ? usable.filter((f) => f.goals.includes(goal)) : usable;
+  // A brand with few facts can lose most of its objective's layouts; the
+  // goal's own fill up the list so its ads don't all look the same.
+  const byObjective =
+    args.facts != null && listed.length > 0 && listed.length < 3
+      ? [...new Set([...listed, ...byGoal])]
+      : listed;
   const pool = byObjective.length ? byObjective : byGoal.length ? byGoal : usable;
   const recent = new Set((args.recent ?? []).filter(Boolean).slice(0, 3));
   const fresh = pool.filter((f) => !recent.has(f.id));
@@ -342,6 +390,15 @@ export type AdOnImage = {
   points: string[];
   cta: string;
 };
+
+/**
+ * The words drawn on this layout's picture. The button falls back to the ad's
+ * own; a layout without a button gets none, or the prompt would ask for one
+ * its layout forbids.
+ */
+export function adPictureCopy(format: AdFormat, copy: AdOnImage, cta?: string | null): AdOnImage {
+  return { ...copy, cta: format.noButton ? "" : copy.cta || cta || "" };
+}
 
 /** Words the image model must typeset, and nothing else. */
 export function onImageCopyLines(copy: AdOnImage): string[] {

@@ -3,11 +3,12 @@
 // Mox drafts a reply (route engage.reply); this decides what the person sees
 // and what may be sent:
 //   * a sentence with a figure the brand never gave is left out;
-//   * links other than the brand's own site are removed;
+//   * links other than the brand's own site are removed, "evil.com" included;
+//   * the comment itself is never a fact: a customer can't vouch for an offer;
 //   * it fits the network (Instagram replies are shorter);
 //   * nothing is sent until a person presses Send (`sendableReply`).
 import { withoutUnknownFacts } from "@/lib/autopilot/brief";
-import { figuresKnown, keepOwnLinks } from "@/lib/community/reply";
+import { figuresKnown, keepOwnLinks, withoutForeignLinks } from "@/lib/community/reply";
 import type { EngageDraft, EngagePlatform } from "./contracts";
 
 /** Instagram allows 2,200 characters; a reply should be far shorter anyway. */
@@ -25,14 +26,15 @@ export const DRAFT_TARGET_CHARS: Record<EngagePlatform, number> = {
 export function finishEngageReply(
   draft: string,
   opts: { platform: EngagePlatform; brandDomain: string | null; facts: string },
-): EngageDraft {
-  const cleaned = keepOwnLinks(
+): EngageDraft & { foreignLinks: number } {
+  const { text: cleaned, foreign } = withoutForeignLinks(
     draft
       .replace(/\r/g, "")
       .replace(/^["'“]+|["'”]+$/g, "")
       .replace(/[ \t]+\n/g, "\n")
       .trim(),
     opts.brandDomain ? [opts.brandDomain] : [],
+    opts.facts,
   );
   let removed = 0;
   const paragraphs = cleaned
@@ -50,7 +52,7 @@ export function finishEngageReply(
     const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
     text = (end > room / 2 ? cut.slice(0, end + 1) : cut).trim();
   }
-  return { text, removed };
+  return { text, removed, foreignLinks: foreign };
 }
 
 /**

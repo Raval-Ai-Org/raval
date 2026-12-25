@@ -292,10 +292,100 @@ export async function grantAddonUpgrade(args: {
   }
 }
 
-/** Called by the guarded billing cron; payment webhooks call grantPlanWindow directly. */
+/** One due account's month. Every write has its own key, so a repeat is safe. */
+async function issueAccountGrants(account: BillingAccount, now: Date): Promise<number | null> {
+  let grants = 0;
+  const start = account.next_grant_at;
+  if (!start) return null;
+  const next = nextMonthlyWindow(account.grant_anchor ?? start, start);
+  const plan = entitledPlanFor(account, now);
+  const withinPaidYear =
+    account.status === "active" &&
+    account.billing_interval === "year" &&
+    account.current_period_start &&
+    account.current_period_end &&
+    new Date(start) >= new Date(account.current_period_start) &&
+    new Date(start) < new Date(account.current_period_end);
+  const comped =
+    account.comped_plan_id && account.comped_until && new Date(account.comped_until) > now;
+  if (plan === "free") {
+    // No plan, nothing granted (pricing v4).
+  } else if (withinPaidYear || comped) {
+    grants = await grantPlanWindow({
+      account,
+      plan,
+      windowStart: start,
+      expiresAt: next,
+      annualRollover: Boolean(withinPaidYear),
+      providerRef: account.last_paid_invoice_id ?? undefined,
+    });
+    const { data: addonItems, error: addonError } = await admin
+      .from("billing_subscription_items")
+      .select("catalog_key,quantity")
+      .eq("account_id", account.id)
+      .eq("status", "active");
+    if (addonError) throw new Error("Could not load due add-on grants.");
+    await grantAddonWindow({
+      accountId: account.id,
+      items: (addonItems ?? []).map((item) => ({
+        catalogKey: item.catalog_key,
+        quantity: item.quantity,
+      })),
+      windowStart: start,
+      expiresAt: next,
+      providerRef: account.last_paid_invoice_id ?? undefined,
+    });
+    if (withinPaidYear && account.last_paid_invoice_id) {
+      const { data: payment, error: paymentError } = await admin
+        .from("billing_payment_records")
+        .select("amount_cents,refunded_cents")
+        .eq("provider_invoice_id", account.last_paid_invoice_id)
+        .maybeSingle();
+      if (paymentError) throw new Error("Could not check annual payment status.");
+      if (payment && Number(payment.refunded_cents) > 0) {
+        const { data: windowGrants, error: grantsError } = await admin
+          .from("meter_grants")
+          .select("id,amount,clawed_back")
+          .eq("account_id", account.id)
+          .eq("provider_ref", account.last_paid_invoice_id)
+          .eq("period_start", start);
+        if (grantsError) throw new Error("Could not check refunded annual grants.");
+        for (const grant of windowGrants ?? []) {
+          const due =
+            Math.floor(
+              (Number(grant.amount) * Number(payment.refunded_cents)) /
+                Math.max(1, Number(payment.amount_cents)),
+            ) - Number(grant.clawed_back);
+          if (due > 0)
+            await clawbackMeter({
+              accountId: account.id,
+              grantId: String(grant.id),
+              amount: due,
+              idempotencyKey: `annual-refund:${account.last_paid_invoice_id}:${start}:${grant.id}`,
+              reason: "Refunded annual subscription",
+            });
+        }
+      }
+    }
+  }
+  const { error: updateError } = await admin
+    .from("billing_accounts")
+    .update({ next_grant_at: next, updated_at: now.toISOString() })
+    .eq("id", account.id)
+    .eq("next_grant_at", start);
+  if (updateError) throw new Error("Could not advance billing grant window.");
+  invalidateBillingAccount(account.id);
+  return grants;
+}
+
+/**
+ * Called by the guarded billing cron; payment webhooks call grantPlanWindow directly.
+ * An account that fails stays due and is counted in `failed`; the others still
+ * get their month.
+ */
 export async function issueDueGrants(
   now = new Date(),
-): Promise<{ accounts: number; grants: number }> {
+): Promise<{ accounts: number; grants: number; failed: number }> {
   const { data, error } = await admin
     .from("billing_accounts")
     .select("*")
@@ -305,88 +395,17 @@ export async function issueDueGrants(
   if (error) throw new Error("Could not load due billing accounts.");
   let accounts = 0;
   let grants = 0;
+  let failed = 0;
   for (const account of (data ?? []) as BillingAccount[]) {
-    const start = account.next_grant_at;
-    if (!start) continue;
-    const next = nextMonthlyWindow(account.grant_anchor ?? start, start);
-    const plan = entitledPlanFor(account, now);
-    const withinPaidYear =
-      account.status === "active" &&
-      account.billing_interval === "year" &&
-      account.current_period_start &&
-      account.current_period_end &&
-      new Date(start) >= new Date(account.current_period_start) &&
-      new Date(start) < new Date(account.current_period_end);
-    const comped =
-      account.comped_plan_id && account.comped_until && new Date(account.comped_until) > now;
-    if (plan === "free") {
-      // No plan, nothing granted (pricing v4).
-    } else if (withinPaidYear || comped) {
-      grants += await grantPlanWindow({
-        account,
-        plan,
-        windowStart: start,
-        expiresAt: next,
-        annualRollover: Boolean(withinPaidYear),
-        providerRef: account.last_paid_invoice_id ?? undefined,
-      });
-      const { data: addonItems, error: addonError } = await admin
-        .from("billing_subscription_items")
-        .select("catalog_key,quantity")
-        .eq("account_id", account.id)
-        .eq("status", "active");
-      if (addonError) throw new Error("Could not load due add-on grants.");
-      await grantAddonWindow({
-        accountId: account.id,
-        items: (addonItems ?? []).map((item) => ({
-          catalogKey: item.catalog_key,
-          quantity: item.quantity,
-        })),
-        windowStart: start,
-        expiresAt: next,
-        providerRef: account.last_paid_invoice_id ?? undefined,
-      });
-      if (withinPaidYear && account.last_paid_invoice_id) {
-        const { data: payment, error: paymentError } = await admin
-          .from("billing_payment_records")
-          .select("amount_cents,refunded_cents")
-          .eq("provider_invoice_id", account.last_paid_invoice_id)
-          .maybeSingle();
-        if (paymentError) throw new Error("Could not check annual payment status.");
-        if (payment && Number(payment.refunded_cents) > 0) {
-          const { data: windowGrants, error: grantsError } = await admin
-            .from("meter_grants")
-            .select("id,amount,clawed_back")
-            .eq("account_id", account.id)
-            .eq("provider_ref", account.last_paid_invoice_id)
-            .eq("period_start", start);
-          if (grantsError) throw new Error("Could not check refunded annual grants.");
-          for (const grant of windowGrants ?? []) {
-            const due =
-              Math.floor(
-                (Number(grant.amount) * Number(payment.refunded_cents)) /
-                  Math.max(1, Number(payment.amount_cents)),
-              ) - Number(grant.clawed_back);
-            if (due > 0)
-              await clawbackMeter({
-                accountId: account.id,
-                grantId: String(grant.id),
-                amount: due,
-                idempotencyKey: `annual-refund:${account.last_paid_invoice_id}:${start}:${grant.id}`,
-                reason: "Refunded annual subscription",
-              });
-          }
-        }
-      }
+    try {
+      const issued = await issueAccountGrants(account, now);
+      if (issued === null) continue;
+      grants += issued;
+      accounts++;
+    } catch (cause) {
+      failed++;
+      console.error("[billing] monthly grant failed", account.id, cause);
     }
-    const { error: updateError } = await admin
-      .from("billing_accounts")
-      .update({ next_grant_at: next, updated_at: now.toISOString() })
-      .eq("id", account.id)
-      .eq("next_grant_at", start);
-    if (updateError) throw new Error("Could not advance billing grant window.");
-    invalidateBillingAccount(account.id);
-    accounts++;
   }
-  return { accounts, grants };
+  return { accounts, grants, failed };
 }

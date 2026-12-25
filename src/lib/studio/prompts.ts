@@ -33,7 +33,7 @@ import { radarBlock, radarForBrief, radarLines, type RadarTrend } from "@/lib/tr
 import { shareSection } from "./viral";
 import { ARCHETYPE_IDS, archetypeMenu, recentLayouts } from "./art-direction";
 import { CONCEPT_METHOD, COVER_TEST, SELF_REVIEW } from "./creative-knowledge";
-import { conceptTest, creativeSystemLines, houseCraft } from "./creative-system";
+import { conceptTest, creativeSystemLines, houseCraft, type LogoSpot } from "./creative-system";
 import { briefVisualIdea, pictureJobFor, pictureRules } from "./brief-visual";
 import { applyLean } from "@/lib/taste/bias";
 import type { Lean, Taste } from "@/lib/taste/contracts";
@@ -154,6 +154,8 @@ export type StudioContext = {
   lovedSamples?: string[];
   /** Tracked competitors' names: a video storyboard that names one is refused. */
   competitorNames?: string[];
+  /** The stored Brand DNA; its `look` is what the person saved, before anything is resolved. */
+  brand?: Record<string, unknown> | null;
 };
 
 export function emptyContext(brandName = "the brand"): StudioContext {
@@ -534,6 +536,13 @@ export function refineSections(refine?: StudioRefine, current?: StudioJobOutput)
 /* ───────────────────────── Schemas ───────────────────────── */
 
 const Str = (max: number) => z.coerce.string().transform((s) => s.trim().slice(0, max));
+/** Words that are drawn as written: too long ends at a whole word, never inside one. */
+const wholeWords = (s: string, max: number) => {
+  const text = s.trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  return (/\s/.test(text[max]) ? cut : cut.replace(/\s+\S*$/, "")).trim();
+};
 const StrList = (maxItems: number, maxLen: number) =>
   z
     .array(z.coerce.string())
@@ -687,9 +696,20 @@ export const VisualBriefSchema = z.object({
   /** The campaign layout chosen from ARCHETYPES, or none (video). */
   artDirection: z.enum(ARCHETYPE_IDS).optional().catch(undefined),
   /** A short phrase allowed to appear in the image, or empty for none. */
-  onImageText: Str(60).default(""),
+  onImageText: z.coerce
+    .string()
+    .transform((s) => wholeWords(s, 90))
+    .default(""),
   /** Meme layouts: the exact lines in the layout's order (categories.ts). */
-  onImageLines: StrList(5, 90),
+  onImageLines: z
+    .array(z.coerce.string())
+    .default([])
+    .transform((list) =>
+      list
+        .map((s) => wholeWords(s, 140))
+        .filter(Boolean)
+        .slice(0, 5),
+    ),
   /** Meme: the chosen layout id, or empty. */
   memeLayout: Str(40).default(""),
   /** Meme on a real template: its id (memes/templates.generated.ts), or empty. */
@@ -792,6 +812,8 @@ export type BuildArgs = {
   languageLine?: string | null;
   /** Context pack: the caption this picture goes with (the director never saw it). */
   pictureCaption?: string;
+  /** Where the finished picture carries the logo (null: none); absent: not decided. */
+  logoCorner?: LogoSpot;
 };
 
 function platformRubric(platforms: PlatformId[]): string {
@@ -1123,10 +1145,11 @@ export function buildAdPrompt(args: BuildArgs): BuiltPrompt<z.infer<typeof AdSch
           deliverable: args.briefRead?.deliverable,
           trend: !!radarForBrief(args.ctx.radar, args.intent.brief, args.controls?.trendId),
           skills: args.skills,
+          logo: args.logoCorner,
         }),
         `Before writing, think of three ad ideas on different techniques and keep the best (${conceptTest(args.skills)}); name it in \`technique\`.`,
         args.adFormat
-          ? `\`visualConcept\` is the finished ad's image prompt, 120 to 240 words of plain prose for the winning idea: the idea and hero subject and its scale, the setting or the brand-colour field by hex, the composition, exactly where the headline, support line, badge and button sit and how they are set (${args.skills?.type ? "headline in the brand's type voice, clean button" : "heavy confident headline, one accent word, clean button"}), the light, one graphic accent, the finish, and clear space for the small logo at the top. Use the layout below as a starting point, never as a template. Refer to the words by their role; never repeat their text.`
+          ? `\`visualConcept\` is the finished ad's image prompt, 120 to 240 words of plain prose for the winning idea: the idea and hero subject and its scale, the setting or the brand-colour field by hex, the composition, exactly where the headline, support line, badge and button sit and how they are set (${args.skills?.type ? "headline in the brand's type voice, clean button" : "heavy confident headline, one accent word, clean button"}), the light, one graphic accent, the finish${args.logoCorner === undefined ? ", and clear space for the small logo at the top" : args.logoCorner ? `, and clear space for the small logo in the ${args.logoCorner} corner` : ""}. Use the layout below as a starting point, never as a template. Refer to the words by their role; never repeat their text.`
           : "`visualConcept` is one ad visual for all variants, the image prompt for the winning idea in 120 to 240 words: the hero and its scale, the set or the brand-colour field by hex, any person (always a fictional model) and pose, angle, light, real materials, one graphic accent, and a calm area for the platform's text. Leave space for the platform UI; no text in the image beyond a short product name if essential.",
         args.adFormat ? adFormatDirective(args.adFormat) : "",
         SEARCH_AD_RULES,
@@ -1448,11 +1471,13 @@ export function buildCaptionPrompt(
   args: BuildArgs & { visual: string },
 ): BuiltPrompt<z.infer<typeof SocialSchema>> {
   const base = buildSocialPrompt({ ...args, captionsOnly: true });
+  // A caption writer returns no picture, so the picture's rules stay out.
+  const ctx = { ...args.ctx, visualTaste: null, visualFeedbackRules: undefined };
   return {
     ...base,
     route: "studio.captions",
     user: sections([
-      ...sharedUser(args, "social"),
+      ...sharedUser({ ...args, ctx }, "social"),
       { label: "The visual these captions accompany", body: args.visual },
       ...refineSections(args.refine, args.current),
       { label: "Platforms and rules", body: platformRubric(args.controls.platforms) },
@@ -1625,6 +1650,27 @@ export function scriptToMarkdown(script: {
   return `**Hook:** ${script.hook}\n\n${beats}\n\n**CTA:** ${script.cta}`;
 }
 
+/** Scripts written without spaces between words. */
+const UNSPACED =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+
+/**
+ * Words in any script. `\b` only knows a-z, so it is never used here: it
+ * counted 0 words in Arabic, Urdu, Hindi, Russian and Chinese articles.
+ */
 export function countWords(text: string): number {
-  return (text.match(/\b[\p{L}\p{N}'’-]+\b/gu) ?? []).length;
+  let count = 0;
+  let segmenter: Intl.Segmenter | null = null;
+  // The joiners are listed on purpose: they keep Persian and Indic words whole.
+  // eslint-disable-next-line no-misleading-character-class
+  for (const [run] of text.matchAll(/[\p{L}\p{M}\p{N}\u200c\u200d'’-]+/gu)) {
+    if (!/[\p{L}\p{N}]/u.test(run)) continue;
+    if (!UNSPACED.test(run)) {
+      count += 1;
+      continue;
+    }
+    segmenter ??= new Intl.Segmenter(undefined, { granularity: "word" });
+    for (const part of segmenter.segment(run)) if (part.isWordLike) count += 1;
+  }
+  return count;
 }

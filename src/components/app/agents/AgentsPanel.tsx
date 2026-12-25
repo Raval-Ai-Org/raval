@@ -1,20 +1,28 @@
 "use client";
 
-// Settings → Agents (Phase 5 of ADR-0042): the six agents, each with what it
-// does, where its work shows up and its real state (from getAgents, which only
-// counts stored rows), then the Operations inbox: what the agents found, what
-// waits for approval and what they did. `AgentsRoster` is presentational.
+// Settings → Agents (Phase 5 of ADR-0042): the agents, each with what it does,
+// where its work shows up and its real state (from getAgents, which only counts
+// stored rows), then the Brand check (what repeats or drifts across the newest
+// pieces; it only opens them) and the Operations inbox: what the agents found,
+// what waits for approval and what they did. `AgentsRoster` and
+// `BrandCheckView` are presentational.
 import { useCallback, useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useOptionalWorkspaceId } from "@/components/workspace/WorkspaceProvider";
-import { ErrorState } from "@/components/ui/empty-state";
+import { Button } from "@/components/ui/button";
+import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GroupLabel } from "@/components/app/surface/SurfaceLayout";
 import { OperationsInbox } from "@/components/app/OperationsInbox";
-import { getAgents } from "@/lib/agents.functions";
+import { ShieldCheck } from "@/components/icons";
+import { AGENTS } from "@/lib/agents/roster";
+import { getAgents, getBrandCheck } from "@/lib/agents.functions";
+import { emitAppEvent, onAppEvent } from "@/lib/app-events";
 import { AUTOMATION_INFO, type Automation } from "@/lib/autopilot/contracts";
 import { cn } from "@/lib/utils";
 
 export type AgentRow = Awaited<ReturnType<typeof getAgents>>[number];
+export type BrandCheck = Awaited<ReturnType<typeof getBrandCheck>>;
 
 const STATE_LABEL: Record<AgentRow["state"], string> = {
   working: "Working",
@@ -75,6 +83,87 @@ export function AgentsRoster({ agents }: { agents: AgentRow[] }) {
   );
 }
 
+/** What the Brand check found. It opens pieces; it never changes one. */
+export function BrandCheckView({
+  report,
+  onOpen,
+}: {
+  report: BrandCheck;
+  onOpen: (contentItemId: string) => void;
+}) {
+  if (!report.enough)
+    return (
+      <EmptyState
+        size="sm"
+        icon={ShieldCheck}
+        title="Not enough posts yet"
+        description="Make at least 5 pieces, and Mellox can check them against each other."
+      />
+    );
+  return (
+    <div className="space-y-3">
+      <p className="text-[13px] text-muted-foreground">
+        Checked your last {report.checked} pieces.
+        {report.findings.length === 0 && " No repeats or broken brand rules found."}
+      </p>
+      {report.findings.length > 0 && (
+        <ul className="grid gap-3" aria-label="What the brand check found">
+          {report.findings.map((finding) => (
+            <li key={finding.message} className="rounded-2xl border border-border bg-card p-4">
+              <p className="text-[14px] font-medium">{finding.message}</p>
+              {finding.items.length > 0 && (
+                <ul className="mt-2 divide-y divide-border/60">
+                  {finding.items.map((item) => (
+                    <li key={item.id} className="flex items-center justify-between gap-3 py-1.5">
+                      <span className="min-w-0 truncate text-[13px] text-muted-foreground">
+                        {item.title}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="shrink-0 rounded-full"
+                        aria-label={`Open ${item.title}`}
+                        onClick={() => onOpen(item.id)}
+                      >
+                        Open
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function openPiece(id: string) {
+  // Settings steps aside, then Studio opens the piece in review.
+  emitAppEvent("shell:leave");
+  emitAppEvent("open:canvas", { id, mode: "review" });
+}
+
+function BrandCheckBlock({ workspaceId }: { workspaceId: string }) {
+  const queryClient = useQueryClient();
+  const check = useQuery({
+    queryKey: ["brand-check", workspaceId],
+    queryFn: () => getBrandCheck({ data: { workspaceId } }),
+  });
+  useEffect(
+    () =>
+      onAppEvent("content:changed", () => {
+        void queryClient.invalidateQueries({ queryKey: ["brand-check", workspaceId] });
+      }),
+    [queryClient, workspaceId],
+  );
+  if (check.isError)
+    return <ErrorState title="Couldn't run the brand check" onRetry={() => void check.refetch()} />;
+  if (!check.data) return <Skeleton className="h-24 rounded-2xl" />;
+  return <BrandCheckView report={check.data} onOpen={openPiece} />;
+}
+
 export function AgentsPanel() {
   const workspaceId = useOptionalWorkspaceId();
   const [agents, setAgents] = useState<AgentRow[] | null>(null);
@@ -103,11 +192,15 @@ export function AgentsPanel() {
         <AgentsRoster agents={agents} />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
-          {Array.from({ length: 6 }, (_, i) => (
+          {Array.from({ length: AGENTS.length }, (_, i) => (
             <Skeleton key={i} className="h-32 rounded-2xl" />
           ))}
         </div>
       )}
+      <div>
+        <GroupLabel>Brand check</GroupLabel>
+        <BrandCheckBlock workspaceId={workspaceId} />
+      </div>
       <div>
         <GroupLabel>What they found and what waits for you</GroupLabel>
         <OperationsInbox />

@@ -11,6 +11,8 @@
 //     fingerprint). The team's answer — in the Inbox or in chat — is kept as
 //     an answer Mox uses from then on, and every comment that waited is read
 //     again on the next sweep (or straight away).
+//   * A reply Meta refuses waits for a person with its words kept. When Meta was
+//     only busy, the same words are tried again a few times, never written anew.
 //   * Only comments written after auto-reply was turned on are answered.
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -20,9 +22,13 @@ import { HttpError } from "@/server/http-error";
 import { runWithScope } from "@/server/request-context";
 import {
   AUTO_REPLY_PER_RUN,
+  SEND_RETRY_MS,
+  SEND_TRIES,
   addGuideline,
   autoOutcome,
   questionFingerprint,
+  sendRetryNote,
+  sendTries,
   tidyGuidelines,
 } from "@/lib/engage/auto-reply";
 import { AUTO_SENDS_PER_HOUR } from "@/lib/engage/rules";
@@ -52,6 +58,13 @@ const RETRY_WINDOW_MS = 6 * 60 * 60 * 1000;
 
 const note = (text: string) => text.replace(/\s+/g, " ").trim().slice(0, 300);
 
+/**
+ * Nothing was posted and trying again later may work: Meta's rate limit, or a
+ * failure on our side before the call. `deliverReply` reports every refusal by
+ * Meta as another HttpError, and an unclear send never throws.
+ */
+const passingSendError = (error: unknown) => !(error instanceof HttpError) || error.status === 429;
+
 /** Answer, ask about or set aside every new comment no quick reply took. */
 export async function runAutoReply(
   workspaceId: string,
@@ -68,11 +81,13 @@ export async function runAutoReply(
     .eq("rules_checked", true)
     .in("status", ["new", "drafted"])
     .gte("commented_at", settings.auto_reply_since)
+    // A written reply Meta was too busy for rests before its next try.
+    .or(`drafted_at.is.null,drafted_at.lte.${new Date(Date.now() - SEND_RETRY_MS).toISOString()}`)
     .order("commented_at")
     .limit(AUTO_REPLY_PER_RUN);
   const comments = (rows ?? []) as CommentDbRow[];
   if (!comments.length) return out;
-  const { decideEngageReply } = await import("./reply.server");
+  const { brandDomainFor, decideEngageReply } = await import("./reply.server");
 
   for (const c of comments) {
     // Never claim a comment the run may not finish: a cut-off run would leave
@@ -90,16 +105,26 @@ export async function runAutoReply(
     if (c.rule_id || c.status !== "new") continue;
 
     let outcome: ReturnType<typeof autoOutcome>;
+    let brandDomain: string | null = null;
+    // Already written and checked: only the sending is tried again.
+    const written = sendTries(c.mox_note) > 0 ? c.draft : null;
+    const tries = written ? sendTries(c.mox_note) : 0;
     try {
-      const decided = await runWithScope({ workspaceId, route: "engage.auto" }, () =>
-        decideEngageReply({
-          workspaceId,
-          platform: c.platform,
-          kind: c.kind,
-          comment: { body: c.body, authorName: c.author_name, postCaption: c.post_caption },
-        }),
-      );
-      outcome = autoOutcome(decided.decision, decided.finished);
+      if (written) {
+        brandDomain = await brandDomainFor(workspaceId).catch(() => null);
+        outcome = { kind: "send", text: written };
+      } else {
+        const decided = await runWithScope({ workspaceId, route: "engage.auto" }, () =>
+          decideEngageReply({
+            workspaceId,
+            platform: c.platform,
+            kind: c.kind,
+            comment: { body: c.body, authorName: c.author_name, postCaption: c.post_caption },
+          }),
+        );
+        brandDomain = decided.brandDomain;
+        outcome = autoOutcome(decided.decision, decided.finished);
+      }
       if (outcome.kind === "send") {
         const { data: allowed } = await db.rpc("engage_take_send", {
           p_workspace: workspaceId,
@@ -111,25 +136,6 @@ export async function runAutoReply(
             draft: outcome.text,
             note: `This hour's ${AUTO_SENDS_PER_HOUR} automatic replies are used. Check it and send.`,
           };
-        else {
-          const sent = await deliverReply({
-            workspaceId,
-            commentId: c.id,
-            text: outcome.text,
-            userId: null,
-            brandDomain: decided.brandDomain,
-          });
-          await db
-            .from("engage_comments")
-            .update({
-              mox_state: sent.status === "replied" ? "replied" : "needs_person",
-              mox_note: sent.status === "replied" ? null : "Meta didn't confirm the reply.",
-            })
-            .eq("workspace_id", workspaceId)
-            .eq("id", c.id);
-          if (sent.status === "replied") out.replied++;
-          continue;
-        }
       }
     } catch (error) {
       // Mox couldn't think (the AI service was down or out of balance): that
@@ -146,6 +152,46 @@ export async function runAutoReply(
       }
       const message = error instanceof Error ? error.message : "Mox couldn't answer this one.";
       outcome = { kind: "hold", draft: null, note: message };
+    }
+
+    if (outcome.kind === "send") {
+      const text = outcome.text;
+      try {
+        const sent = await deliverReply({
+          workspaceId,
+          commentId: c.id,
+          text,
+          userId: null,
+          brandDomain,
+        });
+        await db
+          .from("engage_comments")
+          .update({
+            mox_state: sent.status === "replied" ? "replied" : "needs_person",
+            mox_note: sent.status === "replied" ? null : "Meta didn't confirm the reply.",
+          })
+          .eq("workspace_id", workspaceId)
+          .eq("id", c.id);
+        if (sent.status === "replied") out.replied++;
+        continue;
+      } catch (error) {
+        if (passingSendError(error) && tries + 1 < SEND_TRIES) {
+          await db
+            .from("engage_comments")
+            .update({
+              mox_checked: false,
+              mox_note: sendRetryNote(tries + 1),
+              draft: text,
+              drafted_at: new Date().toISOString(),
+            })
+            .eq("workspace_id", workspaceId)
+            .eq("id", c.id)
+            .eq("status", "new");
+          continue;
+        }
+        const message = error instanceof Error ? error.message : "Meta didn't take the reply.";
+        outcome = { kind: "hold", draft: text, note: message };
+      }
     }
 
     if (outcome.kind === "ask") {

@@ -12,6 +12,7 @@ import { join, relative, resolve } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import type { VideoProbe } from "@/lib/studio/video/checks";
+import { contrastRatio } from "@/lib/studio/motion/document";
 import { cueFades, type TextCue } from "@/lib/studio/video/overlay";
 import { coverCrop, MAX_ZOOM_CROP } from "@/lib/studio/video/opening-frame";
 import { allDrawable, drawPlan } from "@/lib/studio/video/text";
@@ -205,6 +206,40 @@ export type EndCardInput = {
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
+/** Words on the end card always read at least this clearly on its background (WCAG AA). */
+const CARD_CONTRAST = 4.5;
+
+const rgbOf = (hex: string): [number, number, number] => [
+  parseInt(hex.slice(1, 3), 16),
+  parseInt(hex.slice(3, 5), 16),
+  parseInt(hex.slice(5, 7), 16),
+];
+
+/**
+ * The end card's colours: the brand's own while they can be read on the brand's
+ * background, else near-black or white, whichever reads better.
+ */
+export function endCardColours(input: Pick<EndCardInput, "background" | "ink" | "accent">): {
+  background: string;
+  ink: string;
+  accent: string;
+} {
+  const background = HEX.test(input.background) ? input.background : "#111111";
+  const contrast = (colour: string) => contrastRatio(rgbOf(colour), rgbOf(background));
+  const wanted = HEX.test(input.ink) ? input.ink : "#ffffff";
+  const ink =
+    contrast(wanted) >= CARD_CONTRAST
+      ? wanted
+      : contrast("#111111") >= contrast("#ffffff")
+        ? "#111111"
+        : "#ffffff";
+  const accent =
+    input.accent && HEX.test(input.accent) && contrast(input.accent) >= CARD_CONTRAST
+      ? input.accent
+      : ink;
+  return { background, ink, accent };
+}
+
 /** The offer's last card, drawn by code with the exact words. */
 export async function renderEndCard(input: EndCardInput): Promise<Buffer> {
   const { width, height } = videoCanvasFor(input.ratio);
@@ -217,9 +252,7 @@ export async function renderEndCard(input: EndCardInput): Promise<Buffer> {
   );
   if (!faces) throw new Error("[end-card] these words can't be drawn faithfully");
   const { fonts, family, rtl } = faces;
-  const background = HEX.test(input.background) ? input.background : "#111111";
-  const ink = HEX.test(input.ink) ? input.ink : "#ffffff";
-  const accent = input.accent && HEX.test(input.accent) ? input.accent : ink;
+  const { background, ink, accent } = endCardColours(input);
   const unit = Math.min(width, height);
   const image = new ImageResponse(
     <div

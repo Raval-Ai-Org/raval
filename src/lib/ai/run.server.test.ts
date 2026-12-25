@@ -7,7 +7,7 @@ vi.mock("@/lib/ai-gateway.server", () => ({
   PROMPT_MAX_INPUT_CHARS: 400_000,
 }));
 vi.mock("@/server/guardrails/events", () => ({ logGuardrailEvent: vi.fn() }));
-import { runStructuredPrompt } from "./run.server";
+import { runJsonPrompt, runStructuredPrompt, runTool } from "./run.server";
 beforeEach(() => {
   vi.clearAllMocks();
 });
@@ -44,4 +44,37 @@ it("gives code-built prompts the large input budget, not the chat one", async ()
   });
   // The 16k chat budget cut the schema off the end of the system prompt.
   expect(mocks.chat.mock.calls[0][0].inputChars).toBe(400_000);
+});
+
+it("never repeats a timed-out call on the same provider, and allows the spare one try", async () => {
+  mocks.chat.mockResolvedValue({ choices: [{ message: { content: '{"title":"T"}' } }] });
+  const base = { route: "studio.social", system: "json", user: "u" };
+  await runStructuredPrompt({ ...base, schema: z.object({ title: z.string() }) });
+  await runTool({ ...base, name: "t", description: "d", parameters: {} });
+  expect(mocks.chat).toHaveBeenCalledTimes(2);
+  for (const [request] of mocks.chat.mock.calls) {
+    expect(request).toMatchObject({ retryOnTimeout: false, spareOnTimeout: true });
+  }
+});
+
+it.each([
+  [8000, 8000],
+  [4000, 6000],
+  [1200, 2400],
+])("retries an answer cut off at %i tokens with %i", async (first, second) => {
+  mocks.chat.mockResolvedValue({
+    choices: [{ message: { content: '{"title":' } }],
+    _truncated: true,
+  });
+  const base = { route: "studio.ideas", system: "json", user: "u", maxTokens: first };
+  await expect(
+    runStructuredPrompt({ ...base, schema: z.object({ title: z.string() }) }),
+  ).rejects.toThrow();
+  await runJsonPrompt({ ...base, fallback: {} });
+  expect(mocks.chat.mock.calls.map(([request]) => request.max_tokens)).toEqual([
+    first,
+    second,
+    first,
+    second,
+  ]);
 });

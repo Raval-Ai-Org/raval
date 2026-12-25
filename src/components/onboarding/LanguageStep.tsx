@@ -138,11 +138,13 @@ export function LanguageGrid({
                   )}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-[13px] font-semibold">{l.native}</span>
+                  <span className="line-clamp-2 text-[13px] font-semibold leading-tight">
+                    {l.native}
+                  </span>
                   {l.native !== l.label && (
                     <span
                       className={cn(
-                        "block truncate text-[11px]",
+                        "line-clamp-2 text-[11px] leading-tight",
                         on ? "opacity-70" : "text-muted-foreground",
                       )}
                     >

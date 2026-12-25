@@ -52,7 +52,10 @@ export function Voice({
   return (
     <div className="space-y-4">
       {/* The sample line rewrites itself as the sliders move. */}
-      <div className="relative overflow-hidden rounded-[var(--ds-radius-tile)] bg-[var(--ds-tile-bg)] p-5 ring-1 ring-[var(--ds-tile-border)] sm:p-6">
+      <div
+        data-style-step="voice"
+        className="relative overflow-hidden rounded-[var(--ds-radius-tile)] bg-[var(--ds-tile-bg)] p-5 ring-1 ring-[var(--ds-tile-border)] sm:p-6"
+      >
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="mr-1 text-[13.5px] font-semibold tracking-tight">Sound like</span>
           {VOICES.map((p, i) => (
@@ -181,7 +184,7 @@ export function Voice({
         </div>
       </Block>
 
-      <FineTune>
+      <FineTune step="examples">
         <Row label="Posts you love (Mox copies their rhythm, never their words)">
           <div className="space-y-3">
             <AnimatePresence initial={false}>

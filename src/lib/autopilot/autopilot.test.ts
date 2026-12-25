@@ -17,7 +17,9 @@ import {
   generateAt,
   isPastApproval,
   planVerdict,
+  namesRival,
   publishDecision,
+  withoutRivalNames,
   scheduleTime,
   totalWeeks,
   weekOf,
@@ -240,6 +242,18 @@ describe("budget and timing", () => {
   });
 });
 
+describe("rival names", () => {
+  it("finds a name as a whole word, in any script, and leaves it out", () => {
+    expect(namesRival("Better than rivalo?", ["Rivalo"])).toBe(true);
+    expect(namesRival("A rivalous market", ["Rivalo"])).toBe(false);
+    expect(namesRival("أفضل من ريفالو اليوم", ["ريفالو"])).toBe(true);
+    expect(namesRival("Anything", ["", "ab"])).toBe(false);
+    expect(withoutRivalNames("Acme Cloud (C++) cut prices", ["Acme", "Acme Cloud"])).toBe(
+      "another company in our field (C++) cut prices",
+    );
+  });
+});
+
 describe("publishDecision", () => {
   const clean = {
     mode: "full" as const,
@@ -264,6 +278,7 @@ describe("publishDecision", () => {
     [{ contentType: "article" }, "format"],
     [{ warnings: 1 }, "quality_warnings"],
     [{ inventedFacts: 1 }, "unverified_facts"],
+    [{ namesRival: true }, "names_competitor"],
     [{ autoApprovedToday: 2 }, "daily_cap"],
     [{ accountConnected: false }, "account_not_connected"],
     [{ hasProgram: false }, "one_off"],

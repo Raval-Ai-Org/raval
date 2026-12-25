@@ -73,6 +73,11 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
   Autopilot card (`HomeAutopilot`); the message box is never covered.
   Home's message box is `ChatComposer slim`: a one-line pill with its tools
   beside it, growing once a person writes; it sits under the cards, never on them.
+  Card pictures follow the brand (`brandPictures`, `src/lib/home/brand-pictures.ts`,
+  pure; `BrandPicturesProvider` in the workspace's app layout): its own finished
+  posts, then product photos, then examples from its trade (`POOLS`), turned
+  daily, none twice on a screen. Never hard-code a picture on Home or Create;
+  add examples to a pool.
   Home is `HomeBento` above the message box (`/home-lab`); its cards only open
   existing places via `useOpenCreate`. It scrolls on into `HomeExplore`:
   Creator
@@ -437,10 +442,9 @@ Full reference: [docs/onboarding.md](docs/onboarding.md), decision record
   category, look (logo, colours, tone), inspiration (Inspo Love references) and
   competitors, only the basics required; `manualDnaFields` is the one mapping
   into Brand DNA and never fills a skipped field. New projects always start in onboarding. It ends with
-  press-and-hold (`HoldToEnter`) and the visor cinematic (`VisorTransition`),
-  then `StartHereModal` on Home. The finish is the big visor Mox and one
-  small hold pill, no visible words (header hidden); it goes in by itself
-  after 6 s. Products show Holo-style: a list on the left, the chosen one on
+  press-and-hold (`HoldToEnter`), which plays the teleport film in the finish
+  picture itself (`Teleport`, see "Scenes and films" in docs/onboarding.md),
+  then `StartHereModal` on Home. Nobody pressing for 5 s goes in by itself ("Stay here" stops that). Products show Holo-style: a list on the left, the chosen one on
   the right (`ProductRow` / `ProductDetail`), never empty photo boxes. `/onboarding-lab` renders every new
   step with sample data (`tests/integration/onboarding-lab.spec.ts`).
 - **One question per screen** (ADR-0049, Native-style): after the website,
@@ -454,7 +458,11 @@ Full reference: [docs/onboarding.md](docs/onboarding.md), decision record
   proposed mode); never overwrite a value a person set. The shell
   (`components/onboarding/ask/Stage.tsx`) never scrolls: the primary pill is
   always in the dock, and the scan runs in `ScanDock`, where the four brains
-  fill from real scan progress (`src/lib/onboarding/brains.ts`). Art is
+  fill from real scan progress (`src/lib/onboarding/brains.ts`). It is always
+  daylight (`useDaylight`): the website's hills behind questions, a full-screen
+  living scene (`films.ts`, `SceneFilm`) behind each Mox line, never a Mox
+  picture in a box beside the words. Films come from
+  `scripts/onboarding-films.py`; never hand-edit them. Art is
   `public/brand/mox/onboarding/*` (`art.ts`, written by
   `scripts/generate-onboarding-art.mjs`, paid: ask before running it).
   `/onboarding-lab?step=ask&id=<screen>` + `tests/integration/onboarding-ask.spec.ts`.

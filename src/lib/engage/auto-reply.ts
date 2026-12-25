@@ -106,6 +106,20 @@ export function addGuideline(current: string, line: string): string {
   return tidyGuidelines([...lines, next].join("\n"));
 }
 
+/** Meta was busy, not refusing: how often the same words are tried in all, and how far apart. */
+export const SEND_TRIES = 3;
+export const SEND_RETRY_MS = 15 * 60 * 1000;
+
+/** The Inbox note while a written reply waits for its next try. It is also where the count lives. */
+export function sendRetryNote(tries: number): string {
+  return `Meta didn't take this reply yet. Mox sends it again soon (try ${tries} of ${SEND_TRIES}).`;
+}
+
+/** Tries already spent on a written reply; 0 when it isn't waiting for one. */
+export function sendTries(note: string | null): number {
+  return Number(/\(try (\d) of \d\)\.$/.exec(note ?? "")?.[1] ?? 0);
+}
+
 export type AutoOutcome =
   | { kind: "send"; text: string }
   | { kind: "ask"; question: string; draft: string | null }
@@ -114,24 +128,25 @@ export type AutoOutcome =
 
 /**
  * What happens to one comment. `finished` is the reply after the figure and
- * link checks (`finishEngageReply`); `removed` means a figure the brand never
- * gave was cut, so it is not sent by itself.
+ * link checks (`finishEngageReply`); `removed` or `foreignLinks` means a figure
+ * or a link the brand never gave was found, so it is not sent by itself.
  */
 export function autoOutcome(
   decision: AutoDecision,
-  finished: { text: string; removed: number | boolean } | null,
+  finished: { text: string; removed: number | boolean; foreignLinks?: number } | null,
 ): AutoOutcome {
+  const cut = !!finished && (!!finished.removed || !!finished.foreignLinks);
   if (decision.action === "skip")
     return { kind: "skip", note: decision.why ?? "Nothing to answer." };
   if (decision.action === "ask" && decision.question)
     return { kind: "ask", question: decision.question, draft: null };
-  if (decision.action === "reply" && finished?.text && !finished.removed)
+  if (decision.action === "reply" && finished?.text && !cut)
     return { kind: "send", text: finished.text };
-  if (decision.action === "reply" && finished?.removed)
+  if (decision.action === "reply" && finished && cut)
     return {
       kind: "hold",
       draft: finished.text || null,
-      note: "Mox left out a figure your brand never gave. Check it and send.",
+      note: "Mox wrote a figure or link your brand never gave. Check it and send.",
     };
   return {
     kind: "hold",

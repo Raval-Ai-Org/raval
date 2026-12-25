@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lookbackDays, updateFingerprint } from "./updates.server";
+import { freshSources, lookbackDays, updateFingerprint } from "./updates.server";
 import { nextCheckAt, profileDue } from "./service.server";
 
 const NOW = Date.parse("2026-09-23T12:00:00Z");
@@ -48,6 +48,46 @@ describe("updateFingerprint", () => {
     const a = updateFingerprint("https://news.com/x", "Rival raises funding");
     const b = updateFingerprint("https://news.com/x", "Rival shuts down");
     expect(a).not.toBe(b);
+  });
+});
+
+describe("freshSources", () => {
+  const source = (url: string, title = "Rival news") => ({
+    url,
+    title,
+    snippet: "",
+    provider: "tavily" as const,
+  });
+
+  it("skips a page already in the feed, whatever title was stored for it", () => {
+    const fresh = freshSources(
+      [source("https://www.news.com/a/?utm_source=x"), source("https://news.com/b")],
+      {
+        domain: "rival.com",
+        fingerprints: [updateFingerprint("https://news.com/a", "Rival launches a plan")],
+        urls: ["https://news.com/a", null],
+      },
+    );
+    expect(fresh.map((s) => s.url)).toEqual(["https://news.com/b"]);
+  });
+
+  it("reads the competitor's own pages again: a pricing page changes in place", () => {
+    const urls = [
+      "https://rival.com/pricing",
+      "https://docs.rival.com/new",
+      "https://notrival.com/x",
+    ];
+    const fresh = freshSources(
+      urls.map((url) => source(url)),
+      { domain: "www.rival.com", urls },
+    );
+    expect(fresh.map((s) => s.url)).toEqual(urls.slice(0, 2));
+  });
+
+  it("still skips an own page whose exact story is known", () => {
+    const page = source("https://rival.com/pricing", "Pricing");
+    const fingerprints = [updateFingerprint(page.url, page.title)];
+    expect(freshSources([page], { domain: "rival.com", fingerprints })).toEqual([]);
   });
 });
 

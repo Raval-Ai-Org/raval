@@ -1,26 +1,35 @@
 "use client";
 
-// The bottom of the sidebar, Holo style: Mox peeking over a half-circle
-// gauge. This is the one place the balance shows (the top bar has only the
-// plan). While something is being set up (the "credits:preview" event, sent
-// by an announcing CostChip in Studio) the slice it would take lights up and
-// its price replaces the balance under Mox. A click opens Plan & billing; owners on
-// Free also get Upgrade. Mox looks worried when the balance runs low.
+// The bottom of the sidebar: Mox standing in a cradle that fills with the
+// month's credits. This is the one place the balance shows (the top bar has
+// only the plan). Mox feels what is left (gaugeView): full of energy, calm,
+// worried when it runs low, nodding off when it is empty. While something is
+// being set up (the "credits:preview" event, sent by an announcing CostChip in
+// Studio) he is amazed, the slice it would take lights up and the line says
+// what stays. Credits that leave float away beside the number. A click opens
+// Plan & billing.
 
-import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { MoxFace } from "@/components/brand/mox/MoxFace";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { MoxMood } from "@/components/brand/mox/MoxMood";
+import { RollingNumber } from "@/components/ui/rolling-number";
 import { useAppEvent } from "@/hooks/use-app-event";
 import { emitAppEvent, type AppEventMap } from "@/lib/app-events";
-import { formatNumber, walletView } from "@/lib/billing/present";
+import { gaugeView, type GaugeInput } from "@/lib/billing/gauge";
+import { walletView } from "@/lib/billing/present";
 import { useEntitlements } from "@/lib/billing/use-entitlements";
 import { cn } from "@/lib/utils";
 
-const R = 34;
-const ARC = Math.PI * R;
-const PATH = `M8 42 A${R} ${R} 0 0 1 76 42`;
-
 type Preview = NonNullable<AppEventMap["credits:preview"]>;
+
+// The cradle: 230 degrees of a circle, open at the top where Mox's head is.
+const R = 45;
+const SWEEP = 230;
+const at = (deg: number) => {
+  const a = (deg * Math.PI) / 180;
+  return `${(50 + R * Math.cos(a)).toFixed(2)} ${(50 + R * Math.sin(a)).toFixed(2)}`;
+};
+const PATH = `M${at(90 + SWEEP / 2)} A${R} ${R} 0 1 0 ${at(90 - SWEEP / 2)}`;
 
 export function MoxGauge({
   compact = false,
@@ -30,162 +39,148 @@ export function MoxGauge({
   className?: string;
 }) {
   const { data } = useEntitlements();
-  const reduce = useReducedMotion();
   const [preview, setPreview] = useState<Preview | null>(null);
   useAppEvent("credits:preview", (e) => setPreview(e.detail ?? null));
+  return (
+    <MoxGaugeView
+      wallet={data ? walletView(data) : null}
+      preview={preview}
+      compact={compact}
+      className={className}
+    />
+  );
+}
 
-  const w = data ? walletView(data) : null;
-  const fill = w?.fill ?? 0;
-  // The share of the allowance this would take (credits only; points and
-  // video credits light the whole remaining arc).
-  const take =
-    preview && w
-      ? preview.credits !== undefined && w.points === null && w.allowance > 0
-        ? Math.min(fill, preview.credits / w.allowance)
-        : fill * 0.25
-      : 0;
-  const after = Math.max(0, fill - take);
-  const short =
-    !!preview &&
-    !!w &&
-    preview.credits !== undefined &&
-    w.points === null &&
-    preview.credits > w.credits;
-  const color = w?.tone === "empty" ? "#E5484D" : w?.tone === "low" ? "#F5A524" : "url(#mox-gauge)";
-  const mood =
-    short || w?.tone === "empty"
-      ? "sad"
-      : preview
-        ? "wow"
-        : w?.tone === "low"
-          ? "thinking"
-          : "happy";
+/** Presentational: `/home-lab?scene=credits` shows every state. */
+export function MoxGaugeView({
+  wallet,
+  preview = null,
+  compact = false,
+  className,
+}: {
+  wallet: Omit<GaugeInput, "preview"> | null;
+  preview?: GaugeInput["preview"];
+  compact?: boolean;
+  className?: string;
+}) {
+  const [cue, setCue] = useState(0);
+  const [change, setChange] = useState<{ id: number; by: number } | null>(null);
+  const before = useRef<number | null>(null);
+  const shown = wallet?.shown ?? null;
+
+  // Credits that left (or arrived) float beside the number, and Mox reacts.
+  useEffect(() => {
+    if (shown === null) return;
+    const was = before.current;
+    before.current = shown;
+    if (was === null || was === shown) return;
+    setChange({ id: Date.now(), by: shown - was });
+    setCue((n) => n + 1);
+    const t = setTimeout(() => setChange(null), 1800);
+    return () => clearTimeout(t);
+  }, [shown]);
+
+  const v = wallet ? gaugeView({ ...wallet, preview }) : null;
 
   return (
-    <div className={cn("flex flex-col items-center", className)}>
-      <button
-        type="button"
-        data-tour="credits"
-        onClick={() => emitAppEvent("open:usage")}
-        aria-label={
-          preview ? `This will use ${preview.label}. Open Plan & billing` : "Plan & billing"
-        }
-        className="group relative grid place-items-center rounded-2xl px-2 pt-1 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-      >
-        <span className="relative z-10 -mb-3 transition-transform duration-300 group-hover:-translate-y-1">
-          <MoxFace mood={mood} size={compact ? 30 : 42} track />
-        </span>
-        <svg
-          viewBox="0 0 84 46"
-          width={compact ? 56 : 84}
-          height={compact ? 31 : 46}
-          aria-hidden
-          className="overflow-visible"
-        >
+    <button
+      type="button"
+      data-tour="credits"
+      data-tone={v?.tone ?? "ok"}
+      data-compact={compact || undefined}
+      onClick={() => emitAppEvent("open:usage")}
+      onPointerEnter={() => setCue((n) => n + 1)}
+      aria-label={
+        !wallet
+          ? "Plan & billing"
+          : v?.cost
+            ? `This will use ${v.cost}. Open Plan & billing`
+            : `${wallet.shown.toLocaleString("en-US")} credits left. Open Plan & billing`
+      }
+      className={cn("mox-gauge group", className)}
+    >
+      <span className="mox-gauge-stage">
+        <span className="mox-gauge-glow" />
+        <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 size-full">
           <defs>
-            <linearGradient id="mox-gauge" x1="0" y1="0" x2="1" y2="0">
+            <linearGradient id="mox-gauge-ok" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0" stopColor="#D9F53A" />
               <stop offset="0.5" stopColor="#2EE66B" />
               <stop offset="1" stopColor="#19D6C8" />
             </linearGradient>
           </defs>
-          <path
-            d={PATH}
-            fill="none"
-            stroke="currentColor"
-            className="text-foreground/[0.08]"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
-          {/* What this would take: the slice past what stays. */}
-          {preview && (
-            <motion.path
+          <path d={PATH} pathLength={100} className="mox-gauge-track" />
+          {v?.takeTo != null && (
+            <path
               d={PATH}
-              fill="none"
-              stroke={short ? "#E5484D" : "#F5A524"}
-              strokeWidth="7"
-              strokeLinecap="round"
-              strokeDasharray={ARC}
-              animate={{
-                strokeDashoffset: ARC * (1 - Math.max(0.02, fill)),
-                opacity: reduce ? 1 : [1, 0.45, 1],
-              }}
-              transition={{
-                strokeDashoffset: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-                opacity: { duration: 1.4, repeat: Infinity, ease: "easeInOut" },
-              }}
+              pathLength={100}
+              className="mox-gauge-take"
+              strokeDasharray={`${Math.max(2, v.takeTo * 100)} 200`}
             />
           )}
-          <motion.path
-            d={PATH}
-            fill="none"
-            stroke={color}
-            strokeWidth="7"
-            strokeLinecap="round"
-            strokeDasharray={ARC}
-            initial={{ strokeDashoffset: ARC }}
-            animate={{
-              strokeDashoffset: ARC * (1 - Math.max(0.02, preview ? after : fill)),
-              x: w && w.tone !== "ok" && !reduce ? [0, -2, 2, -1, 0] : 0,
-            }}
-            transition={{
-              strokeDashoffset: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
-              x: { duration: 0.5, delay: 1 },
-            }}
-          />
+          {v && v.fill > 0 && (
+            <path
+              d={PATH}
+              pathLength={100}
+              className="mox-gauge-fill"
+              strokeDasharray={`${Math.max(2, v.fill * 100)} 200`}
+            />
+          )}
+          {/* A light that runs along what is left. */}
+          {v && v.fill > 0.12 && !v.cost && (
+            <path
+              key={cue}
+              d={PATH}
+              pathLength={100}
+              className="mox-gauge-light"
+              style={{ "--to": `${-(v.fill * 100 - 7)}` } as React.CSSProperties}
+            />
+          )}
         </svg>
-        {!compact && (
-          <span className="-mt-3 flex h-8 flex-col items-center justify-start">
-            <AnimatePresence mode="wait" initial={false}>
-              {preview ? (
+        <span className="mox-gauge-mox">
+          <MoxMood mood={v?.mood ?? "calm"} cue={cue} className="mox-gauge-film" />
+        </span>
+      </span>
+
+      {!compact && (
+        <span className="mox-gauge-words">
+          <span className="relative inline-flex">
+            {v ? (
+              <RollingNumber value={v.number} className="mox-gauge-number" />
+            ) : (
+              <span className="mox-gauge-number opacity-30">0</span>
+            )}
+            <AnimatePresence>
+              {v?.cost ? (
                 <motion.span
-                  key={preview.label}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  className="flex flex-col items-center leading-tight"
+                  key="cost"
+                  initial={{ opacity: 0, x: -6, scale: 0.9 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  className="mox-gauge-chip"
+                  data-short={v.short || undefined}
                 >
-                  <span
-                    className={cn(
-                      "text-[12px] font-bold tabular-nums",
-                      short ? "text-destructive" : "text-foreground",
-                    )}
-                  >
-                    −{preview.label}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    {short ? "Not enough left" : "if you make this"}
-                  </span>
+                  −{v.cost.replace(/ credits?$/, "")}
                 </motion.span>
-              ) : (
+              ) : change ? (
                 <motion.span
-                  key="idle"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
+                  key={change.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: [0, 1, 1, 0], y: [6, 0, -4, -14] }}
                   exit={{ opacity: 0 }}
-                  className="flex flex-col items-center leading-tight"
+                  transition={{ duration: 1.7, times: [0, 0.15, 0.7, 1] }}
+                  className="mox-gauge-chip"
+                  data-plus={change.by > 0 || undefined}
                 >
-                  <span
-                    className={cn(
-                      "text-[13px] font-bold tabular-nums",
-                      w?.tone === "empty"
-                        ? "text-destructive"
-                        : w?.tone === "low"
-                          ? "text-warning"
-                          : "text-foreground",
-                    )}
-                  >
-                    {w ? formatNumber(w.shown) : "…"}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    {w?.points !== null && w?.points !== undefined ? "points" : "credits"}
-                  </span>
+                  {change.by > 0 ? "+" : "−"}
+                  {Math.abs(change.by).toLocaleString("en-US")}
                 </motion.span>
-              )}
+              ) : null}
             </AnimatePresence>
           </span>
-        )}
-      </button>
-    </div>
+          <span className="mox-gauge-line">{v?.line ?? "credits"}</span>
+        </span>
+      )}
+    </button>
   );
 }

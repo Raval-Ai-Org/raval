@@ -1,0 +1,97 @@
+@font-face {
+  font-family: IT;
+  src: url(a/InterTight.ttf);
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: IS;
+  src: url(a/InstrumentSerif-Italic.ttf);
+  font-style: italic;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: #eeeaef;
+}
+#st {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: IT;
+  color: #141315;
+}
+.f {
+  position: absolute;
+  inset: 0;
+}
+.h {
+  visibility: hidden;
+}
+#light {
+  background: radial-gradient(620px 900px at 50% 62%, #fbf9fb 0, #f3f0f4 45%, #eeeaef 100%);
+}
+#dark {
+  background: radial-gradient(760px 900px at 50% 58%, #25331d 0, #141b16 48%, #0b0f11 100%);
+}
+#flash {
+  background: #fbfafb;
+  opacity: 0;
+}
+.b {
+  position: absolute;
+  font-weight: 700;
+  letter-spacing: -0.052em;
+  line-height: 0.9;
+  white-space: nowrap;
+}
+.s {
+  position: absolute;
+  font-family: IS;
+  font-style: italic;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #2b292d;
+  transform-origin: 0 100%;
+}
+.dk {
+  color: #fff;
+}
+.dk.s {
+  color: #dfe6d6;
+}
+.p {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.pill {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 88px;
+  padding: 0 34px;
+  border-radius: 60px;
+  background: #fbfaf8;
+  font-weight: 600;
+  font-size: 37px;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  box-shadow:
+    0 2px 0 #fff inset,
+    0 16px 28px -10px rgba(40, 30, 45, 0.32);
+}
+.lime {
+  background: #cbf23c;
+  color: #141315;
+}

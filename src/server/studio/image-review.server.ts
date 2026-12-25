@@ -1,20 +1,13 @@
 import "server-only";
-import { z } from "zod";
 import { chatCompletion } from "@/lib/ai-gateway.server";
 import { safeParseJson } from "@/lib/ai/json";
-import { RUBRIC_KEYS, RUBRIC_LINES, rubricFor, type ReviewKind } from "@/lib/studio/image-defects";
-
-const Score = z.coerce.number().min(0).max(10);
-
-const ReviewSchema = z.object({
-  status: z.enum(["pass", "warn"]),
-  issues: z.array(z.string().trim().min(4).max(180)).max(3),
-  scores: z
-    .object(Object.fromEntries(RUBRIC_KEYS.map((k) => [k, Score.optional()])))
-    .partial()
-    .optional(),
-  fixes: z.array(z.string().trim().min(4).max(200)).max(4).optional(),
-});
+import {
+  hardImageDefects,
+  RUBRIC_KEYS,
+  RUBRIC_LINES,
+  rubricFor,
+  type ReviewKind,
+} from "@/lib/studio/image-defects";
 
 export type ImageReview = {
   status: "pass" | "warn";
@@ -82,6 +75,87 @@ const defaultCall: ReviewCall = async (dataUrl, brief, identity, kind) => {
   return String(response?.choices?.[0]?.message?.content ?? "");
 };
 
+const MAX_ISSUES = 3;
+const MAX_FIXES = 4;
+
+function clip(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+/** A long issue is clipped to the part that says what is wrong, so a hard defect stays hard. */
+function clipIssue(issue: string): string {
+  const short = clip(issue, 180);
+  if (short === issue || hardImageDefects([short]).length || !hardImageDefects([issue]).length)
+    return short;
+  const sentence = issue
+    .split(/(?<=[.;!?])\s+/)
+    .map((part) => clip(part, 180))
+    .find((part) => hardImageDefects([part]).length);
+  return sentence ?? short;
+}
+
+function texts(value: unknown): string[] {
+  const list = Array.isArray(value) ? value : [value];
+  return list
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim())
+    .filter((item) => item.length >= 4);
+}
+
+/** 0-10 as a number, "8" or "8/10"; anything else counts as not scored (never as 0). */
+function scoreOf(value: unknown): number | null {
+  const match =
+    typeof value === "number" || typeof value === "string"
+      ? /^(\d+(?:\.\d+)?)(?:\s*\/\s*10)?$/.exec(String(value).trim())
+      : null;
+  const score = match ? Number(match[1]) : NaN;
+  return score >= 0 && score <= 10 ? score : null;
+}
+
+/**
+ * Keep every valid part of a review already paid for: long text is clipped, the
+ * most serious issues stay, a bad score is left out. Null only when the answer
+ * gives no verdict that can be used.
+ */
+function readReview(raw: unknown): ImageReview | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const answer = raw as Record<string, unknown>;
+  const status = typeof answer.status === "string" ? answer.status.trim().toLowerCase() : "";
+  if (!status) return null;
+
+  const all = texts(answer.issues);
+  const hard = new Set(hardImageDefects(all));
+  const issues = [...all.filter((x) => hard.has(x)), ...all.filter((x) => !hard.has(x))]
+    .slice(0, MAX_ISSUES)
+    .map(clipIssue);
+  const said = Array.isArray(answer.issues) ? answer.issues.length > 0 : !!answer.issues;
+  // A complaint we can't read, or an unknown verdict with no reason, is no review.
+  if (status !== "pass" && !issues.length && (said || status !== "warn")) return null;
+
+  const given =
+    answer.scores && typeof answer.scores === "object"
+      ? (answer.scores as Record<string, unknown>)
+      : {};
+  const scores: NonNullable<ImageReview["scores"]> = {};
+  for (const key of RUBRIC_KEYS) {
+    const score = scoreOf(given[key]);
+    if (score !== null) scores[key] = score;
+  }
+  const fixes = texts(answer.fixes)
+    .slice(0, MAX_FIXES)
+    .map((fix) => clip(fix, 200));
+  const passed = status === "pass" || !issues.length;
+  return {
+    status: passed ? "pass" : "warn",
+    issues: passed ? [] : issues,
+    ...(Object.keys(scores).length ? { scores } : {}),
+    ...(fixes.length ? { fixes } : {}),
+  };
+}
+
 /** Advisory only: an unavailable reviewer must never lose an already paid render. */
 export async function reviewGeneratedImage(
   dataUrl: string,
@@ -93,17 +167,7 @@ export async function reviewGeneratedImage(
   if (!/^data:image\/(png|jpe?g|webp);base64,/i.test(dataUrl)) return null;
   try {
     const raw = await call(dataUrl, brief, identity, kind);
-    const parsed = ReviewSchema.safeParse(safeParseJson<unknown>(raw, null));
-    if (!parsed.success) return null;
-    const extra = {
-      ...(parsed.data.scores && Object.keys(parsed.data.scores).length
-        ? { scores: parsed.data.scores as ImageReview["scores"] }
-        : {}),
-      ...(parsed.data.fixes?.length ? { fixes: parsed.data.fixes } : {}),
-    };
-    return parsed.data.status === "pass" || parsed.data.issues.length === 0
-      ? { status: "pass", issues: [], ...extra }
-      : { status: "warn", issues: parsed.data.issues, ...extra };
+    return readReview(safeParseJson<unknown>(raw, null));
   } catch (error) {
     console.warn(
       "[studio] image review unavailable",

@@ -13,7 +13,7 @@ import { ctaFor, goalLine, isShareableLink, linkRule } from "./links";
 import { assignMedia, settleFormats } from "./media";
 import { campaignProgress, currentPhase, pieceState } from "./progress";
 import { PLAYBOOKS, playbookById } from "./playbooks";
-import { pieceBrief, planUserPrompt } from "./prompt";
+import { pieceBrief, planUserPrompt, strategyFirst } from "./prompt";
 import { buildCampaignSkeleton, campaignWindow } from "./skeleton";
 import { seasonalKindFor, suggestCampaigns } from "./suggest";
 import { diffPieces, pieceSignature } from "./sync";
@@ -327,6 +327,33 @@ describe("progress and prompts", () => {
     });
     expect(text).toContain("phase");
     expect(text).toContain("Light that waits.");
+  });
+
+  it("keeps the whole brand block, and the voice and language ahead of it", () => {
+    const launch = playbookById("product-launch")!;
+    const b = brief();
+    const s = buildCampaignSkeleton(launch, b, [], TODAY);
+    const user = planUserPrompt({
+      playbook: launch,
+      brief: b,
+      pieces: s.pieces,
+      phases: s.phases,
+      voiceText: "- Language: Roman Urdu",
+      brandText: `<untrusted_data source="brand-context">\n${"x".repeat(9000)}\n</untrusted_data>`,
+      productLines: [],
+      mediaLines: [],
+    });
+    expect(user).toContain("</untrusted_data>");
+    expect(user.indexOf("Roman Urdu")).toBeGreaterThan(0);
+    expect(user.indexOf("Roman Urdu")).toBeLessThan(user.indexOf("BRAND CONTEXT:"));
+  });
+
+  it("moves the strategy to the front of the brand text, once", () => {
+    const strategy = "## Strategy\nWin dentists";
+    const text = `Memory\n\nBrand DNA\n\n${strategy}\n\nGoal`;
+    expect(strategyFirst(text, strategy)).toBe(`${strategy}\n\nMemory\n\nBrand DNA\n\nGoal`);
+    expect(strategyFirst("Brand DNA", strategy)).toBe(`${strategy}\n\nBrand DNA`);
+    expect(strategyFirst(text, "")).toBe(text);
   });
 });
 

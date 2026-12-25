@@ -33,7 +33,13 @@ import {
   settleCaptionEdit,
 } from "@/server/billing/creation.server";
 import { HttpError } from "@/server/http-error";
-import { imageFundsPaused, PICTURES_PAUSED, WRITING_PAUSED } from "@/server/ai/image-funds.server";
+import {
+  imageFundsPaused,
+  PICTURES_PAUSED,
+  videoFundsPaused,
+  VIDEOS_PAUSED,
+  WRITING_PAUSED,
+} from "@/server/ai/image-funds.server";
 import { textFundsOut } from "@/server/ai/provider-funds.server";
 import { quoteStudioVideo, shortClipCreditsForRecap } from "./video-quote.server";
 import { MOTION_MAX_SECONDS, MOTION_MIN_SECONDS } from "@/lib/studio/motion/document";
@@ -51,7 +57,7 @@ import {
 import { needsStoryboard } from "@/lib/studio/video/board";
 import { RECAP_AI_SECONDS } from "@/lib/studio/clip-edit";
 import { pickFeaturedProduct, productPhotoControls } from "@/lib/products/feature";
-import { settleVideoControls } from "@/lib/studio/video/settle";
+import { isAiVideo, settleVideoControls } from "@/lib/studio/video/settle";
 import { workspaceSellsService } from "./business-kind.server";
 
 const BILLING_ROUTE: Record<CreateJobInput["type"], string> = {
@@ -71,6 +77,19 @@ const FREE_VIDEOS_USED =
   "Your free videos for this month are used. Check the price in credits and generate again.";
 const PREMIUM_VIDEOS_USED =
   "Your premium videos for this month are used. Check the price in credits and generate again.";
+
+/** Whether this job sends clips to a video provider (KIE or OpenRouter). */
+export function rendersAtVideoProvider(
+  input: Pick<CreateJobInput, "type" | "controls" | "parentJobId" | "refine">,
+): boolean {
+  if (!studioJobRenders(input)) return false;
+  if (isAiVideo(input.type, input.controls)) return true;
+  return (
+    input.type === "video" &&
+    input.controls.videoMode === "recap" &&
+    input.controls.recapMotion === "ai"
+  );
+}
 
 export type BilledStudioJob = {
   job: StudioJob;
@@ -115,6 +134,11 @@ export async function createBilledStudioJob(args: {
     input.type !== "video" &&
     !(input.type === "story" && input.controls.storyMode === "video");
   if (drawsPicture && (await imageFundsPaused())) throw new HttpError(503, PICTURES_PAUSED);
+  // The same for a video a provider renders, its storyboard included: a plan
+  // nobody can film is money spent on nothing. Videos drawn by code (motion
+  // graphics, camera-move recaps, the website reel, own clips) need no provider.
+  if (rendersAtVideoProvider(input) && (await videoFundsPaused().catch(() => false)))
+    throw new HttpError(503, VIDEOS_PAUSED);
   // A piece about a catalogue product (ADR-0035) must name one of this
   // workspace's products, and is made with that product's own photos unless
   // the person chose photos themselves. A product the brief names is picked

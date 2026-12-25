@@ -9,6 +9,8 @@ import {
   linkForName,
   hasSellable,
   parseShopifyProducts,
+  shopifyCurrency,
+  withShopCurrency,
   productFingerprint,
   productLinks,
   productsSummary,
@@ -172,6 +174,23 @@ describe("parseShopifyProducts", () => {
       source: "shopify",
     });
     expect(out[0].images[0]).toMatch(/^https:\/\/cdn\.shopify\.com\/a\.jpg/);
+  });
+
+  it("adds the currency the shop states, never a visitor's or a guessed one", () => {
+    const page = (c: string) => `<script>Shopify.currency = ${c};</script>`;
+    expect(shopifyCurrency(page('{"active":"PKR","rate":"1.0"}'))).toBe("PKR");
+    expect(shopifyCurrency(page('{"active":"EUR","rate":"0.92"}'))).toBe("");
+    expect(shopifyCurrency(page("{active:1}"))).toBe("");
+    expect(shopifyCurrency("<p>$49</p>")).toBe("");
+
+    const feed = parseShopifyProducts(
+      { products: [{ title: "Shawl", handle: "shawl", variants: [{ price: "4500.00" }] }] },
+      "https://example.com",
+    );
+    expect(withShopCurrency(feed, "PKR")[0].price).toBe("PKR 4500.00");
+    expect(withShopCurrency(withShopCurrency(feed, "PKR"), "PKR")[0].price).toBe("PKR 4500.00");
+    expect(withShopCurrency(feed, "")[0].price).toBe("4500.00");
+    expect(withShopCurrency([{ ...feed[0], source: "scan" }], "PKR")[0].price).toBe("4500.00");
   });
 
   it("ignores anything that isn't a feed", () => {

@@ -25,6 +25,7 @@ import {
 import { canCancel, canRetry, isTerminal, nextStatus, timelineFor } from "@/lib/geo/agent-state";
 import type { ProposalValidation } from "@/lib/geo/fix-contracts";
 import { recordAudit } from "@/server/audit.server";
+import type { AsyncCharge } from "@/server/billing/async-charges.server";
 import {
   presentProposal,
   presentVerification,
@@ -290,6 +291,82 @@ export async function listAgentRuns(ctx: FixContext, scanId: string) {
   return { runs };
 }
 
+/* ───────────────────────── billing ───────────────────────── */
+
+/**
+ * Attach the hold to its run. When that fails the hold is returned, so the run
+ * is stopped too: a worker must never pick it up uncharged.
+ */
+async function linkCharge(ctx: FixContext, run: AgentRunRow, charge: AsyncCharge | null) {
+  try {
+    await charge?.link("geo_agent_run", run.id);
+  } catch (error) {
+    try {
+      await supabaseAdmin
+        .from("geo_agent_runs")
+        .update({ cancel_requested_at: new Date().toISOString() })
+        .eq("id", run.id);
+      await cancelRunNow(run, ctx.userId);
+    } catch (cause) {
+      console.error("[geo-agent] uncharged run not cancelled", run.id, cause);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Was this run, or the run a free retry of it started from, really charged?
+ * A run whose hold was returned (or that never had one) was not.
+ */
+async function alreadyCharged(ctx: FixContext, runId: string): Promise<boolean> {
+  const unknown = () =>
+    new FixWorkflowError("Mellox couldn't check the first run's charge. Try again shortly.", 503);
+  type ChargeLink = { mode: string; settled_at: string | null; captured: number | null };
+  const linkOf = async (id: string): Promise<ChargeLink | null> => {
+    const { data, error } = await supabaseAdmin
+      .from("billing_async_links")
+      .select("mode, settled_at, captured")
+      .eq("kind", "geo_agent_run")
+      .eq("ref_id", id)
+      .eq("workspace_id", ctx.workspaceId)
+      .maybeSingle();
+    if (error) throw unknown();
+    return data;
+  };
+  const seen = new Set<string>();
+  let id: string | null = runId;
+  while (id && !seen.has(id)) {
+    seen.add(id);
+    let link: ChargeLink | null = await linkOf(id);
+    if (link && !link.settled_at) {
+      // The run has ended, so its hold settles now, before another is taken.
+      const { settleAsyncCharge } = await import("@/server/billing/async-charges.server");
+      await settleAsyncCharge("geo_agent_run", id).catch((cause) =>
+        console.error("[geo-agent] first run's charge not settled", id, cause),
+      );
+      link = await linkOf(id);
+      if (!link?.settled_at) throw unknown();
+    }
+    if (link) return link.mode === "on" && Number(link.captured ?? 0) > 0;
+    // No charge of its own: a free retry belongs to the run before it.
+    const retried: { data: { detail: Json } | null; error: unknown } = await supabaseAdmin
+      .from("geo_agent_events")
+      .select("detail")
+      .eq("run_id", id)
+      .eq("workspace_id", ctx.workspaceId)
+      .eq("kind", "retry")
+      // The first one is the person's Retry; the worker logs its own later.
+      .order("id", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (retried.error) throw unknown();
+    const detail = retried.data?.detail as { previousRunId?: unknown } | null | undefined;
+    const previous: unknown = detail?.previousRunId;
+    id = typeof previous === "string" ? previous : null;
+  }
+  return false;
+}
+
 /* ───────────────────────── start ───────────────────────── */
 
 export type StartResult =
@@ -303,7 +380,7 @@ export async function startAgentRun(
     sourceId?: string | null;
     baseBranch?: string | null;
     /** Takes the credit hold for a repository run (the GEO Engineer), just before it starts. */
-    billing?: () => Promise<import("@/server/billing/async-charges.server").AsyncCharge>;
+    billing?: () => Promise<AsyncCharge>;
   },
 ): Promise<StartResult> {
   if (!ctx.canPropose) throw new FixWorkflowError("Only editors can run the GEO agent.", 403);
@@ -515,7 +592,7 @@ export async function startAgentRun(
     throw new Error(insertError?.message ?? "Couldn't start the agent");
   }
   const run = row as unknown as AgentRunRow;
-  await charge?.link("geo_agent_run", run.id);
+  await linkCharge(ctx, run, charge);
   await logAgentEvent(run, {
     stage: null,
     kind: "stage_started",
@@ -698,7 +775,12 @@ export async function cancelAgentRun(
 
 export async function retryAgentRun(
   ctx: FixContext,
-  args: { runId: string; fromStage: "investigate" | "implement" },
+  args: {
+    runId: string;
+    fromStage: "investigate" | "implement";
+    /** Takes the credit hold for a repository run, like a start. */
+    billing?: () => Promise<AsyncCharge>;
+  },
 ) {
   if (!ctx.canPropose) throw new FixWorkflowError("Only editors can retry runs.", 403);
   // A retry is a new paid run: the same switches and limits as starting one.
@@ -738,6 +820,11 @@ export async function retryAgentRun(
     run.plan?.feasible &&
     run.plan_approved_at &&
     run.status !== "stale";
+  // Everything that can refuse has run. A repository run whose first hold was
+  // returned is charged like a new one; one already paid for is retried free.
+  // WordPress / Webflow runs are charged when their change is applied.
+  const charge =
+    !cms && args.billing && !(await alreadyCharged(ctx, run.id)) ? await args.billing() : null;
   const { data, error } = await supabaseAdmin
     .from("geo_agent_runs")
     .insert({
@@ -775,11 +862,15 @@ export async function retryAgentRun(
     .select(RUN_COLS)
     .single();
   if (error || !data) {
+    await charge
+      ?.release()
+      .catch((cause) => console.error("[geo-agent] retry hold not released", run.id, cause));
     if (error?.code === "23505")
       throw new FixWorkflowError("Another run for this finding is already in progress.", 409);
     throw new Error(error?.message ?? "Couldn't retry");
   }
   const fresh = data as unknown as AgentRunRow;
+  await linkCharge(ctx, fresh, charge);
   await logAgentEvent(fresh, {
     stage: null,
     kind: "retry",

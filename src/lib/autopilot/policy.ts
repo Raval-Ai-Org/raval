@@ -449,6 +449,32 @@ export function scheduleTime(plannedFor: string | null, now: Date): Date {
   return new Date(Math.max(planned, now.getTime() + MIN_SCHEDULE_LEAD_MS));
 }
 
+/* ───────────────────────── rivals ───────────────────────── */
+
+/** Matches any of these company names as whole words, in any script; null when there are none. */
+function rivalPattern(names: readonly string[]): RegExp | null {
+  const parts = names
+    .map((name) => name.trim())
+    .filter((name) => name.length >= 3)
+    // The longest first, so "Acme Cloud" isn't left as "another company Cloud".
+    .sort((a, b) => b.length - a.length)
+    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return parts.length
+    ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${parts.join("|")})(?![\\p{L}\\p{N}])`, "giu")
+    : null;
+}
+
+/** Whether a finished text names a tracked competitor. */
+export function namesRival(text: string, names: readonly string[]): boolean {
+  return rivalPattern(names)?.test(text) ?? false;
+}
+
+/** The same words with every tracked competitor left unnamed. */
+export function withoutRivalNames(text: string, names: readonly string[]): string {
+  const pattern = rivalPattern(names);
+  return pattern ? text.replace(pattern, "another company in our field") : text;
+}
+
 /* ───────────────────────── approval ───────────────────────── */
 
 /**
@@ -478,6 +504,8 @@ export function publishDecision(args: {
   dailyCap?: number;
   /** Stories: a video Story always waits for a person. */
   video?: boolean;
+  /** The words name a tracked competitor (or that couldn't be checked). */
+  namesRival?: boolean;
 }): PublishDecision {
   const reasons: string[] = [];
   if (!args.hasProgram) reasons.push("one_off");
@@ -487,6 +515,7 @@ export function publishDecision(args: {
     reasons.push("format");
   if (args.warnings > 0) reasons.push("quality_warnings");
   if (args.inventedFacts > 0) reasons.push("unverified_facts");
+  if (args.namesRival) reasons.push("names_competitor");
   if (args.autoApprovedToday >= (args.dailyCap ?? FULL_AUTO_DAILY_CAP)) reasons.push("daily_cap");
   if (!args.accountConnected) reasons.push("account_not_connected");
   return { auto: reasons.length === 0, reasons };

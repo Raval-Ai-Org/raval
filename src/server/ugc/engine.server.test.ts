@@ -635,6 +635,45 @@ describe("a create call with an unknown outcome is never paid for twice blindly"
     expect(provider.submits).toHaveLength(1);
   });
 
+  it("an interrupted create waits for its callback and is never sent twice", async () => {
+    const row = await start();
+    let sent = 0;
+    provider.submit = () => {
+      sent++;
+      return new Promise<SubmitResult>(() => {}); // the process dies mid-call
+    };
+    void tick(row.id, 0);
+    await expect.poll(() => sent).toBe(1);
+    expect(await store.getRender(row.id)).toMatchObject({
+      status: "submitting",
+      error_code: SUBMIT_UNKNOWN,
+      submit_attempts: 1,
+    });
+    // The lease has ended, so another worker may look: it must not send it again.
+    await tick(row.id, 5 * 60_000);
+    expect(sent).toBe(1);
+    expect(await engine.adopt(row.id, "orphan-task", "kie")).toMatchObject({
+      status: "processing",
+      provider_task_id: "orphan-task",
+    });
+  });
+
+  it("a create that throws part way waits like a timeout", async () => {
+    const row = await start();
+    let sent = 0;
+    provider.submit = async () => {
+      sent++;
+      throw new Error("socket closed");
+    };
+    await tick(row.id, 0);
+    await tick(row.id, 5 * 60_000);
+    expect(sent).toBe(1);
+    expect(await store.getRender(row.id)).toMatchObject({
+      error_code: SUBMIT_UNKNOWN,
+      submit_attempts: 1,
+    });
+  });
+
   it("adopts nothing for a render that wasn't waiting on an unknown create", async () => {
     const row = await start();
     expect(await engine.adopt(row.id, "t", "kie")).toBeNull(); // still queued

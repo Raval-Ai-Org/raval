@@ -103,7 +103,7 @@ async function sweepForUpdates(row: CompetitorRow): Promise<number> {
   try {
     const { data: existing } = await supabaseAdmin
       .from("competitor_updates")
-      .select("fingerprint")
+      .select("fingerprint, source_url")
       .eq("competitor_id", row.id)
       .order("detected_at", { ascending: false })
       .limit(200);
@@ -112,6 +112,7 @@ async function sweepForUpdates(row: CompetitorRow): Promise<number> {
       domain: row.domain,
       lastCheckedAt: row.updates_checked_at,
       knownFingerprints: (existing ?? []).map((entry) => entry.fingerprint),
+      knownUrls: (existing ?? []).map((entry) => entry.source_url),
     });
     if (!updates.length) return 0;
     // ignoreDuplicates: the unique index on (competitor_id, fingerprint)

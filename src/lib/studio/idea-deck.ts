@@ -2,7 +2,7 @@
 // skip. Saved and skipped ideas are a per-browser convenience (like the
 // existing dismissed list), never shared state, so storage failures are
 // ignored and the deck still works.
-import type { StudioIdea } from "./ideas";
+import { dedupeIdeas, type StudioIdea } from "./ideas";
 
 export type DeckAction = "save" | "skip";
 
@@ -62,12 +62,13 @@ export function undoSwipe(deck: Deck): Deck {
   };
 }
 
-/** Add more ideas to the end of the deck, without repeats. */
+/** Add more ideas to the end of the deck, without repeats, reworded ones included. */
 export function addIdeas(deck: Deck, ideas: StudioIdea[]): Deck {
   const fresh = newDeck(ideas, deck.saved, deck.skipped).queue.filter(
     (i) => !deck.queue.some((q) => q.id === i.id),
   );
-  return { ...deck, queue: [...deck.queue, ...fresh] };
+  const seen = [...deck.queue, ...deck.saved, ...deck.skipped].map((i) => i.title);
+  return { ...deck, queue: [...deck.queue, ...dedupeIdeas(fresh, seen)] };
 }
 
 export function unsave(deck: Deck, id: string): Deck {

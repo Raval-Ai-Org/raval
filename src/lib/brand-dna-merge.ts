@@ -6,6 +6,7 @@
 // into BrandDna leaves stray keys and drops most of that knowledge, so every
 // writer goes through this function.
 import { emptyDna, type BrandColor, type BrandDna } from "@/hooks/use-brand-dna";
+import { paletteNote } from "@/lib/crawl/html";
 import type { BrandExtractResult } from "@/lib/brand-extract-events";
 
 export type MergeStats = {
@@ -16,9 +17,32 @@ export type MergeStats = {
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
+/** Same reading of the fonts note as `scanWrittenFonts` (server/fonts/adopt-measured). */
+const fontsInNote = (note: string) =>
+  note
+    .split(",")
+    .map((s) => s.replace(/\s*\(closest free:[^)]*\)\s*$/, "").trim())
+    .filter(Boolean)
+    .join("|");
+
+/**
+ * Whether the scan may set this field: it is empty, or it still holds exactly
+ * what the last scan noted. With no such record the stored value is kept.
+ */
+function scanOwns(dna: BrandDna, field: "logo" | "colors" | "fonts"): boolean {
+  const note = dna.sources?.[field];
+  if (field === "logo") return !dna.logoUrl || dna.logoUrl === note?.url;
+  if (!dna[field].length) return true;
+  if (!note?.snippet) return false;
+  return field === "colors"
+    ? note.snippet === paletteNote(dna.colors)
+    : note.label.startsWith("Detected") && fontsInNote(note.snippet) === dna.fonts.join("|");
+}
+
 /**
  * Existing non-empty text fields win over extracted ones, so a re-scan never
- * overwrites what the user wrote. Lists of evidence are merged and de-duped.
+ * overwrites what the user wrote. Colours, fonts and the logo refresh only while
+ * they are still what a scan wrote. Lists of evidence are merged and de-duped.
  */
 export function mergeExtractionIntoDna(
   dna: BrandDna,
@@ -79,6 +103,25 @@ export function mergeExtractionIntoDna(
   const fill = (current: string, incoming: unknown) =>
     current && current.trim() ? current : text(incoming);
 
+  const list = <T>(current: T[], incoming: T[] | undefined) =>
+    current.length ? current : (incoming ?? []);
+
+  const takeLogo = !!data.logoUrl && scanOwns(dna, "logo");
+  const takeColors = !!data.colors?.length && scanOwns(dna, "colors");
+  const takeFonts = !!data.fonts?.length && scanOwns(dna, "fonts");
+  // A kept value keeps its own note, or the next scan would take it for its own.
+  const sources = { ...(dna.sources ?? {}), ...(data.sources ?? {}) };
+  for (const [field, taken] of [
+    ["logo", takeLogo],
+    ["colors", takeColors],
+    ["fonts", takeFonts],
+  ] as const) {
+    if (taken) continue;
+    const before = dna.sources?.[field];
+    if (before) sources[field] = before;
+    else delete sources[field];
+  }
+
   const existingAssetUrls = new Set(dna.assets.map((a) => a.url));
   const extras = data.extras ?? {};
   const newAssets: BrandDna["assets"] = [];
@@ -91,7 +134,7 @@ export function mergeExtractionIntoDna(
     existingAssetUrls.add(assetUrl);
     newAssets.push({ id: makeId(), label, url: assetUrl, kind });
   };
-  pushAsset("Logo", data.logoUrl, "logo");
+  if (takeLogo) pushAsset("Logo", data.logoUrl, "logo");
   pushAsset("Favicon", data.faviconUrl, "image");
   for (const s of data.socials ?? []) pushAsset(s.platform || "Social", s.url, "link");
 
@@ -147,13 +190,13 @@ export function mergeExtractionIntoDna(
     vision: fill(dna.vision, data.vision),
     positioning: fill(dna.positioning, data.positioning),
     uniqueValueProp: fill(dna.uniqueValueProp, data.uniqueValueProp),
-    colors: (data.colors?.length ? data.colors : dna.colors) as BrandColor[],
-    fonts: data.fonts?.length ? data.fonts : dna.fonts,
-    logoUrl: data.logoUrl ?? dna.logoUrl,
+    colors: takeColors ? (data.colors as BrandColor[]) : dna.colors,
+    fonts: takeFonts ? (data.fonts as string[]) : dna.fonts,
+    logoUrl: takeLogo ? (data.logoUrl as string) : dna.logoUrl,
     faviconUrl: data.faviconUrl ?? dna.faviconUrl,
-    audienceTags: data.audienceTags?.length ? data.audienceTags : dna.audienceTags,
-    valueTags: data.valueTags?.length ? data.valueTags : dna.valueTags,
-    socials: data.socials?.length ? data.socials : dna.socials,
+    audienceTags: list(dna.audienceTags, data.audienceTags),
+    valueTags: list(dna.valueTags, data.valueTags),
+    socials: list(dna.socials, data.socials),
     keywords,
     competitors,
     customer: {
@@ -163,7 +206,7 @@ export function mergeExtractionIntoDna(
     assets: [...dna.assets, ...newAssets].slice(0, 60),
     notes: [...summaryNote, ...dna.notes].slice(0, 50),
     userInsights: [...newInsights, ...dna.userInsights].slice(0, 80),
-    sources: { ...(dna.sources ?? {}), ...(data.sources ?? {}) },
+    sources,
     missing: Array.isArray(data.missing) ? data.missing : dna.missing,
     status: "ok",
     lastError: null,

@@ -141,7 +141,7 @@ export function PhotosScreen({
         })}
       </div>
 
-      <div className="mt-4 min-h-0 w-full max-w-[760px] flex-1 overflow-hidden">
+      <div className="mt-4 min-h-0 w-full max-w-[760px] flex-1 overflow-y-auto [scrollbar-width:none]">
         <ul className="grid grid-cols-5 gap-2 sm:gap-2.5">
           <AnimatePresence initial={false}>
             {items.map((item) => (

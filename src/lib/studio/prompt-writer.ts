@@ -140,8 +140,13 @@ function pick<T>(items: readonly T[], random: Random): T {
  * Pictures get no random visual direction any more: a random "golden hour"
  * or "flat-lay" fought the brand's own look and made stock-looking posts.
  */
-export function pickSparks(type: StudioType, random: Random = Math.random): string[] {
-  const sparks = [pick(STORY_SPARKS, random)];
+export function pickSparks(
+  type: StudioType,
+  random: Random = Math.random,
+  /** False when the kind of post is already chosen: a second angle would fight it. */
+  story = true,
+): string[] {
+  const sparks = story ? [pick(STORY_SPARKS, random)] : [];
   if (MOTION_TYPES.has(type)) {
     sparks.push(`Visual direction: ${pick(VISUAL_SPARKS, random)}`);
     sparks.push(`Camera: ${pick(MOTION_SPARKS, random)}`);
@@ -313,6 +318,22 @@ function countWords(text: string): number {
 }
 
 /**
+ * Figures (prices, percentages, counts) in a text that `known` never states,
+ * so nobody gave them. Years and single digits are left alone. Pure.
+ */
+export function inventedFigures(text: string, known: string): string[] {
+  const given = (known ?? "").toLowerCase();
+  return [...new Set(text.match(/(?:[$€£₹]|rs\.?\s?)?\d[\d,.]*\s?(?:%|k\b|x\b|off\b)?/gi) ?? [])]
+    .map((f) => f.trim().replace(/[.,]+$/, ""))
+    .filter((f) => /\d{2,}|%|[$€£₹]|off/i.test(f))
+    .filter((f) => !/^(?:19|20)\d{2}$/.test(f))
+    .filter(
+      (f) =>
+        !given.includes(f.toLowerCase().replace(/\s+/g, "")) && !given.includes(f.toLowerCase()),
+    );
+}
+
+/**
  * What is wrong with a written brief, in plain words the writer can fix, or
  * [] when it passes. Pure: no model call. `known` is everything the brand and
  * the person really said; a figure that isn't in it is invented.
@@ -366,17 +387,7 @@ export function briefIssues(args: {
   }
 
   // Figures (prices, percentages, counts) must come from the brand or the person.
-  const known = (args.known ?? "").toLowerCase();
-  const figures = [
-    ...new Set(text.match(/(?:[$€£₹]|rs\.?\s?)?\d[\d,.]*\s?(?:%|k\b|x\b|off\b)?/gi) ?? []),
-  ]
-    .map((f) => f.trim())
-    .filter((f) => /\d{2,}|%|[$€£₹]|off/i.test(f))
-    .filter((f) => !/^(?:19|20)\d{2}$/.test(f))
-    .filter(
-      (f) =>
-        !known.includes(f.toLowerCase().replace(/\s+/g, "")) && !known.includes(f.toLowerCase()),
-    );
+  const figures = inventedFigures(text, args.known);
   if (figures.length)
     issues.push(
       `These figures aren't in the brand facts or the person's words; remove them or describe it without a number: ${figures.slice(0, 4).join(", ")}.`,

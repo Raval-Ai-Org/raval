@@ -38,6 +38,7 @@ import { isAudienceEnabled, isAutopilotEnabled, isFullAutopilotEnabled } from "@
 import type { PlatformId } from "@/lib/social-platforms";
 import { recordAudit } from "@/server/audit.server";
 import { roleAtLeast, type WorkspaceRole } from "@/server/api-auth";
+import { autopilotPlanEnded } from "@/server/background/account.server";
 import { requireBillingFeature } from "@/server/billing/feature.server";
 import { HttpError } from "@/server/http-error";
 import { appUrl, emailConfigured, sendEmail } from "@/server/notify/email.server";
@@ -48,6 +49,7 @@ import {
   describePiece,
   enqueueScan,
   runSweep,
+  type AutopilotPorts,
   type SweepResult,
 } from "./engine";
 import {
@@ -71,6 +73,25 @@ export function assertAutopilotEnabled(workspaceId: string): void {
 
 /* ───────────────────────── cron + kick ───────────────────────── */
 
+/** Every tracked competitor's name: a piece never names one. */
+async function rivalNames(workspaceId: string): Promise<string[]> {
+  const { data, error } = await supabaseAdmin
+    .from("workspace_competitors")
+    .select("name")
+    .eq("workspace_id", workspaceId)
+    .eq("status", "tracked")
+    .limit(100);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => row.name);
+}
+
+/** The worker's ports, with the two account checks it asks before it spends or approves. */
+const workerPorts: AutopilotPorts = {
+  ...realPorts,
+  planEnded: autopilotPlanEnded,
+  rivalNames,
+};
+
 /**
  * Cron entry: advance whatever is due, inside the budget. Called from the
  * run-schedules hook, which is already scheduled — Autopilot adds no cron job.
@@ -78,7 +99,7 @@ export function assertAutopilotEnabled(workspaceId: string): void {
 export async function runDueAutopilot(
   opts: { budgetMs?: number; max?: number } = {},
 ): Promise<SweepResult> {
-  const result = await runSweep(store, realPorts, { worker: WORKER, ...opts });
+  const result = await runSweep(store, workerPorts, { worker: WORKER, ...opts });
   await notifyWaiting().catch((error) => console.error("[autopilot] notice failed", error));
   // A campaign's posts wait for a person with or without a program (ADR-0039).
   await import("@/server/campaigns/notify.server")
@@ -108,25 +129,31 @@ export async function notifyWaiting(limit = 20): Promise<number> {
   if (error) throw new Error(error.message);
   const { data: failedRows } = await admin
     .from("autopilot_actions")
-    .select("program_id, workspace_id, status, title")
+    .select("program_id, workspace_id, status, title, kind")
     .eq("status", "failed")
-    .eq("kind", "content")
+    .in("kind", ["content", "plan"])
     .not("program_id", "is", null)
     .gte("updated_at", new Date(Date.now() - NOTICE_EVERY_MS).toISOString())
     .limit(200);
-  const byProgram = new Map<string, { workspaceId: string; titles: string[]; failed: string[] }>();
+  const byProgram = new Map<
+    string,
+    { workspaceId: string; titles: string[]; failed: string[]; unplanned: boolean }
+  >();
   for (const row of [...(waiting ?? []), ...(failedRows ?? [])] as {
     program_id: string;
     workspace_id: string;
     status: string;
     title: string;
+    kind?: string;
   }[]) {
     const entry = byProgram.get(row.program_id) ?? {
       workspaceId: row.workspace_id,
       titles: [],
       failed: [],
+      unplanned: false,
     };
-    (row.status === "failed" ? entry.failed : entry.titles).push(row.title);
+    if (row.kind === "plan") entry.unplanned = true;
+    else (row.status === "failed" ? entry.failed : entry.titles).push(row.title);
     byProgram.set(row.program_id, entry);
   }
   let sent = 0;
@@ -172,7 +199,9 @@ export async function notifyWaiting(limit = 20): Promise<number> {
       to: email,
       subject: n
         ? `${n} ${n === 1 ? "post is" : "posts are"} waiting for your OK`
-        : `${f} ${f === 1 ? "post" : "posts"} didn't go out`,
+        : f
+          ? `${f} ${f === 1 ? "post" : "posts"} didn't go out`
+          : "Autopilot couldn't plan a week",
       text: [
         n ? `Autopilot for ${name} has ${n === 1 ? "a post" : `${n} posts`} ready:` : "",
         n ? list(entry.titles) : "",
@@ -180,6 +209,9 @@ export async function notifyWaiting(limit = 20): Promise<number> {
         f ? `${f === 1 ? "This" : "These"} didn't go out for ${name}:` : "",
         f ? list(entry.failed) : "",
         f ? "Open Autopilot to see why and try again." : "",
+        entry.unplanned
+          ? `Autopilot couldn't write one week's plan for ${name}, after several tries. Later weeks are still planned as usual.`
+          : "",
       ]
         .filter(Boolean)
         .join("\n\n"),
@@ -197,7 +229,7 @@ export async function notifyWaiting(limit = 20): Promise<number> {
 function kick(actionId: string): void {
   after(async () => {
     try {
-      await runSweep(store, realPorts, {
+      await runSweep(store, workerPorts, {
         worker: WORKER,
         onlyId: actionId,
         budgetMs: 100_000,
@@ -236,7 +268,7 @@ function nudgeOverdue(workspaceId: string, actions: ActionRow[], now: Date): voi
   after(async () => {
     for (const action of overdue) {
       try {
-        await runSweep(store, realPorts, {
+        await runSweep(store, workerPorts, {
           worker: WORKER,
           onlyId: action.id,
           budgetMs: 100_000,
@@ -1180,6 +1212,7 @@ export async function decideOpportunity(
     platforms: args.platform ? [args.platform] : [],
     requestedBy: caller.userId,
     now,
+    rivals: await rivalNames(caller.workspaceId).catch(() => []),
     cycle:
       program?.status === "running"
         ? Math.max(1, weekOf(program, ymdInZone(now, program.timezone)))

@@ -77,4 +77,71 @@ describe("mergeExtractionIntoDna", () => {
     expect(dna.customer.feedbackSources).toHaveLength(1);
     expect(stats.newInsights).toBe(0);
   });
+
+  const scanned: BrandExtractResult = {
+    ...result,
+    fonts: ["Inter", "Lora"],
+    audienceTags: ["ops"],
+    valueTags: ["speed"],
+    sources: {
+      logo: { label: "logo <img>", url: "https://acme.com/logo.svg" },
+      colors: { label: "3 hex colors detected in CSS", snippet: "Primary #112233" },
+      fonts: { label: "Detected 2 font families", snippet: "Inter, Lora" },
+    },
+  };
+  const rebrand: BrandExtractResult = {
+    ...scanned,
+    logoUrl: "https://acme.com/new.svg",
+    colors: [{ name: "Primary", hex: "#abcdef" }],
+    fonts: ["Sora"],
+    audienceTags: ["founders"],
+    valueTags: ["price"],
+    socials: [{ platform: "x", url: "https://x.com/acme" }],
+    sources: {
+      logo: { label: "logo <img>", url: "https://acme.com/new.svg" },
+      colors: { label: "1 hex colors detected in CSS", snippet: "Primary #abcdef" },
+      fonts: { label: "Detected 1 font families", snippet: "Sora" },
+    },
+  };
+  const rescan = (dna: typeof emptyDna) => mergeExtractionIntoDna(dna, rebrand, URL, ids()).dna;
+
+  it("refreshes the logo, colours and fonts a scan wrote", () => {
+    const next = rescan(mergeExtractionIntoDna(emptyDna, scanned, URL, ids()).dna);
+    expect(next.logoUrl).toBe("https://acme.com/new.svg");
+    expect(next.colors).toEqual(rebrand.colors);
+    expect(next.fonts).toEqual(["Sora"]);
+  });
+
+  it("never overwrites a logo, colour, font, tag or link a person set, on any later scan", () => {
+    const first = mergeExtractionIntoDna(emptyDna, scanned, URL, ids()).dna;
+    const edited = {
+      ...first,
+      logoUrl: "https://cdn.test/right.png",
+      colors: [{ name: "Brand", hex: "#112233" }],
+      fonts: ["Inter"],
+      audienceTags: ["cfos"],
+      valueTags: ["trust"],
+      socials: [{ platform: "instagram", url: "https://instagram.com/acme" }],
+    };
+    const twice = rescan(rescan(edited));
+    for (const key of [
+      "logoUrl",
+      "colors",
+      "fonts",
+      "audienceTags",
+      "valueTags",
+      "socials",
+    ] as const)
+      expect(twice[key]).toEqual(edited[key]);
+    expect(twice.assets.map((a) => a.url)).not.toContain("https://acme.com/new.svg");
+  });
+
+  it("keeps values with no record of who wrote them, and fills empty ones", () => {
+    const old = { ...emptyDna, colors: [{ name: "Ink", hex: "#000001" }], sources: {} };
+    const next = rescan(old);
+    expect(next.colors).toEqual(old.colors);
+    expect(next.sources).not.toHaveProperty("colors");
+    expect(next.logoUrl).toBe("https://acme.com/new.svg");
+    expect(next.audienceTags).toEqual(["founders"]);
+  });
 });

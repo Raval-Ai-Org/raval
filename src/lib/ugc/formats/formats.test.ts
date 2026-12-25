@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { planVideoSegments } from "../duration";
+import { PAYOFF_LINE, planVideoSegments, segmentVideoPrompt } from "../duration";
 import { HOOK_TEXT_PRESET_IDS, hookCues } from "../hook-text";
 import { UGC_MODELS } from "../models";
+import { buildModelPrompt } from "../prompt-adapters";
+import { fitVideoPrompt } from "../prompt-fit";
 import { BriefSchema, ProductSchema, ScriptSchema } from "../schemas";
 import { scriptFromText, scriptToText } from "../script-text";
 import {
@@ -271,5 +273,87 @@ describe("clips split at beats", () => {
 
   it("keeps the even split when no beat is near", () => {
     expect(planVideoSegments(20, [5, 10, 15]).map((s) => s.seconds)).toEqual([10, 10]);
+  });
+});
+
+describe("every format, cut and fitted", () => {
+  const LINE = "one two three four five six seven";
+  const made = (
+    format: (typeof UGC_FORMATS)[number],
+    durationSec: number,
+    key: "long" | "standard",
+  ) => {
+    let at = 0;
+    const script = ScriptSchema.parse({
+      hook: "wait, is that yours?",
+      format: format.id,
+      scenes: format.beats.map((b, i) => {
+        const start = at;
+        at += b.share * durationSec;
+        return {
+          id: `s${i}`,
+          start,
+          end: at,
+          shot: b.shot,
+          action: `ACTION${i} ${b.action}`,
+          dialogue: b.speaker === "none" ? "" : LINE,
+          speaker: b.speaker === "none" ? undefined : b.speaker,
+          cut: b.cut,
+        };
+      }),
+    });
+    const brief = BriefSchema.parse({
+      format: format.id,
+      instructions: "Keep it light. ".repeat(20),
+    });
+    const prompt = buildModelPrompt({
+      product,
+      brief,
+      script,
+      model: UGC_MODELS[key],
+      durationSec,
+      aspectRatio: "9:16",
+      imageCount: 1,
+      brandVoice: "warm and plain",
+      seed: "x",
+    });
+    const cutAt = creatorFormatSettings({ brief, script, format, durationSec, seed: "x" }).cutAt;
+    return { prompt, cutAt, scenes: script.scenes.length };
+  };
+  const count = (text: string, part: string) => text.split(part).length - 1;
+
+  it("a 20 s video says every line in exactly one clip and starts no action twice", () => {
+    for (const format of UGC_FORMATS) {
+      const { prompt, cutAt, scenes } = made(format, 20, "long");
+      const clips = planVideoSegments(20, UGC_MODELS.long.durations, cutAt).map((s) =>
+        segmentVideoPrompt(prompt, s, 20),
+      );
+      expect(clips).toHaveLength(2);
+      const all = clips.join("\n");
+      expect(count(all, `"${LINE}"`), format.id).toBe(count(prompt, `"${LINE}"`));
+      // A long beat that really spans the join carries on; nothing else starts twice.
+      const starts = all
+        .split("\n")
+        .filter((l) => !l.includes("Already under way"))
+        .join("\n");
+      for (let i = 0; i < scenes; i++) expect(count(starts, `ACTION${i} `), format.id).toBe(1);
+      expect(all).not.toMatch(/\[[^\]]*\.\d\d/);
+      expect(clips[0]).not.toContain(PAYOFF_LINE);
+      expect(clips[1]).toContain(PAYOFF_LINE);
+      expect(all).not.toMatch(/call to action/i);
+    }
+  });
+
+  it("fitting a prompt to a model's limit keeps every beat and spoken line", () => {
+    for (const format of UGC_FORMATS) {
+      const { prompt } = made(format, 8, "standard");
+      const beats = prompt.split("\n").filter((l) => /^\[[\d.]+–/.test(l));
+      expect(beats.length).toBeGreaterThan(0);
+      for (const limit of [4096, 3000]) {
+        const fitted = fitVideoPrompt(prompt, limit);
+        expect(fitted.length).toBeLessThanOrEqual(limit);
+        for (const beat of beats) expect(fitted, format.id).toContain(beat);
+      }
+    }
   });
 });

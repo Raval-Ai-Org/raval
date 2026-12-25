@@ -137,6 +137,8 @@ export type ChatOptions = {
   retries?: number;
   /** A timed-out long generation may already be billed; default true for chat. */
   retryOnTimeout?: boolean;
+  /** With retryOnTimeout false: the spare provider may still answer, with one try. */
+  spareOnTimeout?: boolean;
 };
 
 export type CompletionMeta = {
@@ -151,6 +153,11 @@ export type CompletionMeta = {
 const DEFAULT_CACHE_TTL_MS = 30 * 60 * 1000;
 // Hard input cap prevents a runaway context ballooning input tokens.
 const MAX_INPUT_CHARS = 16_000;
+/**
+ * Input budget of an app chat reply. The default above left a filled-in brand's
+ * memory, writing style and web research 200 characters each.
+ */
+export const CHAT_INPUT_CHARS = 32_000;
 // Extraction can safely consume a larger crawl (every tier has ~1M context).
 const EXTRACTION_MAX_INPUT_CHARS = 60_000;
 const CHAT_TIMEOUT_MS = 60_000;
@@ -286,6 +293,16 @@ export class AiGatewayError extends UpstreamError {
   }
 }
 
+/** Structured output that hit its ceiling; `degraded` when a spend limit set that ceiling. */
+class CutOffError extends AiGatewayError {
+  constructor(
+    route: string,
+    readonly degraded: boolean,
+  ) {
+    super(502, `The AI output for ${route} was cut off before completion.`, "max_tokens");
+  }
+}
+
 function transportError(timeoutMessage?: string) {
   return ({ kind, detail }: TransportFailure) =>
     kind === "timeout"
@@ -396,6 +413,7 @@ export type TransportOpts = {
   timeoutMs: number;
   retries?: number;
   retryOnTimeout?: boolean;
+  spareOnTimeout?: boolean;
 };
 
 /** Raw chat-completions request; replaceable in tests. Returns the parsed JSON. */
@@ -490,19 +508,28 @@ export async function sendCompletion(
       return tag(await kieTransport(body, opts), "kie");
     }
   };
+  // After a timeout the caller asked not to repeat, a spare gets one plain
+  // request: no retries and no further fallback.
+  const timedOut = (error: unknown) =>
+    error instanceof AiGatewayError && error.code === "timeout" && opts.retryOnTimeout === false;
+  const spareOnce = async (spare: "vercel" | "openrouter", error: unknown) => {
+    const configured = spare === "vercel" || process.env.OPENROUTER_API_KEY?.trim();
+    if (!opts.spareOnTimeout || !configured) throw error;
+    console.error("[ai] timed out, one try on the spare provider", { route: opts.route, spare });
+    const once = { ...opts, retries: 0 };
+    return spare === "vercel"
+      ? tag(await vercelTransport(body, once), "vercel")
+      : tag(await openRouterTransport(body, once), "openrouter");
+  };
   // Vercel fails over once to OpenRouter, except for an answer that would be
   // the same there, or a timeout the caller asked not to repeat.
   const viaVercel = async () => {
     try {
       return tag(await vercelTransport(body, opts), "vercel");
     } catch (error) {
+      if (timedOut(error)) return spareOnce("openrouter", error);
       const code = error instanceof AiGatewayError ? error.code : undefined;
-      if (
-        code === "context_exceeded" ||
-        (code === "timeout" && opts.retryOnTimeout === false) ||
-        !process.env.OPENROUTER_API_KEY?.trim()
-      )
-        throw error;
+      if (code === "context_exceeded" || !process.env.OPENROUTER_API_KEY?.trim()) throw error;
       console.error("[ai] Vercel failed, answering through OpenRouter", {
         route: opts.route,
         code,
@@ -525,13 +552,10 @@ export async function sendCompletion(
   try {
     return tag(await kieTransport(body, opts), "kie");
   } catch (error) {
-    const moveOn = keptOnKie
-      ? !(
-          error instanceof AiGatewayError &&
-          error.code === "timeout" &&
-          opts.retryOnTimeout === false
-        )
-      : kieAccountProblem(error);
+    if (keptOnKie && timedOut(error)) {
+      return spareOnce(main === "vercel" ? "vercel" : "openrouter", error);
+    }
+    const moveOn = keptOnKie || kieAccountProblem(error);
     if (moveOn && main === "vercel") return viaVercel();
     // An empty KIE balance must not stop every reply in the app: the same
     // request goes once to OpenRouter (same model ids) while someone tops up.
@@ -817,6 +841,7 @@ export async function chatCompletion(opts: ChatOptions): Promise<any & Completio
         timeoutMs: Math.max(opts.timeoutMs ?? CHAT_TIMEOUT_MS, plan.timeoutMs ?? 0),
         retries: opts.retries,
         retryOnTimeout: opts.retryOnTimeout,
+        spareOnTimeout: opts.spareOnTimeout,
       });
     } catch (error) {
       recordUsage({
@@ -904,6 +929,9 @@ export const TRUNCATION_EVENT = JSON.stringify({ mellox: { truncated: true } });
  * provider streams (it is never shown to users), records usage and the
  * answering model when the stream ends and, when the reply hit the token
  * ceiling, inserts one `{"mellox":{"truncated":true}}` event before `[DONE]`.
+ * A reply the person stops, or that breaks off, is recorded too: it was billed.
+ * A provider error part-way fails the stream, so half a reply is never charged
+ * or saved as a finished one.
  * Exported for tests.
  */
 export function meterSseStream(
@@ -913,6 +941,7 @@ export function meterSseStream(
     finishReason?: string;
     outputChars: number;
     model?: string;
+    failed: boolean;
   }) => void,
 ): ReadableStream<Uint8Array> {
   const decoder = new TextDecoder();
@@ -924,10 +953,10 @@ export function meterSseStream(
   let outputChars = 0;
   let finished = false;
 
-  const finish = () => {
+  const finish = (failed = false) => {
     if (finished) return;
     finished = true;
-    onDone({ usage, finishReason, outputChars, model });
+    onDone({ usage, finishReason, outputChars, model, failed });
   };
 
   const handleLine = (line: string, out: TransformStreamDefaultController<Uint8Array>) => {
@@ -936,6 +965,7 @@ export function meterSseStream(
       out.enqueue(encoder.encode(`data: ${TRUNCATION_EVENT}\n\n`));
     }
     let emit = line;
+    let failed = false;
     if (trimmed.startsWith("data:") && trimmed !== "data: [DONE]") {
       try {
         const payload = JSON.parse(trimmed.slice(5).trim());
@@ -944,6 +974,7 @@ export function meterSseStream(
         if (choice?.finish_reason) finishReason = choice.finish_reason;
         if (typeof choice?.delta?.content === "string") outputChars += choice.delta.content.length;
         if (payload?.usage) usage = payload.usage;
+        failed = Boolean(payload?.error) || choice?.finish_reason === "error";
         // Vercel sends the cost beside the usage block, not inside it.
         const cost = vercelCost(payload);
         if (cost != null) usage = { ...usage, cost };
@@ -953,6 +984,7 @@ export function meterSseStream(
           delete delta.reasoning_details;
           // A reasoning-only chunk carries nothing the user should see.
           if (
+            !failed &&
             delta.content == null &&
             !delta.tool_calls &&
             !choice.finish_reason &&
@@ -966,27 +998,47 @@ export function meterSseStream(
         /* keep-alive comments and partial frames pass through untouched */
       }
     }
+    if (failed) {
+      finish(true);
+      throw new AiGatewayError(502, `${MID_ANSWER_FAILURE} Please retry.`, "provider_error");
+    }
     out.enqueue(encoder.encode(`${emit}\n`));
   };
 
-  return upstream.pipeThrough(
-    new TransformStream<Uint8Array, Uint8Array>({
-      transform(chunk, out) {
-        pending += decoder.decode(chunk, { stream: true });
-        let newline = pending.indexOf("\n");
-        while (newline >= 0) {
-          handleLine(pending.slice(0, newline), out);
-          pending = pending.slice(newline + 1);
-          newline = pending.indexOf("\n");
-        }
-      },
-      flush(out) {
-        pending += decoder.decode();
-        if (pending) out.enqueue(encoder.encode(pending));
-        finish();
-      },
-    }),
-  );
+  // `cancel` is in the Streams standard and Node 22, not yet in TypeScript's types.
+  const transformer: Transformer<Uint8Array, Uint8Array> & { cancel(): void } = {
+    transform(chunk, out) {
+      pending += decoder.decode(chunk, { stream: true });
+      let newline = pending.indexOf("\n");
+      while (newline >= 0) {
+        handleLine(pending.slice(0, newline), out);
+        pending = pending.slice(newline + 1);
+        newline = pending.indexOf("\n");
+      }
+    },
+    flush(out) {
+      pending += decoder.decode();
+      if (pending) handleLine(pending, out);
+      finish();
+    },
+    cancel() {
+      finish();
+    },
+  };
+  return upstream.pipeThrough(new TransformStream<Uint8Array, Uint8Array>(transformer));
+}
+
+/** Tokens of a stream that ended before its usage block: about four characters each. */
+function estimatedUsage(messages: ChatMessage[], outputChars: number): OpenRouterUsage {
+  let inputChars = 0;
+  for (const { content } of messages) {
+    if (typeof content === "string") inputChars += content.length;
+    else for (const part of content) inputChars += part.text?.length ?? 0;
+  }
+  return {
+    prompt_tokens: Math.ceil(inputChars / 4),
+    completion_tokens: Math.ceil(outputChars / 4),
+  };
 }
 
 /** Streaming chat completion. Passes through OpenAI-shape SSE, metered. */
@@ -1011,13 +1063,10 @@ export async function chatCompletionStream(opts: ChatOptions): Promise<Response>
     plan,
     degraded,
   });
+  const messages = trimMessages(opts.messages, opts.inputChars);
   const body = buildRequestBody({
     plan,
-    messages: withPromptCache(
-      trimMessages(opts.messages, opts.inputChars),
-      primary,
-      opts.cacheBreakpoint,
-    ),
+    messages: withPromptCache(messages, primary, opts.cacheBreakpoint),
     maxTokens,
     stream: true,
     temperature: opts.temperature ?? plan.temperature,
@@ -1052,8 +1101,9 @@ export async function chatCompletionStream(opts: ChatOptions): Promise<Response>
     }
     const metered = meterSseStream(
       completionAsSse(answer),
-      ({ usage, finishReason, outputChars, model }) => {
+      ({ usage: reported, finishReason, outputChars, model, failed }) => {
         const answered = model ?? primary;
+        const usage = reported ?? estimatedUsage(messages, outputChars);
         recordUsage({
           provider: "kie",
           model: answered,
@@ -1065,7 +1115,7 @@ export async function chatCompletionStream(opts: ChatOptions): Promise<Response>
           estCostUsd: completionCost(answered, usage),
           truncated: finishReason === "length",
           latencyMs: Date.now() - started,
-          status: degraded ? "degraded" : "ok",
+          status: failed ? "error" : degraded ? "degraded" : "ok",
         });
       },
     );
@@ -1091,24 +1141,40 @@ export async function chatCompletionStream(opts: ChatOptions): Promise<Response>
       provider = "openrouter";
     }
   }
-  if (!stream) stream = await openRouterStream();
+  if (!stream) {
+    try {
+      stream = await openRouterStream();
+    } catch (error) {
+      const outOfCredits = error instanceof AiGatewayError && error.code === "insufficient_credits";
+      if (!outOfCredits || !process.env.KIE_API_KEY?.trim()) throw error;
+      // Same rule as every other text call: a 402 goes once to KIE, whose
+      // reply arrives whole and is handed on as the same SSE.
+      console.error("[ai] OpenRouter out of credits, chat answers through KIE", { route });
+      provider = "kie";
+      stream = await kieStream();
+    }
+  }
 
-  const metered = meterSseStream(stream, ({ usage, finishReason, outputChars, model }) => {
-    const answered = model ? melloxModelId(model) : primary;
-    recordUsage({
-      provider,
-      model: answered,
-      route,
-      workspaceId: scope.workspaceId ?? null,
-      userId: scope.userId ?? null,
-      ...usageTokens(usage),
-      outputTokens: usage?.completion_tokens ?? Math.ceil(outputChars / 4),
-      estCostUsd: completionCost(answered, usage),
-      truncated: finishReason === "length",
-      latencyMs: Date.now() - started,
-      status: degraded ? "degraded" : "ok",
-    });
-  });
+  const metered = meterSseStream(
+    stream,
+    ({ usage: reported, finishReason, outputChars, model, failed }) => {
+      const answered = model ? melloxModelId(model) : primary;
+      const usage = reported ?? estimatedUsage(messages, outputChars);
+      recordUsage({
+        provider,
+        model: answered,
+        route,
+        workspaceId: scope.workspaceId ?? null,
+        userId: scope.userId ?? null,
+        ...usageTokens(usage),
+        outputTokens: usage?.completion_tokens ?? Math.ceil(outputChars / 4),
+        estCostUsd: completionCost(answered, usage),
+        truncated: finishReason === "length",
+        latencyMs: Date.now() - started,
+        status: failed ? "error" : degraded ? "degraded" : "ok",
+      });
+    },
+  );
 
   return new Response(metered, {
     headers: {
@@ -1119,6 +1185,27 @@ export async function chatCompletionStream(opts: ChatOptions): Promise<Response>
       ...(degraded ? { "X-Usage-Degraded": "1" } : {}),
     },
   });
+
+  async function kieStream(): Promise<ReadableStream<Uint8Array>> {
+    try {
+      return completionAsSse(
+        await kieTransport(
+          { ...body, stream: false, stream_options: undefined },
+          { route, timeoutMs: STREAM_TIMEOUT_MS, retryOnTimeout: false },
+        ),
+      );
+    } catch (error) {
+      recordUsage({
+        provider: "kie",
+        model: primary,
+        route,
+        status: "error",
+        workspaceId: scope.workspaceId ?? null,
+        userId: scope.userId ?? null,
+      });
+      throw error;
+    }
+  }
 
   // Time-to-first-byte timeout only — we don't want to cut a healthy long stream.
   async function openRouterStream(): Promise<ReadableStream<Uint8Array>> {
@@ -1292,11 +1379,7 @@ export async function llmText(opts: LlmTextOpts): Promise<LlmTextResult> {
   const truncated = json?._truncated === true;
   if (truncated && opts.outputSchema) {
     // Truncated structured output is never valid.
-    throw new AiGatewayError(
-      502,
-      `The AI output for ${opts.route} was cut off before completion.`,
-      "max_tokens",
-    );
+    throw new CutOffError(opts.route, json?._degraded === true);
   }
   const raw = typeof message.content === "string" ? message.content : "";
   // Em dash is the clearest "AI voice" tell in generated prose; strip it here
@@ -1333,7 +1416,7 @@ const JSON_ONLY =
 
 export type LlmJsonOpts<T> = LlmTextOpts & { fallback: T };
 
-const isCutOff = (error: unknown) => error instanceof AiGatewayError && error.code === "max_tokens";
+const isCutOff = (error: unknown): error is CutOffError => error instanceof CutOffError;
 
 async function schemaPrompt<T>(opts: LlmJsonOpts<T>, schema: Record<string, unknown>): Promise<T> {
   const call = (maxTokens: number | undefined) =>
@@ -1345,14 +1428,18 @@ async function schemaPrompt<T>(opts: LlmJsonOpts<T>, schema: Record<string, unkn
   } catch (error) {
     if (!isCutOff(error)) throw error;
     truncated = true;
-    try {
-      // Retry above whatever ceiling the first call really had: the route's
-      // plan floor (e.g. 16k for a motion graphic) when it beats the caller's
-      // own, or the retry would pay again for the same cut-off.
-      const first = Math.max(opts.maxTokens ?? 8_000, planFor(opts.route).maxTokens ?? 0);
-      text = (await call(Math.min(first * 2, 32_000))).text;
-    } catch (retryError) {
-      if (!isCutOff(retryError)) throw retryError;
+    // Past the spend ceiling the cap stays the same whatever is asked for, so a
+    // retry would pay again for the same cut-off.
+    if (!error.degraded) {
+      try {
+        // Retry above whatever ceiling the first call really had: the route's
+        // plan floor (e.g. 16k for a motion graphic) when it beats the caller's
+        // own, or the retry would pay again for the same cut-off.
+        const first = Math.max(opts.maxTokens ?? 8_000, planFor(opts.route).maxTokens ?? 0);
+        text = (await call(Math.min(first * 2, 32_000))).text;
+      } catch (retryError) {
+        if (!isCutOff(retryError)) throw retryError;
+      }
     }
   }
   if (text !== null) {

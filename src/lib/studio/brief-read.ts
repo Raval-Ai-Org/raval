@@ -7,6 +7,7 @@
 // kind, angle and opening were picked first and the brief was one short
 // section among twenty louder ones (ADR-0051).
 import { detectDeliverable, type DeliverableId } from "./creative-knowledge";
+import { foldDigits } from "./video/text";
 
 export type BriefRead = {
   /** What kind of asset the brief asks for (creative-knowledge.ts DELIVERABLES). */
@@ -19,6 +20,8 @@ export type BriefRead = {
   keyTerms: string[];
   /** The brief really names a product from the catalogue. */
   productAsked: boolean;
+  /** The brief has a number, even one `facts` could not name. */
+  hasNumbers?: boolean;
 };
 
 /** Deliverables that are never about selling a product. */
@@ -42,12 +45,28 @@ const MONTHS =
   "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
 const DAYS = "monday|tuesday|wednesday|thursday|friday|saturday|sunday";
 
+const SIGN = "[$€£¥₹₨₺₽₩₦₱₫฿₪﷼]";
+const CODE =
+  "usd|eur|gbp|pkr|aed|inr|sar|qar|kwd|bhd|omr|egp|jod|mad|zar|ngn|kes|ghs|cad|aud|nzd|sgd|hkd|myr|idr|php|thb|jpy|cny|krw|bdt|lkr|chf|sek|nok|dkk|pln|czk|brl|mxn|rs|dhs?";
+const CURRENCY_WORD =
+  "dollars?|euros?|pounds?|rupees?|riyals?|dirhams?|ريال|ريالات|درهم|دراهم|دينار|جنيه|ليرة|دولار|يورو|روپے|روپیہ|روپیے";
+const AMOUNT = "\\d(?:[\\d,.]*\\d)?";
+
+/** Run on text whose digits are already folded to 0-9 (`briefFacts`). */
 const FACT_PATTERNS: RegExp[] = [
-  // Prices and currency amounts.
-  /(?:[$€£¥₹]|rs\.?\s?|pkr\s?|usd\s?|aed\s?)\d[\d,.]*(?:\s?[kKmM])?/gi,
-  /\b\d[\d,.]*\s?(?:usd|eur|gbp|pkr|aed|inr|dollars|rupees)\b/gi,
+  // Prices, with the sign or code on either side: "$49", "SAR 149", "49€", "149 ريال".
+  new RegExp(
+    `(?:${SIGN}\\s?|(?<![\\p{L}\\p{N}])(?:${CODE})\\.?\\s?)${AMOUNT}(?:\\s?[km](?![\\p{L}\\p{N}]))?`,
+    "giu",
+  ),
+  new RegExp(
+    `\\b${AMOUNT}(?:\\s?[km])?\\s?(?:${SIGN}|(?:${CODE}|${CURRENCY_WORD})(?![\\p{L}\\p{N}]))`,
+    "giu",
+  ),
+  // A phone number (9 to 15 digits), so a digit of it is never read as a count.
+  /(?<![\w/.])\+?\(?\d(?:[ ()-]{0,2}\d){8,14}(?!\w)/g,
   // Percentages.
-  /\b\d+(?:\.\d+)?\s?%(?:\s?off)?/gi,
+  /\b\d+(?:[.,]\d+)?\s?%(?:\s?off)?/gi,
   // Dates: "5 Dec", "Dec 5", "December 5th", "5/12", "2026-12-05".
   new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTHS})\\b(?:\\s+\\d{4})?`, "gi"),
   new RegExp(`\\b(?:${MONTHS})\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b(?:,?\\s+\\d{4})?`, "gi"),
@@ -58,7 +77,8 @@ const FACT_PATTERNS: RegExp[] = [
   /\b\d{1,2}(?::\d{2})?\s?(?:am|pm)\b/gi,
   /\b\d{1,2}:\d{2}\b/g,
   // Counts with what they count: "3 roles", "10 years", "500 customers".
-  /\b\d+(?:[.,]\d+)?\s?k?\+?\s+[a-z][a-z-]{2,20}\b/gi,
+  // Any script ("٦ مساء"); never the tail of "24/7 emergency".
+  /(?<!\/)\b\d+(?:[.,]\d+)?\s?k?\+?\s+\p{L}[\p{L}\p{M}-]{1,19}[\p{L}\p{M}](?![\p{L}\p{N}])/giu,
   // Codes: "use code SAVE20".
   /\bcode\s+[A-Z0-9]{3,20}\b/g,
 ];
@@ -93,8 +113,12 @@ function unique(list: string[], max: number): string[] {
 /** Numbers, prices, dates and times stated in the text, verbatim. */
 export function briefFacts(text: string): string[] {
   const found: string[] = [];
+  // Digits are folded one for one, so a match's place is the same in the text
+  // the person wrote, and the fact keeps their own digits.
+  const folded = foldDigits(text).replace(/٪/g, "%").replace(/٫/g, ".").replace(/٬/g, ",");
   for (const pattern of FACT_PATTERNS) {
-    for (const match of text.matchAll(pattern)) found.push(match[0]);
+    for (const match of folded.matchAll(pattern))
+      found.push(text.slice(match.index, match.index + match[0].length));
   }
   // Drop a fact contained in a longer one ("20%" inside "20% off").
   const all = unique(found, 40);
@@ -162,6 +186,7 @@ export function readBrief(
     quoted: briefQuoted(text),
     keyTerms: briefKeyTerms(text),
     productAsked,
+    hasNumbers: /\p{N}/u.test(text),
   };
 }
 
@@ -171,7 +196,9 @@ export function briefReadLines(read: BriefRead): string[] {
     `What this is: ${DELIVERABLE_LABEL[read.deliverable]}.`,
     read.facts.length
       ? `Facts the brief states (use them exactly where they matter; never change a figure): ${read.facts.join(" · ")}`
-      : "The brief states no figures, prices or dates: never add any.",
+      : read.hasNumbers
+        ? "" // A number we could not name: saying "no figures" would contradict the brief.
+        : "The brief states no figures, prices or dates: never add any.",
     read.quoted.length
       ? `Exact words the person gave (keep them verbatim): ${read.quoted.map((q) => JSON.stringify(q)).join(", ")}`
       : "",

@@ -5,7 +5,8 @@
 // face, and puts the VR headset on only while working (thinking, scanning).
 // Life comes from motion: a gentle breathing bob, a light sweep across the
 // visor, a head tilt toward the pointer, and a small badge per mood
-// (thinking dots, a sleepy "z", sparkles). Reduced motion keeps it still.
+// (thinking dots, a sleepy "z"); wow, sad, sleep and excited are
+// real expressions. Reduced motion keeps it still.
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -15,7 +16,16 @@ export type MoxMood = "happy" | "thinking" | "wow" | "sad" | "sleep" | "excited"
 // The headset is for working (thinking, scanning); otherwise Mox shows his face.
 const WORKING: MoxMood[] = ["thinking", "scanning"];
 
-function prefersReducedMotion(): boolean {
+// Real expressions, from the same shoot as the credits gauge (MoxMood). They
+// show his arms too, so smaller than 40px the plain face reads better.
+const EXPRESSIONS: Partial<Record<MoxMood, string>> = {
+  excited: "/brand/mox/moods/full.webp",
+  wow: "/brand/mox/moods/wow.webp",
+  sad: "/brand/mox/moods/low.webp",
+  sleep: "/brand/mox/moods/empty.webp",
+};
+
+export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return true;
   try {
     return (
@@ -93,7 +103,11 @@ export function MoxFace({
       >
         <span className="mox-breathe absolute inset-0 block">
           <img
-            src={withVisor ? "/brand/mox/visor-head.webp" : "/brand/mox/face-head.webp"}
+            src={
+              withVisor
+                ? "/brand/mox/visor-head.webp"
+                : (size >= 40 && EXPRESSIONS[mood]) || "/brand/mox/face-head.webp"
+            }
             alt=""
             width={size}
             height={size}
@@ -101,8 +115,6 @@ export function MoxFace({
             decoding="async"
             className={cn(
               "block h-full w-full object-contain drop-shadow-[0_3px_6px_rgb(20_40_20/0.18)]",
-              mood === "sleep" && "brightness-[0.92] saturate-[0.8]",
-              mood === "sad" && "saturate-[0.75]",
             )}
           />
           {withVisor && !small && (
@@ -156,32 +168,6 @@ function MoodBadge({ mood, size }: { mood: MoxMood; size: number }) {
         style={{ fontSize: s * 0.8 }}
       >
         z
-      </span>
-    );
-  }
-  if (mood === "wow" || mood === "excited") {
-    return (
-      <span aria-hidden className="absolute inset-0">
-        {[
-          { l: "-4%", t: "6%", d: 0 },
-          { l: "88%", t: "0%", d: 0.35 },
-          { l: "92%", t: "62%", d: 0.7 },
-        ].map((p, i) => (
-          <svg
-            key={i}
-            viewBox="0 0 10 10"
-            className="mox-sparkle absolute"
-            style={{
-              left: p.l,
-              top: p.t,
-              width: s * 0.55,
-              height: s * 0.55,
-              animationDelay: `${p.d}s`,
-            }}
-          >
-            <path d="M5 0 L6 4 L10 5 L6 6 L5 10 L4 6 L0 5 L4 4 Z" fill="#2EE66B" />
-          </svg>
-        ))}
       </span>
     );
   }

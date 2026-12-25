@@ -51,6 +51,11 @@ Rules:
   generators only after a person presses "Use this".
 - **Style strength** (`styleSteps` / `styleStrength`) only counts what is
   saved. The voice sample (`voiceSample`) is string work, no model call.
+  `StyleLevel` shows it on every tab as one block per step with the next step
+  one press away; a step's place carries `data-style-step`.
+- **This or that** (`src/lib/inspo/style-game.ts`, `StyleGame`) finds the
+  picture styles by tapping the better of two real posts. Pure and free; the
+  winners are saved only when the person presses "Use these styles".
 - **Use in a post** opens Studio (`open:canvas`) with the card's asset as a
   reference: `inspire` for posts the brand loves, `design` for its own product
   and people photos; an "avoid" card is never sent. Nothing is made until

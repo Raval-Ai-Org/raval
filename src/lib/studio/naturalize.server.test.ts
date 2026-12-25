@@ -63,6 +63,30 @@ describe("naturalizeVariant", () => {
     expect(result).toBe(original);
   });
 
+  it("keeps the original when the platform limit would cut the link off", async () => {
+    const original: SocialVariant = {
+      ...variant(
+        "Unlock your potential and elevate your brand at our open day. Bring a friend. Book at mellox.ai/go",
+      ),
+      platform: "twitter",
+      hashtags: [],
+    };
+    state.response = {
+      rewritten: `${"Come to our open day and bring a friend along. ".repeat(6)}Book at mellox.ai/go`,
+    };
+    // Long enough to be cut, short enough to pass the length check.
+    original.body += ` ${"We are here all day. ".repeat(6)}`.trimEnd();
+    expect(await naturalizeVariant(original, brand)).toBe(original);
+    state.response = { rewritten: "Come to our open day with a friend. Book at mellox.ai/go" };
+    expect((await naturalizeVariant(original, brand)).body).toContain("mellox.ai/go");
+  });
+
+  it("keeps the original when the rewrite invents an offer", async () => {
+    const original = variant("Unlock your potential and elevate your brand! #sale");
+    state.response = { rewritten: "Our workshop is 50% off this week. #sale" };
+    expect(await naturalizeVariant(original, brand)).toBe(original);
+  });
+
   it("keeps the original when the gateway throws", async () => {
     const original = variant(
       "In today's fast-paced digital world, unlock your potential and elevate your brand!",

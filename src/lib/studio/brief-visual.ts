@@ -196,8 +196,10 @@ export type PictureBrief = {
  *   - the scene is the writer's, else the brief's picture idea, else a clean
  *     banner built on the topic;
  *   - no caption sentence of 8+ words survives inside the scene;
- *   - the headline is at most `maxWords` words and is not a caption sentence;
- *     a look with no words on pictures gets none.
+ *   - the headline is at most `maxWords` words; a look with no words on
+ *     pictures gets none. One that is also a caption line is kept (with a
+ *     note): the scene is built around it, and dropping it left "رمضان كريم"
+ *     or the person's quoted words off the picture with an empty space.
  */
 export function preflightPictureBrief(args: {
   scene?: string | null;
@@ -257,16 +259,14 @@ export function preflightPictureBrief(args: {
     notes.push("headline too long");
   }
   if (headline) {
-    // The caption's opening line set on the picture makes the two say the same
-    // thing twice; the banner gets its own line.
+    // Saying a line twice is a small flaw; losing the picture's words is not.
     const key = words(headline).join(" ");
     const lines = (args.caption ?? "")
       .split(/(?<=[.!?])\s+|\n+/)
       .map((s) => words(plain(s)).join(" "))
       .filter(Boolean);
     if (lines.some((line) => line === key)) {
-      headline = "";
-      notes.push("headline was a caption sentence");
+      notes.push("headline is also a caption line");
     }
   }
   return { scene, headline: headline || null, notes };

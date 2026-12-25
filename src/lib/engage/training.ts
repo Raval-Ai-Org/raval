@@ -45,9 +45,13 @@ export function answersBlock(answers: readonly EngageAnswer[]): string {
   return lines.join("\n");
 }
 
-/** The answers as plain facts, for the figure check. */
+/**
+ * The answers as plain facts, for the figure check. The questions are left
+ * out: Mox writes them from customers' comments, and "Is it 90% off?"
+ * answered "No" must not make 90% a fact.
+ */
 export function answersFacts(answers: readonly EngageAnswer[]): string {
-  return answers.map((a) => `${a.question} ${a.answer}`).join("\n");
+  return answers.map((a) => a.answer).join("\n");
 }
 
 /** A few recent replies on the same network first, then any. */

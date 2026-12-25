@@ -12,8 +12,13 @@ import { STUDIO_TEXT_TIMEOUT_MS, studioJobIsStale } from "@/lib/studio/recovery"
 import { studioCapturedAmount } from "@/lib/studio/billing";
 import { settleCaptionEdit } from "./creation.server";
 
-/** Recover abandoned inline requests as well as stalled media jobs. */
-export async function recoverStaleStudioJobs(workspaceId?: string): Promise<number> {
+/**
+ * Recover abandoned inline requests as well as stalled media jobs. A job that
+ * can't be recovered is counted in `failed` and never stops the others.
+ */
+export async function recoverStaleStudioJobs(
+  workspaceId?: string,
+): Promise<{ recovered: number; failed: number }> {
   let query = admin
     .from("studio_jobs")
     .select("id,workspace_id,created_at,stage_at,status,provider_tasks")
@@ -26,15 +31,21 @@ export async function recoverStaleStudioJobs(workspaceId?: string): Promise<numb
   if (error) throw new Error("Could not check interrupted Studio jobs.");
   const { advanceStudioJob, getJobRow } = await import("@/server/studio/runner.server");
   let recovered = 0;
+  let failed = 0;
   for (const candidate of data ?? []) {
     if (!studioJobIsStale(candidate)) continue;
-    const row = await getJobRow(admin, candidate.workspace_id, candidate.id);
-    if (!row) continue;
-    const job = await advanceStudioJob(admin, row);
-    await settleStudioBilling(job);
-    if (job.status === "failed") recovered++;
+    try {
+      const row = await getJobRow(admin, candidate.workspace_id, candidate.id);
+      if (!row) continue;
+      const job = await advanceStudioJob(admin, row);
+      await settleStudioBilling(job);
+      if (job.status === "failed") recovered++;
+    } catch (cause) {
+      failed++;
+      console.error("[billing] stale Studio job recovery failed", candidate.id, cause);
+    }
   }
-  return recovered;
+  return { recovered, failed };
 }
 
 const admin = supabaseAdmin as unknown as SupabaseClient;
@@ -79,6 +90,34 @@ export async function studioBillingLink(jobId: string): Promise<StudioBillingLin
   return (data as StudioBillingLink | null) ?? null;
 }
 
+/**
+ * Run one hold settlement. A 409 on a hold the expiry sweep already returned
+ * can never succeed, so it closes the link instead of being retried for ever.
+ * Anything else (a hold still held, an unreadable hold, a 503) is thrown and
+ * the link stays open.
+ */
+async function settleHold(link: StudioBillingLink, settle: () => Promise<unknown>) {
+  try {
+    await settle();
+    return true;
+  } catch (cause) {
+    if (!(cause instanceof HttpError) || cause.status !== 409) throw cause;
+    const { data, error } = await admin
+      .from("meter_holds")
+      .select("state")
+      .eq("id", link.hold_id)
+      .eq("account_id", link.account_id)
+      .maybeSingle();
+    if (error || (data?.state !== "released" && data?.state !== "expired")) throw cause;
+    console.error("[billing] Studio hold ended before settlement; closed uncharged", {
+      jobId: link.job_id,
+      holdId: link.hold_id,
+      state: data.state,
+    });
+    return false;
+  }
+}
+
 export async function settleStudioBilling(job: StudioJob): Promise<void> {
   if (job.status === "running" || job.status === "queued") return;
   const link = await studioBillingLink(job.id);
@@ -90,29 +129,38 @@ export async function settleStudioBilling(job: StudioJob): Promise<void> {
   if (succeeded && link.hold_id && captured <= 0) {
     // Only included work was delivered (the optional picture failed): nothing
     // to capture, and a zero capture is refused, so the hold goes back whole.
-    await releaseMeter({
-      accountId: link.account_id,
-      holdId: link.hold_id,
-      idempotencyKey: `${link.charge_key}:included`,
-      reason: "Only included work was delivered",
-    });
+    const holdId = link.hold_id;
+    await settleHold(link, () =>
+      releaseMeter({
+        accountId: link.account_id,
+        holdId,
+        idempotencyKey: `${link.charge_key}:included`,
+        reason: "Only included work was delivered",
+      }),
+    );
   } else if (succeeded && link.hold_id) {
-    await captureMeter({
-      accountId: link.account_id,
-      holdId: link.hold_id,
-      amount: captured,
-      idempotencyKey: link.charge_key,
-      route: link.route,
-      chargeId: link.charge_id ?? undefined,
-    });
-    void import("./notify.server").then((m) => m.checkLowBalanceSoon(link.account_id));
+    const holdId = link.hold_id;
+    const charged = await settleHold(link, () =>
+      captureMeter({
+        accountId: link.account_id,
+        holdId,
+        amount: captured,
+        idempotencyKey: link.charge_key,
+        route: link.route,
+        chargeId: link.charge_id ?? undefined,
+      }),
+    );
+    if (charged) void import("./notify.server").then((m) => m.checkLowBalanceSoon(link.account_id));
   } else if (!succeeded && link.hold_id) {
-    await releaseMeter({
-      accountId: link.account_id,
-      holdId: link.hold_id,
-      idempotencyKey: `${link.charge_key}:failed`,
-      reason: "Studio generation did not complete",
-    });
+    const holdId = link.hold_id;
+    await settleHold(link, () =>
+      releaseMeter({
+        accountId: link.account_id,
+        holdId,
+        idempotencyKey: `${link.charge_key}:failed`,
+        reason: "Studio generation did not complete",
+      }),
+    );
   } else if (succeeded && link.mode === "shadow" && link.shadow_decision === "would_charge") {
     const { error } = await admin.from("billing_shadow_events").insert({
       account_id: link.account_id,

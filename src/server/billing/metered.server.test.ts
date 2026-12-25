@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocked = vi.hoisted(() => ({
   entitlements: vi.fn(),
@@ -26,6 +26,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 
 import { beginDeferredMetered, runMetered } from "./metered.server";
 import { BillingError } from "./errors";
+import { HttpError } from "@/server/http-error";
 
 function entitlements(mode: "off" | "shadow" | "on", patch: Record<string, unknown> = {}) {
   return {
@@ -147,6 +148,72 @@ describe("runMetered", () => {
     ).rejects.toMatchObject({ status: 400 });
     expect(run).not.toHaveBeenCalled();
     expect(mocked.hold).not.toHaveBeenCalled();
+  });
+});
+
+describe("finished work whose charge can't be confirmed", () => {
+  beforeEach(() => {
+    mocked.entitlements.mockResolvedValue(entitlements("on"));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+  const settle = async <T>(work: Promise<T>) => {
+    await vi.runAllTimersAsync();
+    return work;
+  };
+
+  it("retries a lost capture with the same key and runs the work once", async () => {
+    mocked.capture.mockRejectedValueOnce(new HttpError(503, "down"));
+    const run = vi.fn(async () => "done");
+    const out = await settle(runMetered(args, run));
+    expect(out).toMatchObject({ result: "done", balance: 970 });
+    expect(run).toHaveBeenCalledOnce();
+    expect(mocked.capture).toHaveBeenCalledTimes(2);
+    expect(mocked.capture.mock.calls[0]).toEqual(mocked.capture.mock.calls[1]);
+    expect(mocked.insert).not.toHaveBeenCalled();
+  });
+
+  it("hands over the work and flags the charge when every try fails", async () => {
+    mocked.capture.mockRejectedValue(new HttpError(503, "down"));
+    const run = vi.fn(async () => "done");
+    const out = await settle(runMetered(args, run));
+    expect(out).toEqual({ result: "done", balance: null, chargeId: null });
+    expect(run).toHaveBeenCalledOnce();
+    expect(mocked.capture).toHaveBeenCalledTimes(3);
+    // The capture may have landed: the hold is never released here.
+    expect(mocked.release).not.toHaveBeenCalled();
+    expect(mocked.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        decision: "capture_unsettled",
+        amount: 30,
+        reason: "Hold hold-1",
+        idempotency_key: "unsettled:user-1:image_post:click-1",
+      }),
+    );
+  });
+
+  it("does not repeat a definite refusal, and still hands over the work", async () => {
+    mocked.capture.mockRejectedValue(new HttpError(409, "Capture exceeds the live hold."));
+    mocked.insert.mockRejectedValue(new Error("network"));
+    const out = await settle(runMetered(args, async () => "done"));
+    expect(out).toEqual({ result: "done", balance: null, chargeId: null });
+    expect(mocked.capture).toHaveBeenCalledOnce();
+  });
+
+  it("hands over uncharged work when its hold can't be released yet", async () => {
+    mocked.release.mockRejectedValue(new HttpError(503, "down"));
+    const out = await settle(
+      runMetered(args, async (charge) => {
+        charge.setCapturedAmount(0);
+        return "partial";
+      }),
+    );
+    expect(out).toEqual({ result: "partial", balance: null, chargeId: null });
+    expect(mocked.capture).not.toHaveBeenCalled();
   });
 });
 

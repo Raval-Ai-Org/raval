@@ -52,6 +52,7 @@ import { ArrowLeft, Search as SearchIcon, Quote, Tag, Flag, MessageCircle } from
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  readBrandDnaFor,
   useBrandDna,
   type BrandDna,
   type BrandColor,
@@ -284,7 +285,10 @@ export function BrandDnaSurface({
       if (streamError) throw new Error(streamError);
       if (!data) throw new Error("No data returned");
 
-      const { dna: merged, stats } = mergeExtractionIntoDna(dna, data, url);
+      // The scan takes a minute or two: merge into what is stored now, so an
+      // edit made meanwhile (here or in Inspo) isn't saved over.
+      const current = workspaceId ? readBrandDnaFor(workspaceId) : dna;
+      const { dna: merged, stats } = mergeExtractionIntoDna(current, data, url);
       replace(merged);
 
       setStatus("ok");

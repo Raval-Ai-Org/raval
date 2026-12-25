@@ -28,7 +28,7 @@ import { withLanguage } from "@/lib/brand-look/languages";
 import { tidyLook } from "@/lib/inspo/look";
 import { catalogFont, nearestCatalogFont } from "@/lib/brand-look/fonts";
 import type { StyleTypography } from "@/lib/brand-look/spec";
-import { VisorTransition, markEntryBloom } from "@/components/brand/mox/VisorTransition";
+import { markEntryBloom } from "@/components/brand/mox/EntryBloom";
 import { SocialAccountsSection } from "@/components/app/SocialAccountsSection";
 import { hostOf, normalizeUrl, validUrl } from "@/components/onboarding/url";
 import { useOnboardingProducts } from "@/components/onboarding/use-onboarding-products";
@@ -812,8 +812,9 @@ function Onboarding() {
     navigate({ to: workspacePath(workspaceId), replace: true });
   };
 
-  // Going in plays the VR entry (VisorTransition); the app builds in behind
-  // its flash and, on Home, opens "Start here" once.
+  // Going in plays on the finish screen's own picture (Teleport, in the
+  // Stage); the app builds in from its white and, on Home, opens "Start here" once.
+  const [holding, setHolding] = useState(false);
   const [entering, setEntering] = useState<string | null>(null);
   const enterApp = (target = workspacePath(workspace.id)) => {
     if (entering) return;
@@ -835,7 +836,8 @@ function Onboarding() {
 
   const back = (): (() => void) | null => {
     if (step === "ask" && index > 0) return () => setAskIndex(index - 1);
-    if (step === "first") return () => setStep("connect");
+    // The finish has no Back: its film may already be on its way in.
+    if (step === "first") return null;
     // The brand kit steps back one part at a time.
     const part = MANUAL_PARTS.indexOf(manualPart);
     if (step === "manual" && part > 0) return () => setManualPart(MANUAL_PARTS[part - 1]);
@@ -948,7 +950,14 @@ function Onboarding() {
   }
 
   const askCount = { index, count: screens.length };
-  const scene: StageScene = step === "website" ? "world" : step === "first" ? "finish" : "wash";
+  const scene: StageScene =
+    step === "website"
+      ? "world"
+      : step === "first"
+        ? "finish"
+        : step === "ask" && screen.kind === "say"
+          ? screen.scene
+          : "hills";
   const showDock =
     mode === "site" &&
     Boolean(websiteUrl) &&
@@ -1012,6 +1021,8 @@ function Onboarding() {
           skipping={saving}
           action={action}
           direction={nav.direction}
+          teleport={entering ? "going" : holding ? "holding" : "idle"}
+          onArrived={finishEntering}
           scan={
             showDock ? (
               <ScanDock
@@ -1226,12 +1237,12 @@ function Onboarding() {
               plan={plan || null}
               reduce={reduce}
               headingRef={headingRef}
+              onHoldChange={setHolding}
               onEnter={() => enterApp()}
             />
           )}
         </Stage>
       </LayoutGroup>
-      {entering && <VisorTransition reduced={reduce} onCovered={finishEntering} />}
     </>
   );
 }

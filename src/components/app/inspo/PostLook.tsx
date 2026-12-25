@@ -5,23 +5,30 @@
 // post beside it. Writes the one look (`dna.look.visual`).
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Plus, RotateCcw } from "@/components/icons";
+import { Play, Plus, RotateCcw } from "@/components/icons";
 import { Switch } from "@/components/ui/switch";
-import { dsFocus, dsGhostBtn } from "@/components/app/surface/buttons";
+import { dsFocus, dsGhostBtn, dsInkBtn } from "@/components/app/surface/buttons";
 import { ColorPicker } from "@/components/app/brain/brand/look/ColorPicker";
 import { ChipsInput, Segmented } from "@/components/app/brain/brand/look/controls";
 import { BrandFontFields } from "@/components/app/brain/brand/look/BrandFonts";
 import { useOptionalWorkspaceId } from "@/components/workspace/WorkspaceProvider";
 import { MoodChips } from "@/components/app/brain/brand/look/look";
 import { LOOK_PRESETS } from "@/components/app/brain/brand/look/presets";
-import { PostPreview, SlidePreview } from "@/components/app/brain/brand/look/preview";
 import type { BrandLook } from "@/lib/brand-look/resolve";
 import { paletteFromDnaColors } from "@/lib/brand-look/resolve";
 import type { BrandLookSpec, VisualStyle } from "@/lib/brand-look/spec";
 import { cn } from "@/lib/utils";
 import { PictureStylePicker } from "@/components/brand/PictureStylePicker";
-import { cleanStyleIds, effectiveStyles, mediumForStyles } from "@/lib/brand-look/picture-styles";
+import {
+  autoPictureStyles,
+  cleanStyleIds,
+  effectiveStyles,
+  mediumForStyles,
+  type PictureStyleId,
+} from "@/lib/brand-look/picture-styles";
 import { Block, EASE, PickChip } from "./parts";
+import { PostLookPreview } from "./PostLookPreview";
+import { StyleGame } from "./StyleGame";
 import type { InspoHandlers, InspoView } from "./types";
 
 const ROLES = [
@@ -33,10 +40,13 @@ const ROLES = [
 ] as const;
 
 /** A short closed drawer for the rarely needed settings. */
-export function FineTune({ children }: { children: React.ReactNode }) {
+export function FineTune({ step, children }: { step?: string; children: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
   return (
-    <div className="rounded-[var(--ds-radius-tile)] ring-1 ring-[var(--ds-tile-border)]">
+    <div
+      data-style-step={step}
+      className="rounded-[var(--ds-radius-tile)] ring-1 ring-[var(--ds-tile-border)]"
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -120,42 +130,75 @@ export function PostLook({
   )?.id;
   const palette = v.palette ?? {};
   const extra = palette.extra ?? [];
-  const stamp = JSON.stringify([v, resolved.visual.palette]);
+  const styleFacts = {
+    industry: dna.industry,
+    products: dna.products,
+    brandName: dna.brandName,
+  };
+  const ownDesign = !!view.taste?.active;
+  // What the pointer or the game is on: the preview shows it straight away.
+  const [trying, setTrying] = React.useState<PictureStyleId | null>(null);
+  const [playing, setPlaying] = React.useState(false);
+  const suited = effectiveStyles(null, styleFacts, { ownDesign }).ids;
+  const siteShot =
+    view.cards.find((c) => c.capture && !/mobile/i.test(c.label))?.thumbUrl ??
+    view.cards.find((c) => c.fromSite)?.thumbUrl ??
+    null;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_264px]">
       <div className="min-w-0 space-y-4">
-        <Block label="Picture style">
-          <PictureStylePicker
-            value={{
-              auto: v.stylesAuto === true || !cleanStyleIds(v.styles).length,
-              ids: cleanStyleIds(v.styles),
-            }}
-            autoIds={
-              effectiveStyles(
-                null,
-                { industry: dna.industry, products: dna.products, brandName: dna.brandName },
-                { ownDesign: !!view.taste?.active },
-              ).ids
-            }
-            customReady={!!view.taste?.active}
-            customPreview={
-              view.cards.find((c) => c.capture && !/mobile/i.test(c.label))?.thumbUrl ??
-              view.cards.find((c) => c.fromSite)?.thumbUrl ??
-              null
-            }
-            onChange={(next) =>
-              set(
-                next.auto
-                  ? { styles: undefined, stylesAuto: true, medium: undefined }
-                  : { styles: next.ids, stylesAuto: false, medium: mediumForStyles(next.ids) },
-              )
-            }
-          />
+        <Block
+          label="Picture style"
+          step="vibe"
+          aside={
+            playing ? null : (
+              <button
+                type="button"
+                aria-label="Play this or that"
+                className={cn(dsInkBtn, "h-9 px-4 text-[13px]")}
+                onClick={() => setPlaying(true)}
+              >
+                <Play className="h-3.5 w-3.5" /> Play
+                <span className="max-[419px]:hidden">this or that</span>
+              </button>
+            )
+          }
+        >
+          {playing ? (
+            <StyleGame
+              suited={autoPictureStyles(styleFacts)}
+              onTry={setTrying}
+              onClose={() => setPlaying(false)}
+              onUse={(ids) => {
+                set({ styles: ids, stylesAuto: false, medium: mediumForStyles(ids) });
+                setPlaying(false);
+              }}
+            />
+          ) : (
+            <PictureStylePicker
+              onTry={setTrying}
+              value={{
+                auto: v.stylesAuto === true || !cleanStyleIds(v.styles).length,
+                ids: cleanStyleIds(v.styles),
+              }}
+              autoIds={suited}
+              customReady={ownDesign}
+              customPreview={siteShot}
+              onChange={(next) =>
+                set(
+                  next.auto
+                    ? { styles: undefined, stylesAuto: true, medium: undefined }
+                    : { styles: next.ids, stylesAuto: false, medium: mediumForStyles(next.ids) },
+                )
+              }
+            />
+          )}
         </Block>
 
         <Block
           label="Colours"
+          step="colours"
           aside={
             v.palette ? (
               <button
@@ -197,7 +240,6 @@ export function PostLook({
                       className={cn(
                         "grid h-12 w-12 place-items-center rounded-full ring-1 ring-[var(--ds-tile-border)]",
                         !shown && "border-2 border-dashed border-[var(--ds-tile-border)] ring-0",
-                        shown && !own && "opacity-75",
                       )}
                       style={shown ? { background: shown } : undefined}
                     >
@@ -280,6 +322,7 @@ export function PostLook({
 
         <Block
           label="Logo"
+          step="logo"
           aside={
             <Switch
               checked={v.logo?.use === true}
@@ -447,13 +490,13 @@ export function PostLook({
         </FineTune>
       </div>
 
-      <LivePreview stamp={stamp}>
-        <PostPreview resolved={resolved} brandName={dna.brandName || null} logoUrl={dna.logoUrl} />
-        <div className="grid grid-cols-2 gap-3">
-          <SlidePreview resolved={resolved} index={1} />
-          <SlidePreview resolved={resolved} index={2} />
-        </div>
-      </LivePreview>
+      <PostLookPreview
+        dna={dna}
+        resolved={resolved}
+        styleIds={effectiveStyles(v, styleFacts, { ownDesign }).ids}
+        customPreview={siteShot}
+        trying={trying}
+      />
     </div>
   );
 }

@@ -28,6 +28,7 @@ import {
   Wand,
   XCircle,
 } from "@/components/icons";
+import { CREDIT_ACTIONS, formatCredits } from "@/lib/billing/catalog";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -1064,6 +1065,11 @@ export function AgentPanel({
             <RefreshCw className="h-3.5 w-3.5" />{" "}
             {run.planApprovedAt && run.status === "failed" ? "Retry from approved plan" : "Retry"}
           </Button>
+        )}
+        {run.actions.retry && (
+          <span className="text-xs text-muted-foreground">
+            Retry can cost {formatCredits(CREDIT_ACTIONS.geo_agent_run.credits)}.
+          </span>
         )}
         {run.actions.cancel &&
           (run.status === "pr_open" ? (

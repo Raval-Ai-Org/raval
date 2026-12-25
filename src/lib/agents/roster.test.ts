@@ -29,10 +29,11 @@ const full: AgentFacts = {
 const byId = (f: AgentFacts) => Object.fromEntries(rosterStates(f).map((s) => [s.id, s]));
 
 describe("agents roster", () => {
-  it("has six agents, each with a place and plain words", () => {
+  it("has seven agents, each with a place and plain words", () => {
     expect(AGENTS.map((a) => a.id)).toEqual([
       "strategist",
       "creator",
+      "quality",
       "social",
       "community",
       "search",
@@ -58,6 +59,7 @@ describe("agents roster", () => {
     expect(s.growth).toMatchObject({ state: "working", running: ["weekly_report"] });
     expect(s.social.state).toBe("working");
     expect(s.strategist.state).toBe("ready");
+    expect(s.quality.state).toBe("working");
     expect(byId({ ...full, autopilotOn: false }).search).toMatchObject({
       state: "ready",
       running: [],
@@ -66,7 +68,7 @@ describe("agents roster", () => {
 
   it("shows paused checks when the team paused the agents", () => {
     const paused = agentState(
-      AGENTS.find((a) => a.id === "creator")!,
+      AGENTS.find((a) => a.id === "quality")!,
       {
         ...full,
         agentsPaused: true,
@@ -74,7 +76,7 @@ describe("agents roster", () => {
     );
     expect(paused.state).toBe("paused");
     const off = agentState(
-      AGENTS.find((a) => a.id === "creator")!,
+      AGENTS.find((a) => a.id === "quality")!,
       {
         ...full,
         automations: [],

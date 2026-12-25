@@ -10,7 +10,7 @@ import type { ProductFact, Script } from "./schemas";
 
 export type ClaimWarning = {
   sceneId: string | null;
-  field: "dialogue" | "caption" | "hook" | "cta" | "postCaption";
+  field: "dialogue" | "caption" | "hook" | "cta" | "postCaption" | "onScreen" | "replyTo";
   claim: string;
   message: string;
 };
@@ -97,7 +97,8 @@ export function findClaims(text: string): Array<{ claim: string; kind: string }>
 
 /** Every claim in the script that no product fact supports. */
 export function checkScriptClaims(
-  script: Pick<Script, "hook" | "scenes" | "cta" | "postCaption">,
+  script: Pick<Script, "hook" | "scenes" | "cta" | "postCaption"> &
+    Partial<Pick<Script, "onScreen" | "replyTo">>,
   facts: Pick<ProductFact, "text">[],
 ): ClaimWarning[] {
   const factTexts = facts.map((f) => f.text);
@@ -115,6 +116,9 @@ export function checkScriptClaims(
     }
   };
   check(script.hook, "hook", null);
+  // Hook text and the "Replying to" question are drawn on the video itself.
+  check(script.onScreen ?? "", "onScreen", null);
+  check(script.replyTo ?? "", "replyTo", null);
   for (const scene of script.scenes) {
     check(scene.dialogue, "dialogue", scene.id);
     check(scene.caption, "caption", scene.id);

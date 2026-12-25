@@ -17,6 +17,7 @@ import remarkRehype from "remark-rehype";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
 import { analyzePage } from "@/lib/geo/analyze-page";
+import { TITLE_MAX } from "./repair";
 
 export type ArticleFaq = { question: string; answer: string };
 
@@ -158,6 +159,37 @@ ${articleBodyHtml(a)}
 
 export type GateCheck = { id: string; label: string; ok: boolean; detail: string };
 
+/* The gate's answer and word checks read English. Other text is told apart here,
+   in the gate only: page scores (src/lib/geo) are not touched. */
+const ENGLISH_WORDS = new Set(
+  "the and of to is are you your with that for this it be can from what how".split(" "),
+);
+const UNSPACED =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/gu;
+
+function readArticleText(a: PublishableArticle) {
+  const text = [
+    a.title,
+    a.dek,
+    ...a.takeaways,
+    a.markdown,
+    ...a.faq.flatMap((f) => [f.question, f.answer]),
+  ].join("\n");
+  const words = text.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
+  const english =
+    !words.length || words.filter((w) => ENGLISH_WORDS.has(w)).length / words.length >= 0.1;
+  const letters = text.match(/\p{L}/gu)?.length ?? 0;
+  // Chinese, Japanese, Thai… put no spaces between words.
+  const unspaced = (text.match(UNSPACED)?.length ?? 0) > letters / 2;
+  let segmented = 0;
+  if (unspaced) {
+    for (const s of new Intl.Segmenter(undefined, { granularity: "word" }).segment(text)) {
+      if (s.isWordLike) segmented++;
+    }
+  }
+  return { english, unspaced, segmented };
+}
+
 /** AI Visibility checks on the rendered article; publishing needs every blocking one. */
 export function geoGate(
   a: PublishableArticle,
@@ -165,11 +197,14 @@ export function geoGate(
   jsonld: Record<string, unknown>[],
 ): { ok: boolean; checks: GateCheck[] } {
   const page = analyzePage(articleDocument(a, url, jsonld), url);
+  const read = readArticleText(a);
+  const words = read.unspaced ? Math.max(page.text.words, read.segmented) : page.text.words;
   const checks: GateCheck[] = [
     {
       id: "title",
       label: "Clear title",
-      ok: a.title.length >= 20 && a.title.length <= 110,
+      // A character says more in unspaced scripts.
+      ok: a.title.length >= (read.unspaced ? 10 : 20) && a.title.length <= TITLE_MAX,
       detail: `${a.title.length} characters`,
     },
     {
@@ -193,14 +228,16 @@ export function geoGate(
     {
       id: "substance",
       label: "Enough substance",
-      ok: page.text.words >= 350,
-      detail: `${page.text.words} words`,
+      ok: words >= 350,
+      detail: `${words} words`,
     },
     {
       id: "direct_answer",
       label: "Answers questions directly",
-      ok: page.questions.total === 0 || page.questions.direct > 0,
-      detail: `${page.questions.direct} of ${page.questions.total} questions answered directly`,
+      ok: !read.english || page.questions.total === 0 || page.questions.direct > 0,
+      detail: read.english
+        ? `${page.questions.direct} of ${page.questions.total} questions answered directly`
+        : "Not checked: Mellox can only judge this in English",
     },
     {
       id: "faq",

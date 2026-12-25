@@ -15,6 +15,8 @@ import {
 } from "@/server/shares/link-token.server";
 import { approvalVerdict, contentSnapshot, type ShareContentRow } from "@/lib/shares/snapshot";
 import { contentTitle } from "@/lib/publish/queue";
+import { resolveLook } from "@/lib/brand-look/resolve";
+import { readBrandDnaStrict } from "@/server/workspaces/brand-dna.server";
 
 export const dynamic = "force-dynamic";
 
@@ -101,24 +103,24 @@ async function reviewShareItems(
   if (!ids.length) return { findings, blocking: [] };
 
   // RLS-bound read: only the caller's own workspace content is reviewed.
-  const [{ data: rows, error: contentError }, { data: ws, error: workspaceError }] =
-    await Promise.all([
-      supabase
-        .from("content_items")
-        .select("id, title, body, media_url")
-        .eq("workspace_id", workspaceId)
-        .in("id", ids),
-      supabase.from("workspaces").select("brand_voice").eq("id", workspaceId).maybeSingle(),
-    ]);
-  if (contentError || workspaceError || (rows ?? []).length !== new Set(ids).size) {
+  const [{ data: rows, error: contentError }, brand] = await Promise.all([
+    supabase
+      .from("content_items")
+      .select("id, title, body, media_url")
+      .eq("workspace_id", workspaceId)
+      .in("id", ids),
+    readBrandDnaStrict(supabase, workspaceId).then(
+      (stored) => ({ ok: true, dna: stored?.dna ?? null }),
+      () => ({ ok: false, dna: null }),
+    ),
+  ]);
+  if (contentError || !brand.ok || (rows ?? []).length !== new Set(ids).size) {
     throw new HttpError(503, "Content safety review could not complete. Sharing is paused.");
   }
-  const dont = (ws?.brand_voice as { dont?: unknown } | null)?.dont;
-  const brandDont = Array.isArray(dont)
-    ? dont.map(String)
-    : typeof dont === "string"
-      ? dont.split(/[,;\n]/)
-      : [];
+  // checkOutput looks for the exact words, so it only gets the brand's "never
+  // use" word list. Brand DNA's "Don't" is sentences ("Don't use jargon, slang
+  // or kids' photos"): cut into pieces, it would flag ordinary words.
+  const brandDont = resolveLook(brand.dna as never).writing.bannedWords ?? [];
 
   // Media refusals are terminal; acknowledgeWarnings only applies to editorial findings.
   await assertSafePublishingItems(supabase, workspaceId, ids);

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineRoute } from "@/server/route";
 import {
+  CHAT_INPUT_CHARS,
   CHAT_ROUTE_CHOICES,
   chatCompletionStream,
   type ChatMessage,
@@ -133,9 +134,9 @@ export const POST = defineRoute({
     const selectedRoute = (body.modelId && CHAT_ROUTE_CHOICES[body.modelId]) || "chat";
     const entitlements = await getEntitlements({ workspaceId, userId, role });
     const pro = selectedRoute === "chat.pro";
-    // The gateway caps ordinary chat input at 16,000 characters after trimming.
-    // Estimate from that same cap before the hold; the provider's exact token
-    // count is recorded separately in ai_usage_events after the stream ends.
+    // Priced from at most 16,000 characters, on purpose: the model is given more
+    // (CHAT_INPUT_CHARS) so memory and research arrive whole, at Mellox's cost.
+    // The provider's exact token count is recorded in ai_usage_events.
     const inputChars = Math.min(
       16_000,
       body.messages.reduce((n, m) => n + m.content.length, 0) + (body.context?.length ?? 0),
@@ -283,14 +284,15 @@ export const POST = defineRoute({
               // person's explicit choice (Coach's deep strategy).
               escalate: false,
               task: "chat",
-              // The identity prompt and brand context are the stable, cacheable prefix.
-              cacheBreakpoint: 1,
+              // The tools and the identity prompt are the stable, cacheable prefix.
+              // The brand context after them is picked per question, so it changes.
+              cacheBreakpoint: 0,
               // A researched turn is about the world as it is today, so its answer must
               // not be served from the shared completion cache to another question.
               noCache: Boolean(research),
               messages: roundMessages,
               tools: opts.tools,
-              inputChars: opts.inputChars,
+              inputChars: opts.inputChars ?? CHAT_INPUT_CHARS,
             }),
         );
       const response = await round(messages, { tools: tools?.specs });

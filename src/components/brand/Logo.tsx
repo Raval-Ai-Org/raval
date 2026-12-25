@@ -1,7 +1,6 @@
 "use client";
 
 import { memo } from "react";
-import logoAsset from "@/assets/mellox-logo.svg.asset.json";
 
 type LogoProps = {
   className?: string;
@@ -12,7 +11,8 @@ type LogoProps = {
 };
 
 /**
- * Mellox brand lockup: the mark and the word "Mellox" (no "AI") using the canonical mark and brand typeface.
+ * Mellox brand lockup: the mark and the word "Mellox" (no "AI"), in the same
+ * greens and weight as the website's header (Michroma has one weight only).
  */
 function LogoBase({ className = "", height: heightProp = 18, markOnly = false }: LogoProps) {
   // Responsive scaling: base size fluidly interpolates between a mobile floor
@@ -38,7 +38,7 @@ function LogoBase({ className = "", height: heightProp = 18, markOnly = false }:
       role="img"
     >
       <img
-        src={logoAsset.url}
+        src="/brand/mark-lime.svg"
         alt=""
         aria-hidden="true"
         draggable={false}
@@ -46,7 +46,7 @@ function LogoBase({ className = "", height: heightProp = 18, markOnly = false }:
         style={{ width: markW, height: markH, objectFit: markOnly ? "contain" : "cover" }}
       />
       <img
-        src="/assets/Light-Logo-Green.svg"
+        src="/brand/mark-green.svg"
         alt=""
         aria-hidden="true"
         draggable={false}
@@ -59,8 +59,8 @@ function LogoBase({ className = "", height: heightProp = 18, markOnly = false }:
           style={{
             fontFamily: "var(--font-brand)",
             fontSize: textCss,
-            fontWeight: 600,
-            letterSpacing: "0",
+            fontWeight: 400,
+            letterSpacing: "0.01em",
           }}
         >
           Mellox

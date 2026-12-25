@@ -5,6 +5,9 @@ const mocks = vi.hoisted(() => ({
   link: vi.fn(),
   sign: vi.fn(),
   video: vi.fn(),
+  product: vi.fn(),
+  search: vi.fn(),
+  pickAd: vi.fn(),
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
 vi.mock("./job-writer.server", () => ({ studioJobWriter: (client: unknown) => client }));
@@ -30,6 +33,16 @@ vi.mock("@/server/assets/persist.server", () => ({
   signAssetPath: mocks.sign,
   linkAssetToContent: mocks.link,
   persistAsset: vi.fn(),
+}));
+vi.mock("@/server/research/web-search.server", () => ({ webSearch: mocks.search }));
+vi.mock("@/lib/studio/ad-formats", async (original) => {
+  const real = await original<typeof import("@/lib/studio/ad-formats")>();
+  mocks.pickAd.mockImplementation(real.pickAdFormat);
+  return { ...real, pickAdFormat: mocks.pickAd };
+});
+vi.mock("@/server/products/context.server", async (original) => ({
+  ...(await original<typeof import("@/server/products/context.server")>()),
+  productContextFor: mocks.product,
 }));
 vi.mock("@/server/brand-look/resolve.server", () => ({ loadBrandLook: async () => null }));
 vi.mock("@/server/ugc/providers/routed.server", () => ({
@@ -345,4 +358,207 @@ it("sends the complete reviewed script directly to the video renderer when the A
     expect(request.prompt).toContain(beat.voiceover);
   }
   expect(request.prompt).not.toContain(sourceScript.caption);
+});
+
+/* ───────── the first draft, and stops before spending ───────── */
+
+const SCENE =
+  "A barista hands a paper cup across a worn oak counter at first light, steam rising between two people.";
+const draft = (body: string, concept = SCENE) => ({
+  title: "Morning coffee",
+  concept,
+  altText: "A barista hands over a cup",
+  variants: [{ platform: "instagram", title: "Morning coffee", body, hashtags: [] }],
+});
+/** Complete, but worded like generic AI marketing: it earns one softer second take. */
+const GENERIC = "Unlock the power of mornings and elevate your game with our game-changing coffee.";
+const PLAIN = "We open at seven. The first ten cups on Friday are on us, so come early.";
+
+function newImage(db: ReturnType<typeof database>, extra: Record<string, unknown> = {}) {
+  return createStudioJob({
+    client: db.client,
+    workspaceId: workspace,
+    userId: "user",
+    input: CreateJobSchema.parse({
+      workspaceId: workspace,
+      type: "image",
+      idempotencyKey: "new-image-piece",
+      intent: { brief: "Friday morning coffee at our shop" },
+      controls: { platforms: ["instagram"], ...extra },
+    }),
+  });
+}
+const started = { taskId: "render", model: "image-model", fallbacks: [] };
+
+it.each([
+  { name: "never arrives", second: () => Promise.reject(new Error("timed out")) },
+  { name: "is unusable", second: () => Promise.resolve(draft(PLAIN, "Coffee.")) },
+])("ships the usable first draft when its second take $name", async ({ second }) => {
+  const db = database();
+  mocks.render.mockResolvedValue(started);
+  mocks.prompt.mockResolvedValueOnce(draft(GENERIC)).mockImplementationOnce(second);
+  const job = await newImage(db);
+  expect(mocks.prompt).toHaveBeenCalledTimes(2);
+  expect(job.error ?? null).toBeNull();
+  expect(job.status).toBe("running");
+  expect(job.output.concept).toBe(SCENE);
+  expect(mocks.render).toHaveBeenCalledTimes(1);
+});
+
+it("still fails when neither take is usable, as our fault and not the brief's", async () => {
+  const db = database();
+  mocks.prompt.mockResolvedValue(draft(PLAIN, "Coffee."));
+  const job = await newImage(db);
+  expect(job.status).toBe("failed");
+  expect(job.error).toMatchObject({ category: "provider", retryable: true });
+  expect(job.error?.message).not.toMatch(/brief/i);
+  expect(mocks.render).not.toHaveBeenCalled();
+});
+
+it.each([
+  {
+    name: "can't be read",
+    read: () => Promise.reject(new Error("db down")),
+    error: { category: "provider", retryable: true },
+  },
+  {
+    name: "is gone",
+    read: () => Promise.resolve(null),
+    error: { category: "request", retryable: false },
+  },
+])("stops before spending when the product $name", async ({ read, error }) => {
+  const db = database();
+  mocks.product.mockImplementation(read);
+  const job = await newImage(db, { productId: "00000000-0000-4000-8000-000000000009" });
+  expect(job.status).toBe("failed");
+  expect(job.error).toMatchObject(error);
+  expect(mocks.prompt).not.toHaveBeenCalled();
+  expect(mocks.render).not.toHaveBeenCalled();
+});
+
+it("does not call Autopilot paused when its program can't be read", async () => {
+  const db = database();
+  const client = {
+    from(table: string) {
+      const query = db.client.from(table);
+      if (table === "autopilot_programs")
+        query.maybeSingle = async () => ({ data: null, error: { message: "down" } }) as never;
+      return query;
+    },
+  };
+  const job = await createStudioJob({
+    client,
+    workspaceId: workspace,
+    userId: "user",
+    input: CreateJobSchema.parse({
+      workspaceId: workspace,
+      type: "image",
+      idempotencyKey: "autopilot-piece",
+      intent: {
+        brief: "Friday morning coffee at our shop",
+        autopilotProgramId: "00000000-0000-4000-8000-000000000008",
+      },
+      controls: { platforms: ["instagram"] },
+    }),
+  });
+  expect(job.status).toBe("failed");
+  expect(job.error).toMatchObject({ category: "provider", retryable: true });
+  expect(job.error?.message).not.toMatch(/paused/i);
+  expect(mocks.prompt).not.toHaveBeenCalled();
+});
+
+/* ───────── ads ───────── */
+
+it("draws no button on a layout without one, and picks a layout from the brand's facts", async () => {
+  const db = database();
+  mocks.render.mockResolvedValue(started);
+  mocks.prompt.mockResolvedValue({
+    title: "Coffee ad",
+    visualConcept: SCENE,
+    onImage: { headline: "Early ≠ rushed", support: "", badge: "", points: [], cta: "Order now" },
+    variants: ["A", "B"].map((label) => ({
+      label,
+      primaryText: "We open at seven, so your first cup is ready before work.",
+      headline: "Open at seven",
+      description: "Coffee before work",
+      cta: "Order now",
+    })),
+  });
+  const brief = "An ad for early coffee at our shop";
+  const job = await createStudioJob({
+    client: db.client,
+    workspaceId: workspace,
+    userId: "user",
+    input: CreateJobSchema.parse({
+      workspaceId: workspace,
+      type: "ad",
+      idempotencyKey: "coffee-ad",
+      intent: { brief },
+      controls: { platforms: ["instagram"], adFormat: "not-equal" },
+    }),
+  });
+  expect(job.error ?? null).toBeNull();
+  expect(mocks.pickAd.mock.calls[0][0].facts).toContain(brief);
+  const prompt: string = mocks.render.mock.calls[0][0].prompt;
+  expect(prompt).toContain("Early ≠ rushed");
+  expect(prompt).not.toContain("Button label");
+});
+
+/* ───────── articles ───────── */
+
+const SOURCE = "https://research.test/coffee-2026";
+const article = (extra: string, words = 400) => ({
+  title: "Why coffee tastes better fresh",
+  dek: "A plain guide",
+  metaDescription: "Fresh coffee, explained.",
+  takeaways: ["Buy small bags"],
+  markdown: `## Freshness\n\n${extra}\n\n${"Fresh beans keep their aroma longer. ".repeat(Math.ceil(words / 6))}`,
+  faq: [],
+  slug: "fresh-coffee",
+  category: "Guides",
+  tags: [],
+});
+const newArticle = (db: ReturnType<typeof database>, brief: string) =>
+  createStudioJob({
+    client: db.client,
+    workspaceId: workspace,
+    userId: "user",
+    input: CreateJobSchema.parse({
+      workspaceId: workspace,
+      type: "article",
+      idempotencyKey: "coffee-article",
+      intent: { brief },
+      controls: { platforms: [], length: "short" },
+    }),
+  });
+
+it("names figures nobody gave the writer, without another call", async () => {
+  const db = database();
+  mocks.prompt.mockResolvedValue(
+    article(
+      "Follow 3 steps. Fresh beans cut waste by 23%. Our bags cost $14 and hold 250 g. See https://shop.test/p/123456.",
+    ),
+  );
+  const job = await newArticle(db, "Explain why fresh coffee matters. Our bags cost $14.");
+  expect(job.status).toBe("succeeded");
+  expect(mocks.prompt).toHaveBeenCalledTimes(1);
+  const notes = (job.output.warnings ?? []).filter((note) =>
+    note.startsWith("Check these figures"),
+  );
+  expect(notes).toHaveLength(1);
+  expect(notes[0]).toMatch(/: 23%\.$/);
+});
+
+it("keeps a full first article that only lacked its citation when the next one is short", async () => {
+  const db = database();
+  mocks.search.mockResolvedValue([{ title: "Coffee study", url: SOURCE, snippet: "Coffee" }]);
+  mocks.prompt
+    .mockResolvedValueOnce(article("Beans fade with time."))
+    .mockResolvedValueOnce(article("Short.", 20));
+  const job = await newArticle(db, "Latest industry research and trends in fresh coffee this year");
+  expect(mocks.prompt).toHaveBeenCalledTimes(2);
+  expect(job.error ?? null).toBeNull();
+  expect(job.status).toBe("succeeded");
+  expect(job.output.article?.markdown).toContain("Beans fade with time.");
+  expect(job.output.article?.markdown).toContain(SOURCE);
 });

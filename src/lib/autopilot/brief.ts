@@ -209,7 +209,8 @@ export function withoutUnknownFacts(
   text: string,
   known: (sentence: string) => boolean,
 ): { text: string; removed: number } {
-  const sentences = text.match(/[^.!?]+[.!?]*\s*/g) ?? [];
+  // A dot inside "9.30", "$19.99" or "mellox.ai" does not end a sentence.
+  const sentences = text.match(/(?:[^.!?]|[.!?](?=[\p{L}\p{N}]))+[.!?]*\s*/gu) ?? [];
   const kept = sentences.filter((s) => !s.trim() || known(s.trim()));
   return {
     text: kept.join("").trim(),

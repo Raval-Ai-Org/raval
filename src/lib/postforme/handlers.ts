@@ -840,6 +840,29 @@ function storagePathsOf(item: any): string[] {
   return one ? [one] : [];
 }
 
+/**
+ * Why a designed piece can't be sent now: its pictures no longer match its
+ * words and couldn't be made again. Sending the stored ones would post the old
+ * words, so the piece waits. Null when there is nothing to hold.
+ */
+function staleDesignReason(
+  item: any,
+  deps: Pick<SocialApiDeps, "designedMedia">,
+  designed: string[] | null,
+): string | null {
+  if (!deps.designedMedia || designed?.length) return null;
+  const carousel = item?.meta?.carousel;
+  // Slides drawn before the mark existed carry only their hash.
+  const mode = carousel?.render_mode ?? (carousel?.hash ? "drawn" : null);
+  if (mode === "drawn") {
+    return "This carousel was edited, but its slide pictures couldn't be made again, so it was not posted. Try again in a few minutes. If it still doesn't go out, open it in Studio and take emoji or special symbols (like ✓) out of the slides.";
+  }
+  if (mode === "model" || (isStoryItem(item) && item?.meta?.story?.mode === "frames")) {
+    return "The designed pictures (Story frames or carousel slides) could not be updated. Try again before publishing.";
+  }
+  return null;
+}
+
 /** meta names a storage path that is not this workspace's (tampered or copied meta). */
 function hasForeignStoragePath(item: any): boolean {
   const p = item?.meta?.asset_storage_path;
@@ -1177,16 +1200,9 @@ async function distribute(
           return null;
         })
       : null;
-    if (
-      ((story && item.meta?.story?.mode === "frames") ||
-        item.meta?.carousel?.render_mode === "model") &&
-      deps.designedMedia &&
-      !designedPaths
-    ) {
-      skip(
-        id,
-        "The designed pictures (Story frames or carousel slides) could not be updated. Try again before publishing.",
-      );
+    const stale = staleDesignReason(item, deps, designedPaths);
+    if (stale) {
+      skip(id, stale);
       continue;
     }
     const storagePaths =
@@ -1599,13 +1615,26 @@ async function distributeComposio(
   };
 }
 
-/** An item's pictures or video as public links, read now (scheduled Composio sends). */
+/**
+ * An item's pictures or video as public links, read now (scheduled Composio
+ * sends). Null when they can't be read, or when an edited piece couldn't be
+ * redrawn: the send then fails and nothing old is posted.
+ */
 export async function composioMediaFor(
   item: any,
   deps: Pick<SocialApiDeps, "db" | "designedMedia">,
 ): Promise<ComposioMedia | null> {
-  if (hasForeignStoragePath(item)) return null;
+  return (await readComposioMedia(item, deps)).media;
+}
+
+async function readComposioMedia(
+  item: any,
+  deps: Pick<SocialApiDeps, "db" | "designedMedia">,
+): Promise<{ media: ComposioMedia | null; stale?: string }> {
+  if (hasForeignStoragePath(item)) return { media: null };
   const designed = deps.designedMedia ? await deps.designedMedia(item).catch(() => null) : null;
+  const stale = staleDesignReason(item, deps, designed);
+  if (stale) return { media: null, stale };
   const paths =
     designed &&
     designed.length >= 1 &&
@@ -1616,15 +1645,18 @@ export async function composioMediaFor(
   let urls: string[] = [];
   if (paths.length) {
     const signed = await Promise.all(paths.map((p) => signedUrl(deps.db, p)));
-    if (signed.some((u) => !u)) return null;
+    if (signed.some((u) => !u)) return { media: null };
     urls = signed as string[];
   } else {
     const external = publicMediaUrl(item);
     if (external) urls = [external];
   }
-  return item.meta?.media_type === "video"
-    ? { images: [], video: urls[0] ?? null }
-    : { images: urls, video: null };
+  return {
+    media:
+      item.meta?.media_type === "video"
+        ? { images: [], video: urls[0] ?? null }
+        : { images: urls, video: null },
+  };
 }
 
 async function publishExistingPost(
@@ -1808,11 +1840,13 @@ export async function retryHandler(
       deps.composio &&
       (await deps.composio.hasRows(args.workspaceId, args.contentItemId, "failed"))
     ) {
+      const { media, stale } = await readComposioMedia(item, deps);
+      if (stale) return fail(409, "CONFLICT", stale);
       const rows = await deps.composio.retry({
         workspaceId: args.workspaceId,
         actingUserId: args.userId,
         item,
-        media: await composioMediaFor(item, deps),
+        media,
       });
       const status = await recomputeSocialItemStatus(deps.db, args.contentItemId);
       return {
@@ -1853,18 +1887,8 @@ export async function retryHandler(
       return fail(400, "ACCOUNT_EXPIRED", "Reconnect the failed destination before retrying");
     }
     const designed = deps.designedMedia ? await deps.designedMedia(item).catch(() => null) : null;
-    if (
-      ((isStoryItem(item) && item.meta?.story?.mode === "frames") ||
-        item.meta?.carousel?.render_mode === "model") &&
-      deps.designedMedia &&
-      !designed
-    ) {
-      return fail(
-        409,
-        "CONFLICT",
-        "The designed pictures (Story frames or carousel slides) could not be updated. Try again before retrying.",
-      );
-    }
+    const stale = staleDesignReason(item, deps, designed);
+    if (stale) return fail(409, "CONFLICT", stale);
     const storagePaths =
       designed?.length && designed.every((p) => isWorkspaceStoragePath(p, item.workspace_id))
         ? designed

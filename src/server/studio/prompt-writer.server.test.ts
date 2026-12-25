@@ -3,6 +3,7 @@ import { emptyContext } from "@/lib/studio/prompts";
 
 const run = vi.fn();
 const lookTextFor = vi.fn();
+const brand = vi.hoisted(() => ({ extra: {} as Record<string, unknown> }));
 vi.mock("@/lib/ai", () => ({ runStructuredPrompt: (opts: unknown) => run(opts) }));
 vi.mock("@/server/brand-look/resolve.server", () => ({
   lookTextFor: (...args: unknown[]) => lookTextFor(...args),
@@ -26,6 +27,7 @@ vi.mock("./context.server", () => ({
         createdAt: "2026-09-01",
       },
     ],
+    ...brand.extra,
   }),
 }));
 
@@ -33,7 +35,12 @@ const { writeStudioPrompt } = await import("./prompt-writer.server");
 
 const longPrompt = `Idea: ${"A vivid, specific idea. ".repeat(30)}`;
 
+const WS = "00000000-0000-0000-0000-000000000001";
+const write = (over: object = {}) =>
+  writeStudioPrompt({ client: {}, workspaceId: WS, brand: null, type: "image", ...over });
+
 beforeEach(() => {
+  brand.extra = {};
   run.mockReset();
   lookTextFor.mockReset();
   lookTextFor.mockResolvedValue("");
@@ -112,5 +119,48 @@ describe("writeStudioPrompt", () => {
       type: "image",
     });
     expect(lookTextFor).toHaveBeenCalledWith("00000000-0000-0000-0000-000000000001", "image");
+  });
+});
+
+describe("what the Surprise me writer is given", () => {
+  it("the catalogue and goal, however long memory and Brand DNA are", async () => {
+    brand.extra = {
+      brandText: `${"A long brand line.\n".repeat(600)}\n## Products\n- Huila Reserve 250 g`,
+    };
+    await write();
+    expect(run.mock.calls[0][0].user).toContain("Huila Reserve 250 g");
+  });
+
+  it("one angle: no story device beside the chosen kind of post", async () => {
+    await write();
+    expect(run.mock.calls[0][0].system).toContain("Write this kind of post");
+    expect(run.mock.calls[0][0].user).not.toContain("Creative direction for this one");
+    run.mockClear();
+    await write({ type: "video" });
+    const { user } = run.mock.calls[0][0];
+    expect(user).toContain("Camera: ");
+    expect(user.split("## Creative direction for this one\n")[1].split("\n\n")[0]).not.toMatch(
+      /^- (?!Visual direction|Camera)/m,
+    );
+  });
+
+  it("no offer kind when the brand only says what it offers", async () => {
+    const kinds = async (brandText: string) => {
+      brand.extra = { brandText };
+      run.mockClear();
+      for (let i = 0; i < 150; i++) await write();
+      return run.mock.calls.some((c) => /current offer exactly/i.test(c[0].system));
+    };
+    expect(await kinds("We offer web design.")).toBe(false);
+    expect(await kinds("20% off web design this month.")).toBe(true);
+  });
+
+  it("what worked before, but not when sharpening the person's own idea", async () => {
+    brand.extra = { performanceSignals: ["Meet our farmers reached 900 views"] };
+    await write();
+    expect(run.mock.calls[0][0].user).toContain("Meet our farmers reached 900 views");
+    run.mockClear();
+    await write({ current: "Post about our new oat milk latte" });
+    expect(run.mock.calls[0][0].user).not.toContain("reached 900 views");
   });
 });

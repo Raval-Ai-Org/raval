@@ -63,17 +63,21 @@ export function Block({
   label,
   aside,
   className,
+  step,
   children,
 }: {
   label?: string;
   aside?: React.ReactNode;
   className?: string;
+  /** The Style strength step done here, so "Next" can bring a person to it. */
+  step?: string;
   children: React.ReactNode;
 }) {
   return (
     <div
+      data-style-step={step}
       className={cn(
-        "rounded-[24px] bg-[var(--ds-tile-bg)] p-4 ring-1 ring-[var(--ds-tile-border)] sm:p-5",
+        "rounded-[24px] bg-[var(--ds-tile-bg)] p-4 ring-1 ring-[var(--ds-tile-border)] transition-shadow duration-300 data-[found]:ring-2 data-[found]:ring-foreground sm:p-5",
         className,
       )}
     >
@@ -84,63 +88,6 @@ export function Block({
         </div>
       )}
       {children}
-    </div>
-  );
-}
-
-/** Holo-style strength ring: a number, a word, a ring that fills. */
-export function StrengthRing({
-  score,
-  level,
-  size = 56,
-}: {
-  score: number;
-  level: string;
-  size?: number;
-}) {
-  const r = (size - 8) / 2;
-  const c = 2 * Math.PI * r;
-  return (
-    <div className="flex items-center gap-3" data-testid="inspo-strength">
-      <div className="relative shrink-0" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="-rotate-90" aria-hidden>
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            fill="none"
-            strokeWidth={6}
-            className="stroke-[var(--ds-well-bg-hover)]"
-          />
-          <motion.circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            fill="none"
-            strokeWidth={6}
-            strokeLinecap="round"
-            className="stroke-primary-ink"
-            strokeDasharray={c}
-            initial={{ strokeDashoffset: c }}
-            animate={{ strokeDashoffset: c * (1 - score / 100) }}
-            transition={{ duration: 1.1, ease: EASE }}
-          />
-        </svg>
-        <span className="absolute inset-0 grid place-items-center text-[13px] font-bold tabular-nums">
-          {score}%
-        </span>
-      </div>
-      <div className="min-w-0 leading-tight">
-        <div className="text-[13.5px] font-semibold">Style strength</div>
-        <div
-          className={cn(
-            "text-[12px] font-semibold",
-            score >= 80 ? "text-primary-ink" : score >= 45 ? "text-foreground/70" : "text-warning",
-          )}
-        >
-          {level}
-        </div>
-      </div>
     </div>
   );
 }

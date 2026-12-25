@@ -18,21 +18,59 @@ export function absoluteUrl(href: string | null | undefined, base: URL): string 
   }
 }
 
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  ndash: "–",
+  mdash: "—",
+  lsquo: "‘",
+  rsquo: "’",
+  ldquo: "“",
+  rdquo: "”",
+  hellip: "…",
+  bull: "•",
+  middot: "·",
+  trade: "™",
+  reg: "®",
+  copy: "©",
+  deg: "°",
+  euro: "€",
+  pound: "£",
+  yen: "¥",
+  cent: "¢",
+};
+// Latin-1 letters, in code point order from U+00C0 (À) to U+00FF (ÿ).
+"Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml"
+  .split(" ")
+  .forEach((name, i) => (NAMED_ENTITIES[name] = String.fromCodePoint(0xc0 + i)));
+
+/**
+ * HTML entities as the characters they stand for, decoded once. Run it after
+ * tags are removed, so `&lt;` never turns into markup. An unknown or invalid
+ * entity is left as written.
+ */
+export function decodeEntities(s: string): string {
+  return s.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]{2,8}));/gi, (whole, dec, hex, name) => {
+    if (name) return NAMED_ENTITIES[name] ?? NAMED_ENTITIES[name.toLowerCase()] ?? whole;
+    const code = dec ? Number(dec) : parseInt(hex, 16);
+    if (code === 160) return " ";
+    const valid = code >= 32 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff);
+    return valid ? String.fromCodePoint(code) : whole;
+  });
+}
+
 export function stripHtml(html: string, max = 8000) {
-  return html
+  const text = html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
     .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, max);
+    .replace(/<[^>]+>/g, " ");
+  return decodeEntities(text).replace(/\s+/g, " ").trim().slice(0, max);
 }
 
 export function pickAll(html: string, re: RegExp): string[] {
@@ -41,13 +79,15 @@ export function pickAll(html: string, re: RegExp): string[] {
   return out;
 }
 
+/** Meta values by lower-case name, decoded. A value ends at the quote it opened with. */
 export function extractMeta(html: string) {
   const metas: Record<string, string> = {};
-  const re = /<meta[^>]+(?:name|property|itemprop)=["']([^"']+)["'][^>]+content=["']([^"']*)["']/gi;
-  for (const m of html.matchAll(re)) metas[m[1].toLowerCase()] = m[2];
+  const re =
+    /<meta[^>]+(?:name|property|itemprop)=["']([^"']+)["'][^>]+content=(?:"([^"]*)"|'([^']*)')/gi;
+  for (const m of html.matchAll(re)) metas[m[1].toLowerCase()] = decodeEntities(m[2] ?? m[3]);
   const re2 =
-    /<meta[^>]+content=["']([^"']*)["'][^>]+(?:name|property|itemprop)=["']([^"']+)["']/gi;
-  for (const m of html.matchAll(re2)) metas[m[2].toLowerCase()] = m[1];
+    /<meta[^>]+content=(?:"([^"]*)"|'([^']*)')[^>]+(?:name|property|itemprop)=["']([^"']+)["']/gi;
+  for (const m of html.matchAll(re2)) metas[m[3].toLowerCase()] = decodeEntities(m[1] ?? m[2]);
   return metas;
 }
 
@@ -83,6 +123,10 @@ export function extractColors(html: string): string[] {
     .sort((a, b) => (counts[b] || 0) - (counts[a] || 0))
     .slice(0, 12);
 }
+
+/** The palette as the scan's source note keeps it, so a later scan can tell an edit apart. */
+export const paletteNote = (colors: { name: string; hex: string }[]) =>
+  colors.map((c) => `${c.name} ${c.hex}`).join(", ");
 
 export function extractFonts(html: string): string[] {
   const fonts = new Set<string>();

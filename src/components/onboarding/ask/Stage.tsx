@@ -1,25 +1,46 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { EB_Garamond } from "next/font/google";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "@/components/brand/Logo";
 import { ArrowLeft, ArrowRight, Spinner } from "@/components/icons";
-import { dsPrimaryBtn } from "@/components/app/surface/buttons";
-import { onboardingArt } from "@/lib/onboarding/art";
+import { isStoryScene, onboardingFilm, type StoryScene } from "@/lib/onboarding/films";
+import { useDaylight } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
+import { SceneFilm, useTallScreen } from "./SceneFilm";
+import { Teleport, type TeleportState } from "./Teleport";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-/** Screens glide in the direction of travel; transform and opacity only. */
+// The website headline's serif, for Mox's own lines (.ob-serif).
+const garamond = EB_Garamond({
+  variable: "--font-ob-serif",
+  weight: ["400", "500"],
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+/**
+ * One screen drifts out as the next drifts in, both the way the person is
+ * going, over a landscape that never cuts. Transform and opacity only.
+ */
 const SLIDE = {
-  enter: (dir: number) => ({ opacity: 0, x: dir * 12, scale: 0.99 }),
-  center: { opacity: 1, x: 0, scale: 1, transition: { duration: 0.28, ease: EASE_OUT } },
+  enter: (dir: number) => ({ opacity: 0, x: dir * 36, scale: 0.985 }),
+  center: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+    transition: { duration: 0.55, ease: EASE_OUT, opacity: { duration: 0.4, delay: 0.06 } },
+  },
   // A leaving screen takes no more taps, so nothing is answered twice.
   exit: (dir: number) => ({
     opacity: 0,
-    x: dir * -8,
+    x: dir * -28,
+    scale: 0.985,
     pointerEvents: "none" as const,
-    transition: { duration: 0.14, ease: [0.4, 0, 1, 1] as const },
+    transition: { duration: 0.26, ease: [0.4, 0, 0.6, 1] as const },
   }),
 };
 const FADE = {
@@ -28,8 +49,11 @@ const FADE = {
   exit: { opacity: 0, pointerEvents: "none" as const, transition: { duration: 0.12 } },
 };
 
-/** Which picture sits behind the screen (Native: scenes only at the ends). */
-export type StageScene = "world" | "wash" | "finish";
+/**
+ * What sits behind the screen: Mox's world at the ends, the website's own
+ * hills behind the questions, and a living scene behind each of Mox's lines.
+ */
+export type StageScene = "world" | "hills" | "finish" | StoryScene;
 
 export type StageAction = {
   label: string;
@@ -62,6 +86,9 @@ export function Stage({
   scan,
   action,
   direction = 1,
+  teleport = "idle",
+  onArrived,
+  freezeAt,
 }: {
   scene: StageScene;
   progress: number;
@@ -78,53 +105,89 @@ export function Stage({
   action?: StageAction | null;
   /** 1 forward, -1 back: screens slide the way the person is going. */
   direction?: 1 | -1;
+  /** The finish screen's press-and-hold, which plays the way into the app. */
+  teleport?: TeleportState;
+  onArrived?: () => void;
+  /** Labs only: hold the teleport at this second. */
+  freezeAt?: number;
 }) {
-  const world = onboardingArt("world-day");
-  const finish = onboardingArt("world-finish");
-  const sceneSrc = scene === "finish" ? finish : world;
-  // Where Mox stands in the scene picture; the content goes on the other side.
-  const side = scene === "finish" ? "right" : "left";
+  // It is always day in here, like on the website.
+  useDaylight();
+  const tall = useTallScreen();
+  const wide = useTallScreen("(min-aspect-ratio: 19/10)");
+  const story = isStoryScene(scene);
+  const leaving = teleport === "going" || (freezeAt ?? 0) > 1.2;
 
   return (
     <div
       data-mellox-app
       data-ob-stage
       data-scene={scene}
-      className="ob-root relative grid h-dvh grid-rows-[auto_auto_minmax(0,1fr)_auto] overflow-hidden bg-background text-foreground"
+      className={cn(
+        garamond.variable,
+        "ob-root relative grid h-dvh grid-rows-[auto_auto_minmax(0,1fr)_auto] overflow-hidden bg-background text-foreground",
+      )}
     >
-      {/* Backgrounds: the 3D Mox world at the ends (Mox stays clear of the
-          content: see .ob-scene-*), a soft still copy of it behind the questions.
-          Only opacity and transform animate, so it stays smooth. */}
+      {/* Backgrounds: every scene melts into the next. The hills stay mounted
+          underneath, so the ground never disappears between screens. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        {world && (
-          <motion.img
-            src={world}
-            alt=""
-            className="ob-scene-blur absolute inset-0 size-full object-cover"
-            initial={false}
-            animate={{ opacity: scene === "wash" ? 0.55 : 0 }}
-            transition={{ duration: reduce ? 0.2 : 0.9, ease: [0.16, 1, 0.3, 1] }}
-          />
-        )}
         <motion.div
-          className="ob-wash absolute inset-0"
+          className="ob-hills absolute inset-0"
           initial={false}
-          animate={{ opacity: scene === "wash" ? 1 : 0 }}
-          transition={{ duration: reduce ? 0.2 : 0.9 }}
-        />
+          // The camera moves on a little with every answer.
+          animate={{ x: reduce ? 0 : `${(0.5 - progress) * 4}%`, scale: 1.06 }}
+          transition={{ duration: 1.4, ease: EASE_OUT }}
+        >
+          <span className="ob-hills-land absolute inset-0" />
+          <img src="/Home/scene/cloud-1.webp" alt="" className="ob-cloud ob-cloud-1" />
+          <img src="/Home/scene/cloud-3.webp" alt="" className="ob-cloud ob-cloud-2" />
+        </motion.div>
+        <span className="ob-veil absolute inset-0" />
         <AnimatePresence initial={false}>
-          {scene !== "wash" && sceneSrc && (
+          {scene !== "hills" && (
             <motion.div
               key={scene}
-              data-side={side}
-              className="ob-scene-wrap absolute inset-x-0 top-0"
-              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.05 }}
+              data-scene-layer={scene}
+              className="absolute inset-0"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.04 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: reduce ? 0.2 : 1.2, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: reduce ? 0.2 : 1, ease: EASE_OUT }}
             >
-              <img src={sceneSrc} alt="" className="ob-scene size-full object-cover" />
-              <span className="ob-scene-scrim absolute inset-0" />
+              {scene === "finish" ? (
+                <Teleport
+                  state={teleport}
+                  reduce={reduce}
+                  onArrived={onArrived}
+                  freezeAt={freezeAt}
+                />
+              ) : story ? (
+                <>
+                  {wide && (
+                    <img
+                      src={onboardingFilm(scene).poster}
+                      alt=""
+                      className="ob-story-wide absolute inset-0 size-full"
+                    />
+                  )}
+                  <SceneFilm
+                    name={scene}
+                    tall={tall}
+                    still={reduce}
+                    className="ob-story-pic size-full"
+                  />
+                  <span className="ob-story-light absolute inset-0" />
+                </>
+              ) : (
+                <div className="ob-scene-wrap absolute inset-x-0 top-0" data-side="left">
+                  <SceneFilm
+                    name="day"
+                    still={reduce}
+                    className="ob-scene size-full object-cover"
+                  />
+                  <span className="ob-scene-scrim absolute inset-0" />
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -132,7 +195,7 @@ export function Stage({
 
       <header
         className={cn(
-          "relative z-10 grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:h-16 sm:px-6",
+          "ob-head relative z-10 grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:h-16 sm:px-6",
           hideHeader && "invisible",
         )}
       >
@@ -174,21 +237,20 @@ export function Stage({
               type="button"
               onClick={onSkip}
               disabled={skipping}
-              className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-[12px] font-medium text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground disabled:opacity-50"
+              className="ob-skip inline-flex h-10 items-center rounded-full px-2 text-[12px] sm:px-3 font-medium text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground disabled:opacity-50"
             >
               {skipping ? <Spinner className="mr-1.5 size-3.5 animate-spin" aria-hidden /> : null}
-              <span className="sm:hidden">Skip</span>
-              <span className="hidden sm:inline">Skip for now</span>
+              Skip setup
             </button>
           )}
         </div>
       </header>
 
-      <div className="relative z-10 min-w-0 overflow-hidden">
+      <div className="ob-trail relative z-10 min-w-0 overflow-hidden">
         {trail ?? <div className="h-2" />}
       </div>
 
-      <main className="ob-stage relative z-10 min-h-0 px-4 pb-2 pt-1 sm:px-8 sm:pt-3">
+      <main className="ob-stage relative z-10 min-h-0 px-4 pb-3 pt-1 sm:px-8 sm:pb-4 sm:pt-3">
         <AnimatePresence mode="popLayout" initial={false} custom={direction}>
           <motion.div
             key={screenKey}
@@ -199,12 +261,20 @@ export function Stage({
             exit="exit"
             className="mx-auto h-full w-full max-w-[1080px] will-change-transform"
           >
-            {children}
+            {/* Going in: the words clear the way for the picture. */}
+            <motion.div
+              className={cn("h-full w-full", leaving && "pointer-events-none")}
+              initial={false}
+              animate={{ opacity: leaving ? 0 : 1, scale: leaving && !reduce ? 0.97 : 1 }}
+              transition={{ duration: 0.45, ease: EASE_OUT }}
+            >
+              {children}
+            </motion.div>
           </motion.div>
         </AnimatePresence>
       </main>
 
-      <footer className="relative z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-1 sm:px-6 sm:pb-5">
+      <footer className="ob-foot relative z-20 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:grid sm:grid-cols-[1fr_auto_1fr] px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-1 sm:px-6 sm:pb-5">
         <div className="flex min-w-[44px] justify-start">
           {onBack && (
             <motion.button
@@ -218,32 +288,42 @@ export function Stage({
             </motion.button>
           )}
         </div>
-        <div className="order-first flex w-full justify-center sm:order-none sm:w-auto sm:flex-1">
-          {scan}
-        </div>
+        <div className="order-first flex w-full justify-center sm:order-none sm:w-auto">{scan}</div>
         <div className="flex min-w-[44px] flex-col items-end gap-1">
           <AnimatePresence initial={false}>
             {action && (
-              <motion.button
+              <motion.span
                 key="primary"
-                type="button"
-                onClick={action.onClick}
-                disabled={action.disabled || action.busy}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.9 }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.94 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                whileTap={{ scale: 0.95 }}
-                className={cn(
-                  action.quiet
-                    ? "ob-glass inline-flex h-12 items-center gap-2 rounded-full px-5 text-[14px] font-semibold"
-                    : cn(dsPrimaryBtn, "h-12 px-6 text-[14.5px]"),
-                  "disabled:opacity-50",
-                )}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.4, ease: EASE_OUT }}
+                className="inline-flex"
               >
-                {action.busy ? <Spinner className="size-4 animate-spin" aria-hidden /> : null}
-                {action.label}
-                {!action.busy && <ArrowRight className="size-4" aria-hidden />}
-              </motion.button>
+                {/* The website's own main button; a quiet action stays glass. */}
+                <button
+                  type="button"
+                  onClick={action.onClick}
+                  disabled={action.disabled || action.busy}
+                  className={
+                    action.quiet
+                      ? "ob-glass inline-flex h-12 items-center gap-2 rounded-full px-5 text-[14px] font-semibold disabled:opacity-50"
+                      : "mx-cta"
+                  }
+                >
+                  {action.busy && action.quiet ? (
+                    <Spinner className="size-4 animate-spin" aria-hidden />
+                  ) : null}
+                  {action.label}
+                  {action.quiet ? (
+                    !action.busy && <ArrowRight className="size-4" aria-hidden />
+                  ) : (
+                    <span className="mx-chip" aria-hidden>
+                      {action.busy ? <Spinner className="animate-spin" /> : <ArrowRight />}
+                    </span>
+                  )}
+                </button>
+              </motion.span>
             )}
           </AnimatePresence>
           {action?.hint && (

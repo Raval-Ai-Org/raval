@@ -40,7 +40,7 @@ import {
   X,
   type LucideIcon,
 } from "@/components/icons";
-import { dsGhostBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
+import { dsGhostBtn } from "@/components/app/surface/buttons";
 import { MoxSpeech } from "@/components/app/surface/MoxParts";
 import {
   CATEGORIES,
@@ -267,18 +267,12 @@ export function ManualBrandStep(p: ManualBrandStepProps) {
                 type="submit"
                 disabled={Boolean(issue) || uploading}
                 title={issue ?? (uploading ? "Still uploading…" : undefined)}
-                className={cn(dsPrimaryBtn, "h-12 px-6 text-[14.5px]")}
+                className="mx-cta"
               >
-                {uploading ? (
-                  <>
-                    <Spinner className="h-4 w-4 animate-spin" aria-hidden /> Uploading
-                  </>
-                ) : (
-                  <>
-                    {last ? "Looks good" : "Continue"}{" "}
-                    <ArrowRight className="h-4 w-4" aria-hidden />
-                  </>
-                )}
+                {uploading ? "Uploading" : last ? "Looks good" : "Continue"}
+                <span className="mx-chip" aria-hidden>
+                  {uploading ? <Spinner className="animate-spin" /> : <ArrowRight />}
+                </span>
               </button>
             </div>
           </div>

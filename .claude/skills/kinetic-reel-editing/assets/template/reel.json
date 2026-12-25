@@ -1,0 +1,12 @@
+{
+  "fps": 30,
+  "tail": 1.2,
+  "voice": { "name": "am_puck", "speed": 1.05 },
+  "say": { "lahore": "lɑhˈɔɹ" },
+  "lines": [
+    { "text": "At thirteen, I was making videos.", "gap": 0.1 },
+    { "text": "Now, I'm building something bigger.", "gap": 0.11, "pauseAfter": { "0": 0.2 } },
+    { "text": "Built in Lahore. For the world.", "gap": 0.11 }
+  ],
+  "music": { "bpm": 117.2, "lockLine": 1, "hit": [1, 0], "dark": [2, 2] }
+}

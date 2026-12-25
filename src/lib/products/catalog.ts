@@ -7,6 +7,7 @@
 // nothing here is invented. A product a person adds or edits goes through
 // decideProduct.
 import { z } from "zod";
+import { decodeEntities } from "@/lib/crawl/html";
 import { largerImage, type ProductPageSignals } from "@/lib/ugc/product-page";
 
 export const MAX_DISCOVERED = 24;
@@ -63,26 +64,8 @@ export const ProductInputSchema = z.object({
 });
 export type ProductInput = z.infer<typeof ProductInputSchema>;
 
-const ENTITIES: Record<string, string> = {
-  amp: "&",
-  quot: '"',
-  apos: "'",
-  "#39": "'",
-  lt: "<",
-  gt: ">",
-  nbsp: " ",
-  ndash: "–",
-  mdash: "—",
-  rsquo: "’",
-  lsquo: "‘",
-  hellip: "…",
-};
-
 const decode = (s: string) =>
-  s
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&(#?\w+);/g, (m, e: string) => ENTITIES[e.toLowerCase()] ?? m)
-    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
+  decodeEntities(s.replace(/<[^>]+>/g, " "))
     .replace(/\s+/g, " ")
     .trim();
 const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s);
@@ -285,6 +268,37 @@ export function parseShopifyProducts(json: unknown, origin: string): ProductCand
     });
   }
   return out;
+}
+
+/**
+ * The currency a Shopify page states for its feed prices, or "" when it can't
+ * be known. `active` is what this visitor sees; it is the shop's own currency
+ * only at a rate of 1, so a converted storefront gives nothing.
+ */
+export function shopifyCurrency(html: string): string {
+  const raw = html.match(/Shopify\.currency\s*=\s*(\{[^{}]{0,200}\})/)?.[1];
+  if (!raw) return "";
+  try {
+    const { active, rate } = JSON.parse(raw) as { active?: unknown; rate?: unknown };
+    return typeof active === "string" && /^[A-Z]{3}$/.test(active) && Number(rate) === 1
+      ? active
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+/** Feed prices with the shop's stated currency ("PKR 4500.00"); others are left alone. */
+export function withShopCurrency(
+  candidates: ProductCandidate[],
+  currency: string,
+): ProductCandidate[] {
+  if (!currency) return candidates;
+  return candidates.map((c) =>
+    c.source === "shopify" && /^\d[\d.,]*$/.test(c.price)
+      ? { ...c, price: `${currency} ${c.price}` }
+      : c,
+  );
 }
 
 /** WooCommerce's public Store API (`/wp-json/wc/store/v1/products`), read as candidates. */

@@ -59,12 +59,16 @@ export function ScanDock({
   const line = failed
     ? "The scan didn't finish"
     : done
-      ? "Brand DNA ready"
+      ? "Your brand is ready"
       : SCAN_PHASES[Math.min(Math.max(phase, 0), SCAN_PHASES.length - 1)].label;
   const sub = flashing ? "Saved for your posts" : done ? (found ?? name) : message || found || name;
 
   return (
-    <div className="relative" role="status" aria-live="polite">
+    <div className="relative">
+      {/* Said once per change of step, not with every small update. */}
+      <span role="status" className="sr-only">
+        {line}
+      </span>
       <AnimatePresence>
         {open && (
           <motion.div
@@ -115,7 +119,7 @@ export function ScanDock({
         animate={{ opacity: 1, y: 0, scale: flashing && !reduce ? [1, 1.025, 1] : 1 }}
         transition={{ type: "spring", stiffness: 320, damping: 28 }}
         className={cn(
-          "ob-glass relative block overflow-hidden text-left",
+          "ob-glass ob-dock relative block overflow-hidden text-left",
           done
             ? "w-auto max-w-[min(92vw,360px)] rounded-full py-2 pl-2 pr-4"
             : "w-[min(92vw,440px)] rounded-[var(--ds-radius-tile)] px-3 pb-3 pt-2.5 sm:px-3.5",
@@ -158,7 +162,7 @@ export function ScanDock({
             </AnimatePresence>
           </span>
           {!done && !failed && (
-            <span className="flex shrink-0 flex-col items-end gap-1">
+            <span className="ob-dock-extra flex shrink-0 flex-col items-end gap-1">
               <span className="flex items-center">
                 <AnimatePresence initial={false}>
                   {colors.map((c, i) => (
@@ -178,30 +182,11 @@ export function ScanDock({
               </span>
             </span>
           )}
-          {failed && (
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={(e) => {
-                e.stopPropagation();
-                onRetry();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onRetry();
-                }
-              }}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-card px-3 text-[12px] font-medium hover:bg-secondary"
-            >
-              <RefreshCw className="size-3.5" aria-hidden /> Retry
-            </span>
-          )}
+          {failed && <span aria-hidden className="h-8 w-[84px] shrink-0" />}
         </span>
         {!done && (
           <span
-            className="mt-2.5 block h-[5px] overflow-hidden rounded-full bg-foreground/[0.07]"
+            className="ob-dock-bar mt-2.5 block h-[5px] overflow-hidden rounded-full bg-foreground/[0.07]"
             aria-hidden
           >
             <motion.span
@@ -216,6 +201,16 @@ export function ScanDock({
           </span>
         )}
       </motion.button>
+      {/* Beside the pill's own button, never inside it. */}
+      {failed && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="absolute right-3.5 top-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-border/70 bg-card px-3 text-[12px] font-medium hover:bg-secondary"
+        >
+          <RefreshCw className="size-3.5" aria-hidden /> Retry
+        </button>
+      )}
     </div>
   );
 }

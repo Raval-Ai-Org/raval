@@ -223,9 +223,12 @@ export function ProductsStep(p: ProductsStepProps) {
             type="button"
             disabled={Boolean(p.blockedReason)}
             onClick={p.onContinue}
-            className={cn(dsPrimaryBtn, "h-12 px-6 text-[14.5px]")}
+            className="mx-cta"
           >
-            Continue <ArrowRight className="h-4 w-4" aria-hidden />
+            Continue
+            <span className="mx-chip" aria-hidden>
+              <ArrowRight />
+            </span>
           </button>
           {p.blockedReason && (
             <p className="max-w-xs text-right text-[12px] text-muted-foreground">

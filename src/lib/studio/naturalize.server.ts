@@ -4,7 +4,7 @@
 // in naturalize.ts: most captions never cross the cliché threshold and this
 // never calls the model for them. When it does, the rewrite is only kept if
 // it demonstrably improved (isBetterThanOriginal) AND preserved every fact
-// the caption started with (checkPreservation) — otherwise the original
+// the caption started with and added none (checkPreservation) — otherwise the original
 // ships untouched. A gateway failure of any kind falls back to the
 // original the same way: this can only ever improve a caption, never break
 // or block one.
@@ -90,16 +90,19 @@ export async function naturalizeVariant(
     return variant;
   }
   if (!rewritten) return variant;
-  if (!isBetterThanOriginal(variant.body, rewritten)) return variant;
-  if (!checkPreservation(variant.body, rewritten).ok) return variant;
-  if (!keepsStyleTerms(variant.body, rewritten, brand.protectedTerms)) return variant;
-  // Re-clamp to the platform's limits and re-normalize hashtags — a rewrite
-  // can change length even though isBetterThanOriginal bounds how much.
-  return finalizeVariant(variant.platform, {
+  // Clamp to the platform's limits and re-normalize hashtags first: the checks
+  // judge the caption that would really be posted, so a link or a price cut
+  // off at the end of a longer rewrite is seen as lost.
+  const finalized = finalizeVariant(variant.platform, {
     title: variant.title,
     body: rewritten,
     hashtags: variant.hashtags,
   });
+  if (!isBetterThanOriginal(variant.body, finalized.body)) return variant;
+  if (!checkPreservation(variant.body, finalized.body, variant.hashtags.join(" ")).ok)
+    return variant;
+  if (!keepsStyleTerms(variant.body, finalized.body, brand.protectedTerms)) return variant;
+  return finalized;
 }
 
 export async function naturalizeVariants(

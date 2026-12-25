@@ -286,6 +286,53 @@ describe("plan", () => {
     expect(w.store.events.some((e) => e.kind === "task_done")).toBe(true);
   });
 
+  it("keeps trying a week that can't be planned, and never loses the weeks after it", async () => {
+    const p = await program(w);
+    const [plan] = await w.store.insertActions([
+      { workspace_id: WS, program_id: p.id, kind: "plan", dedupe_key: `plan:${p.id}:1`, cycle: 1 },
+    ]);
+    const works = w.ports.plan.propose;
+    let tries = 0;
+    w.ports.plan.propose = async () => {
+      tries++;
+      // An unreadable answer comes back empty: also a failed try.
+      if (tries % 2) return [];
+      throw new Error("The text provider is down");
+    };
+    for (let i = 0; i < 6; i++) {
+      await sweep(w);
+      tick(w, 60);
+    }
+    expect(tries).toBe(5);
+    expect(w.store.actions.some((a) => a.dedupe_key === `plan:${p.id}:2`)).toBe(true);
+    expect(w.store.events.filter((e) => e.kind === "piece_waiting")).toHaveLength(1);
+
+    w.ports.plan.propose = works;
+    tick(w, 12 * 60);
+    await sweep(w);
+    expect((await w.store.getAction(WS, plan.id))!.status).toBe("done");
+    expect(w.store.actions.some((a) => a.kind === "content" && a.cycle === 1)).toBe(true);
+    expect(w.store.actions.filter((a) => a.dedupe_key === `plan:${p.id}:2`)).toHaveLength(1);
+  });
+
+  it("stops trying one week's plan after a bounded number of tries", async () => {
+    const p = await program(w);
+    const [plan] = await w.store.insertActions([
+      { workspace_id: WS, program_id: p.id, kind: "plan", dedupe_key: `plan:${p.id}:1`, cycle: 1 },
+    ]);
+    let tries = 0;
+    w.ports.plan.propose = async ({ slots }) => {
+      if (slots[0].date < "2026-10-12") tries++;
+      throw new Error("down");
+    };
+    for (let i = 0; i < 20; i++) {
+      await sweep(w);
+      tick(w, i < 5 ? 60 : 12 * 60);
+    }
+    expect(tries).toBeLessThanOrEqual(11);
+    expect((await w.store.getAction(WS, plan.id))!.status).toMatch(/failed|done/);
+  });
+
   it("in Assist mode makes nothing until the plan is approved", async () => {
     const p = await program(w, { mode: "assist" });
     await w.store.insertActions([
@@ -440,6 +487,71 @@ describe("content lifecycle", () => {
     expect((await sweep(w)).claimed).toBe(0);
   });
 
+  it("writes no plan once the billing plan has ended, and goes on after a resume", async () => {
+    const p = await program(w);
+    const [plan] = await w.store.insertActions([
+      { workspace_id: WS, program_id: p.id, kind: "plan", dedupe_key: `plan:${p.id}:1`, cycle: 1 },
+    ]);
+    let proposed = 0;
+    const propose = w.ports.plan.propose;
+    w.ports.plan.propose = async (input) => {
+      proposed++;
+      return propose(input);
+    };
+    w.ports.planEnded = async () => true;
+    await sweep(w);
+    expect(proposed).toBe(0);
+    expect(await w.store.getProgram(p.id)).toMatchObject({
+      status: "paused",
+      pause_reason: "plan",
+    });
+    expect(w.store.events.filter((e) => e.kind === "program_paused")).toHaveLength(1);
+    expect((await w.store.getAction(WS, plan.id))!.status).toBe("planned");
+
+    w.ports.planEnded = async () => false;
+    await w.store.updateProgram(p.id, { status: "running", pause_reason: null }, "paused");
+    tick(w, 31);
+    await sweep(w);
+    expect(proposed).toBe(1);
+  });
+
+  it("starts no piece on an ended plan, but an approved post still goes out", async () => {
+    const p = await program(w);
+    const action = await piece(w, p);
+    await sweep(w);
+    expect(action.status).toBe("needs_approval");
+    w.content.get(action.content_item_ids[0])!.status = "approved";
+    w.ports.planEnded = async () => true;
+    for (let i = 0; i < 3; i++) {
+      tick(w, 31);
+      await sweep(w);
+    }
+    expect(w.scheduled).toHaveLength(1);
+    expect((await w.store.getProgram(p.id))!.status).toBe("running");
+
+    const next = await piece(w, p);
+    await sweep(w);
+    expect(next.status).toBe("planned");
+    expect(w.created).toHaveLength(1);
+    expect((await w.store.getProgram(p.id))!.pause_reason).toBe("plan");
+  });
+
+  it("waits, without pausing, when the account can't be read", async () => {
+    const p = await program(w);
+    const action = await piece(w, p);
+    w.ports.planEnded = async () => {
+      throw new Error("billing unavailable");
+    };
+    await sweep(w);
+    expect(w.created).toHaveLength(0);
+    expect(action.attempts).toBe(0);
+    expect((await w.store.getProgram(p.id))!.status).toBe("running");
+    w.ports.planEnded = async () => false;
+    tick(w, 16);
+    await sweep(w);
+    expect(w.created).toHaveLength(1);
+  });
+
   it("does nothing while automation is switched off or the flag is off", async () => {
     const p = await program(w);
     const action = await piece(w, p);
@@ -545,6 +657,29 @@ describe("Full Autopilot", () => {
   });
 });
 
+describe("a slow render", () => {
+  it("is waited for past 25 minutes, and never made twice", async () => {
+    const p = await program(w);
+    const action = await piece(w, p, { content_type: "video" });
+    await w.store.updateProgram(p.id, { video_cap_per_week: 5, credit_cap_per_week: 5000 });
+    const create = w.ports.studio.create;
+    w.ports.studio.create = async (args) => {
+      const made = await create(args);
+      w.jobs.get(made.job.id)!.status = "running";
+      return { ...made, job: { ...made.job, status: "running" as const } };
+    };
+    await sweep(w);
+    tick(w, 40);
+    await sweep(w);
+    expect(action.status).toBe("generating");
+    for (const job of w.jobs.values()) job.status = "succeeded";
+    tick(w, 3);
+    await sweep(w);
+    expect(action.status).toBe("needs_approval");
+    expect(w.created).toHaveLength(1);
+  });
+});
+
 describe("opportunities", () => {
   const candidate: Candidate = {
     kind: "competitor",
@@ -570,6 +705,42 @@ describe("opportunities", () => {
     await enqueueScan(w.store, WS, w.clock);
     await sweep(w);
     expect(w.store.opportunities).toHaveLength(1);
+  });
+
+  it("never hands a competitor's name to the writer", async () => {
+    w.candidates = [
+      {
+        ...candidate,
+        title: "Rivalo: launches free plan",
+        summary: "Rivalo now has a free plan, and so does Acme.",
+      },
+    ];
+    w.ports.rivalNames = async () => ["Rivalo", "Acme"];
+    await program(w, { act_on_opportunities: true });
+    await enqueueScan(w.store, WS, w.clock);
+    await sweep(w);
+    const [made] = w.store.actions.filter((a) => a.opportunity_id);
+    expect(`${made.title} ${made.brief}`).not.toMatch(/rivalo|acme/i);
+    expect(made.title).toBe("Create a LinkedIn post showing how we differ");
+    expect(made.brief).toContain("free plan");
+  });
+
+  it.each([
+    ["names a competitor", async () => ["Pricing pages"]],
+    [
+      "can't be checked for names",
+      async () => {
+        throw new Error("read failed");
+      },
+    ],
+  ])("Full mode leaves a post that %s to a person", async (_name, rivalNames) => {
+    w.full = true;
+    w.ports.rivalNames = rivalNames;
+    const action = await piece(w, await program(w, { mode: "full" }));
+    await sweep(w);
+    await sweep(w);
+    expect(action.status).toBe("needs_approval");
+    expect(action.result.auto_reasons).toEqual(["names_competitor"]);
   });
 
   it("drops weak and stale signals", async () => {
@@ -621,7 +792,8 @@ describe("opportunities", () => {
     const second = await actionsFromOpportunity(w.store, args);
     expect(first).toHaveLength(3);
     expect(second).toHaveLength(0);
-    expect(first.every((a) => a.brief.includes("https://acme.com/blog/launch"))).toBe(true);
+    // A competitor's link carries its name, so it stays on the opportunity, never in the brief.
+    expect(first.every((a) => !a.brief.includes("acme.com"))).toBe(true);
   });
 });
 

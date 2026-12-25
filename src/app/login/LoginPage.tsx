@@ -229,7 +229,7 @@ function LoginPage() {
 
 function FieldShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative rounded-2xl border border-input bg-background/60 transition-all focus-within:border-primary/60 focus-within:bg-background focus-within:shadow-[0_0_0_4px_hsl(var(--primary)/0.10)] hover:border-foreground/25">
+    <div className="relative rounded-[26px] border border-input bg-background/60 transition-all focus-within:border-primary/60 focus-within:bg-background focus-within:shadow-[0_0_0_4px_hsl(var(--primary)/0.10)] hover:border-foreground/25">
       {children}
     </div>
   );

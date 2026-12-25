@@ -11,6 +11,7 @@ import type { CarouselSlide } from "../jobs";
 import {
   backdropTiles,
   bodySize,
+  fitFramedSlide,
   headingSize,
   isRtlText,
   isSeamless,
@@ -51,6 +52,8 @@ type Colors = ReturnType<typeof slideColors>;
 
 const row: CSSProperties = { display: "flex", flexDirection: "row", alignItems: "center" };
 const col: CSSProperties = { display: "flex", flexDirection: "column" };
+/** Padding inside the soft look's card, at 1080 wide. */
+const SOFT_PAD = 56;
 
 /** The shape that crosses slide edges. Drawn in "world" space, so it lines up. */
 function Motif({
@@ -589,12 +592,31 @@ export function SlideArt(props: SlideArtProps): ReactElement {
   const headFont = fontStack(theme.headingFont);
   const bodyFont = fontStack(theme.bodyFont);
   const pad = 84 * u;
-  const hSize =
+  const soft = design.look === "soft" && !art && (seamless || role !== "cta");
+  const fullHSize =
     headingSize(role, slide.heading.length, square) * u * (joke ? 1.45 : swiss ? 1.1 : 1);
-  const bSize = bodySize(slide.body.length, square) * u;
+  const fullBSize = bodySize(slide.body.length, square) * u;
+  // What a framed picture and its words share: inside the soft card's padding,
+  // and clear of the header, the page dots and a seamless carousel's ribbon.
+  const boxW = w - pad * 2 - (soft ? SOFT_PAD * 2 * u : 0);
+  const fit =
+    framed && !joke && !swiss
+      ? fitFramedSlide({
+          width: boxW,
+          height:
+            h - pad * 2 - (36 + 40 + (seamless ? 170 : 40 + 76) + (soft ? SOFT_PAD * 2 : 0)) * u,
+          cap: h * (square ? 0.42 : 0.48),
+          heading: slide.heading,
+          headingSize: fullHSize,
+          body: role === "cover" ? "" : slide.body,
+          bodySize: fullBSize,
+          fixed: (36 + (slide.kicker ? 34 + 18 : 0) + 18) * u,
+        })
+      : null;
+  const hSize = fullHSize * (fit?.textScale ?? 1);
+  const bSize = fullBSize * (fit?.textScale ?? 1);
   const number = pointNumber(slides, index);
   const label = number != null ? String(number).padStart(2, "0") : null;
-  const soft = design.look === "soft" && !art && (seamless || role !== "cta");
   const bold = design.look === "bold";
 
   const kicker = slide.kicker ? (
@@ -778,8 +800,8 @@ export function SlideArt(props: SlideArtProps): ReactElement {
         <PhotoBlock
           src={framed.src}
           frame={framed.frame}
-          boxW={w - pad * 2}
-          boxH={h * (square ? 0.42 : 0.48)}
+          boxW={boxW}
+          boxH={fit?.photoH ?? h * (square ? 0.42 : 0.48)}
           u={u}
           c={c}
         />
@@ -1005,7 +1027,7 @@ export function SlideArt(props: SlideArtProps): ReactElement {
                 flexDirection: "column",
                 background: c.surface,
                 borderRadius: 44 * u,
-                padding: 56 * u,
+                padding: SOFT_PAD * u,
               }}
             >
               {main}

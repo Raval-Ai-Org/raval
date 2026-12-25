@@ -253,52 +253,94 @@ export type AdCopy = { headline: string; primaryText: string; description: strin
 const RSA_HEADLINE_MAX = 30;
 const RSA_DESCRIPTION_MAX = 90;
 
-function fit(text: string, max: number): string | null {
-  const clean = text
-    .replace(/\s+/g, " ")
-    .replace(/[!]{2,}/g, "!")
-    .trim();
-  if (!clean) return null;
-  if (clean.length <= max) return clean;
-  const cut = clean.slice(0, max);
-  const space = cut.lastIndexOf(" ");
-  return (space > max * 0.5 ? cut.slice(0, space) : cut).replace(/[,;:\-–]+$/, "").trim();
+/** Google's minimums for a responsive search ad. */
+const RSA_HEADLINES_MIN = 3;
+const RSA_DESCRIPTIONS_MIN = 2;
+/** AdSchema cuts a description at this length, so one that fills it may be cut. */
+const STORED_DESCRIPTION_MAX = 90;
+
+const tidyLine = (text: string) => text.replace(/\s+/g, " ").replace(/!{2,}/g, "!").trim();
+const sentencesOf = (text: string) =>
+  text
+    .split(/\n+|(?<=[.!?؟。])\s+/)
+    .map(tidyLine)
+    .filter(Boolean);
+/** Google refuses an exclamation mark in a headline; a full stop adds nothing. */
+const asHeadline = (text: string) => tidyLine(text).replace(/[!.]+$/, "");
+
+/** A long line's own clauses, for lines that don't fit whole. */
+function clausesOf(text: string): string[] {
+  return text
+    .split(/\s*[:;|–—]\s+|\s+-\s+|(?<=[!?])\s+/)
+    .map(asHeadline)
+    .filter((part) => part.split(" ").length >= 2);
+}
+
+/** The opening sentences that fit together, whole. */
+function openingThatFits(text: string, max: number): string | null {
+  let out = "";
+  for (const sentence of sentencesOf(text)) {
+    const next = out ? `${out} ${sentence}` : sentence;
+    if (next.length > max) break;
+    out = next;
+  }
+  return out || null;
 }
 
 /**
  * Responsive search ad text: 3-15 headlines, 2-4 descriptions, all distinct.
- * Lines the ad was written with for Google (`search`, already within the
- * limits) come first; the social copy only fills what is missing.
+ * The lines written for Google (`search`) are used alone once there are
+ * enough of them; the social copy only fills what is missing, and only with
+ * whole phrases that fit. Nothing is cut: too little text returns null.
  */
 export function rsaText(
   ads: AdCopy[],
   brand: string,
   search?: { headlines?: unknown; descriptions?: unknown } | null,
 ): { headlines: string[]; descriptions: string[] } | null {
-  const written = (list: unknown, max: number) =>
-    (Array.isArray(list) ? list : [])
-      .map((x) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim() : ""))
-      .filter((x) => x && x.length <= max);
-  const uniq = (list: (string | null)[]) => [
+  const written = (list: unknown) =>
+    (Array.isArray(list) ? list : []).filter((x): x is string => typeof x === "string");
+  const pick = (list: (string | null)[], max: number) => [
     ...new Map(
-      list.filter((x): x is string => !!x).map((x) => [x.toLowerCase(), x] as const),
+      list
+        .filter((x): x is string => !!x && x.length <= max)
+        .map((x) => [x.toLowerCase(), x] as const),
     ).values(),
   ];
-  const headlines = uniq([
-    ...written(search?.headlines, RSA_HEADLINE_MAX),
-    ...ads.map((a) => fit(a.headline, RSA_HEADLINE_MAX)),
-    ...ads.flatMap((a) =>
-      a.primaryText.split(/(?<=[.!?])\s+/).map((s) => fit(s, RSA_HEADLINE_MAX)),
-    ),
-    fit(brand, RSA_HEADLINE_MAX),
-  ]).slice(0, 15);
-  const descriptions = uniq([
-    ...written(search?.descriptions, RSA_DESCRIPTION_MAX),
-    ...ads.map((a) => fit(a.description, RSA_DESCRIPTION_MAX)),
-    ...ads.map((a) => fit(a.primaryText, RSA_DESCRIPTION_MAX)),
-  ]).slice(0, 4);
-  if (headlines.length < 3 || descriptions.length < 2) return null;
-  return { headlines, descriptions };
+  const own = {
+    headlines: pick(written(search?.headlines).map(asHeadline), RSA_HEADLINE_MAX),
+    descriptions: pick(written(search?.descriptions).map(tidyLine), RSA_DESCRIPTION_MAX),
+  };
+  const headlines =
+    own.headlines.length >= RSA_HEADLINES_MIN
+      ? own.headlines
+      : pick(
+          [
+            ...own.headlines,
+            ...ads.map((a) => asHeadline(a.headline)),
+            ...ads.flatMap((a) => sentencesOf(a.primaryText).map(asHeadline)),
+            ...ads.flatMap((a) => clausesOf(a.headline)),
+            asHeadline(brand),
+          ],
+          RSA_HEADLINE_MAX,
+        );
+  const whole = (text: string) =>
+    text.length < STORED_DESCRIPTION_MAX || /[.!?؟。]$/.test(text) ? text : null;
+  const descriptions =
+    own.descriptions.length >= RSA_DESCRIPTIONS_MIN
+      ? own.descriptions
+      : pick(
+          [
+            ...own.descriptions,
+            ...ads.map((a) => whole(tidyLine(a.description))),
+            ...ads.map((a) => openingThatFits(a.primaryText, RSA_DESCRIPTION_MAX)),
+            ...ads.flatMap((a) => sentencesOf(a.primaryText).slice(1)),
+          ],
+          RSA_DESCRIPTION_MAX,
+        );
+  if (headlines.length < RSA_HEADLINES_MIN || descriptions.length < RSA_DESCRIPTIONS_MIN)
+    return null;
+  return { headlines: headlines.slice(0, 15), descriptions: descriptions.slice(0, 4) };
 }
 
 /** The customer id from `customers/1234567890`; null when it isn't one. */

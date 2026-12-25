@@ -151,6 +151,52 @@ describe("renderCarouselSlides", () => {
     expect((phone.width ?? 0) / (phone.height ?? 1)).toBeCloseTo(0.5, 1);
   }, 120_000);
 
+  it("keeps a framed photo inside the soft card, clear of the header and the arrow", async () => {
+    const photo = await sharp({
+      create: { width: 1400, height: 900, channels: 3, background: "#3366cc" },
+    })
+      .jpeg()
+      .toBuffer();
+    const images = await renderCarouselSlides({
+      slides: normalizeSlides(
+        [
+          { heading: "Cover", body: "" },
+          {
+            kicker: "Our work",
+            heading: "We rebuilt the whole kitchen in just nine working days",
+            body: "Demolition on Monday, new cabinets by Thursday, and the family cooked dinner the next Friday.",
+            photo: 0,
+          },
+          { heading: "Book", body: "Now" },
+        ],
+        3,
+      ),
+      design: { v: 1, look: "soft", colorway: "light", motif: "orbit" },
+      theme: carouselTheme({ palette, colorway: "light" }),
+      ratio: "4:5",
+      brand: "Slow Pour Coffee",
+      photos: [{ bytes: photo, frame: "photo" }],
+    });
+    const { data, info } = await sharp(images[1]).raw().toBuffer({ resolveWithObject: true });
+    let [left, right, top] = [info.width, 0, info.height];
+    for (let y = 0; y < info.height; y++) {
+      for (let x = 0; x < info.width; x++) {
+        const at = (y * info.width + x) * info.channels;
+        if (data[at] < 90 && data[at + 1] < 130 && data[at + 1] > 70 && data[at + 2] > 170) {
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+          top = Math.min(top, y);
+        }
+      }
+    }
+    // The card runs from 84 to 996 with 56 of padding: the photo fills 140 to 940.
+    expect(left).toBeGreaterThanOrEqual(138);
+    expect(right).toBeLessThanOrEqual(942);
+    expect(right - left).toBeGreaterThan(780);
+    // Header (to about 120), a gap, then the card's own padding.
+    expect(top).toBeGreaterThan(200);
+  }, 60_000);
+
   it("draws the square size too", async () => {
     const theme = carouselTheme({ palette, colorway: "dark" });
     const [first] = await renderCarouselSlides({

@@ -79,7 +79,7 @@ function Tile({
               alt=""
               fill
               sizes="(min-width: 1024px) 150px, 30vw"
-              className="object-cover"
+              className="object-cover object-top"
             />
           </motion.span>
         </AnimatePresence>
@@ -142,7 +142,7 @@ export function StylesScreen({
       <div
         role="group"
         aria-label="Picture styles"
-        className="mt-4 grid min-h-0 w-full max-w-[920px] flex-1 grid-cols-3 grid-rows-4 gap-2 sm:grid-cols-4 sm:grid-rows-3 sm:gap-2.5 lg:grid-cols-6 lg:grid-rows-2 lg:gap-3"
+        className="ob-styles mt-3 grid min-h-0 w-full max-w-[960px] flex-1 content-start gap-2 overflow-y-auto overscroll-contain px-1 pt-1 sm:gap-2.5"
       >
         <motion.button
           type="button"
@@ -172,7 +172,7 @@ export function StylesScreen({
             Let Mox decide
           </span>
           <span className="relative hidden text-[10.5px] leading-tight text-muted-foreground sm:block">
-            Your site&rsquo;s own look, else the best 3
+            Your site&rsquo;s look, or styles that fit
           </span>
           <span
             aria-hidden

@@ -12,7 +12,12 @@ import { CONNECTOR_PROVIDERS, type ConnectorsOverview } from "@/lib/connectors/t
 import { cn } from "@/lib/utils";
 import { ConnectionCard, ConnectionFact, ConnectionSkeleton } from "./ConnectionCard";
 import { AppsList, type AppsView } from "./ConnectedApps";
-import { AgentsRoster, type AgentRow } from "@/components/app/agents/AgentsPanel";
+import {
+  AgentsRoster,
+  BrandCheckView,
+  type AgentRow,
+  type BrandCheck,
+} from "@/components/app/agents/AgentsPanel";
 import { AGENTS, rosterStates } from "@/lib/agents/roster";
 import { GitHubView } from "./GitHubConnector";
 import { McpScreen, type McpActivityItem, type McpTool } from "./McpScreen";
@@ -348,6 +353,26 @@ const SAMPLE_AGENTS: AgentRow[] = AGENTS.map((a, i) => ({
   ...SAMPLE_STATES[i],
 }));
 
+const SAMPLE_CHECK: BrandCheck = {
+  checked: 24,
+  enough: true,
+  findings: [
+    {
+      code: "same_opening",
+      message: "2 pieces start almost the same way",
+      items: [
+        { id: "c1", title: "Three ways to pack lighter" },
+        { id: "c2", title: "Three ways to travel lighter" },
+      ],
+    },
+    {
+      code: "no_link",
+      message: "3 of 6 posts that sell something have no link",
+      items: [{ id: "c3", title: "The weekend bag is back" }],
+    },
+  ],
+};
+
 const SOCIAL_ACCOUNTS: ConnectedAccount[] = [
   {
     accountId: "s1",
@@ -484,7 +509,15 @@ export function ConnectionsLab() {
         {scene === "social-empty" && <Social empty />}
         {scene === "connectors" && <Connectors />}
         {scene === "apps" && <Apps />}
-        {scene === "agents" && <AgentsRoster agents={SAMPLE_AGENTS} />}
+        {scene === "agents" && (
+          <div className="space-y-6">
+            <AgentsRoster agents={SAMPLE_AGENTS} />
+            <div>
+              <GroupLabel>Brand check</GroupLabel>
+              <BrandCheckView report={SAMPLE_CHECK} onOpen={() => undefined} />
+            </div>
+          </div>
+        )}
         {scene === "website" && <Website empty={false} />}
         {scene === "website-empty" && <Website empty />}
         {scene === "assistants" && <Assistants viewer={false} />}

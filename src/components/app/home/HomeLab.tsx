@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { AppCanvas, AppFrame } from "@/components/app/shell/AppFrame";
 import { SidebarNav } from "@/components/app/shell/SidebarNav";
-import { GradProgress } from "@/components/app/surface/MoxParts";
+import { MoxGaugeView } from "@/components/app/shell/MoxGauge";
 import { Logo } from "@/components/brand/Logo";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
 import { ChevronDown, Globe, PanelRightOpen, Share2, Image, ListChecks } from "@/components/icons";
@@ -16,8 +16,11 @@ import { LanguageGrid } from "@/components/onboarding/LanguageStep";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { toast } from "@/lib/toast";
+import { cr } from "@/lib/billing/catalog";
 import { startHere } from "@/lib/home/start-here";
 import { EMPTY_PULSE, type WorkspacePulse } from "@/lib/pulse/pulse";
+import { BrandPicturesValue } from "@/components/studio/BrandPictures";
+import { brandPictures } from "@/lib/home/brand-pictures";
 import { HomeBento } from "./HomeBento";
 import {
   InboxChip,
@@ -81,6 +84,56 @@ import { animateStyles } from "@/lib/studio/repurpose";
 import { CreateLauncher } from "@/components/studio/CreateLauncher";
 import type { BrainCard, BrainOverview } from "@/lib/brain/brain";
 import { comingUp as labComingUp } from "@/lib/studio/moments";
+
+/** A Growth wallet (500 credits a month) with this much left. */
+const labWallet = (left: number) => ({
+  credits: cr(left),
+  allowance: cr(500),
+  shown: left,
+  fill: Math.min(1, left / 500),
+  tone: left <= 0 ? ("empty" as const) : left <= 100 ? ("low" as const) : ("ok" as const),
+});
+
+/** Every state of the credits gauge (`?scene=credits`), and one to spend from. */
+function CreditsLab() {
+  const [left, setLeft] = useState(310);
+  const price = (n: number) => ({ credits: cr(n), label: `${n} credits` });
+  return (
+    <AppFrame plain>
+      <div className="flex flex-1 flex-wrap content-center justify-center gap-x-4 gap-y-8 p-6">
+        {[
+          { name: "Full", left: 480 },
+          { name: "More than a month", left: 12400, preview: price(1240) },
+          { name: "Normal", left: 310 },
+          { name: "Low", left: 42 },
+          { name: "Empty", left: 0 },
+          { name: "About to spend", left: 310, preview: price(48) },
+          { name: "Not enough", left: 12, preview: price(48) },
+        ].map((s) => (
+          <figure key={s.name} data-state={s.name} className="w-[176px] text-center">
+            <MoxGaugeView wallet={labWallet(s.left)} preview={s.preview} />
+            <figcaption className="mt-3 text-xs text-muted-foreground">{s.name}</figcaption>
+          </figure>
+        ))}
+        <figure data-state="Live" className="w-[176px] text-center">
+          <MoxGaugeView wallet={labWallet(left)} />
+          <div className="mt-3 flex justify-center gap-2 text-xs font-semibold">
+            <button type="button" onClick={() => setLeft((n) => Math.max(0, n - 48))}>
+              Spend 48
+            </button>
+            <button type="button" onClick={() => setLeft(500)}>
+              Refill
+            </button>
+          </div>
+        </figure>
+        <figure className="grid w-[176px] justify-items-center">
+          <MoxGaugeView wallet={labWallet(310)} compact />
+          <figcaption className="mt-3 text-xs text-muted-foreground">Closed sidebar</figcaption>
+        </figure>
+      </div>
+    </AppFrame>
+  );
+}
 
 const labCard = (headline: string, facts: string[], health: number): BrainCard => ({
   ready: true,
@@ -229,6 +282,7 @@ export function HomeLab({ scene }: { scene?: string }) {
       </AppFrame>
     );
   }
+  if (scene === "credits") return <CreditsLab />;
   if (scene === "states") {
     return (
       <AppFrame>
@@ -269,202 +323,225 @@ export function HomeLab({ scene }: { scene?: string }) {
     lockFor: (c: string) => (c === "video" || c === "ugc" ? ("starter" as const) : null),
   };
 
+  // "pictures-own": a brand with posts of its own; "pictures-build" etc.: a new
+  // brand in that trade; "pictures-new": nothing known yet.
+  const trade = scene?.startsWith("pictures-") ? scene.slice(9) : "";
+  const pictures = brandPictures({
+    workspaceId: "lab",
+    day: localDay(new Date()),
+    facts: {
+      brandName: "Acme",
+      industry:
+        (
+          { build: "Construction", beauty: "Skincare", money: "Finance", new: "" } as Record<
+            string,
+            string
+          >
+        )[trade] ?? "Coffee roastery",
+    },
+    own:
+      trade === "own"
+        ? LAB_PICTURES.slice(1).map((p, i) => ({ url: p.url, from: i > 4 ? "product" : "post" }))
+        : [],
+  });
+
   return (
-    <AppFrame plain>
-      <aside className="hidden h-full w-[196px] flex-none flex-col px-2.5 pb-3 lg:flex">
-        {/* Same as AppShell: the logo row never shrinks, the rows scroll and
+    <BrandPicturesValue value={pictures}>
+      <AppFrame plain>
+        <aside className="hidden h-full w-[196px] flex-none flex-col px-2.5 pb-3 lg:flex">
+          {/* Same as AppShell: the logo row never shrinks, the rows scroll and
             Mox's gauge stays at the bottom, so short windows don't overlap. */}
-        <div className="flex h-14 shrink-0 items-center justify-between px-1">
-          <span className="flex items-center gap-1.5">
-            <Logo height={26} markOnly />
-            <span className="text-[13px]" style={{ fontFamily: "var(--font-brand)" }}>
-              Mellox
+          <div className="flex h-14 shrink-0 items-center justify-between px-1">
+            <span className="flex items-center gap-1.5">
+              <Logo height={26} markOnly />
+              <span className="text-[13px]" style={{ fontFamily: "var(--font-brand)" }}>
+                Mellox
+              </span>
             </span>
-          </span>
-          <PanelRightOpen className="size-4 text-muted-foreground" aria-hidden />
-        </div>
-        <div className="-mx-2.5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pb-3 pt-2">
-          <SidebarNav
-            activeId={active}
-            lockFor={(item) => (item.feature === "client_portal" ? "growth" : null)}
-            hintFor={(item) => (item.id === "brain" ? "3" : undefined)}
-            showFlag={() => true}
-            onPick={(item) => setActive(item.id)}
-          />
-        </div>
-        <div className="flex shrink-0 flex-col items-center border-t border-[var(--ds-card-border)] pt-2.5 text-center">
-          <MoxFace mood="happy" size={42} />
-          <GradProgress value={0.62} className="mt-1 w-20" />
-          <p className="mt-1 text-[13px] font-bold tabular-nums">1,240</p>
-          <p className="text-[10px] text-muted-foreground">credits</p>
-        </div>
-      </aside>
-      {/* Same as AppShell: on a desktop the canvas starts at the very top and
-          the top bar sits on it, not on a white strip. */}
-      <div
-        data-workspace-column
-        className="flex min-w-0 flex-1 flex-col lg:ds-canvas lg:overflow-hidden lg:rounded-tl-[var(--ds-canvas-radius)]"
-      >
-        <header className="relative z-20 flex h-14 shrink-0 items-center justify-between px-4">
-          <span className="flex min-w-0 items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-3 text-[13px] font-semibold">
-            <span className="grid size-6 place-items-center rounded-full bg-[var(--mox-lime)] text-[11px] font-bold text-[var(--mox-ink)]">
-              A
-            </span>
-            Acme Coffee
-            <ChevronDown className="size-3 text-muted-foreground" />
-            <StreakChipView m={m} className="ml-1 hidden md:inline-flex" />
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="hidden whitespace-nowrap px-3 text-[12.5px] font-semibold text-foreground/80 lg:inline">
-              Starter ↗
-            </span>
-            <StudioButtonView state="idle" working={0} unseen={0} onClick={() => {}} />
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-[12.5px] font-semibold text-background">
-              <Share2 className="size-3.5" /> <span className="hidden sm:inline">Share</span>
-            </span>
-          </span>
-        </header>
-        <AppCanvas className="lg:rounded-none lg:bg-transparent lg:bg-none lg:shadow-none">
-          {scene === "generating" && (
-            <GeneratingPanelView
-              className="absolute right-4 top-4 z-20"
-              rows={[
-                {
-                  id: "a",
-                  type: "carousel",
-                  state: "working",
-                  title: "5 cold brew mistakes",
-                  step: "Writing the slides",
-                },
-                { id: "b", type: "video", state: "done", title: "Harvest morning in Huila" },
-                { id: "c", type: "image", state: "done", title: "New single origin is here" },
-                { id: "d", type: "ad", state: "failed" },
-                {
-                  id: "task:strategy",
-                  title: "Marketing strategy",
-                  state: "done",
-                  doneLabel: "Ready to review",
-                },
-              ]}
-              onOpen={() => undefined}
-              onClose={() => undefined}
+            <PanelRightOpen className="size-4 text-muted-foreground" aria-hidden />
+          </div>
+          <div className="-mx-2.5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pb-3 pt-2">
+            <SidebarNav
+              activeId={active}
+              lockFor={(item) => (item.feature === "client_portal" ? "growth" : null)}
+              hintFor={(item) => (item.id === "brain" ? "3" : undefined)}
+              showFlag={() => true}
+              onPick={(item) => setActive(item.id)}
             />
-          )}
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              {/* Big windows open in the canvas in the app; the lab draws the
+          </div>
+          <div className="flex shrink-0 flex-col border-t border-[var(--ds-card-border)] pt-2.5">
+            <MoxGaugeView wallet={labWallet(310)} />
+          </div>
+        </aside>
+        {/* Same as AppShell: on a desktop the canvas starts at the very top and
+          the top bar sits on it, not on a white strip. */}
+        <div
+          data-workspace-column
+          className="flex min-w-0 flex-1 flex-col lg:ds-canvas lg:overflow-hidden lg:rounded-tl-[var(--ds-canvas-radius)]"
+        >
+          <header className="relative z-20 flex h-14 shrink-0 items-center justify-between px-4">
+            <span className="flex min-w-0 items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-3 text-[13px] font-semibold">
+              <span className="grid size-6 place-items-center rounded-full bg-[var(--mox-lime)] text-[11px] font-bold text-[var(--mox-ink)]">
+                A
+              </span>
+              Acme Coffee
+              <ChevronDown className="size-3 text-muted-foreground" />
+              <StreakChipView m={m} className="ml-1 hidden md:inline-flex" />
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="hidden whitespace-nowrap px-3 text-[12.5px] font-semibold text-foreground/80 lg:inline">
+                Starter ↗
+              </span>
+              <StudioButtonView state="idle" working={0} unseen={0} onClick={() => {}} />
+              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-[12.5px] font-semibold text-background">
+                <Share2 className="size-3.5" /> <span className="hidden sm:inline">Share</span>
+              </span>
+            </span>
+          </header>
+          <AppCanvas className="lg:rounded-none lg:bg-transparent lg:bg-none lg:shadow-none">
+            {scene === "generating" && (
+              <GeneratingPanelView
+                className="absolute right-4 top-4 z-20"
+                rows={[
+                  {
+                    id: "a",
+                    type: "carousel",
+                    state: "working",
+                    title: "5 cold brew mistakes",
+                    step: "Writing the slides",
+                  },
+                  { id: "b", type: "video", state: "done", title: "Harvest morning in Huila" },
+                  { id: "c", type: "image", state: "done", title: "New single origin is here" },
+                  { id: "d", type: "ad", state: "failed" },
+                  {
+                    id: "task:strategy",
+                    title: "Marketing strategy",
+                    state: "done",
+                    doneLabel: "Ready to review",
+                  },
+                ]}
+                onOpen={() => undefined}
+                onClose={() => undefined}
+              />
+            )}
+            <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                {/* Big windows open in the canvas in the app; the lab draws the
                   Animate view there directly. */}
-              {animating ? (
-                <div className="px-4 pb-4 pt-4 sm:px-6">
-                  <AnimateFlowView
-                    pictures={scene === "animate-empty" ? [] : labPictures}
-                    error={null}
-                    draft={animateDraft}
-                    autoRatio="9:16"
-                    lock={null}
-                    onDraft={(p) => setAnimateDraft((d) => ({ ...d, ...p }))}
-                    onRetry={() => undefined}
-                    onSeeLibrary={() => toast("Opens the Library")}
-                    onOpenStudio={() => toast.success("Opens the video draft in Studio")}
-                    onUpload={(f, slot) => {
-                      const p = {
-                        assetId: `upload-${f.name}`,
-                        url: URL.createObjectURL(f),
-                        title: f.name,
-                        postId: null,
-                        type: null,
-                      };
-                      setLabPictures((list) => [p, ...list]);
-                      setAnimateDraft((d) =>
-                        slot === "end" ? { ...d, end: p } : { ...d, chosen: p },
+                {animating ? (
+                  <div className="px-4 pb-4 pt-4 sm:px-6">
+                    <AnimateFlowView
+                      pictures={scene === "animate-empty" ? [] : labPictures}
+                      error={null}
+                      draft={animateDraft}
+                      autoRatio="9:16"
+                      lock={null}
+                      onDraft={(p) => setAnimateDraft((d) => ({ ...d, ...p }))}
+                      onRetry={() => undefined}
+                      onSeeLibrary={() => toast("Opens the Library")}
+                      onOpenStudio={() => toast.success("Opens the video draft in Studio")}
+                      onUpload={(f, slot) => {
+                        const p = {
+                          assetId: `upload-${f.name}`,
+                          url: URL.createObjectURL(f),
+                          title: f.name,
+                          postId: null,
+                          type: null,
+                        };
+                        setLabPictures((list) => [p, ...list]);
+                        setAnimateDraft((d) =>
+                          slot === "end" ? { ...d, end: p } : { ...d, chosen: p },
+                        );
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <HomeBento
+                    start={start}
+                    pulse={pulse}
+                    onOpenWaiting={() => undefined}
+                    create={create}
+                    brain={labBrain(done)}
+                    onAsk={(t) => setDraft(t)}
+                    comingUp={labComingUp(new Date(), { country: "AE", count: 3, withinDays: 90 })}
+                    inbox={({ variant }) => {
+                      const state: InboxHomeState =
+                        scene === "inbox-connect"
+                          ? { kind: "connect" }
+                          : scene === "inbox-fix"
+                            ? { ...LAB_INBOX, broken: true, fix: "Reconnect" }
+                            : scene === "inbox-quiet"
+                              ? { ...LAB_INBOX, waiting: 0, fix: "Add Instagram", latest: [] }
+                              : LAB_INBOX;
+                      const open = () => toast("Opens Inbox");
+                      return variant === "chip" ? (
+                        <InboxChip state={state} onOpen={open} />
+                      ) : (
+                        <InboxHomeCard state={state} onOpen={open} />
                       );
                     }}
                   />
-                </div>
-              ) : (
-                <HomeBento
-                  start={start}
-                  pulse={pulse}
-                  onOpenWaiting={() => undefined}
-                  create={create}
-                  brain={labBrain(done)}
-                  onAsk={(t) => setDraft(t)}
-                  comingUp={labComingUp(new Date(), { country: "AE", count: 3, withinDays: 90 })}
-                  inbox={({ variant }) => {
-                    const state: InboxHomeState =
-                      scene === "inbox-connect"
-                        ? { kind: "connect" }
-                        : scene === "inbox-fix"
-                          ? { ...LAB_INBOX, broken: true, fix: "Reconnect" }
-                          : scene === "inbox-quiet"
-                            ? { ...LAB_INBOX, waiting: 0, fix: "Add Instagram", latest: [] }
-                            : LAB_INBOX;
-                    const open = () => toast("Opens Inbox");
-                    return variant === "chip" ? (
-                      <InboxChip state={state} onOpen={open} />
-                    ) : (
-                      <InboxHomeCard state={state} onOpen={open} />
-                    );
-                  }}
+                )}
+              </div>
+              {/* The message box belongs to Home; a window on the canvas covers it. */}
+              <div
+                hidden={animating}
+                className="mx-auto w-full max-w-[760px] shrink-0 px-3 pb-3.5 pt-2 md:px-6"
+              >
+                <ChatComposer
+                  slim
+                  value={draft}
+                  onChange={setDraft}
+                  onSend={() => setDraft("")}
+                  onStop={() => undefined}
+                  onAddFiles={() => undefined}
+                  onRemoveAttachment={() => undefined}
+                  attachments={[]}
+                  streaming={false}
+                  busy={false}
+                  modelId={CHAT_MODELS[0].id}
+                  onModelChange={() => undefined}
+                  placeholder="Ask Mox anything…"
                 />
-              )}
+              </div>
+            </main>
+          </AppCanvas>
+        </div>
+        {scene === "modal" && (
+          <AppModalShell
+            open
+            onOpenChange={() => undefined}
+            size="sm"
+            Icon={ListChecks}
+            title="Start here"
+            srDescription="Steps that teach Mox your brand"
+          >
+            <div className="p-4">
+              <StartHereList steps={start.steps} onPick={() => undefined} />
             </div>
-            {/* The message box belongs to Home; a window on the canvas covers it. */}
-            <div
-              hidden={animating}
-              className="mx-auto w-full max-w-[760px] shrink-0 px-3 pb-3.5 pt-2 md:px-6"
-            >
-              <ChatComposer
-                slim
-                value={draft}
-                onChange={setDraft}
-                onSend={() => setDraft("")}
-                onStop={() => undefined}
-                onAddFiles={() => undefined}
-                onRemoveAttachment={() => undefined}
-                attachments={[]}
-                streaming={false}
-                busy={false}
-                modelId={CHAT_MODELS[0].id}
-                onModelChange={() => undefined}
-                placeholder="Ask Mox anything…"
-              />
+          </AppModalShell>
+        )}
+        {scene === "language" && (
+          <AppModalShell
+            open
+            onOpenChange={() => undefined}
+            size="xl"
+            Icon={Globe}
+            title="Settings"
+            srDescription="Content language"
+          >
+            <div className="p-6">
+              <h2 className="text-[22px] font-bold">Language</h2>
+              <p className="mb-4 text-[13px] text-muted-foreground">
+                What Mox writes your posts in
+              </p>
+              <LanguageGrid value={language} onChange={setLanguage} listClassName="max-h-[52dvh]" />
             </div>
-          </main>
-        </AppCanvas>
-      </div>
-      {scene === "modal" && (
-        <AppModalShell
-          open
-          onOpenChange={() => undefined}
-          size="sm"
-          Icon={ListChecks}
-          title="Start here"
-          srDescription="Steps that teach Mox your brand"
-        >
-          <div className="p-4">
-            <StartHereList steps={start.steps} onPick={() => undefined} />
-          </div>
-        </AppModalShell>
-      )}
-      {scene === "language" && (
-        <AppModalShell
-          open
-          onOpenChange={() => undefined}
-          size="xl"
-          Icon={Globe}
-          title="Settings"
-          srDescription="Content language"
-        >
-          <div className="p-6">
-            <h2 className="text-[22px] font-bold">Language</h2>
-            <p className="mb-4 text-[13px] text-muted-foreground">What Mox writes your posts in</p>
-            <LanguageGrid value={language} onChange={setLanguage} listClassName="max-h-[52dvh]" />
-          </div>
-        </AppModalShell>
-      )}
-      {/* Create is a page on the canvas, as in the app (open:create-launcher). */}
-      <CreateLauncher />
-    </AppFrame>
+          </AppModalShell>
+        )}
+        {/* Create is a page on the canvas, as in the app (open:create-launcher). */}
+        <CreateLauncher />
+      </AppFrame>
+    </BrandPicturesValue>
   );
 }

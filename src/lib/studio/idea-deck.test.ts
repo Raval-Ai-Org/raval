@@ -41,10 +41,26 @@ describe("idea deck", () => {
   });
 
   it("adds more ideas without repeats", () => {
-    let deck = swipe(newDeck([idea("a"), idea("b")], [], []), "skip");
-    deck = addIdeas(deck, [idea("a"), idea("b"), idea("c")]);
+    const [a, b, c] = [idea("a", "Tea"), idea("b", "Coffee"), idea("c", "Water")];
+    let deck = swipe(newDeck([a, b], [], []), "skip");
+    deck = addIdeas(deck, [a, b, c]);
     expect(deck.queue.map((i) => i.id)).toEqual(["b", "c"]);
     expect(unsave(swipe(deck, "save"), "b").saved).toEqual([]);
+  });
+
+  it("leaves out a new idea that rewords a saved, skipped or waiting one", () => {
+    const deck = newDeck(
+      [idea("q", "Meet the roofers behind your street")],
+      [idea("s", "Five signs your roof needs work")],
+      [{ id: "x", title: "How long should a gutter last" }],
+    );
+    const next = addIdeas(deck, [
+      idea("1", "5 signs your roof needs work now"),
+      idea("2", "How long a gutter should last"),
+      idea("3", "The roofers behind your street"),
+      idea("4", "What a loft check really covers"),
+    ]);
+    expect(next.queue.map((i) => i.id)).toEqual(["q", "4"]);
   });
 
   it("reads a drag as a swipe only past the distance or with speed", () => {

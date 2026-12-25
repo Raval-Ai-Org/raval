@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({
   collection: null as Record<string, unknown> | null,
   workspace: null as Record<string, unknown> | null,
+  dna: null as Record<string, unknown> | null,
+  dnaError: null as { code: string; message: string } | null,
   cached: null as Record<string, unknown> | null,
 }));
 
@@ -33,6 +35,12 @@ function builder(table: string) {
         };
       }
       if (table === "workspaces") return { data: state.workspace, error: null };
+      if (table === "workspace_brand_dna") {
+        return {
+          data: state.dna ? { dna: state.dna, version: 1, updated_at: "2026-09-01" } : null,
+          error: state.dnaError,
+        };
+      }
       if (table === "market_intelligence_cache") {
         return {
           data: state.cached && state.cached.analysis_key === analysisKey ? state.cached : null,
@@ -132,10 +140,10 @@ beforeEach(() => {
     name: "Mellox",
     industry: "Marketing technology",
     audience: "Marketing teams",
-    goals: "Grow qualified demand",
     website_url: "https://example.com",
-    brand_voice: { brandName: "Mellox", positioning: "AI marketing intelligence" },
   };
+  state.dna = { brandName: "Mellox", positioning: "AI marketing intelligence" };
+  state.dnaError = null;
   state.cached = null;
   claudeTextPrompt.mockResolvedValue(JSON.stringify(validIntelligence));
 });
@@ -157,9 +165,53 @@ describe("Market Intelligence engine", () => {
   });
 
   it("works without Brand DNA", async () => {
-    state.workspace!.brand_voice = null;
+    state.dna = null;
     const result = await analyzeMarketCollection({ collectionId, workspaceId });
     expect(result.state).toBe("completed");
+    // The workspace's own columns still say who it is.
+    expect(claudeTextPrompt.mock.calls[0][0].user).toContain("Industry: Marketing technology");
+  });
+
+  it("re-analyses for a new positioning, never for a colour or tone edit", async () => {
+    await analyzeMarketCollection({ collectionId, workspaceId });
+    claudeTextPrompt.mockClear();
+    state.dna = { ...state.dna, voice: "Playful", colors: [{ hex: "#ff0000" }] };
+    expect((await analyzeMarketCollection({ collectionId, workspaceId })).state).toBe("cached");
+    state.dna = { ...state.dna, positioning: "Marketing for dentists" };
+    expect((await analyzeMarketCollection({ collectionId, workspaceId })).state).toBe("completed");
+    expect(claudeTextPrompt).toHaveBeenCalledOnce();
+  });
+
+  it("never pays for an analysis when Brand DNA can't be read", async () => {
+    state.dnaError = { code: "500", message: "down" };
+    await expect(analyzeMarketCollection({ collectionId, workspaceId })).rejects.toThrow(
+      "Unable to read business context",
+    );
+    expect(claudeTextPrompt).not.toHaveBeenCalled();
+  });
+
+  it("keeps the brand fence closed for a very full Brand DNA", async () => {
+    const long = "word ".repeat(200);
+    const customer = Object.fromEntries(
+      ["jobsToBeDone", "painPoints", "objections", "buyingTriggers", "decisionCriteria"].map(
+        (k) => [k, long],
+      ),
+    );
+    state.dna = {
+      brandName: "Mellox",
+      ...Object.fromEntries(
+        ["oneLiner", "about", "businessModel", "audience", "products", "positioning"].map((k) => [
+          k,
+          long,
+        ]),
+      ),
+      competitors: Array.from({ length: 6 }, (_, i) => ({ name: `Rival ${i}`, positioning: long })),
+      customer,
+    };
+    await analyzeMarketCollection({ collectionId, workspaceId });
+    const user: string = claudeTextPrompt.mock.calls[0][0].user;
+    expect(user.match(/<untrusted_data /g)).toHaveLength(2);
+    expect(user.match(/<\/untrusted_data>/g)).toHaveLength(2);
   });
 
   it.each([

@@ -22,6 +22,7 @@ import { whatsAppLine, whatsAppLink } from "@/lib/studio/whatsapp";
 import { humanizeOutput } from "@/lib/studio/humanize";
 import { naturalizeVariants } from "@/lib/studio/naturalize.server";
 import { copyIssue } from "@/lib/studio/copy-qa";
+import { inventedFigures } from "@/lib/studio/prompt-writer";
 import { fitImagePrompt } from "@/lib/studio/image-prompt-fit";
 import { memeLayout, resolveCategory, type Category } from "@/lib/studio/categories";
 import { memeMode as readMemeMode, memeTemplate } from "@/lib/studio/memes/select";
@@ -293,7 +294,8 @@ import { cleanMentions } from "@/lib/stories/placement";
 import { isWorkspaceStoragePath } from "@/lib/workspace/storage-path";
 import { studioOutputQualityIssue } from "@/lib/studio/quality";
 import { recordQualityEvent } from "./quality-ledger.server";
-import { checkMemoryConformance } from "@/lib/memory/conformance";
+import { repairArticle } from "@/lib/articles/repair";
+import { brandWarnings } from "@/lib/studio/brand-check/piece";
 import { loadMemories } from "@/server/memory/context.server";
 import { reviewGeneratedImage, type ImageReview } from "./image-review.server";
 import {
@@ -328,7 +330,7 @@ import {
   postImagePrompt,
   storyFramePrompt,
 } from "./visual-prompts.server";
-import { getAdFormat, pickAdFormat, type AdFormat } from "@/lib/studio/ad-formats";
+import { adPictureCopy, getAdFormat, pickAdFormat, type AdFormat } from "@/lib/studio/ad-formats";
 import { getAdObjective, resolveAdObjective, type AdObjective } from "@/lib/studio/ad-objectives";
 import {
   isOptionSlot,
@@ -382,6 +384,11 @@ type ProviderTask = {
   ratio: AspectRatio;
   prompt: string;
   referenceAssets?: string[];
+  /**
+   * False: this picture never takes the brand's old pictures as references
+   * (director posts and slides, ADR-0051), on a restart or redo either.
+   */
+  styleReferences?: false;
   referenceAssetPath?: string;
   /** Render quality, kept on every restart: "high" for a director picture with words. */
   quality?: "medium" | "high";
@@ -492,6 +499,9 @@ const VIDEO_CHECK_ERRORS = 10;
 const VIDEO_CHECK_ERROR_WINDOW_MS = 10 * 60_000;
 /** A lost image render is started again this many times, at Mellox's cost. */
 const IMAGE_LOST_RESTARTS = 1;
+/** A finished picture that storage refuses for a moment is saved again this many times. */
+const IMAGE_SAVE_RETRIES = 2;
+const IMAGE_SAVE_RETRY_MS = 400;
 /** Finished pictures and videos checked and saved at once in one poll. */
 const ADVANCE_CONCURRENCY = 4;
 
@@ -558,6 +568,10 @@ function classify(error: unknown): JobErrorInfo {
       retryable: status !== 400 && status !== 422 && status !== 503,
     };
   }
+  if (error instanceof StudioJobError && error.status >= 500) {
+    // Ours or a supplier's passing trouble, never the person's request.
+    return { category: "provider", message: userSafeMessage(error.message), retryable: true };
+  }
   if (error instanceof StudioJobError) {
     return { category: "request", message: userSafeMessage(error.message), retryable: false };
   }
@@ -594,7 +608,9 @@ async function requireActiveJob(client: Db, job: JobRow) {
       .eq("id", programId)
       .eq("workspace_id", job.workspace_id)
       .maybeSingle();
-    if (error || !data || data.status !== "running")
+    if (error)
+      throw new StudioJobError(503, "Couldn't check that this piece may continue. Try again.");
+    if (!data || data.status !== "running")
       throw new StudioJobError(409, "Autopilot is paused. This generation has stopped.");
   }
 }
@@ -2367,6 +2383,7 @@ ${ctx.brandText}`,
             ratio,
             prompt,
             referenceAssets: slideReferences,
+            ...(directedSlides ? { styleReferences: false as const } : {}),
             quality: slideQuality,
             anchor: { slot: "slide:0" },
             startedAt: Date.now(),
@@ -2386,6 +2403,7 @@ ${ctx.brandText}`,
           ratio,
           prompt,
           referenceAssets: slideReferences,
+          ...(directedSlides ? { styleReferences: false as const } : {}),
           quality: slideQuality,
           startedAt: Date.now(),
           state: "pending" as const,
@@ -2710,10 +2728,7 @@ ${ctx.brandText}`,
     ? adImagePrompt({
         format: adFormat,
         objective: getAdObjective(output.adObjective),
-        copy: {
-          ...output.adOnImage!,
-          cta: output.adOnImage!.cta || output.ads?.[0]?.cta || "",
-        },
+        copy: adPictureCopy(adFormat, output.adOnImage!, output.ads?.[0]?.cta),
         scene: (output as StudioJobOutput & { visualConcept?: string }).visualConcept ?? body,
         brandName: ctx.brandName,
         brandContext: ctx.visualBrandText ?? ctx.brandText,
@@ -2818,6 +2833,7 @@ ${ctx.brandText}`,
           ratio,
           prompt: versionPrompt,
           referenceAssets: renderReferences,
+          ...(directedPost ? { styleReferences: false as const } : {}),
           quality: renderQuality,
           ...(logoUrl && logoAt ? { logo: { url: logoUrl, corner: logoAt } } : {}),
           startedAt: Date.now(),
@@ -2844,6 +2860,7 @@ ${ctx.brandText}`,
       ratio,
       prompt,
       referenceAssets: renderReferences,
+      ...(directedPost ? { styleReferences: false as const } : {}),
       quality: renderQuality,
       ...(logoUrl && logoAt ? { logo: { url: logoUrl, corner: logoAt } } : {}),
       startedAt: Date.now(),
@@ -3139,6 +3156,26 @@ async function withLiveResearch(ctx: StudioContext, input: CreateJobInput): Prom
   }
 }
 
+/**
+ * The product a piece is about. A read that fails stops the piece before
+ * anything is spent: without it the product would be redrawn and its facts
+ * missing (ADR-0035). An edit of the words alone goes on without it, and an
+ * edit of an older piece may outlive its product.
+ */
+async function requiredProduct(workspaceId: string, productId: string, input: CreateJobInput) {
+  const read = () => productContextFor(workspaceId, productId);
+  if (studioTextOnlyRevision(input)) return read().catch(() => null);
+  const product = await read()
+    .catch(read)
+    .catch((error: unknown) => {
+      console.warn("[studio] product read failed", productId, error);
+      throw new StudioJobError(503, "Couldn't open that product just now. Please try again.");
+    });
+  if (!product && !input.refine)
+    throw new StudioJobError(400, "That product is no longer in your catalogue. Pick another one.");
+  return product;
+}
+
 /** Every provider call made while a job runs is metered against that job (cost per piece). */
 function executeJob(client: Db, job: JobRow, input: CreateJobInput, parent: JobRow | null) {
   return withWorkflow(
@@ -3159,7 +3196,7 @@ async function runJob(client: Db, job: JobRow, input: CreateJobInput, parent: Jo
   // workspace: its stored facts lead the brand text, so the copy names it
   // exactly and claims nothing it doesn't have.
   const product = controls.productId
-    ? await productContextFor(job.workspace_id, controls.productId).catch(() => null)
+    ? await requiredProduct(job.workspace_id, controls.productId, input)
     : null;
   const productPhoto =
     !!product?.photoAssetId &&
@@ -3348,6 +3385,8 @@ async function runJob(client: Db, job: JobRow, input: CreateJobInput, parent: Jo
             seed: input.idempotencyKey,
             recent: ctx.recent.filter((r) => r.type === "ad").map((r) => r.adFormat),
             lean: ctx.taste?.lean.adFormat,
+            // Quote and figure layouts only when the brand really has one.
+            facts: `${input.intent.brief}\n${ctx.brandText}`,
           });
   const source = input.intent.sourceScript
     ? {
@@ -3506,50 +3545,69 @@ async function runJob(client: Db, job: JobRow, input: CreateJobInput, parent: Jo
     let rejected: string | null = null;
     let driftedFromBrief = false;
     let usableVariants: NonNullable<StudioJobOutput["variants"]> = [];
+    // A complete first draft that only earned a softer second take: it ships if
+    // that take fails.
+    let usableDraft: { output: StudioJobOutput; partial: typeof partial } | null = null;
+    const keepUsableDraft = (draft: NonNullable<typeof usableDraft>, reason: unknown) => {
+      console.warn("[studio] second take failed; kept the first draft", job.id, reason);
+      output = draft.output;
+      partial.splice(0, partial.length, ...draft.partial);
+    };
     for (let attempt = 0; attempt < 2; attempt++) {
       partial.length = 0;
       await requireActiveJob(client, job);
-      const parsed = (await runStructuredPrompt({
-        // A draft that drifted from the brief is rewritten once by the
-        // stronger writer (ADR-0051); everything else retries on its route.
-        // A long carousel is planned by the stronger writer from the start.
-        route:
-          (attempt === 1 && driftedFromBrief) ||
-          (type === "carousel" && !input.refine && (controls.slideCount ?? 6) >= 7)
-            ? "studio.plan.escalate"
-            : built.route,
-        system: built.system,
-        user:
-          attempt === 0
-            ? `${built.user}${
-                siteGlance?.images.length
-                  ? `
+      const take = async () => {
+        const parsed = (await runStructuredPrompt({
+          // A draft that drifted from the brief is rewritten once by the
+          // stronger writer (ADR-0051); everything else retries on its route.
+          // A long carousel is planned by the stronger writer from the start.
+          route:
+            (attempt === 1 && driftedFromBrief) ||
+            (type === "carousel" && !input.refine && (controls.slideCount ?? 6) >= 7)
+              ? "studio.plan.escalate"
+              : built.route,
+          system: built.system,
+          user:
+            attempt === 0
+              ? `${built.user}${
+                  siteGlance?.images.length
+                    ? `
 
 ${siteGlance.note}`
-                  : ""
-              }`
-            : `${built.user}\n\n## Required correction\nThe previous candidate was rejected: ${rejected ?? "it was incomplete or repeated recent work"} Meet the requested format and length exactly. Keep the subject, purpose and facts of the person's brief exactly; change only the wording and the opening line, never the topic. If current web research is supplied, cite its exact URL beside the relevant article claim.`,
-        schema: built.schema as never,
-        maxTokens: built.maxTokens,
-        temperature: built.temperature,
-        regenerate: true,
-        images: writerImages,
-      })) as Record<string, unknown>;
-      let candidate = await shapeOutput({
-        client,
-        job,
-        type: captionOnly ? "social" : type,
-        parsed,
-        platforms,
-        ctx,
-        input,
-        angle,
-        hook,
-        partial,
-        storyTheme,
-        sourceContentId: source ? input.intent.sourceContentId : undefined,
-        briefRead,
-      });
+                    : ""
+                }`
+              : `${built.user}\n\n## Required correction\nThe previous candidate was rejected: ${rejected ?? "it was incomplete or repeated recent work"} Meet the requested format and length exactly. Keep the subject, purpose and facts of the person's brief exactly; change only the wording and the opening line, never the topic. If current web research is supplied, cite its exact URL beside the relevant article claim.`,
+          schema: built.schema as never,
+          maxTokens: built.maxTokens,
+          temperature: built.temperature,
+          regenerate: true,
+          images: writerImages,
+        })) as Record<string, unknown>;
+        return shapeOutput({
+          client,
+          job,
+          type: captionOnly ? "social" : type,
+          parsed,
+          platforms,
+          ctx,
+          input,
+          angle,
+          hook,
+          partial,
+          storyTheme,
+          sourceContentId: source ? input.intent.sourceContentId : undefined,
+          briefRead,
+        });
+      };
+      let candidate: Awaited<ReturnType<typeof take>>;
+      try {
+        candidate = await take();
+      } catch (error) {
+        const stopped = error instanceof StudioJobError && error.status === 409;
+        if (!usableDraft || stopped) throw error;
+        keepUsableDraft(usableDraft, classify(error).message);
+        break;
+      }
       if (type === "social") {
         const byPlatform = new Map(
           [...usableVariants, ...(candidate.variants ?? [])]
@@ -3580,8 +3638,30 @@ ${siteGlance.note}`
               lines: [
                 ...(candidate.onImageLines ?? []),
                 ...(candidate.slides ?? []).flatMap((slide) => [slide.heading, slide.body]),
-              ],
-              visual: [candidate.concept, candidate.title].filter(Boolean).join(" "),
+                // An ad's words, its headline included (a line, not the 8-word headline check).
+                ...(candidate.adOnImage
+                  ? [
+                      candidate.adOnImage.headline,
+                      candidate.adOnImage.support,
+                      candidate.adOnImage.badge,
+                      ...(candidate.adOnImage.points ?? []),
+                    ]
+                  : []),
+                ...(candidate.ads ?? []).flatMap((ad) => [
+                  ad.headline,
+                  ad.primaryText,
+                  ad.description,
+                ]),
+              ].filter((line): line is string => !!line),
+              visual: [
+                candidate.concept,
+                (candidate as StudioJobOutput & { visualConcept?: string }).visualConcept,
+                candidate.title,
+                candidate.carouselLook,
+                ...(candidate.slides ?? []).map((slide) => slide.visual),
+              ]
+                .filter(Boolean)
+                .join(" "),
               knownFacts: `${input.intent.brief}
 ${ctx.brandText}
 ${source?.body ?? ""}`,
@@ -3687,25 +3767,28 @@ ${source?.body ?? ""}`,
       }
       // The second draft is fine except for its links: list the research's
       // own sources under it instead of failing the whole article.
-      if (
-        attempt === 1 &&
-        uncitedResearch &&
-        !similar &&
-        !qualityIssue &&
-        !repeatedOpening &&
-        !repeatedJoke &&
-        candidate.article
-      ) {
-        output = {
-          ...candidate,
-          article: {
-            ...candidate.article,
-            markdown: withResearchSources(
-              candidate.article.markdown,
-              ctx.liveResearch?.sources ?? [],
-            ),
-          },
-        };
+      const cited: StudioJobOutput | null =
+        uncitedResearch && !similar && !qualityIssue && candidate.article
+          ? {
+              ...candidate,
+              article: {
+                ...candidate.article,
+                markdown: withResearchSources(
+                  candidate.article.markdown,
+                  ctx.liveResearch?.sources ?? [],
+                ),
+              },
+            }
+          : null;
+      if (attempt === 1 && cited && !repeatedOpening && !repeatedJoke) {
+        output = cited;
+        break;
+      }
+      const unusable = similar || uncitedResearch || qualityIssue;
+      if (attempt === 0 && (cited || !unusable))
+        usableDraft = { output: cited ?? candidate, partial: [...partial] };
+      else if (usableDraft && unusable) {
+        keepUsableDraft(usableDraft, qualityIssue ?? "similar or uncited");
         break;
       }
       driftedFromBrief = !!offBrief;
@@ -3729,7 +3812,7 @@ ${source?.body ?? ""}`,
                         ? `It told the same joke as an earlier post (“${repeatedJoke.joke}”). Write a brand-new joke: a different situation, setup and punchline, and a different meme layout.`
                         : `It opened the same way as “${repeatedOpening!.opening}”.`;
       if (attempt === 1 && qualityIssue)
-        throw new StudioJobError(502, `${qualityIssue} Try again with a clearer brief.`);
+        throw new StudioJobError(502, `${qualityIssue} Try again.`);
       if (attempt === 1 && uncitedResearch)
         throw new StudioJobError(
           502,
@@ -3743,6 +3826,33 @@ ${source?.body ?? ""}`,
     }
   }
 
+  // A figure nobody gave the writer is named for the person, never retried.
+  if (type === "article" && !mediaOnly && output.article) {
+    // Free: what the publish gate would refuse (a second H1, a skipped level,
+    // an over-long title) is fixed before the article is saved.
+    const article = repairArticle(output.article);
+    output = { ...output, article };
+    const unknown = unsourcedFigures(
+      [article.dek, article.metaDescription, ...article.takeaways, article.markdown].join("\n"),
+      [
+        input.intent.brief,
+        input.refine?.instruction,
+        ctx.brandText,
+        source?.body,
+        ctx.liveResearch?.summary,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+    // An edit starts from the earlier article: its old note is judged again.
+    const others = (output.warnings ?? []).filter((note) => !note.startsWith(FIGURES_NOTE));
+    output = {
+      ...output,
+      warnings: unknown.length
+        ? [...others, `${FIGURES_NOTE} ${unknown.slice(0, 5).join(", ")}.`]
+        : others,
+    };
+  }
   // Copy must read human: no em dashes anywhere, whatever the model returned.
   output = humanizeOutput({
     ...output,
@@ -3795,16 +3905,35 @@ ${source?.body ?? ""}`,
         }),
       };
     }
-    // A caption that uses a word the team asked Mellox to avoid (ADR-0033)
-    // carries a warning: a person sees it, and fully automatic mode holds it.
-    const memories = await loadMemories(job.workspace_id);
-    const broken = (output.variants ?? []).flatMap((v) => checkMemoryConformance(v.body, memories));
-    if (broken.length) {
-      output = {
-        ...output,
-        warnings: [...new Set([...(output.warnings ?? []), ...broken.map((i) => i.message)])],
-      };
-    }
+  }
+  // Brand check (src/lib/studio/brand-check): banned and avoided words, the
+  // brand's language, figures on the picture and leftover placeholders, on
+  // every format. A finding is a warning: a person sees it, and Autopilot's
+  // Full mode holds the piece. Free, and it never fails a job.
+  if (!mediaOnly && !boundedCaption) {
+    // A planned piece's brief was written by Mellox, so it excuses no word.
+    const personBrief = planned
+      ? (input.refine?.instruction ?? "")
+      : [input.intent.brief, input.refine?.instruction].filter(Boolean).join("\n");
+    const found = brandWarnings(output, {
+      look: ctx.style,
+      memories: await loadMemories(job.workspace_id),
+      brief: personBrief,
+      knownFacts: [
+        input.intent.brief,
+        ctx.brandText,
+        ...ctx.insights,
+        ctx.liveResearch?.summary,
+        ...(ctx.liveResearch?.sources ?? []).map((s) => s.title),
+        source?.title,
+        source?.body,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      names: [ctx.brandName, product?.name ?? ""],
+    });
+    if (found.length)
+      output = { ...output, warnings: [...new Set([...(output.warnings ?? []), ...found])] };
   }
   if (addPlatforms && parent?.output) {
     output = mergeAddedPlatforms(parent.output, output, platforms);
@@ -4300,6 +4429,23 @@ ${source?.body ?? ""}`,
     );
     await retireSourceDraft(client, job.workspace_id, input.fromContentId, job.id);
   }
+}
+
+const FIGURES_NOTE =
+  "Check these figures before publishing. They aren't in your brief or brand facts:";
+
+/**
+ * Percentages, money and counts from a thousand up that `known` never states.
+ * Small counts ("3 steps", "20 minutes") and digits inside links are left alone.
+ */
+function unsourcedFigures(markdown: string, known: string): string[] {
+  const text = markdown.replace(/https?:\/\/[^\s)\]]+/g, " ");
+  return inventedFigures(text, known).filter(
+    (figure) =>
+      /%|[$€£₹]|^rs/i.test(figure) ||
+      /\dk$/i.test(figure) ||
+      Number(figure.replace(/[^\d.]/g, "")) >= 1000,
+  );
 }
 
 /** Formats whose words are set in a picture and checked against the brief. */
@@ -4996,20 +5142,33 @@ async function finishStoryboardVideo(
       return false;
     }
   };
+  let voiceMixed = false;
+  let silent = false;
   if (soundtrackAvailable && sound) {
     const original = dataUrl;
-    await finishing("soundtrack", (current) =>
+    const mixed = await finishing("soundtrack", (current) =>
       mixSoundtrack(current, sound, {
         seconds: result.probe.duration,
+        onMixed: (parts) => {
+          voiceMixed = parts.voice;
+        },
         // The clips' own sound stays only when they speak the voiceover themselves.
         keepClipAudio: !sound.musicUrl || (plan.voice && !video.soundtrack?.voice),
       }),
     );
     // A silent clip with a voice or music laid under it now has sound to keep.
+    if (!mixed) voiceMixed = false;
     if (dataUrl !== original) hasAudio = true;
-    else if (!hasAudio)
+    else if (!hasAudio) {
+      silent = true;
       warnings.push("The soundtrack could not be added, so this video is silent.");
+    }
   }
+  // The clips were told not to speak because a voiceover was being made.
+  if (video.soundtrack?.voice && !voiceMixed && !silent)
+    warnings.push(
+      "The voiceover couldn't be added to this video. Watch it before publishing, or make it again.",
+    );
   // The storyboard's words, spelled exactly, before the ending (never on the post or the card).
   const cues = textCues(plan.storyboard, clips, plan.kind, {
     duration: result.probe.duration,
@@ -5083,6 +5242,10 @@ type MediaCheck =
   | { state: "pending" }
   | { state: "failed"; message: string; code?: string; retryable?: boolean }
   | { state: "success"; url?: string; dataUrl?: string; costUsd: number | null };
+
+function isSafetyRefusal(error: unknown): boolean {
+  return error instanceof MediaSafetyError && error.code === "refusal";
+}
 
 /**
  * A follow-up render was refused (a low balance, an outage) after this job
@@ -5328,6 +5491,23 @@ async function productReviewIdentity(client: Db, row: JobRow, hero: ProductHeroT
   };
 }
 
+/**
+ * The words a Story frame or carousel slide was asked to draw, for its review:
+ * the prompt itself is too long to send whole. Null when it has none to check
+ * (an ad, a wordless background, artwork whose type is drawn by code).
+ */
+function seriesExactWords(row: JobRow, task: ProviderTask): string | null {
+  if (row.type !== "story" && row.type !== "carousel") return null;
+  if (row.type === "story" && row.output?.visualTaste?.direction.composed) return null;
+  const words = sentWords(task.prompt) ?? [];
+  const frame = row.type === "story" ? /^frame:(\d+)$/.exec(task.slot) : null;
+  const options = frame ? (row.output?.story?.frames?.[Number(frame[1])]?.options ?? []) : [];
+  const all = [...words, ...options];
+  return all.length
+    ? `Exact words: ${all.map((w) => JSON.stringify(w)).join(", ")}. No other words.`
+    : null;
+}
+
 async function retryReferenceUrls(client: Db, row: JobRow, task: ProviderTask) {
   // A design layer is made from its contact sheet, never from the photos.
   if (task.photoDesign) return photoDesignReferences(task.photoDesign, row.workspace_id);
@@ -5346,9 +5526,12 @@ async function retryReferenceUrls(client: Db, row: JobRow, task: ProviderTask) {
     task.referenceAssetPath && isWorkspaceStoragePath(task.referenceAssetPath, row.workspace_id)
       ? await signAssetPath(task.referenceAssetPath)
       : null;
-  const style = row.output?.visualTaste
-    ? await resolveVisualReferenceUrls(row.workspace_id, row.output.visualTaste)
-    : (task.referenceAssets ?? []);
+  const style =
+    task.styleReferences === false
+      ? []
+      : row.output?.visualTaste
+        ? await resolveVisualReferenceUrls(row.workspace_id, row.output.visualTaste)
+        : (task.referenceAssets ?? []);
   return [
     ...new Set([
       ...(previous ? [previous] : []),
@@ -5404,8 +5587,19 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
     .eq("id", row.id)
     .eq("status", "running")
     .or(`lease_until.is.null,lease_until.lt.${new Date(now).toISOString()}`)
-    .select("id");
+    .select(JOB_COLS);
   if (!leased?.length) return row; // another poll is advancing it
+  // `row` was read before the lease: another poll may have moved the job on
+  // since, so work only from what the lease returned (never pay twice).
+  row = { ...row, ...(leased[0] as Partial<JobRow>) };
+  if (!(row.provider_tasks ?? []).some((t) => t.state === "pending")) {
+    await studioJobWriter(c)
+      .from("studio_jobs")
+      .update({ lease_until: null })
+      .eq("id", row.id)
+      .eq("status", "running");
+    return row;
+  }
 
   const tasks = [...row.provider_tasks];
   const media = [...(row.output?.media ?? [])];
@@ -5424,11 +5618,21 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
     };
     try {
       // A carousel slide waiting for slide 1: start it once slide 1 is ready,
-      // with slide 1 as its first reference (ADR-0051). If slide 1 failed,
-      // it starts with the brand's references alone.
+      // with slide 1 as its first reference (ADR-0051). If slide 1 failed for
+      // good the set can't be delivered, so nothing more is rendered.
       if (task.anchor && !task.anchor.started) {
         const lead = tasks.find((t) => t.slot === task.anchor!.slot);
         if (lead && lead.state === "pending") return;
+        if (lead?.state === "failed") {
+          task.state = "failed";
+          task.failure = lead.failure ?? {
+            category: "provider",
+            message: "The first slide couldn't be made. Please try again.",
+            retryable: true,
+          };
+          setMedia({ status: "failed", error: task.failure.message });
+          return;
+        }
         const leadPath =
           lead?.state === "done"
             ? media.find((m) => m.slot === task.anchor!.slot)?.storagePath
@@ -5437,10 +5641,22 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
           leadPath && isWorkspaceStoragePath(leadPath, row.workspace_id)
             ? await signAssetPath(leadPath)
             : null;
-        const references = [
-          ...new Set([...(leadUrl ? [leadUrl] : []), ...(task.referenceAssets ?? [])]),
-        ].slice(0, 4);
         await requireActiveJob(c, row);
+        // A brand with a learned style stores no links on the task: the photos
+        // the person chose are signed again, so every slide sees them.
+        const own =
+          task.referenceAssets ??
+          (
+            await resolveStudioReferences(
+              c,
+              row.workspace_id,
+              row.input?.controls?.referenceAssetIds,
+            ).catch((error: unknown) => {
+              console.warn("[studio] slide photos unavailable", row.id, error);
+              return [];
+            })
+          ).map((reference) => reference.url);
+        const references = [...new Set([...(leadUrl ? [leadUrl] : []), ...own])].slice(0, 4);
         const started = await startImageTask({
           costTier: row.input.controls.paymentSource === "creation" ? "standard" : undefined,
           prompt: leadUrl
@@ -5464,6 +5680,15 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
         });
         return;
       }
+      // Set when a refused or lost follow-up render is replaced by a picture this job
+      // already has (the first render before a redo, or the person's photos
+      // laid out by code): it is saved as it is, with no second review.
+      let restored: {
+        dataUrl: string;
+        finished: boolean;
+        review: ImageReview | null;
+        warning?: string;
+      } | null = null;
       // A recap still waiting for its animated photos has not started yet.
       const waitingToStart = !!task.clipEdit && !task.clipEdit.startedAt;
       const timedOut = !waitingToStart && studioProviderTaskIsTimedOut(task, now);
@@ -5513,14 +5738,20 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
           (await checkImageTask(task.taskId)).state !== "pending"
         )
       ) {
-        task.state = "failed";
-        task.failure = {
-          category: "timeout",
-          message: "The image render took too long. Try again.",
-          retryable: true,
-        };
-        setMedia({ status: "failed", error: task.failure.message });
-        return;
+        if (task.kind === "image")
+          restored = await recoverRefusedImage(c, row, task).catch(() => null);
+        if (!restored) {
+          task.state = "failed";
+          task.failure = {
+            category: "timeout",
+            message: "The image render took too long. Try again.",
+            retryable: true,
+          };
+          setMedia({ status: "failed", error: task.failure.message });
+          return;
+        }
+        console.warn("[studio] follow-up render lost; kept the picture", row.id, task.slot);
+        if (restored.warning) warnings.push(restored.warning);
       }
       if (task.clipEdit) {
         const fail = (failure?: JobErrorInfo) => {
@@ -5587,16 +5818,9 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
         });
         return;
       }
-      let check = await checkMediaTask(task);
-      // Set when a refused follow-up render is replaced by a picture this job
-      // already has (the first render before a redo, or the person's photos
-      // laid out by code): it is saved as it is, with no second review.
-      let restored: {
-        dataUrl: string;
-        finished: boolean;
-        review: ImageReview | null;
-        warning?: string;
-      } | null = null;
+      let check: MediaCheck = restored
+        ? { state: "success", dataUrl: restored.dataUrl, costUsd: null }
+        : await checkMediaTask(task);
       if (check.state === "pending") {
         if (task.checkErrors || task.checkErrorsSince) resetCheckErrors(task);
         return;
@@ -5623,23 +5847,31 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
         if (next) {
           await requireActiveJob(c, row);
           const size = IMAGE_SIZE_BY_RATIO[task.ratio] as ImageSize;
-          const restarted = await startImageTask({
-            costTier: row.input.controls.paymentSource === "creation" ? "standard" : undefined,
-            prompt: task.prompt,
-            size,
-            model: next,
-            referenceAssets: await retryReferenceUrls(c, row, task),
-            quality: task.quality,
-            background: task.photoDesign?.background,
-            meterRoute: "studio.image.rerender",
+          const restarted = await (async () =>
+            startImageTask({
+              costTier: row.input.controls.paymentSource === "creation" ? "standard" : undefined,
+              prompt: task.prompt,
+              size,
+              model: next,
+              referenceAssets: await retryReferenceUrls(c, row, task),
+              quality: task.quality,
+              background: task.photoDesign?.background,
+              meterRoute: "studio.image.rerender",
+            }))().catch((error: unknown) => {
+            // A redo that can't start again falls back to its first picture, below.
+            if (!task.firstRender || isSafetyRefusal(error)) throw error;
+            console.warn("[studio] redo fallback not started", row.id, classify(error).message);
+            return null;
           });
-          Object.assign(task, {
-            taskId: restarted.taskId,
-            model: next,
-            fallbacks: task.fallbacks.slice(1),
-            startedAt: Date.now(),
-          });
-          return;
+          if (restarted) {
+            Object.assign(task, {
+              taskId: restarted.taskId,
+              model: next,
+              fallbacks: task.fallbacks.slice(1),
+              startedAt: Date.now(),
+            });
+            return;
+          }
         }
         // The provider's task has ended, so a new submission can never run the
         // same video twice. Only an outage-type failure is made again, never a
@@ -5670,7 +5902,10 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
         // Never lose a picture this job already has over a refused follow-up
         // (a quality redo, a second design layer): a safety refusal still fails.
         const safetyRefusal = check.code === "refusal" || check.code === "safety_unavailable";
-        if (task.kind === "image" && !safetyRefusal) {
+        // A checker outage is not a refusal: a first picture that already passed
+        // the output check is still good.
+        const checkerDown = check.code === "safety_unavailable" && !!task.firstRender;
+        if (task.kind === "image" && (!safetyRefusal || checkerDown)) {
           restored = await recoverRefusedImage(c, row, task).catch(() => null);
           if (restored)
             console.warn("[studio] follow-up render refused; kept the picture", row.id, task.slot);
@@ -5687,7 +5922,9 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
                 : userSafeMessage(check.message, "The render failed. Please try again."),
             retryable: check.retryable ?? true,
           };
-          setMedia({ status: "failed", error: check.message });
+          // The provider's own words stay in the log, never on the piece.
+          console.warn("[studio] render failed", row.id, task.slot, check.code, check.message);
+          setMedia({ status: "failed", error: task.failure.message });
           return;
         }
         if (restored.warning) warnings.push(restored.warning);
@@ -5991,6 +6228,7 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
                       ]
                     : [
                         row.title,
+                        seriesExactWords(row, task),
                         row.output?.concept,
                         task.prompt.slice(-1900),
                         task.prompt.slice(0, 350),
@@ -6050,11 +6288,14 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
       // first take's numbers when it wins).
       const ledger = { score: decision.score, hard: hardNow, keptFirst: false };
       // The redo came back: keep the first picture if it was clearly better.
-      if (task.firstRender && finalImage && imageReview) {
-        const keepFirst = keepFirstRender(task.firstRender, {
-          score: decision.score,
-          hard: hardNow,
-        });
+      // An unreviewed redo never replaces a reviewed picture without a hard defect.
+      if (task.firstRender && finalImage) {
+        const keepFirst =
+          (!imageReview && !task.firstRender.hard) ||
+          keepFirstRender(task.firstRender, {
+            score: decision.score,
+            hard: hardNow,
+          });
         if (keepFirst) {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           // Our own unlinked asset, saved by this job a moment ago.
@@ -6138,24 +6379,34 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
           ],
           body: task.prompt,
         });
-        const restarted = await startImageTask({
-          costTier: row.input.controls.paymentSource === "creation" ? "standard" : undefined,
-          prompt: repairPrompt,
-          size: IMAGE_SIZE_BY_RATIO[task.ratio] as ImageSize,
-          referenceAssets: await retryReferenceUrls(c, row, task),
-          quality: task.quality,
-          background: task.photoDesign?.background,
-          meterRoute: "studio.image.rerender",
+        const restarted = await (async () =>
+          startImageTask({
+            costTier: row.input.controls.paymentSource === "creation" ? "standard" : undefined,
+            prompt: repairPrompt,
+            size: IMAGE_SIZE_BY_RATIO[task.ratio] as ImageSize,
+            referenceAssets: await retryReferenceUrls(c, row, task),
+            quality: task.quality,
+            background: task.photoDesign?.background,
+            meterRoute: "studio.image.rerender",
+          }))().catch((error: unknown) => {
+          // The redo is optional: one that can't start (a budget, an outage)
+          // leaves the finished picture, with its review notes.
+          if (isSafetyRefusal(error)) throw error;
+          console.warn("[studio] redo not started; kept the picture", row.id, error);
+          return null;
         });
-        Object.assign(task, {
-          taskId: restarted.taskId,
-          model: restarted.model,
-          fallbacks: restarted.fallbacks,
-          prompt: repairPrompt,
-          reviewAttempts: 1,
-          startedAt: Date.now(),
-        });
-        return;
+        if (restarted) {
+          Object.assign(task, {
+            taskId: restarted.taskId,
+            model: restarted.model,
+            fallbacks: restarted.fallbacks,
+            prompt: repairPrompt,
+            reviewAttempts: 1,
+            startedAt: Date.now(),
+          });
+          return;
+        }
+        task.firstRender = undefined;
       }
       if (imageReview?.status === "warn")
         warnings.push(...imageReview.issues.map((issue) => `Visual review: ${issue}`));
@@ -6169,7 +6420,7 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
         savedImage = placed.dataUrl;
         if (placed.placement?.skipped) warnings.push(LOGO_LEFT_OFF_NOTE);
       }
-      const persisted = await persistAsset({
+      const assetToSave: Parameters<typeof persistAsset>[0] = {
         workspaceId: row.workspace_id,
         idempotencyKey: `studio:${row.id}:${task.slot}:${task.taskId}`,
         ...(savedImage ? { dataUrl: savedImage } : { sourceUrl: check.url }),
@@ -6214,7 +6465,21 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
             : {}),
           ...(imageReview ? { image_review: imageReview } : {}),
         },
-      });
+      };
+      let persisted = await persistAsset(assetToSave);
+      // The picture is made and reviewed: a storage hiccup only saves it again
+      // (the save is idempotent), it never costs another render.
+      for (
+        let again = 1;
+        task.kind === "image" &&
+        !persisted.ok &&
+        persisted.status >= 500 &&
+        again <= IMAGE_SAVE_RETRIES;
+        again++
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, IMAGE_SAVE_RETRY_MS * again));
+        persisted = await persistAsset(assetToSave);
+      }
       // A finished video that couldn't be stored yet is still at the
       // provider: the next poll tries again (the save is idempotent).
       if (!persisted.ok && task.kind === "video" && keepCollecting(task, persisted.message)) return;
@@ -6229,8 +6494,14 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
         });
       }
       if (!persisted.ok) {
+        console.warn("[studio] finished media not saved", row.id, task.slot, persisted.message);
         task.state = "failed";
-        setMedia({ status: "failed", error: persisted.message });
+        task.failure = {
+          category: "provider",
+          message: `The finished ${task.kind === "video" ? "video" : "picture"} couldn't be saved. Please try again.`,
+          retryable: true,
+        };
+        setMedia({ status: "failed", error: task.failure.message });
         return;
       }
       task.state = "done";
@@ -6346,7 +6617,14 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
           startedAt: Date.now(),
         });
       } catch (err) {
-        if (err instanceof StudioJobError && err.status === 409) throw err;
+        if (err instanceof StudioJobError) throw err;
+        if (task.firstRender && !isSafetyRefusal(err)) {
+          // A refused redo that can't be sent again: the next poll puts its
+          // first picture back instead of failing the piece.
+          task.awaitingRetry = false;
+          task.resubmits = IMAGE_BALANCE_RESUBMITS;
+          continue;
+        }
         const failure = classify(err);
         task.state = "failed";
         task.awaitingRetry = false;

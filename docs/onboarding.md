@@ -17,10 +17,46 @@ needs. The flow is pure and tested.
 | Brand DNA                             | `BrandReveal`                                                 | — (saves Brand DNA)                      |
 | Products                              | `ProductsStep` / `Catalogue`                                  | at least one product or service          |
 | Channels                              | `ChannelsStep` + `SocialAccountsSection variant="onboarding"` | optional                                 |
-| Ready (finish)                        | `FinishStep` + `HoldToEnter`                                  | press and hold; nothing is made          |
+| Ready (finish)                        | `DoneStep` + `HoldToEnter` + `Teleport`                       | press and hold; nothing is made          |
 
 Leaving Products marks the workspace onboarded. Channels and first posts are
 extras: a person who closes the tab there still has a set-up brand.
+
+## Scenes and films
+
+Onboarding shares the website's landscapes, and it is always day there: the
+Stage holds the light theme while it is open (`useDaylight`) and gives the
+person's own theme back when it closes.
+
+- **Questions** sit over the website's hills (`.ob-hills`), which stay mounted
+  under every screen, drift slowly and move on a little with each answer.
+- **Mox's lines** (`SayScreen`) type in the sky of a full-screen living scene:
+  `scene` in `questions.ts` names one of `STORY_SCENES` (`writing`, `looking`,
+  `planning`, `relaxing`, `src/lib/onboarding/films.ts`). `SceneFilm` shows the
+  film's first frame at once and fades the loop in over it. Tall screens get
+  the `-m` crop; very wide ones show the whole scene with the same landscape,
+  blurred, running on beside it.
+- **The way in** (`Teleport`, `ask/Teleport.tsx`) is the finish picture itself.
+  Pressing starts the film from that same frame, letting go settles back, and
+  when the press completes the words clear, the film carries on into white and
+  `onArrived` opens the app, where `EntryBloom` fades out of the same white.
+  Nobody pressing for 5 s fills the button by itself, unless they press "Stay
+  here" (or Escape). A film that can't play
+  or stands still for 1.2 s, a data saver, a slow line or reduced motion opens into white
+  without it; nobody waits longer than 8 s.
+- **The website's voice:** the first title, Mox's lines and the finish use the
+  website's serif (`.ob-serif`, key words italic); questions stay sans. The one
+  main action is the glossy `mx-cta` pill.
+- **Mox never talks twice in a row** (a test checks it), and the line about
+  approval follows what the person chose (`story-approve`).
+- **Phones:** three answers, or answers that are only an icon, are a list of
+  rows (`data-list` on `.ob-pick`); small drawings get small cards (`data-drawn`).
+- **Files:** `public/brand/mox/onboarding/film/`, written by
+  `python scripts/onboarding-films.py <ffmpeg>` from the stills and clips in
+  `docs/marketing/onboarding-teleport/` (Google Flow, 2026-12-24).
+- **Checks:** `/onboarding-lab?step=done&film=2.4` holds the film at a second;
+  `tests/integration/onboarding-ask.spec.ts` covers every screen from 360 px to
+  ultra-wide, a phone on its side, letting go, going in alone, reduced motion.
 
 ## No website: the brand kit
 

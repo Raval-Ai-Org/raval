@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { briefNamesProduct, readBrief } from "./brief-read";
+import { briefFacts, briefNamesProduct, briefReadLines, readBrief } from "./brief-read";
 import { briefFitIssues } from "./brief-fit";
 
 describe("readBrief", () => {
@@ -75,5 +75,37 @@ describe("briefFitIssues", () => {
       headline: "We are hiring designers who care deeply about every single pixel",
     });
     expect(issues.join(" ")).toMatch(/words/);
+  });
+});
+
+describe("prices and numbers in any market", () => {
+  it.each([
+    ["Boiler service for 49€ only", "49€"],
+    ["Now € 49 a month", "€ 49"],
+    ["SAR 149, order before 5 pm", "SAR 149"],
+    ["Only 1,499 PKR this week", "1,499 PKR"],
+    ["إفطار ب ٤٩ ريال من ٦ مساء", "٤٩ ريال"],
+    ["إفطار ب ٤٩ ريال من ٦ مساء", "٦ مساء"],
+    ["خصم ٢٠٪ اليوم", "٢٠٪"],
+    ["صرف ۴۹۹ روپے", "۴۹۹ روپے"],
+    ["$49 plan", "$49"],
+  ])("%s", (brief, fact) => {
+    expect(briefFacts(brief)).toContain(fact);
+  });
+
+  it("keeps a phone number whole and makes no fact from a piece of one", () => {
+    const facts = briefFacts(
+      "20% off boiler repairs. Call 0161 496 0000. 24/7 emergency plumber, offers 30 days",
+    );
+    expect(facts).toEqual(expect.arrayContaining(["20% off", "0161 496 0000", "24/7", "30 days"]));
+    expect(facts).not.toContain("7 emergency");
+    expect(facts.some((f) => f.startsWith("rs"))).toBe(false);
+  });
+
+  it("never says a brief with a number states no figures", () => {
+    const said = (brief: string) => briefReadLines(readBrief(brief)).join("\n");
+    expect(said("Launching FlowDesk 2.0")).not.toContain("states no figures");
+    expect(said("إفطار ب ٤٩ ريال")).not.toContain("states no figures");
+    expect(said("Our new office is open")).toContain("states no figures");
   });
 });

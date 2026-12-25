@@ -469,7 +469,7 @@ export function Media({ view, handlers }: { view: InspoView; handlers: InspoHand
           </span>
           <span className="text-[12.5px] font-semibold">Logo</span>
         </button>
-        <div className="space-y-2.5">
+        <div className="space-y-2.5" data-style-step="media">
           <InspoDrop
             compact
             title={

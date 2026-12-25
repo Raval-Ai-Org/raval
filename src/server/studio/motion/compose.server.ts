@@ -162,6 +162,9 @@ function userPrompt(
       ...args.previous.issues.map((i) => `- ${i}`),
       "Make a corrected design that keeps what worked and fixes every point.",
     );
+    // The design itself, so the second try repairs it instead of starting over.
+    if (args.previous.doc)
+      parts.push("", "Your previous design:", JSON.stringify(args.previous.doc));
   }
   return parts.join("\n");
 }

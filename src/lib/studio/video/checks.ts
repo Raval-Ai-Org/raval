@@ -141,6 +141,12 @@ export function visualFailures(
   judge: VideoJudge,
   kind: VideoKindId,
   plan: ClipPlan,
+  opts: {
+    /** The opening picture was laid whole on soft bars on purpose; bars are not a fault. */
+    shownWhole?: boolean;
+    /** The video opened on the product's own photo, so the product must match it. */
+    opensOnProduct?: boolean;
+  } = {},
 ): ClipFailure[] {
   const out: ClipFailure[] = [];
   for (const row of judge.clips) {
@@ -151,7 +157,7 @@ export function visualFailures(
       out.push({ clip, reason: `The person, product or place changes in this clip.${problem}` });
     else if (row.clean < PASS_SCORE)
       out.push({ clip, reason: `Something looks wrong (warped, melting or garbled).${problem}` });
-    else if ((row.framing ?? 10) < PASS_SCORE)
+    else if (!opts.shownWhole && (row.framing ?? 10) < PASS_SCORE)
       out.push({
         clip,
         reason: `The picture doesn't fill the frame cleanly (bars, borders, a picture inside a picture or a stuck corner badge).${problem}`,
@@ -166,6 +172,8 @@ export function visualFailures(
     });
   if (kind === "living-picture" && (judge.sourceFaithful ?? 10) < PASS_SCORE)
     out.push({ clip: 0, reason: "The post's picture, words or product changed." });
+  else if (opts.opensOnProduct && (judge.sourceFaithful ?? 10) < PASS_SCORE)
+    out.push({ clip: 0, reason: "The product doesn't match its own photo." });
   return out;
 }
 

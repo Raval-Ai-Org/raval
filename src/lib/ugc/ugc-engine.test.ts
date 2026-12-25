@@ -313,6 +313,17 @@ describe("claim grounding", () => {
     expect(warnings[0]).toMatchObject({ sceneId: "s2", field: "dialogue" });
   });
 
+  it("checks the words drawn on the video like the script", () => {
+    const warnings = checkScriptClaims(
+      { ...script, onScreen: "5000 customers love it", replyTo: "is it 40% off?" },
+      product.facts,
+    );
+    expect(warnings.map((w) => [w.field, w.claim])).toEqual([
+      ["onScreen", "5000 customers"],
+      ["replyTo", "40%"],
+    ]);
+  });
+
   it("keeps only known fact ids", () => {
     expect(validFactIds(script.factIds, product.facts)).toEqual(["f1", "f2"]);
   });

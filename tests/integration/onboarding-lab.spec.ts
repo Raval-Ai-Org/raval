@@ -146,7 +146,7 @@ for (const vp of VIEWPORTS) {
       await openLab(page, "step=finish");
       await expect(page).toHaveURL(/step=done/);
       await expect(page.getByText(/first 3 posts/i)).toHaveCount(0);
-      await expect(page.getByText("Hold to go in")).toBeVisible();
+      await expect(page.getByText("Hold to open Mellox")).toBeVisible();
       await noSideScroll(page);
     });
   });

@@ -3,7 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const kie = vi.hoisted(() => ({ calls: 0, fail: null as Error | null }));
 
 vi.mock("./kie-chat.server", () => ({
-  completionAsSse: vi.fn(),
+  completionAsSse: vi.fn(
+    (answer: any) =>
+      new Response(
+        `data: ${JSON.stringify({ choices: [{ delta: { content: answer.choices[0].message.content } }] })}\n\n`,
+      ).body,
+  ),
   kieTransport: vi.fn(async () => {
     kie.calls += 1;
     if (kie.fail) throw kie.fail;
@@ -11,7 +16,12 @@ vi.mock("./kie-chat.server", () => ({
   }),
 }));
 
-import { AiGatewayError, answeredBy, sendCompletion } from "./ai-gateway.server";
+import {
+  AiGatewayError,
+  answeredBy,
+  chatCompletionStream,
+  sendCompletion,
+} from "./ai-gateway.server";
 
 const opts = { route: "studio.captions", timeoutMs: 5_000, retries: 0 };
 const body = { models: ["anthropic/claude-haiku-5.5"], messages: [] };
@@ -66,6 +76,34 @@ describe("sendCompletion on OpenRouter", () => {
   });
 });
 
+describe("a chat reply when the balances are empty", () => {
+  const chat = () =>
+    chatCompletionStream({ route: "chat", messages: [{ role: "user", content: "hi" }] });
+
+  it.each([
+    ["openrouter", 1],
+    ["vercel", 2],
+  ])("goes once to KIE and still streams (%s first)", async (provider, calls) => {
+    vi.stubEnv("AI_PROVIDER", provider);
+    vi.stubEnv("AI_GATEWAY_API_KEY", "test");
+    openRouterAnswers(402, { error: { code: 402, message: "Insufficient credits" } });
+    const response = await chat();
+    expect(response.headers.get("Content-Type")).toBe("text/event-stream");
+    expect(await response.text()).toContain("from kie");
+    expect(kie.calls).toBe(1);
+    expect(fetch).toHaveBeenCalledTimes(calls);
+  });
+
+  it("does not use KIE for other errors, or without a key", async () => {
+    openRouterAnswers(500, { error: { code: 500, message: "down" } });
+    await expect(chat()).rejects.toMatchObject({ code: "provider_error" });
+    vi.stubEnv("KIE_API_KEY", "");
+    openRouterAnswers(402, { error: { code: 402, message: "Insufficient credits" } });
+    await expect(chat()).rejects.toMatchObject({ code: "insufficient_credits" });
+    expect(kie.calls).toBe(0);
+  });
+});
+
 describe("models kept on KIE while OpenRouter is the main provider", () => {
   const sol = { models: ["openai/gpt-6.1-sol", "google/gemini-3.8-flash"], messages: [] };
 
@@ -90,6 +128,16 @@ describe("models kept on KIE while OpenRouter is the main provider", () => {
     await expect(sendCompletion(sol, { ...opts, retryOnTimeout: false })).rejects.toMatchObject({
       code: "timeout",
     });
+  });
+
+  it("gives the main provider one try after a KIE timeout when the caller allows it", async () => {
+    kie.fail = new AiGatewayError(504, "timed out", "timeout");
+    openRouterAnswers(503, { error: { code: 503, message: "busy" } });
+    await expect(
+      sendCompletion(sol, { ...opts, retries: 2, retryOnTimeout: false, spareOnTimeout: true }),
+    ).rejects.toBeInstanceOf(AiGatewayError);
+    expect(kie.calls).toBe(1);
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("AI_KIE_MODELS=none keeps every model on OpenRouter", async () => {

@@ -501,10 +501,12 @@ export function AppTour({
                 <button
                   type="button"
                   onClick={() => go(0)}
-                  className={cn(dsPrimaryBtn, "h-11 px-5 text-[13.5px] sm:h-10 sm:flex-1")}
+                  className="mx-cta mx-cta-sm justify-center sm:flex-1"
                 >
                   Start the tour
-                  <ArrowRight className="h-4 w-4" aria-hidden />
+                  <span className="mx-chip" aria-hidden>
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
                 </button>
                 <button
                   type="button"

@@ -8,7 +8,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check } from "@/components/icons";
+import { Check, Globe } from "@/components/icons";
 import { Mox } from "@/components/brand/mox/Mox";
 import {
   CUSTOM_STYLE,
@@ -33,11 +33,10 @@ function StyleTile({
   index,
   onToggle,
   size,
-  inMix = false,
+  onTry,
 }: {
   style: PictureStyle;
-  /** On auto: this style is in the set Mox rotates. */
-  inMix?: boolean;
+  onTry?: (id: PictureStyleId | null) => void;
   /** 1-3 when picked, else 0. */
   order: number;
   index: number;
@@ -58,13 +57,23 @@ function StyleTile({
       type="button"
       aria-pressed={on}
       onClick={onToggle}
-      onMouseEnter={() => setHover(true)}
+      onMouseEnter={() => {
+        setHover(true);
+        onTry?.(style.id);
+      }}
       onMouseLeave={() => {
         setHover(false);
         setShown(0);
+        onTry?.(null);
       }}
-      onFocus={() => setHover(true)}
-      onBlur={() => setHover(false)}
+      onFocus={() => {
+        setHover(true);
+        onTry?.(style.id);
+      }}
+      onBlur={() => {
+        setHover(false);
+        onTry?.(null);
+      }}
       initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: Math.min(index, 10) * 0.04, ease: EASE }}
@@ -73,11 +82,11 @@ function StyleTile({
       className={cn(
         "group relative flex flex-col overflow-hidden rounded-[22px] bg-[var(--ds-tile-bg,white)] text-left ring-1 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
         on
-          ? "ring-2 ring-primary shadow-[0_14px_34px_-16px_hsl(var(--primary)/0.9)]"
-          : "ring-[var(--ds-tile-border,rgba(0,0,0,0.08))] hover:ring-primary/40",
+          ? "ring-2 ring-foreground"
+          : "ring-[var(--ds-tile-border,rgba(0,0,0,0.08))] hover:ring-foreground/25",
       )}
     >
-      <span className="relative block aspect-[4/5] w-full overflow-hidden bg-muted">
+      <span className="relative block aspect-square w-full overflow-hidden bg-muted">
         <AnimatePresence initial={false}>
           <motion.span
             key={shown}
@@ -94,7 +103,7 @@ function StyleTile({
               sizes={
                 size === "lg" ? "(min-width: 768px) 200px, 45vw" : "(min-width: 768px) 160px, 30vw"
               }
-              className="object-cover"
+              className="object-cover object-top"
             />
           </motion.span>
         </AnimatePresence>
@@ -112,15 +121,6 @@ function StyleTile({
             ))}
           </span>
         )}
-        {inMix && !on && (
-          <motion.span
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="absolute left-2 top-2 inline-flex h-5 items-center rounded-full bg-white/90 px-1.5 text-[10px] font-bold text-foreground shadow-sm ring-1 ring-black/5"
-          >
-            In Mox&apos;s mix
-          </motion.span>
-        )}
         <AnimatePresence>
           {on && (
             <motion.span
@@ -128,7 +128,7 @@ function StyleTile({
               animate={{ scale: 1, rotate: 0 }}
               exit={{ scale: 0 }}
               transition={{ type: "spring", stiffness: 420, damping: 22 }}
-              className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground shadow-md"
+              className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-foreground text-[11px] font-bold text-background"
             >
               {order}
             </motion.span>
@@ -153,8 +153,11 @@ export function PictureStylePicker({
   customReady = false,
   size = "md",
   className,
+  onTry,
 }: {
   value: StylePick;
+  /** The style under the pointer or focus, for a live preview. */
+  onTry?: (id: PictureStyleId | null) => void;
   onChange: (next: StylePick) => void;
   /** What Mox would pick for this brand, shown on the Mox tile. */
   autoIds: readonly PictureStyleId[];
@@ -183,29 +186,12 @@ export function PictureStylePicker({
         className={cn(
           "relative flex w-full items-center gap-4 overflow-hidden rounded-[24px] p-3 pr-4 text-left ring-1 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
           value.auto
-            ? "ring-2 ring-primary shadow-[0_14px_34px_-18px_hsl(var(--primary)/0.9)]"
-            : "ring-[var(--ds-tile-border,rgba(0,0,0,0.08))] hover:ring-primary/40",
+            ? "ring-2 ring-foreground"
+            : "ring-[var(--ds-tile-border,rgba(0,0,0,0.08))] hover:ring-foreground/25",
         )}
       >
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-70"
-          style={{
-            background:
-              "radial-gradient(120% 140% at 0% 50%, hsl(var(--primary) / 0.22), transparent 60%)",
-          }}
-        />
-        {value.auto && !reduce && (
-          <motion.span
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent"
-            initial={{ x: "-120%" }}
-            animate={{ x: "320%" }}
-            transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 2.2, ease: "easeInOut" }}
-          />
-        )}
-        <span className="relative grid h-16 w-16 shrink-0 place-items-center">
-          <Mox pose="face" size={58} shadow={false} float={!reduce} alt="" />
+        <span className="relative grid h-16 w-16 shrink-0 place-items-center max-[419px]:hidden">
+          <Mox pose="face" size={58} shadow={false} float={false} alt="" />
         </span>
         <span className="relative min-w-0 flex-1">
           <span className="block text-[14.5px] font-semibold">Let Mox decide</span>
@@ -272,19 +258,21 @@ export function PictureStylePicker({
         transition={{ duration: 0.4, delay: 0.05, ease: EASE }}
         whileTap={{ scale: 0.985 }}
         data-testid="style-custom"
+        onMouseEnter={() => onTry?.(CUSTOM_STYLE)}
+        onMouseLeave={() => onTry?.(null)}
         className={cn(
           "relative flex w-full items-center gap-4 overflow-hidden rounded-[24px] bg-[var(--ds-tile-bg,white)] p-3 pr-4 text-left ring-1 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
           customOn
-            ? "ring-2 ring-primary shadow-[0_14px_34px_-18px_hsl(var(--primary)/0.9)]"
-            : "ring-[var(--ds-tile-border,rgba(0,0,0,0.08))] hover:ring-primary/40",
+            ? "ring-2 ring-foreground"
+            : "ring-[var(--ds-tile-border,rgba(0,0,0,0.08))] hover:ring-foreground/25",
         )}
       >
         <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-[14px] bg-[var(--ds-well-bg,#f4f4f5)] ring-1 ring-black/5">
           {customPreview ? (
             <img src={customPreview} alt="" className="size-full object-cover object-top" />
           ) : (
-            <span className="grid size-full place-items-center text-[10.5px] font-semibold text-muted-foreground">
-              Your site
+            <span className="grid size-full place-items-center text-muted-foreground">
+              <Globe className="size-5" />
             </span>
           )}
         </span>
@@ -334,8 +322,8 @@ export function PictureStylePicker({
             style={s}
             index={i}
             size={size}
+            onTry={onTry}
             order={own.indexOf(s.id) + 1}
-            inMix={value.auto && autoIds.includes(s.id)}
             onToggle={() => {
               const ids = toggleStyle(own, s.id);
               onChange(ids.length ? { auto: false, ids } : { auto: true, ids: [] });

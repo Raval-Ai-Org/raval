@@ -29,9 +29,32 @@ export type BackgroundAccount = {
     /** How many competitors the plan tracks. */
     competitors: number;
   };
-  /** The latest thing a person (not a cron job) did in the workspace. */
+  /** The latest sign of a person (not a cron job) in the workspace: `lastActivity`. */
   lastActiveAt: string | null;
 };
+
+/**
+ * When a workspace last showed a person. The owner's sign-in says which
+ * account is alive, not which brand, so it counts only when the account has
+ * one workspace; with several, only what happened in this workspace does. Its
+ * creation counts too, so a new brand gets its first INACTIVE_DAYS.
+ */
+export function lastActivity(facts: {
+  soleWorkspace: boolean;
+  ownerSignInAt: string | null | undefined;
+  createdAt: string | null | undefined;
+  /** Things a person did in this workspace. */
+  signals: readonly (string | null | undefined)[];
+}): string | null {
+  const times = [
+    facts.soleWorkspace ? facts.ownerSignInAt : null,
+    facts.createdAt,
+    ...facts.signals,
+  ]
+    .map((value) => (value ? new Date(value).getTime() : NaN))
+    .filter((time) => Number.isFinite(time));
+  return times.length ? new Date(Math.max(...times)).toISOString() : null;
+}
 
 export type GateDecision =
   { run: true; intervalMs: number } | { run: false; retryMs: number; reason: GateReason };

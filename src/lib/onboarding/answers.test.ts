@@ -132,11 +132,22 @@ describe("questions", () => {
     expect(ids(true)).not.toContain("source");
   });
 
-  it("answers the tone with a short beat", () => {
-    const ids = askScreens({ tone: "corporate" }, { mode: "site", sourceKnown: true }).map(
-      (s) => s.id,
+  it("never makes a person sit through two talking screens in a row", () => {
+    const kinds = askScreens({ tone: "corporate" }, { mode: "site", sourceKnown: false }).map(
+      (s) => s.kind,
     );
-    expect(ids.indexOf("tone-reaction")).toBe(ids.indexOf("tone") + 1);
+    expect(kinds.some((k, i) => k === "say" && kinds[i + 1] === "say")).toBe(false);
+  });
+
+  it("promises approval only to people who chose to approve", () => {
+    const line = (approval: "autopilot" | "full") => {
+      const s = askScreens({ approval }, { mode: "site", sourceKnown: true }).find(
+        (x) => x.id === "story-approve",
+      );
+      return s?.kind === "say" ? s.lines.join(" ") : "";
+    };
+    expect(line("autopilot")).toContain("until **you approve it**");
+    expect(line("full")).not.toContain("until");
   });
 
   it("stars exactly one rhythm", () => {

@@ -17,7 +17,7 @@ import { videoKind, type VideoKindId } from "@/lib/studio/video/kinds";
 import type { ClipPlan } from "@/lib/studio/video/lengths";
 import type { VideoStoryboard } from "@/lib/studio/video/storyboard";
 import { DISSOLVE_SECONDS } from "@/server/ugc/providers/assemble.server";
-import { letterboxedVideo } from "@/lib/studio/video/opening-frame";
+import { letterboxedVideo, looksLetterboxed } from "@/lib/studio/video/opening-frame";
 import { probeVideo, sampleFrames } from "./finish.server";
 import { frameProfile } from "./opening-frame.server";
 
@@ -58,6 +58,8 @@ export async function checkStudioVideo(args: {
   audio: boolean;
   /** The post's picture or the product photo the video must stay true to. */
   reference?: Buffer | null;
+  /** The reference is the product's own photo, which the video opened on. */
+  opensOnProduct?: boolean;
   /** The person asked for the logo; otherwise a corner badge counts against framing. */
   logoWanted?: boolean;
 }): Promise<VideoCheckResult> {
@@ -83,9 +85,15 @@ export async function checkStudioVideo(args: {
   const profiles = await Promise.all(
     bytes.filter(Boolean).map((frame) => frameProfile(frame).catch(() => null)),
   );
-  failures.push(
-    ...framingFailures(letterboxedVideo(profiles.filter((p): p is NonNullable<typeof p> => !!p))),
-  );
+  // A picture of another shape that is never redrawn (a person's own photo) opens
+  // whole over a soft copy of itself. Those bars are meant, and making the
+  // video again from the same picture could not remove them.
+  const opening = args.reference ? await frameProfile(args.reference).catch(() => null) : null;
+  const shownWhole = !!opening && looksLetterboxed(opening);
+  if (!shownWhole)
+    failures.push(
+      ...framingFailures(letterboxedVideo(profiles.filter((p): p is NonNullable<typeof p> => !!p))),
+    );
   const storyboard = args.storyboard.clips
     .map((clip, i) =>
       [
@@ -110,6 +118,9 @@ export async function checkStudioVideo(args: {
         args.logoWanted
           ? "The person asked for the brand's logo: a small logo in one clear corner is expected."
           : "No logo or watermark was asked for: a badge stuck in a corner counts against framing (the product's own printed label is fine).",
+        shownWhole
+          ? "The reference picture is shown whole on a soft, blurred surround on purpose: that surround never counts against framing."
+          : "",
         `Story: ${args.storyboard.logline}`,
         bible ? `Bible (must stay the same):\n${bible}` : "",
         `Storyboard:\n${storyboard}`,
@@ -130,7 +141,12 @@ export async function checkStudioVideo(args: {
       temperature: 0,
       images: [...(args.reference ? [jpeg(args.reference)] : []), ...bytes.map(jpeg)],
     });
-    failures.push(...visualFailures(judge, args.kind, args.plan));
+    failures.push(
+      ...visualFailures(judge, args.kind, args.plan, {
+        shownWhole,
+        opensOnProduct: !!args.reference && args.opensOnProduct,
+      }),
+    );
     return { failures, technicalFailures, frames, probe };
   } catch (error) {
     // The file itself was still checked; a checker outage never loses a video.

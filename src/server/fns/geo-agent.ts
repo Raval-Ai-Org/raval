@@ -178,6 +178,28 @@ export const retryAgentRun = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const ctx = await agentContext(context, data.workspaceId);
     requireEditor(ctx);
+    // A retry is a new run: the same plan check and the same charge as a start.
+    // The service skips the charge when the first run was already paid for.
+    await requireBillingFeature({
+      workspaceId: data.workspaceId,
+      userId: context.userId,
+      role: ctx.role,
+      feature: "geo_apply_fixes",
+      spending: true,
+    });
     const svc = await import("@/server/geo/agents/service.server");
-    return svc.retryAgentRun(ctx, data);
+    const { beginAsyncCharge } = await import("@/server/billing/async-charges.server");
+    return svc.retryAgentRun(ctx, {
+      ...data,
+      billing: () =>
+        beginAsyncCharge({
+          workspaceId: data.workspaceId,
+          userId: context.userId,
+          role: ctx.role,
+          kind: "geo_agent_run",
+          action: "geo_agent_run",
+          requestKey: `retry:${data.runId}:${Date.now()}`,
+          route: "geo.agent.investigate",
+        }),
+    });
   });

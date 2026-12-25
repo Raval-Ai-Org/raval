@@ -3,6 +3,7 @@ import {
   communityGate,
   competitorSweepGate,
   DAY_MS,
+  lastActivity,
   laterOf,
   marketBrainGate,
   type BackgroundAccount,
@@ -65,6 +66,15 @@ describe("background gate", () => {
     });
     expect(competitorSweepGate(growth, now)).toEqual({ run: true, intervalMs: 3.5 * DAY_MS });
     expect(communityGate(growth, now)).toEqual({ run: true, intervalMs: 7 * DAY_MS });
+  });
+
+  it("reads the owner's sign-in only for an account's one workspace", () => {
+    const facts = { ownerSignInAt: daysAgo(1), createdAt: daysAgo(90), signals: [daysAgo(30)] };
+    expect(lastActivity({ ...facts, soleWorkspace: true })).toBe(daysAgo(1));
+    expect(lastActivity({ ...facts, soleWorkspace: false })).toBe(daysAgo(30));
+    expect(
+      lastActivity({ soleWorkspace: false, ownerSignInAt: null, createdAt: null, signals: [null] }),
+    ).toBeNull();
   });
 
   it("never shortens a longer back-off", () => {

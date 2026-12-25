@@ -12,7 +12,6 @@ import { MANUAL_PARTS, type ManualPart } from "@/lib/onboarding/manual-brand";
 import { ProductsStep } from "./ProductsStep";
 import type { ProductDraft } from "./ProductCard";
 import { AskLab, ASK_LAB_STEPS, type LabSlot } from "./ask/AskLab";
-import { VisorTransition, type Beat } from "@/components/brand/mox/VisorTransition";
 
 const swatch = (bg: string, fg: string, label: string) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -112,9 +111,6 @@ export function OnboardingLab() {
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState("website");
   const [last, setLast] = useState("");
-  const [entering, setEntering] = useState(false);
-  // `?step=finish&beat=glow`: hold the VR entry on one beat.
-  const [beat, setBeat] = useState<Beat | null>(null);
   const [manual, setManual] = useState<ManualBrand>(emptyManualBrand);
   const [manualPart, setManualPart] = useState<ManualPart>("basics");
   const [inspo, setInspo] = useState<InspoItem[]>([]);
@@ -172,7 +168,6 @@ export function OnboardingLab() {
         },
       ]);
     }
-    setBeat((params.get("beat") as Beat | null) ?? null);
     if (params.get("empty") === "1") setProducts([]);
     // `?saving=1`: what the scan found is still being kept.
     if (params.get("saving") === "1") {
@@ -297,26 +292,7 @@ export function OnboardingLab() {
       <p data-testid="lab-last" className="sr-only">
         {last}
       </p>
-      {ready && (
-        <AskLab
-          key={step}
-          step={step}
-          slot={slot}
-          onLast={(what) => {
-            setLast(what);
-            if (what === "done:enter") setEntering(true);
-          }}
-        />
-      )}
-      {(beat || entering) && (
-        <VisorTransition
-          freeze={beat ?? undefined}
-          onCovered={() => {
-            setEntering(false);
-            setLast("entered");
-          }}
-        />
-      )}
+      {ready && <AskLab key={step} step={step} slot={slot} onLast={setLast} />}
     </div>
   );
 }

@@ -179,6 +179,26 @@ describe("chatReplyStream", () => {
     expect(out.events).toContainEqual({ truncated: true });
   });
 
+  it("fails the reply when a round breaks part-way, so it is not charged as finished", async () => {
+    const broken = new Response(
+      new ReadableStream<Uint8Array>({
+        start: (c) =>
+          c.enqueue(
+            new TextEncoder().encode('data: {"choices":[{"delta":{"content":"Your best"}}]}\n\n'),
+          ),
+        // The gateway errors the stream on a provider error (meterSseStream).
+        pull: (c) => c.error(new Error("failed part-way")),
+      }),
+    );
+    const reply = chatReplyStream({
+      first: broken,
+      messages,
+      round: vi.fn() as unknown as ChatRound,
+      tools: fakeTools(),
+    });
+    await expect(collect(reply)).rejects.toThrow("failed part-way");
+  });
+
   it("tells the model when its arguments were not valid JSON instead of running the tool", async () => {
     const tools = fakeTools();
     const round = vi.fn(async () => sse([{ content: "Sorry." }]));

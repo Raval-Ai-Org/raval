@@ -33,6 +33,52 @@ describe("finishEngageReply", () => {
   });
 });
 
+describe("links and figures in a reply nobody reads first", () => {
+  const finish = (draft: string, facts = "") =>
+    finishEngageReply(draft, { platform: "instagram", brandDomain: "mellox.ai", facts });
+
+  it("counts an address without http as a link", () => {
+    for (const line of [
+      "Visit evil.com/deal now",
+      "Visit WWW.EVIL.COM",
+      "Visit HTTPS://evil.com/x",
+      "Write to help@evil.com",
+      "See mellox.ai.evil.com",
+    ]) {
+      const out = finish(line);
+      expect(out.foreignLinks, line).toBe(1);
+      expect(out.text.toLowerCase()).not.toContain("evil");
+    }
+  });
+
+  it("keeps the brand's own address, an address the team gave, and names", () => {
+    for (const line of [
+      "It's on mellox.ai/pricing.",
+      "See https://www.mellox.ai/a.b/c",
+      "Write to team@mellox.ai",
+      "Thank you @sara.khan!",
+      "Thanks... see you at 9.30am",
+    ])
+      expect(finish(line, "Open 9.30"), line).toMatchObject({ text: line, foreignLinks: 0 });
+    expect(finish("Mail bloom@gmail.com", "Orders: bloom@gmail.com.").foreignLinks).toBe(0);
+  });
+
+  it("keeps the words but still counts what may be a missing space", () => {
+    expect(finish("Thanks.We love it")).toMatchObject({
+      text: "Thanks.We love it",
+      foreignLinks: 1,
+    });
+  });
+
+  it("reads figures in every digit script", () => {
+    for (const price of ["۵۰۰۰", "٥٠٠٠", "५०००", "৫০০০", "૫૦૦૦", "５０００", "၅၀၀၀"]) {
+      expect(finish(`Price ${price}`).removed, price).toBe(1);
+      expect(finish(`Price ${price}`, "Rs 5,000").removed, price).toBe(0);
+    }
+    expect(finish("٩٠٪ off").removed).toBe(1);
+  });
+});
+
 describe("sendableReply", () => {
   it("refuses blank, too long and foreign links", () => {
     expect(sendableReply("  ", "instagram", null).ok).toBe(false);
