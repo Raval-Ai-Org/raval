@@ -69,8 +69,10 @@ import { useWorkspacePulse } from "./pulse/use-pulse";
 import { WaitingChip } from "./pulse/WaitingChip";
 import { ChatGreeting, ChatStarters, type Starter } from "./chat/ChatEmptyState";
 import { HomeBento } from "./home/HomeBento";
+import { PhoneHome } from "./home/PhoneHome";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { HomeAutopilot } from "./autopilot/home/HomeAutopilot";
-import { HomeInbox } from "./engage/home/HomeInbox";
+import { HomeInbox, useInboxWaiting } from "./engage/home/HomeInbox";
 import { shouldAskClarify } from "@/lib/chat/clarify-gate";
 import { useStartHere } from "./home/use-start-here";
 import { useOpenCreate } from "@/components/studio/use-open-create";
@@ -1717,6 +1719,11 @@ export function ChatPanel({
   // Home (Mellox 2.0): a new chat outside the Chat entry shows the cards, with
   // the message box docked under them. Sending moves to the conversation.
   const home = empty && !conversationId && !chatView;
+  // In the phone app Home and a new chat are the same calm screen.
+  const phoneHome = Boolean(usePhoneStyle()) && empty;
+  const inboxWaiting = useInboxWaiting(workspaceId);
+  // Home and the phone app dock the message box at the bottom.
+  const docked = home || phoneHome;
   const last = messages[messages.length - 1];
   const lastTextIdx = messages
     .map((m) => m.kind === "text" && m.role === "assistant")
@@ -1747,7 +1754,7 @@ export function ChatPanel({
 
   // Autopilot has its own area on Home; elsewhere the box's toolbar keeps a
   // small pill that opens it. The box itself never changes for Autopilot.
-  const autopilot = useComposerAutopilot({ workspaceId, hidden: home });
+  const autopilot = useComposerAutopilot({ workspaceId, hidden: docked });
   // What waits for a person and what is running, read once for the box and
   // the ideas under it (src/lib/pulse/pulse.ts). Free; starts nothing.
   const pulse = useWorkspacePulse(workspaceId).data;
@@ -1793,7 +1800,7 @@ export function ChatPanel({
 
   return (
     <LayoutGroup id="mellox-chat">
-      {home && swipe ? (
+      {docked && swipe ? (
         <IdeaSwipeDeck
           open
           onOpenChange={(next) => !next && setSwipe(null)}
@@ -1807,9 +1814,10 @@ export function ChatPanel({
         <div
           ref={scrollRef}
           onScroll={onChatScroll}
+          data-home-scroll={docked || undefined}
           className={cn(
             "mx-scroll min-h-0 overflow-y-auto overscroll-contain",
-            home
+            docked
               ? "flex-1"
               : empty
                 ? "flex flex-[1_1_0%] flex-col [justify-content:safe_flex-end] pb-7 [@media(max-height:500px)]:pb-2"
@@ -1817,7 +1825,19 @@ export function ChatPanel({
                   "flex-1 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]",
           )}
         >
-          {home ? (
+          {phoneHome ? (
+            <PhoneHome
+              name={userName}
+              brand={dna.brandName}
+              start={startHere}
+              pulse={pulse}
+              autopilot={autopilotStatus?.enabled ? autopilotStatus : null}
+              create={openCreate}
+              onOpenWaiting={openWaiting}
+              onSwipe={() => setSwipe({})}
+              messages={inboxWaiting}
+            />
+          ) : home ? (
             // Coming back to Home fades the cards in (CSS only, never left half-drawn).
             <div className="ds-enter">
               <HomeBento
@@ -2003,7 +2023,7 @@ export function ChatPanel({
             // tinted wash, and on the greeting it lay over the headline. The
             // conversation fades out by a mask on its own scroll area instead.
             "relative z-10 mx-auto w-full shrink-0 px-3 md:px-6",
-            home
+            docked
               ? "max-w-[760px] pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-2"
               : "max-w-3xl",
           )}
@@ -2030,8 +2050,8 @@ export function ChatPanel({
           <ChatComposer
             ref={composerRef}
             // Home docks a slim Holo pill; a new chat keeps the big box.
-            hero={empty && !home}
-            slim={home}
+            hero={empty && !docked}
+            slim={docked}
             value={input}
             onChange={setInput}
             onSend={() => void send()}
@@ -2066,7 +2086,7 @@ export function ChatPanel({
         {/* Starters under the centered box, or a quiet note under the bottom one.
             On Home the starters sit in the cards instead. */}
         <div
-          hidden={home}
+          hidden={docked}
           className={cn(
             "shrink-0 px-3 md:px-6",
             empty

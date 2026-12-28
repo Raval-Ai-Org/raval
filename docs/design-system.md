@@ -33,6 +33,19 @@ must not change when the app's styling does (see "Scope" below).
 7. **No generic cards.** Never a pastel icon square over a title and a line.
    See "Cards" below.
 
+## Size and words (2026-12-28)
+
+- **Sizes are one file.** `src/styles/type-scale.css` says how big each `text-[Npx]`
+  role is drawn on a computer. Change it there, never screen by screen. Phones and
+  the admin console keep their own sizes.
+- **A picture, a title, a button.** No line under a title that only explains what the
+  screen is, no hint that repeats its label. Keep what a person needs to decide or be
+  safe: prices, states, errors, limits, consent and "nothing goes out until you approve".
+- An explanation worth keeping for screen readers goes in `sr-only` or `srDescription`;
+  a detail a person may want on hover goes in `title`.
+- A choice is a picture card (`Gallery`, `CampaignArt size="cover"`, `UpcomingCards pins`).
+  Nothing made yet: the words are the card, never a big grey box.
+
 ## Tokens (`src/styles.css`, "Mellox surface system")
 
 | Token                                 | Use                                                   |
@@ -132,6 +145,9 @@ titles · 15px window title · 20px page title.
   `BoardCover` and `PinGridSkeleton` are the controls around a wall.
 - The Library (`LibraryTile`) is the reference: hearts, download, share and a
   ••• menu on a `PinCard`.
+- The Studio side panel (`StudioRail`) is the same wall in two columns: each piece whole
+  at the shape its file really has (`onMeasured`), a title and one ink button. Never
+  put its pictures or videos back in a fixed-ratio box.
 
 ## Components
 

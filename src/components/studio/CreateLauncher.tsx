@@ -25,7 +25,9 @@ import { STUDIO_FORMATS, type StudioType } from "@/lib/studio/formats";
 import type { StudioControls } from "@/lib/studio/jobs";
 import { needsLine, startIdFor } from "@/lib/studio/start";
 import { UGC_ENTRY } from "@/lib/studio/ugc-entry";
-import { FormatArt, type FormatArtKind } from "./FormatArt";
+import type { FormatArtKind } from "./FormatArt";
+import { MethodArt, MethodTile } from "./MethodArt";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { useOpenCreate } from "./use-open-create";
 import { UploadCreationFlow } from "./UploadCreationFlow";
 import { StepPills } from "@/components/app/surface/MoxParts";
@@ -334,7 +336,7 @@ export function searchCreateOptions(query: string): Option[] {
 
 const rise = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
 
-/** One way to make something: its picture fills the card's left edge. */
+/** One way to make something: its icon (or the creator's photo) on the card's left. */
 function MethodCard({
   label,
   line,
@@ -358,21 +360,40 @@ function MethodCard({
   wide?: boolean | "roomy";
   onClick: () => void;
 }) {
+  const phone = usePhoneStyle();
+  if (phone)
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex min-h-16 w-full items-center gap-4 rounded-2xl py-1.5 pr-2 text-left"
+      >
+        <span aria-hidden className="grid size-12 shrink-0 place-items-center">
+          <MethodTile kind={art} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-2 text-[16px] font-medium leading-[22px]">
+            <span className="truncate">{label}</span>
+            {lock}
+          </span>
+          <span className="block truncate text-[13px] leading-[18px] text-muted-foreground">
+            {line}
+          </span>
+        </span>
+      </button>
+    );
   return (
     <button
       type="button"
       onClick={onClick}
       style={rise(index)}
-      className={`${wide === "roomy" ? "min-[420px]:[@media(min-height:501px)]:col-span-2 " : wide ? "col-span-2 " : ""}ds-card ds-card-hover ds-rise group relative flex min-h-[116px] min-w-0 items-stretch text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-[419px]:min-h-0 max-[419px]:flex-col [@media(max-height:760px)]:min-h-[92px] [@media(max-height:500px)]:min-h-[52px] [@media(max-height:500px)]:flex-row max-[419px]:[@media(max-height:760px)]:min-h-[68px]! max-[419px]:[@media(max-height:760px)]:flex-row!`}
+      className={`${wide === "roomy" ? "min-[420px]:[@media(min-height:501px)]:col-span-2 " : wide ? "col-span-2 " : ""}ds-card ds-card-hover ds-rise group relative flex min-h-[148px] min-w-0 items-stretch text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-[419px]:min-h-0 max-[419px]:flex-col [@media(max-height:760px)]:min-h-[92px] [@media(max-height:500px)]:min-h-[52px] [@media(max-height:500px)]:flex-row max-[419px]:[@media(max-height:760px)]:min-h-[68px]! max-[419px]:[@media(max-height:760px)]:flex-row!`}
     >
       <span className="sr-only">
         {label}. {line}
         {needs ? `. ${needs}` : ""}
       </span>
-      <FormatArt
-        kind={art}
-        className="w-[92px] shrink-0 max-[419px]:h-[68px] max-[419px]:w-full [@media(max-height:500px)]:h-auto [@media(max-height:500px)]:w-12 max-[419px]:[@media(max-height:760px)]:h-auto! max-[419px]:[@media(max-height:760px)]:w-11!"
-      />
+      <MethodArt kind={art} />
       <span
         aria-hidden
         className="flex min-w-0 flex-1 flex-col justify-center px-4 py-3 max-[419px]:px-3 max-[419px]:py-2.5 [@media(max-height:500px)]:px-2.5 [@media(max-height:500px)]:py-1.5 max-[419px]:[@media(max-height:760px)]:px-2.5!"
@@ -382,14 +403,11 @@ function MethodCard({
             {badge}
           </span>
         ) : null}
-        <span className="flex items-center gap-1.5 text-[15px] font-semibold tracking-[-0.012em] max-[419px]:text-[14px] max-[419px]:[@media(max-height:760px)]:text-[13px]! max-[419px]:[@media(max-height:760px)]:leading-[1.2]!">
+        <span className="flex items-center gap-1.5 text-[17px] font-semibold tracking-[-0.015em] max-[419px]:text-[14px] max-[419px]:[@media(max-height:760px)]:text-[13px]! max-[419px]:[@media(max-height:760px)]:leading-[1.2]!">
           <span className="truncate max-[419px]:[@media(max-height:760px)]:whitespace-normal!">
             {label}
           </span>
           {lock}
-        </span>
-        <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-muted-foreground max-[419px]:line-clamp-1 max-[419px]:text-[12px] [@media(max-height:500px)]:line-clamp-1 max-[419px]:[@media(max-height:760px)]:hidden!">
-          {line}
         </span>
         {needs ? (
           <span className="mt-1.5 truncate text-[11.5px] font-medium text-foreground/70 [@media(max-height:500px)]:hidden">
@@ -471,6 +489,7 @@ export function CreateLauncher() {
 
   const optionGrid = (options: Option[]) => (
     <div
+      data-create-grid
       className={`grid grid-cols-2 gap-2.5 min-[420px]:gap-3 [@media(max-height:500px)]:gap-1.5${options.length > 4 ? " md:grid-cols-3" : ""}`}
     >
       {options.map((o, i) => {
@@ -510,7 +529,7 @@ export function CreateLauncher() {
         bodyClassName="overflow-x-hidden px-4 pb-4 pt-0 sm:px-8 [@media(max-height:500px)]:p-2"
       >
         <div className="flex min-h-full flex-col items-center justify-center py-1 sm:py-3 [@media(max-height:500px)]:py-0">
-          <div className="w-full max-w-[900px]">
+          <div className="w-full max-w-[1040px]">
             {/* Autopilot's steps: kind, format, then the brief in Studio. */}
             <div className="mb-3 flex flex-col items-center gap-2 max-[419px]:hidden [@media(max-height:760px)]:hidden">
               <StepPills
@@ -538,7 +557,7 @@ export function CreateLauncher() {
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="mb-4 flex flex-col items-center text-center max-[419px]:mb-3 [@media(max-height:500px)]:hidden">
-                  <h3 className="text-[24px] font-semibold leading-tight tracking-[-0.022em] max-[419px]:text-[21px]">
+                  <h3 className="text-[32px] font-semibold leading-tight tracking-[-0.028em] max-[419px]:text-[21px]">
                     {group ? "Choose a format" : "What do you want to make?"}
                   </h3>
                 </div>
@@ -552,7 +571,7 @@ export function CreateLauncher() {
                       type="search"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search: UGC, carousel, slideshow, blog…"
+                      placeholder="Search formats"
                       className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
                     />
                     {searching ? (
@@ -580,7 +599,10 @@ export function CreateLauncher() {
                     </p>
                   )
                 ) : !group ? (
-                  <div className="grid grid-cols-2 gap-2.5 min-[420px]:gap-3 md:grid-cols-3 [@media(max-height:500px)]:grid-cols-3 [@media(max-height:500px)]:gap-1.5">
+                  <div
+                    data-create-grid
+                    className="grid grid-cols-2 gap-2.5 min-[420px]:gap-3 md:grid-cols-3 [@media(max-height:500px)]:grid-cols-3 [@media(max-height:500px)]:gap-1.5"
+                  >
                     {CREATE_CATEGORIES.map((g, i) => {
                       const only = g.options.length === 1 ? g.options[0] : null;
                       const lock = only ? lockFor(only) : null;

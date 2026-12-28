@@ -31,8 +31,10 @@ import { addAppEventListener, emitAppEvent, removeAppEventListener } from "@/lib
 import { authedFetch } from "@/lib/authed-fetch";
 import { normalizeLibraryAsset, type LibraryAsset } from "@/lib/library";
 import { fadeIn, isNewSince, parseRatio } from "@/lib/library-grid";
+import { isNativeApp, shareFromPhone } from "@/lib/mobile/native";
 import { getSignedAssetUrls } from "@/lib/persistent-assets";
 import { isWorkspaceStoragePath } from "@/lib/workspace/storage-path";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 import { PLATFORMS, type PlatformId } from "@/lib/social-platforms";
 import {
@@ -175,6 +177,9 @@ async function shareFile(url: string, name: string) {
         await navigator.share({ files: [file], title: name });
         return;
       }
+    } else if (isNativeApp()) {
+      await shareFromPhone(await (await fetch(url)).blob(), name);
+      return;
     }
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") return;
@@ -603,6 +608,7 @@ export function LibraryPage({
           }
           isNew={isNew}
           reaction={reaction}
+          contentId={g.ids[0]}
           downloadName={`mellox-${g.mediaType ?? "asset"}-${dayStamp()}`}
           actions={actions}
           onOpen={() => setSelected(item)}
@@ -670,13 +676,19 @@ export function LibraryPage({
     ...(videos ? [`${videos} video${videos === 1 ? "" : "s"}`] : []),
   ].join(" · ");
 
+  const phone = usePhoneStyle();
   const selectedReaction =
     selected && taste.available ? (taste.reactions[selected.subject] ?? null) : undefined;
 
   return (
     <div className="@container/library flex h-full min-h-0 flex-col overflow-hidden text-foreground">
       {/* ── Header ── */}
-      <header className="flex h-16 shrink-0 items-center gap-2 px-3 @3xl/library:px-5">
+      <header
+        className={cn(
+          "flex shrink-0 items-center gap-2",
+          phone ? "h-14 px-1" : "h-16 px-3 @3xl/library:px-5",
+        )}
+      >
         {/* Holo: one Back pill. In an item it returns to the boards; otherwise it leaves. */}
         {selected || onClose ? (
           <button
@@ -684,13 +696,13 @@ export function LibraryPage({
             onClick={() => (selected ? setSelected(null) : onClose?.())}
             aria-label={selected ? "Back to library" : "Close library"}
             title={selected ? "Back to library" : "Back"}
-            className={BACK_PILL}
+            className={phone ? "grid size-12 shrink-0 place-items-center rounded-full" : BACK_PILL}
           >
-            <ArrowLeft className="size-4" />
-            Back
+            <ArrowLeft className={phone ? "size-6" : "size-4"} />
+            {phone ? null : "Back"}
           </button>
         ) : null}
-        <div className={cn("min-w-0 flex-1", !selected && "[&>*]:sr-only")}>
+        <div className={cn("min-w-0 flex-1", !selected && !phone && "[&>*]:sr-only")}>
           {selected ? (
             <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
               <button
@@ -704,10 +716,13 @@ export function LibraryPage({
               <span>{selected.kind === "post" ? "Posts" : "Media"}</span>
             </p>
           ) : null}
-          <h1 className="truncate text-[15px] font-semibold leading-tight tracking-tight">
+          <h1
+            data-window-title={phone && !selected ? "" : undefined}
+            className="truncate text-[15px] font-semibold leading-tight tracking-tight"
+          >
             {selected ? selected.title : "Library"}
           </h1>
-          {!selected ? (
+          {!selected && !phone ? (
             <p className="truncate text-xs text-muted-foreground">
               {loading ? "Loading…" : summary}
             </p>
@@ -772,14 +787,18 @@ export function LibraryPage({
         <>
           {/* ── Toolbar ── */}
           <div className="mx-auto w-full max-w-[1280px] shrink-0 px-3 pb-3 pt-1 @3xl/library:px-8">
-            <h2 className="text-[24px] font-bold tracking-[-0.03em]">Library</h2>
-            <p className="mt-0.5 text-[13px] text-muted-foreground">
+            <h2 data-library-head className="text-[24px] font-bold tracking-[-0.03em]">
+              Library
+            </h2>
+            <p data-library-head className="mt-0.5 text-[13px] text-muted-foreground">
               {loading ? "Loading…" : error && empty ? "Not loaded" : summary}
             </p>
             {/* Holo's boards: one card chip per shelf. */}
             <div
               role="tablist"
               aria-label="Library filter"
+              data-section-tabs
+              data-library-tabs
               className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]"
             >
               {tabs.map((t) => {
@@ -826,7 +845,7 @@ export function LibraryPage({
                 );
               })}
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div data-library-tools className="mt-4 flex flex-wrap items-center gap-2">
               <SearchPill
                 ref={searchRef}
                 value={query}
@@ -837,7 +856,10 @@ export function LibraryPage({
                 className="order-last basis-full @2xl/library:order-none @2xl/library:basis-auto @2xl/library:flex-1"
               />
 
-              <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-2">
+              <div
+                data-chip-row
+                className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-2"
+              >
                 {presentFormats.length > 1 ? (
                   <select
                     value={format}
@@ -1128,6 +1150,7 @@ function ListRow({
       </span>
       <DownloadAssetButton
         url={thumb}
+        contentId={isPost ? item.group.ids[0] : undefined}
         filename={downloadName}
         mimeType={isPost ? undefined : item.asset.mimeType}
         compact
@@ -1391,6 +1414,7 @@ function PostDetail({
           {thumb ? (
             <DownloadAssetButton
               url={thumb}
+              contentId={group.ids[0]}
               filename={`mellox-${group.mediaType ?? "asset"}-${dayStamp()}`}
             >
               Download {group.mediaType === "video" ? "video" : "image"}

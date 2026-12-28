@@ -4,9 +4,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft } from "@/components/icons";
 import { X } from "@/components/ui/gemini-icons";
 import { cn } from "@/lib/utils";
 import { closeOnlyFromSidebar, useCanvasHost, useShellWindow } from "@/lib/shell/window";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { WindowErrorBoundary } from "@/components/ui/window-error-boundary";
 
 type Size = "sm" | "md" | "lg" | "xl" | "2xl";
@@ -143,13 +145,17 @@ export function AppModalShell({
   // never locks the app.
   const host = useCanvasHost(open && big);
   const embed = Boolean(host);
+  // In the phone app a big window is a screen: Back on the left, no window
+  // buttons, and it arrives the way that phone's screens do.
+  const phone = usePhoneStyle();
+  const screen = Boolean(phone) && big && !embed;
   // One render passes before the canvas is known; nothing is drawn in it.
   const waiting = open && big && host === undefined;
   // A canvas window steps aside when a sidebar row is pressed; a routed one is
   // unmounted by the navigation instead.
   useShellWindow(navId, open, !routed && !disableClose ? () => onOpenChange(false) : undefined);
   // Big workspaces (lg/xl) can become a full page; small forms stay popups.
-  const canMaximize = !embed && (allowMaximize ?? big);
+  const canMaximize = !embed && !screen && (allowMaximize ?? big);
   useEffect(() => {
     if (!open) setMaximized(false);
   }, [open]);
@@ -201,6 +207,7 @@ export function AppModalShell({
       )}
       {/* Header */}
       <header
+        data-window-bar={screen || undefined}
         className={cn(
           "relative z-10 flex min-h-16 shrink-0 flex-wrap items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-5",
           !embed && "border-b border-[var(--ds-card-border)]",
@@ -238,7 +245,25 @@ export function AppModalShell({
             <BackIcon className="h-4 w-4" /> Back
           </DialogPrimitive.Close>
         )}
-        {!embed && !maximized && onBack && (
+        {screen && !hideClose && (
+          <button
+            type="button"
+            data-window-back
+            onClick={onBack ?? (() => onOpenChange(false))}
+            disabled={disableClose}
+            aria-label={onBack ? "Back one step" : "Close dialog"}
+            className={iconBtn}
+          >
+            {phone === "ios" ? (
+              <>
+                <ChevronLeft className="size-6" aria-hidden /> Back
+              </>
+            ) : (
+              <BackIcon className="size-6" />
+            )}
+          </button>
+        )}
+        {!embed && !screen && !maximized && onBack && (
           <button
             type="button"
             onClick={onBack}
@@ -249,13 +274,14 @@ export function AppModalShell({
             <BackIcon className="h-4 w-4" />
           </button>
         )}
-        {Icon && !embed && !onBack && (
+        {Icon && !embed && !screen && !onBack && (
           <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--ds-well-bg)] text-foreground/80 min-[420px]:grid">
             <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />
           </span>
         )}
         <div className={cn("min-w-0 flex-1", embed && "flex justify-center")}>
           <h2
+            data-window-title={screen || undefined}
             className={cn(
               "break-words font-semibold leading-tight tracking-[-0.018em] text-foreground",
               embed ? "truncate px-2 text-[14px]" : "text-[17px]",
@@ -270,7 +296,10 @@ export function AppModalShell({
         </div>
 
         {headerAccessory && (
-          <div className="order-last flex w-full min-w-0 flex-wrap items-center gap-1.5 pb-1 @min-[640px]/modal:order-none @min-[640px]/modal:w-auto @min-[640px]/modal:pb-0">
+          <div
+            data-window-tools
+            className="order-last flex w-full min-w-0 flex-wrap items-center gap-1.5 pb-1 @min-[640px]/modal:order-none @min-[640px]/modal:w-auto @min-[640px]/modal:pb-0"
+          >
             {headerAccessory}
           </div>
         )}
@@ -290,7 +319,12 @@ export function AppModalShell({
               )}
             </button>
           )}
-          {!hideClose && !embed && (
+          {/* Balances the iPhone's Back, so the title sits in the middle. A window
+              with tools of its own has them there instead. */}
+          {screen && phone === "ios" && !hideClose && !headerAccessory && (
+            <span aria-hidden className="w-[72px]" />
+          )}
+          {!hideClose && !embed && !screen && (
             <DialogPrimitive.Close
               aria-label="Close dialog"
               title="Close (Esc)"
@@ -381,21 +415,36 @@ export function AppModalShell({
                   initial={
                     phoneSheet
                       ? { opacity: 1, scale: 1, y: "100%" }
-                      : { opacity: 0, scale: 0.97, y: 10 }
+                      : screen
+                        ? phone === "ios"
+                          ? { opacity: 1, scale: 1, x: "100%", y: 0 }
+                          : { opacity: 0, scale: 1, x: 48, y: 0 }
+                        : { opacity: 0, scale: 0.97, y: 10 }
                   }
                   animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
                   exit={
                     phoneSheet
                       ? { y: "100%", transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }
-                      : {
-                          opacity: 0,
-                          scale: 0.985,
-                          y: 6,
-                          transition: { duration: 0.14, ease: [0.4, 0, 1, 1] },
-                        }
+                      : screen
+                        ? phone === "ios"
+                          ? { x: "100%", transition: { duration: 0.26, ease: [0.4, 0, 0.6, 1] } }
+                          : {
+                              opacity: 0,
+                              x: 48,
+                              transition: { duration: 0.16, ease: [0.4, 0, 1, 1] },
+                            }
+                        : {
+                            opacity: 0,
+                            scale: 0.985,
+                            y: 6,
+                            transition: { duration: 0.14, ease: [0.4, 0, 1, 1] },
+                          }
                   }
                   // Calm ease-out; only transform and opacity move.
-                  transition={{ duration: phoneSheet ? 0.28 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{
+                    duration: phoneSheet || phone === "ios" ? 0.3 : 0.24,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                   style={{ transformOrigin: "center" }}
                   className={cn(
                     "ds-glow @container/modal fixed inset-0 z-50 flex min-h-0 min-w-0 flex-col overflow-hidden bg-[var(--ds-frame-bg)] outline-none will-change-transform",

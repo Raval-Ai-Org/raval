@@ -2,6 +2,7 @@
 
 import { memo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { ReportContent } from "@/components/app/ReportContent";
 import { AlertTriangle, Check, Copy, Paperclip, Pencil, RefreshCw } from "@/components/icons";
 import { toast } from "@/lib/toast";
 import { ChatMessageContent } from "@/components/app/ChatMessageContent";
@@ -155,6 +156,7 @@ export function AssistantMessage({
         {!typing ? (
           <>
             <CopyButton text={content} label="Copy reply" />
+            <ReportContent kind="chat" excerpt={content} className="mx-icon-btn" />
             {onRetry ? (
               <button
                 type="button"

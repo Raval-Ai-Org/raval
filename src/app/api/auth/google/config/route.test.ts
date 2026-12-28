@@ -15,6 +15,17 @@ describe("Google runtime public configuration", () => {
     expect(await response.json()).toEqual({ clientId: "123-signin.apps.googleusercontent.com" });
   });
 
+  it("adds the iPhone app's client only when it is a real one", async () => {
+    vi.stubEnv("GOOGLE_CLIENT_ID", "123-signin.apps.googleusercontent.com");
+    vi.stubEnv("GOOGLE_IOS_CLIENT_ID", "123-ios.apps.googleusercontent.com");
+    expect(await (await GET()).json()).toEqual({
+      clientId: "123-signin.apps.googleusercontent.com",
+      iosClientId: "123-ios.apps.googleusercontent.com",
+    });
+    vi.stubEnv("GOOGLE_IOS_CLIENT_ID", "nonsense");
+    expect(await (await GET()).json()).not.toHaveProperty("iosClientId");
+  });
+
   it("uses an existing public variable at runtime even if it was absent at build/import", async () => {
     vi.stubEnv("GOOGLE_CLIENT_ID", "");
     vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "123-first.apps.googleusercontent.com");

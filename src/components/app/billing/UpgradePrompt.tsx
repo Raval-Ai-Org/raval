@@ -9,6 +9,8 @@ import { emitAppEvent } from "@/lib/app-events";
 import { FEATURES, PLANS, formatCredits, type PlanId } from "@/lib/billing/catalog";
 import { asFeature, asPlan, formatUsd, planPrice, type BillingBlock } from "@/lib/billing/present";
 import { useEntitlements } from "@/lib/billing/use-entitlements";
+import { NOT_IN_APP } from "@/lib/mobile/app-pages";
+import { isNativeApp, useNativeApp } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 import { GhostButton, PrimaryButton } from "./billing-ui";
 
@@ -27,6 +29,14 @@ export function upgradeCopy(
   action: string | null;
   Icon: typeof Lock;
 } {
+  const copy = webUpgradeCopy(block, current);
+  // The phone app sells nothing and names no price (ADR-0054).
+  return copy.action && isNativeApp()
+    ? { ...copy, title: "Not included in your plan", text: NOT_IN_APP, action: null }
+    : copy;
+}
+
+function webUpgradeCopy(block: BillingBlock, current?: PlanId): ReturnType<typeof upgradeCopy> {
   const feature = asFeature(block.feature);
   const plan = PLANS[asPlan(block.requiredPlan)];
   switch (block.code) {
@@ -91,6 +101,7 @@ export function UpgradePrompt({
   className?: string;
 }) {
   const { data } = useEntitlements();
+  useNativeApp(); // draw again once the phone app is known
   const copy = upgradeCopy(block, data ? asPlan(data.entitledPlan) : undefined);
   const owner = data?.isOwner ?? true;
   const Icon = copy.Icon;

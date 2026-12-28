@@ -91,7 +91,8 @@ export type RateLimitTier =
   | "product-import"
   | "integration-read"
   | "integration-write"
-  | "upload";
+  | "upload"
+  | "account-delete";
 
 type TierConfig = { limit: number; windowSeconds: number; label: string };
 
@@ -252,6 +253,8 @@ const TIERS: Record<RateLimitTier, TierConfig> = {
   // A person's own files going into Library or Inspo: storage and a read-back,
   // no paid model. One request per file, so a 100-photo drop must fit.
   upload: { limit: 240, windowSeconds: 600, label: "upload" },
+  // Deleting one's own account: once, with room to press again after a failure.
+  "account-delete": { limit: 5, windowSeconds: 600, label: "account deletion" },
 };
 
 export type RateLimitResult = {

@@ -23,6 +23,12 @@ export const RATIOS: Record<AspectRatio, RatioMeta> = {
   "2:3": { id: "2:3", label: "Tall", w: 2, h: 3, use: "Pinterest" },
 };
 
+/** The named shape nearest to a measured width ÷ height. */
+export function closestRatio(value: number): AspectRatio {
+  const off = (r: RatioMeta) => Math.abs(Math.log(r.w / r.h / value));
+  return Object.values(RATIOS).reduce((best, r) => (off(r) < off(best) ? r : best)).id;
+}
+
 /** Image sizes the generation route accepts, keyed by ratio. */
 export type StudioImageSize = "1024x1024" | "1024x1280" | "1792x1024" | "1024x1792" | "1024x1536";
 

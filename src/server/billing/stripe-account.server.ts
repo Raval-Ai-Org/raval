@@ -1129,6 +1129,23 @@ export async function cancelAccountPlan(userId: string): Promise<{ endsAt: strin
   return { endsAt: details.end };
 }
 
+/**
+ * End the plan today, for an account being deleted (src/server/account/).
+ * Throws when Stripe can't confirm it: an account must never be deleted while
+ * its card can still be charged. False when there is nothing to end.
+ */
+export async function endAccountPlanNow(userId: string): Promise<boolean> {
+  const account = await accountForUser(userId);
+  if (!account.provider_subscription_id) return false;
+  const { subscription } = await ownedSubscription(userId);
+  if (["canceled", "incomplete_expired"].includes(subscription.status)) return false;
+  const scheduleId = subscriptionId(subscription.schedule);
+  if (scheduleId) await stripe().subscriptionSchedules.release(scheduleId);
+  await stripe().subscriptions.cancel(subscription.id, { prorate: false });
+  await syncSubscription(subscription.id);
+  return true;
+}
+
 export async function pauseAccountPlan(
   userId: string,
 ): Promise<{ scheduled: boolean; effectiveAt: string }> {

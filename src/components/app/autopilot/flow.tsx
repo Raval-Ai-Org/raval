@@ -9,6 +9,7 @@
 import type { ComponentType } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { TypeGlyph } from "@/components/studio/studio-ui";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 import { CalendarDays, Image as ImageIcon, Megaphone, Palette } from "@/components/icons";
 import { PlatformAppIcon } from "@/components/brand/PlatformAppIcon";
@@ -45,12 +46,14 @@ export function FlowRail({
   onApprove?: () => void;
   size?: "sm" | "md";
 }) {
+  const phone = usePhoneStyle();
   const counts = stageCounts(view);
   return (
     <ol
       className="grid grid-cols-5 divide-x divide-[var(--ds-card-border)]"
       aria-label="Where your posts are"
       data-size={size}
+      data-flow-rail
     >
       {FLOW.map((stage, i) => {
         const count = counts[i];
@@ -68,13 +71,13 @@ export function FlowRail({
             </span>
             <span
               className={cn(
-                "mt-1.5 block w-full truncate text-[11px] font-medium leading-4 sm:text-[12px]",
+                "mt-1.5 block w-full whitespace-nowrap text-[11px] font-medium leading-4 sm:text-[12px]",
                 waits
                   ? "text-foreground underline decoration-foreground/30 underline-offset-4"
                   : "text-muted-foreground",
               )}
             >
-              {stage.label}
+              {phone && stage.id === "approve" ? "Approve" : stage.label}
             </span>
           </>
         );
@@ -134,10 +137,13 @@ export function comingUp(view: AutopilotView, limit = 3): ActionView[] {
 function PieceCard({
   action,
   index,
+  pin,
   onOpen,
 }: {
   action: ActionView;
   index: number;
+  /** A tall picture card (the full screen); without it, a small row (Home's card). */
+  pin?: boolean;
   onOpen?: () => void;
 }) {
   const reduce = useReducedMotion();
@@ -159,47 +165,75 @@ function PieceCard({
         {...(onOpen ? { type: "button" as const, onClick: onOpen } : {})}
         title={action.title}
         className={cn(
-          "group/piece relative flex w-full min-w-0 items-center gap-2.5 rounded-[14px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-2 text-left shadow-[var(--ds-card-shadow)] transition-all",
-          onOpen &&
-            " hover:shadow-[var(--ds-card-shadow-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+          "group/piece relative w-full min-w-0 text-left transition-all",
+          pin
+            ? "block rounded-[22px]"
+            : "flex items-center gap-2.5 rounded-[14px] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-2 shadow-[var(--ds-card-shadow)]",
+          onOpen && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+          onOpen && !pin && "hover:shadow-[var(--ds-card-shadow-hover)]",
         )}
       >
         <span
           className={cn(
-            "relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-[13px] bg-[var(--ds-well-bg)]",
+            "relative grid shrink-0 place-items-center overflow-hidden bg-[var(--ds-well-bg)]",
+            pin
+              ? "aspect-[4/5] w-full rounded-[22px] transition-shadow group-hover/piece:shadow-[var(--ds-card-shadow-hover)]"
+              : "size-12 rounded-[13px]",
             writing && "ap-shimmer-tile",
           )}
         >
           {media ? (
             <img src={media} alt="" loading="lazy" className="size-full object-cover" />
+          ) : pin ? (
+            // No picture yet: the words are the card.
+            <span className="absolute inset-0 bg-[linear-gradient(160deg,color-mix(in_oklab,var(--mox-lime)_24%,var(--ds-card-bg)),color-mix(in_oklab,var(--mox-green)_16%,var(--ds-card-bg)))] px-3.5 pb-12 pt-13">
+              <span className="line-clamp-4 text-[17px] font-semibold leading-[1.2] tracking-[-0.02em]">
+                {action.preview?.title || action.title}
+              </span>
+            </span>
           ) : (
             <TypeGlyph type={isStudioType(type) ? type : "social"} className="size-9" />
           )}
           {platform && PLATFORMS[platform] && (
-            <span className="absolute bottom-0.5 right-0.5">
-              <PlatformAppIcon platform={platform} size={16} />
+            <span className={cn("absolute", pin ? "bottom-3 left-3" : "bottom-0.5 right-0.5")}>
+              <PlatformAppIcon platform={platform} size={pin ? 28 : 16} />
             </span>
           )}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[12.5px] font-semibold leading-tight">
-            {action.preview?.title || action.title}
-          </span>
+        <span className={cn("min-w-0 flex-1", pin && "block px-1 pt-2.5")}>
+          {(!pin || media) && (
+            <span
+              className={cn(
+                "font-semibold",
+                pin
+                  ? "line-clamp-2 text-[14px] leading-snug"
+                  : "block truncate text-[12.5px] leading-tight",
+              )}
+            >
+              {action.preview?.title || action.title}
+            </span>
+          )}
           <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
             {dayTime(action.plannedFor)} · {format}
           </span>
           <span
             className={cn(
-              "mt-1 inline-flex h-[18px] items-center gap-1 rounded-full px-1.5 text-[11px] font-bold",
+              "inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-full text-[11px] font-bold",
+              pin
+                ? "absolute left-3 top-3 h-7 px-2.5 shadow-[var(--ds-card-shadow)]"
+                : "mt-1 h-[18px] px-1.5",
               waits
                 ? "bg-foreground text-background"
                 : writing
                   ? "bg-success/12 text-success"
-                  : "bg-[var(--ds-well-bg)] text-foreground/65",
+                  : pin
+                    ? "bg-[var(--ds-card-bg)] text-foreground/70"
+                    : "bg-[var(--ds-well-bg)] text-foreground/65",
+              writing && pin && "bg-[var(--ds-card-bg)]",
             )}
           >
             {writing && <span className="ap-live-dot" aria-hidden />}
-            {waits ? "Needs your OK" : writing ? "Mox is making it" : STATUS_LABEL[action.status]}
+            {waits ? "Needs your OK" : writing ? "Making it" : STATUS_LABEL[action.status]}
           </span>
         </span>
       </Tag>
@@ -210,11 +244,14 @@ function PieceCard({
 export function UpcomingCards({
   view,
   limit = 3,
+  pins = false,
   onOpen,
   className,
 }: {
   view: AutopilotView;
   limit?: number;
+  /** Tall picture cards instead of small rows. */
+  pins?: boolean;
   /** A piece was pressed: waiting ones go to approvals, the rest to the calendar. */
   onOpen?: (action: ActionView) => void;
   className?: string;
@@ -224,10 +261,22 @@ export function UpcomingCards({
   return (
     <ul
       aria-label="Coming up"
-      className={cn("grid grid-cols-1 gap-2 @lg:grid-cols-2 @3xl:grid-cols-3", className)}
+      className={cn(
+        "grid",
+        pins
+          ? "grid-cols-2 gap-x-3 gap-y-5 @lg:grid-cols-3 @4xl:grid-cols-6"
+          : "grid-cols-1 gap-2 @lg:grid-cols-2 @3xl:grid-cols-3",
+        className,
+      )}
     >
       {pieces.map((a, i) => (
-        <PieceCard key={a.id} action={a} index={i} onOpen={onOpen ? () => onOpen(a) : undefined} />
+        <PieceCard
+          key={a.id}
+          action={a}
+          index={i}
+          pin={pins}
+          onOpen={onOpen ? () => onOpen(a) : undefined}
+        />
       ))}
     </ul>
   );

@@ -23,6 +23,7 @@ import {
   suggestTrackedPrompts,
   type TrackedPromptView,
 } from "@/lib/tracked-prompts.functions";
+import { useNativeApp } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 import { ghostBtn, primaryBtn, relativeTime } from "./geo-ui";
 
@@ -67,6 +68,7 @@ export function PromptsTab({ workspaceId }: { workspaceId: string }) {
     }
   }
 
+  const native = useNativeApp(); // the phone app sells nothing (ADR-0054)
   if (overview.isLoading) {
     return (
       <div className="space-y-3">
@@ -124,7 +126,7 @@ export function PromptsTab({ workspaceId }: { workspaceId: string }) {
             aria-label="New tracked prompt"
             className="h-10 min-w-0 flex-1 rounded-full bg-[var(--ds-well-bg)] px-4 text-[13.5px] outline-none ring-primary/40 placeholder:text-muted-foreground focus-visible:ring-2"
           />
-          {full ? (
+          {full && native ? null : full ? (
             <button
               type="button"
               onClick={() =>
@@ -171,7 +173,7 @@ export function PromptsTab({ workspaceId }: { workspaceId: string }) {
           icon={MessageSquare}
           size="sm"
           title="No prompts yet"
-          description="Add the questions you want AI answers to name your brand for."
+          description="What should AI name you for?"
         />
       ) : (
         <div>

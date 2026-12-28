@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mellox</string>
+    <string name="title_activity_main">Mellox</string>
+    <string name="package_name">ai.mellox.app</string>
+    <string name="custom_url_scheme">ai.mellox.app</string>
+    <string name="saving_file">Saving to Downloads…</string>
+    <string name="no_browser">Install a browser to open this link.</string>
+</resources>

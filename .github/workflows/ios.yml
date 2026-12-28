@@ -1,0 +1,124 @@
+name: iPhone app
+
+# Swift only compiles on a Mac, so this is where mobile/ios is checked and sent to
+# App Store Connect. The app shows the live website, so this is only for the shell:
+# a pull request is compiled, and a merge to main is sent by itself once the
+# secrets exist: to TestFlight, or on to App Review and the App Store when the
+# repository variable IOS_RELEASE is "appstore". Setup: mobile/README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      send:
+        description: Send it to Apple
+        type: boolean
+        default: false
+  pull_request:
+    paths: &shell
+      - "mobile/ios/**"
+      - "mobile/www/**"
+      - "mobile/package*.json"
+      - "mobile/capacitor.config.json"
+      - ".github/workflows/ios.yml"
+  push:
+    branches: [main]
+    paths: *shell
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  # A release that has started is never cut off halfway.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx cap sync ios
+
+      - name: Compile for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/build" \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: .*App/App/|BUILD"
+
+      - name: Open it and take a picture
+        run: |
+          DEVICE=$(xcrun simctl list devices available | grep -Eo "iPhone [^(]*\([0-9A-F-]{36}\)" | tail -1 | grep -Eo "[0-9A-F-]{36}")
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE"
+          xcrun simctl install "$DEVICE" "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$DEVICE" ai.mellox.app
+          sleep 25
+          xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/mellox-iphone.png"
+          # Still running, so it didn't crash on opening.
+          xcrun simctl spawn "$DEVICE" launchctl list | grep ai.mellox.app
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone
+          path: |
+            ${{ runner.temp }}/mellox-iphone.png
+            ${{ runner.temp }}/build.log
+
+      - name: Can it be sent?
+        id: ready
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.send)
+        env:
+          KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "send=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Compiled, but not sent to Apple: its secrets aren't set (mobile/README.md)."
+          fi
+
+      - name: Send to Apple
+        if: steps.ready.outputs.send == 'yes'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          RELEASE: ${{ vars.IOS_RELEASE }}
+        run: |
+          set -euo pipefail
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          KEY_JSON="$RUNNER_TEMP/asc.json"
+          trap 'rm -f "$KEY" "$KEY_JSON"' EXIT
+          printf '%s' "$ASC_PRIVATE_KEY" > "$KEY"
+          SIGN=(-allowProvisioningUpdates -authenticationKeyPath "$KEY"
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/Mellox.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            MARKETING_VERSION="1.$BUILD_NUMBER" "${SIGN[@]}"
+          plutil -create xml1 "$RUNNER_TEMP/export.plist"
+          plutil -insert method -string app-store-connect "$RUNNER_TEMP/export.plist"
+          plutil -insert destination -string upload "$RUNNER_TEMP/export.plist"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$RUNNER_TEMP/export.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Mellox.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" "${SIGN[@]}"
+          [ "$RELEASE" = "appstore" ] || exit 0
+          # On to App Review; Apple puts it in the store when it is approved.
+          jq -n --arg id "$ASC_KEY_ID" --arg issuer "$ASC_ISSUER_ID" --rawfile key "$KEY" \
+            '{key_id: $id, issuer_id: $issuer, key: $key, in_house: false}' > "$KEY_JSON"
+          command -v fastlane > /dev/null || sudo gem install fastlane --no-document
+          fastlane deliver --app_identifier ai.mellox.app --api_key_path "$KEY_JSON" \
+            --app_version "1.$BUILD_NUMBER" --build_number "$BUILD_NUMBER" \
+            --skip_binary_upload true --skip_screenshots true --metadata_path store/ios \
+            --submit_for_review true --automatic_release true --reject_if_possible true \
+            --run_precheck_before_submit false --force true

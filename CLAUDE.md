@@ -185,38 +185,37 @@ table in [MODEL-USAGE-AUDIT.md](MODEL-USAGE-AUDIT.md).
   each OpenRouter id is mapped to KIE's API for that family (Claude Messages,
   Gemini chat, GPT/DeepSeek Responses), stand-ins in `KIE_STAND_INS` (GPT-6
   Luna → Gemini 3.8 Flash, GLM → DeepSeek), then a safety net (Gemini 3.8
-  Flash, GPT-6.1 Sol). Pictures go to GPT-6.1 Sol first and are uploaded to
+  Flash, GPT-6.2 Sol). Pictures go to GPT-6.2 Sol first and are uploaded to
   KIE's file store (KIE's Gemini can't open base64). Chat streams the finished
   reply as OpenAI SSE. `AI_PROVIDER=openrouter` / `IMAGE_PROVIDER=openrouter`
   roll back. **Back on OpenRouter (2026-11-28):** measured, KIE was 4-5x slower
   for the same models (a Flare picture 75 s vs 15 s; Haiku 20 s vs 5 s) at the
   same picture price, so `AI_PROVIDER=openrouter` / `IMAGE_PROVIDER=openrouter`
-  and Recraft V4.1 draws plain pictures again. KIE keeps video, sound and the
-  models in `AI_KIE_MODELS` (`kieTextModels`, default GPT-6.1 Sol: about a
+  and GPT Image 2.5 Flare draws every picture (Recraft V4.1 only through `IMAGE_MODEL_DEFAULT`). KIE keeps video, sound and the
+  models in `AI_KIE_MODELS` (`kieTextModels`, default GPT-6.2 Sol: about a
   quarter of the price there, analyst work nobody waits on per post); a kept
   model that fails on KIE goes once to OpenRouter. On OpenRouter a 402 sends the
   text request once to KIE (pictures switch by themselves). Usage rows record
   the provider that answered (`answeredBy`). Live check: `tests/live/kie-chat.live.ts`.
-- **Text goes through Vercel AI Gateway** (2026-12-17; `AI_PROVIDER=vercel`,
-  `AI_GATEWAY_API_KEY`, `src/lib/vercel-gateway.server.ts`): text, vision and
-  tools only, with OpenRouter as the spare. Pictures, video and transcription
-  stay where they were. It is the default when the key is set. It has no equal of
-  `quantizations` or `require_parameters`. Live check:
-  `tests/live/vercel-gateway.live.ts`.
+- **Text goes through OpenRouter** (2026-12-27, owner's call: Vercel AI Gateway
+  is not used). It is the default when `OPENROUTER_API_KEY` is set. The Vercel
+  transport (`src/lib/vercel-gateway.server.ts`) stays in the code and runs only
+  with `AI_PROVIDER=vercel`; a Vercel key alone never turns it on.
 - **No Anthropic API.** Without KIE, text, vision, tool use and images all go
   through OpenRouter (`OPENROUTER_API_KEY`). Claude is used as
-  Sonnet / Haiku 5.5 via OpenRouter; `anthropic/claude-opus-5.5` is kept only
+  Sonnet 5.6 / Haiku 5.5 via OpenRouter; `anthropic/claude-opus-5.5` is kept only
   as the premium rollback (`OPUS`).
 - **The model comes from the route label.** `src/server/ai/task-models.ts`
   maps every metering `route` to a plan (models + fallbacks, reasoning effort,
   token ceiling, escalation, degraded plan). Tiers, each the cheapest model
   that does its kind of work well (cost reviews 2026-11-03 and 2026-11-12,
   [docs/ai-cost/model-swap-2026-11-12.md](docs/ai-cost/model-swap-2026-11-12.md)):
-  - PREMIUM Gemini 4 Carbon (was Opus 5.5; half the price, scores higher):
+  - PREMIUM Sonnet 5.6 (was Gemini 4 Carbon; half the price, scores higher):
     only rare, high-stakes work (GEO Engineer and fixes,
     experiment code, published articles, video storyboards, escalations);
-  - ANALYST GPT-6.1 Sol: Brand DNA, strategy, audience groups, campaign plans;
-  - CONVERSATION Sonnet 5.5: Mellox Pro chat, Coach, Creator scripts and the
+  - DESIGNER Gemini 4 Carbon: motion graphics only (best at drawn SVG);
+  - ANALYST GPT-6.2 Sol: Brand DNA, strategy, audience groups, campaign plans;
+  - CONVERSATION Sonnet 5.6: Mellox Pro chat, Coach, Creator scripts and the
     Studio director (picture posts and carousels, ADR-0051 round 3);
   - WRITER Haiku 5.5 (also SUMMARY, CAREFUL, ECONOMY): every text writer
     people see (Studio copy, Flash chat, plans, briefings), safety checks,
@@ -249,6 +248,12 @@ table in [MODEL-USAGE-AUDIT.md](MODEL-USAGE-AUDIT.md).
   A carousel's slides are designed by the image model one by one, each anchored
   on slide 1 (ADR-0051); only seamless or the brand's own photos are drawn by code.
   Image spend is metered as `studio.image.*` labels.
+  Pictures set to KIE go to OpenRouter once when KIE is out of credits.
+- **Repair the part that is wrong** (2026-12): a slide or frame edit redraws only
+  that one (`src/lib/studio/series-edit.ts`), a set that stopped halfway is
+  finished from the slides it has, and words-only faults go back alone
+  (`words-repair.ts`). A caption-only edit never writes `meta.slides`,
+  `carousel` or `story`.
 - **Video (still KIE):** `VIDEO_PROVIDER=kie` with automatic fallback to
   OpenRouter (`VIDEO_PROVIDER_FALLBACK`) only on out-of-credits, auth or
   model-unavailable — never on an unknown outcome. Catalog keys
@@ -256,9 +261,14 @@ table in [MODEL-USAGE-AUDIT.md](MODEL-USAGE-AUDIT.md).
   Studio-only `animation`) in `src/lib/ugc/models.ts`; old keys are
   read-only aliases. Dropping KIE is the checklist in ADR-0026.
   - Every key runs on KIE ([ADR-0043](docs/adr/0043-video-categories-and-motion.md)):
-    Standard is Grok Imagine 1.5 (prompts fitted to 4,096 characters by
-    `fitVideoPrompt`), Draft is Veo 3.1 Lite, Premium is Gemini Omni Flash 1.2,
-    Long and `animation` are Wan 3.0. A
+    Standard, Long and Cinematic are Muse Video 2 (2026-12-27, $0.03 a second,
+    720p only, sound always made), Draft is Veo 3.1 Lite, Premium is Gemini
+    Omni Flash 1.2, `animation` is Wan 3.0. Muse can't open on an exact picture,
+    so `standIn` (`models.ts`) sends those to Grok Imagine 1.5 (Standard,
+    prompts fitted to 4,096 characters) or Wan 3.0 (Long), 1080p Long to Wan and
+    2K Cinematic to MiniMax H3. A chained clip continues the clip before through
+    `previousVideoUrl`; a video that opened on an exact picture never mixes
+    models. A
     fallback never costs more than its primary, except Standard and Premium,
     where no cheaper OpenRouter model speaks the lines (Veo Lite / Fast, only
     during a KIE refusal). A composed video may name a
@@ -358,6 +368,8 @@ Brand Styles and the Brand Kit are gone — never add them back).
   (`bootstrapCompetitors`) from what it found; `ScanSteps` shows the three
   steps. A plan or flag that doesn't allow one skips it quietly. Never make a
   person scan Audience separately after a Brand scan.
+  Competitors start when the scan ends, with what it found. The scan reads each
+  repeated line once and shares its text fairly between pages (`pagesText`).
 - **Layout:** blocks inside Brain are `<div>`s, not sibling `<section>`s — the
   global rhythm rule in `styles.css` adds a 48px gap between sibling sections
   and breaks grids. Notes are `brain/home/NotesBoard.tsx`.
@@ -655,7 +667,7 @@ record [ADR-0010](docs/adr/0010-ai-visibility-geo-intelligence.md).
   - `service.server.ts`;
   - RPC `src/server/fns/geo-agent.ts`, UI `geo/agent/AgentPanel.tsx`.
     Models: routes `geo.agent.investigate` / `implement` / `review` in
-    `task-models.ts` (PREMIUM, Gemini 4 Carbon; override `AI_MODEL_GEO_AGENT_*`). Rules:
+    `task-models.ts` (PREMIUM, Sonnet 5.6; override `AI_MODEL_GEO_AGENT_*`). Rules:
   - **Ownership first:** no proposal, batch or run unless
     `src/lib/connectors/ownership.ts` verified the repository builds that host
     (`assertSourceOwnsHost`).
@@ -1194,7 +1206,7 @@ Full reference: [docs/studio/video.md](docs/studio/video.md), decision record
   - `buildFormatVideoPrompt` writes every prompt as real phone footage, "not
     an advertisement", with a timed shot list; split screens only where the
     format uses one. `pickVariant` rotates place, twist and hook per brand.
-  - Scripts are written by Sonnet 5.5 (`ugc.concepts`) to `craftRules`;
+  - Scripts are written by Sonnet 5.6 (`ugc.concepts`) to `craftRules`;
     `formatScriptIssues` decides what's wrong, the model only writes words.
   - Two-person formats: the pick is the lead (`leadRole`), the second is the
     person's pick or `pickPartner`.
@@ -1332,11 +1344,11 @@ from `evals/creative/blind-build.ts`, checked free by
 - **The director makes posts and carousels** ([ADR-0051](docs/adr/0051-brief-first-generation.md)
   round 3). One strong writer does what Claude does when it calls the image
   model itself: `buildPostPlanPrompt` (`src/lib/studio/post-plan.ts`, route
-  `studio.image.brief`, Sonnet 5.5) writes the headline, at most two
+  `studio.image.brief`, Sonnet 5.6) writes the headline, at most two
   supporting lines and the whole image prompt as plain prose (`concept`);
   `postImagePrompt` (`visual-prompts.server.ts`) adds only the exact words
   (`verbatimTextBlock`), the canvas and the logo corner. Carousels: the
-  writer (`studio.carousel`, Sonnet 5.5) returns one `look` for the series
+  writer (`studio.carousel`, Sonnet 5.6) returns one `look` for the series
   (`output.carouselLook`) and every slide's `visual` as its image prompt;
   `carouselSlidePrompt` with `look` is the look, that prompt, the exact words
   and the canvas. **Never add style recipes, layout menus, type tables,
@@ -2035,6 +2047,46 @@ originally generated content) and both off only if explicitly disabled.
   gateway-backed model, and metadata finalization is legitimate EXIF/XMP
   hygiene with provenance left untouched by design.
 
+## Phone app (Android)
+
+Decision record [ADR-0054](docs/adr/0054-phone-app.md), how to build
+[mobile/README.md](mobile/README.md).
+
+- `mobile/` is a Capacitor shell around the live site, so a web deploy updates the
+  app. Browser code talks to the phone only through `src/lib/mobile/native.ts`; the
+  server knows the app by its user agent (`src/lib/mobile/app-pages.ts`).
+- **Updates are automatic** (`mobile/README.md`): an open app refreshes itself after a
+  deploy (`src/lib/mobile/live-update.ts`, `MELLOX_BUILD_ID`), never over an open
+  window or typed text; a push to `main` that touches `mobile/` is sent to the stores
+  by `android.yml` / `ios.yml`. Never number a store version by hand.
+- **One codebase, two looks.** Every phone style sits under `html[data-app]` in
+  `src/styles/phone-app.css` (Android / iPhone); never fork a screen for the app.
+  Browsers narrower than 768px wear it too (2026-12-28, owner's call), wider ones and
+  the public website never do. `PRE_HYDRATE` (`src/app/layout.tsx`) switches it, live
+  when a window is resized. Only-in-the-app styles go under `html[data-shell]`, only-in-the-app
+  behaviour behind `useNativeApp()`.
+  It is built like a chat app: `PhoneTopBar`, no tab bar (places live in the menu),
+  a one-line message box whose plus opens `ComposerSheet`, and `PhoneHome` (the one
+  phone-only screen). Never put a second row back in the message box.
+  A new screen gets the look from the shared parts: `PhoneSheet`, `PhoneRow`,
+  `AppModalShell`, `data-window-tools` (a window's own buttons, beside its title), `data-app-list` (flat lists), `data-touch-rows`, `data-chip-row` (filters on one row). Use
+  `usePhoneStyle()` only where the parts themselves differ.
+- **Connecting anything** goes through `openConnectWindow` / `useConnectWindow`
+  (a test enforces it); a window of its own does nothing in the app.
+- **The app sells nothing** (store rules): no price, checkout or link to one. Any
+  new upgrade prompt checks `useNativeApp()`.
+- **Two shells, one contract:** `mobile/android` (built and tested here) and
+  `mobile/ios` (written, only compiled by `.github/workflows/ios.yml`).
+  `src/lib/mobile/shells.test.ts` keeps their return paths, app id and plugin
+  methods the same; `APP_RETURN_PATHS` in `app-pages.ts` is the source. Icons of
+  both come from `mobile/icons.mjs`.
+- A new folder in `src/app` goes in `APP_SEGMENTS` (a test enforces it). A
+  hand-made window that Escape doesn't close marks its close button `data-back`.
+- **Delete my account** goes only through `src/server/account/delete.server.ts`:
+  plan ended first, then owned brands, then the sign-in. A new foreign key to
+  `auth.users` must be `CASCADE` or a nullable `SET NULL` (a DB test enforces it).
+- "Report this" (`ReportContent`) goes on any new surface that shows AI output.
+
 ## Admin console (Mellox staff)
 
 Plan [docs/admin/ADMIN-PANEL-PLAN.md](docs/admin/ADMIN-PANEL-PLAN.md), decision
@@ -2130,6 +2182,9 @@ UI `src/components/admin/console/`, API `src/app/api/admin/**`, server
   with prompt-cache and reasoning tokens (`usageTokens`). A new long-running
   workflow wraps its work in `withWorkflow`. Report: `admin_cost_per_output`
   (`GET /api/admin/usage/cost`), failures counted into each accepted piece.
+  One post counts once. It was used if it was sent or a person copied or
+  downloaded it (`content_uses`, `POST /api/content/uses`). Newest models:
+  [docs/ai-cost/model-review-2026-12-27.md](docs/ai-cost/model-review-2026-12-27.md).
 - **A video create with an unknown outcome is never resubmitted blindly.**
   The KIE callback URL names the render (signed, `signRenderRef`); the engine
   waits `UNKNOWN_SUBMIT_GRACE_MS` for the callback to `adopt` the task before

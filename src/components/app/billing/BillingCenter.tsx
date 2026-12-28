@@ -24,6 +24,7 @@ import {
   nextPlan,
 } from "@/lib/billing/present";
 import { useEntitlements, type BillingView } from "@/lib/billing/use-entitlements";
+import { useNativeApp } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 import { GhostButton, PrimaryButton, UsageBar } from "./billing-ui";
 import { LockedFeatures } from "./FreePlanPushes";
@@ -68,7 +69,7 @@ function statusLine(data: BillingView): string {
     case "canceled":
       return "Canceled";
     default:
-      return "Upgrade for monthly credits, video and more";
+      return "No active plan";
   }
 }
 
@@ -135,6 +136,8 @@ function cardBrand(value: string): string {
 }
 
 function Overview({ data, onDone }: { data: BillingView; onDone: () => void }) {
+  // The phone app shows the plan and what is left, and sells nothing (ADR-0054).
+  const native = useNativeApp();
   const workspaceId = useOptionalWorkspaceId();
   const queryClient = useQueryClient();
   const current = asPlan(data.entitledPlan);
@@ -223,7 +226,7 @@ function Overview({ data, onDone }: { data: BillingView; onDone: () => void }) {
             </p>
           </div>
         </div>
-        {data.isOwner && (
+        {data.isOwner && !native && (
           <div className="flex flex-wrap gap-2">
             {cardSubscriber && (
               <GhostButton disabled={busy !== null} onClick={() => void openPortal("manage")}>
@@ -245,50 +248,49 @@ function Overview({ data, onDone }: { data: BillingView; onDone: () => void }) {
         </p>
       )}
 
-      {data.isOwner && !data.manual && (cardSubscriber || payment.data?.paymentMethod) && (
-        <section className="space-y-2">
-          <h3 className="ds-label">Payment method</h3>
-          <div className="ds-tile flex flex-wrap items-center justify-between gap-4 p-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary-ink">
-                <Wallet className="h-4.5 w-4.5" />
-              </span>
-              {payment.isLoading ? (
-                <Skeleton className="h-10 w-40 rounded-lg" />
-              ) : payment.data?.paymentMethod ? (
-                <div className="min-w-0">
-                  <p className="truncate text-[14px] font-semibold">
-                    {cardBrand(payment.data.paymentMethod.brand)} ••••{" "}
-                    {payment.data.paymentMethod.last4}
-                  </p>
-                  <p className="text-[12.5px] text-muted-foreground">
-                    Expires {String(payment.data.paymentMethod.expMonth).padStart(2, "0")}/
-                    {String(payment.data.paymentMethod.expYear).slice(-2)} · Secured by Stripe
-                  </p>
-                </div>
-              ) : (
-                <div>
-                  <p className="text-[14px] font-semibold">Card details</p>
-                  <p className="text-[12.5px] text-muted-foreground">
-                    View or update your payment method securely in Stripe.
-                  </p>
-                </div>
-              )}
+      {data.isOwner &&
+        !native &&
+        !data.manual &&
+        (cardSubscriber || payment.data?.paymentMethod) && (
+          <section className="space-y-2">
+            <h3 className="ds-label">Payment method</h3>
+            <div className="ds-tile flex flex-wrap items-center justify-between gap-4 p-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary-ink">
+                  <Wallet className="h-4.5 w-4.5" />
+                </span>
+                {payment.isLoading ? (
+                  <Skeleton className="h-10 w-40 rounded-lg" />
+                ) : payment.data?.paymentMethod ? (
+                  <div className="min-w-0">
+                    <p className="truncate text-[14px] font-semibold">
+                      {cardBrand(payment.data.paymentMethod.brand)} ••••{" "}
+                      {payment.data.paymentMethod.last4}
+                    </p>
+                    <p className="text-[12.5px] text-muted-foreground">
+                      Expires {String(payment.data.paymentMethod.expMonth).padStart(2, "0")}/
+                      {String(payment.data.paymentMethod.expYear).slice(-2)} · Secured by Stripe
+                    </p>
+                  </div>
+                ) : (
+                  <div>
+                    <p className="text-[14px] font-semibold">Card details</p>
+                  </div>
+                )}
+              </div>
+              <GhostButton
+                className="h-9"
+                disabled={busy !== null}
+                onClick={() => void openPortal("payment_method_update")}
+              >
+                {busy === "payment_method_update" ? "Opening…" : "Update card"}
+              </GhostButton>
             </div>
-            <GhostButton
-              className="h-9"
-              disabled={busy !== null}
-              onClick={() => void openPortal("payment_method_update")}
-            >
-              {busy === "payment_method_update" ? "Opening…" : "Update card"}
-            </GhostButton>
-          </div>
-          <p className="px-1 text-[11.5px] text-muted-foreground">
-            Mellox stores only the card brand, last four digits and expiry. Stripe protects the full
-            card number and CVC.
-          </p>
-        </section>
-      )}
+            <p className="px-1 text-[11.5px] text-muted-foreground">
+              Stripe keeps your card. Mellox only sees the brand, last four digits and expiry.
+            </p>
+          </section>
+        )}
 
       {/* What's left this month */}
       <section className="space-y-4">
@@ -310,8 +312,8 @@ function Overview({ data, onDone }: { data: BillingView; onDone: () => void }) {
             )}
           />
           <p className="text-xs text-muted-foreground">
-            One credit makes one image post. Text posts, captions, scripts and standard articles are
-            included. Video is priced per second. Unused plan credits roll over a month.
+            1 credit = 1 image post. Text is included, video is per second. Unused plan credits roll
+            over a month.
           </p>
           {Object.values(data.meters).some((meter) => meter.held > 0) && (
             <div className="space-y-2 rounded-lg bg-secondary/50 p-3 text-[13px]">
@@ -351,7 +353,7 @@ function Overview({ data, onDone }: { data: BillingView; onDone: () => void }) {
               )}
             />
           )}
-          {data.isOwner && (
+          {data.isOwner && !native && (
             <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-4 text-[13px]">
               <span className="text-muted-foreground">
                 You're only charged when something works.

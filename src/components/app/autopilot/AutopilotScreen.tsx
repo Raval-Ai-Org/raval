@@ -191,7 +191,7 @@ function Approvals({ view, handlers }: { view: AutopilotView; handlers: Autopilo
         {view.approvals.map((a, i) => (
           <motion.div key={a.id} {...rise(i)}>
             <Tile as="article">
-              <div className="flex items-start justify-between gap-3">
+              <div data-approval-head className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="ds-label">{pieceLabel(a)}</p>
                   <h4 className="mt-1 text-[15px] font-semibold leading-snug">
@@ -223,7 +223,7 @@ function Approvals({ view, handlers }: { view: AutopilotView; handlers: Autopilo
                         src={src}
                         alt={`Frame ${k + 1}`}
                         loading="lazy"
-                        className="aspect-[9/16] w-[112px] rounded-2xl object-cover ring-1 ring-border/60"
+                        className="aspect-[9/16] w-[160px] rounded-2xl object-cover ring-1 ring-border/60"
                       />
                     </li>
                   ))}
@@ -233,24 +233,7 @@ function Approvals({ view, handlers }: { view: AutopilotView; handlers: Autopilo
                   {a.preview.body}
                 </p>
               ) : null}
-              {a.reason && (
-                <p className="mt-3 text-[12.5px] text-muted-foreground">
-                  <span className="font-medium text-foreground/80">Why: </span>
-                  {a.reason}
-                </p>
-              )}
-              {a.builtFrom && a.builtFrom.length > 1 && (
-                <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Built from">
-                  {a.builtFrom.map((label) => (
-                    <li
-                      key={label}
-                      className="rounded-full bg-[var(--ds-well-bg)] px-2.5 py-1 text-[11.5px] text-muted-foreground"
-                    >
-                      {label}
-                    </li>
-                  ))}
-                </ul>
-              )}
+              {a.reason && <p className="mt-3 text-[12.5px] text-muted-foreground">{a.reason}</p>}
               {a.contentType === "article" &&
                 view.program?.automations.includes("publish_articles") && (
                   <p className="mt-2 text-[12.5px] text-muted-foreground">

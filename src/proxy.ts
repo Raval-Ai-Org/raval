@@ -1,6 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/integrations/supabase/types";
+import {
+  APP_RETURN_COOKIE,
+  appReturnAddress,
+  isMelloxAppAgent,
+  opensInApp,
+  returnToAppPage,
+  strandedReturn,
+} from "@/lib/mobile/app-pages";
 import { authNextPath, safeNextPath, START_PATH } from "@/lib/redirects";
 
 function getSupabaseConfig() {
@@ -10,6 +18,11 @@ function getSupabaseConfig() {
 
   if (!url || !key) throw new Error("Supabase public auth configuration is missing.");
   return { url, key };
+}
+
+/** The address people see; behind the host's proxy `request.url` may be internal. */
+function publicOrigin(request: NextRequest): string {
+  return process.env.NEXT_PUBLIC_APP_URL?.trim() || request.nextUrl.origin;
 }
 
 export async function proxy(request: NextRequest) {
@@ -42,6 +55,44 @@ export async function proxy(request: NextRequest) {
     // An undecodable cookie is the same as no session.
   }
   const pathname = request.nextUrl.pathname;
+  const agent = request.headers.get("user-agent");
+  const appReturn = appReturnAddress({
+    url: request.nextUrl,
+    agent,
+    marked: request.cookies.has(APP_RETURN_COOKIE),
+  });
+  if (appReturn) {
+    return new NextResponse(null, {
+      status: 302,
+      headers: {
+        Location: appReturn,
+        "Cache-Control": "no-store",
+        "Set-Cookie": `${APP_RETURN_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`,
+      },
+    });
+  }
+  if (
+    strandedReturn({
+      pathname,
+      agent,
+      signedIn: user,
+      stay: request.nextUrl.searchParams.has("mellox_stay"),
+    })
+  ) {
+    // The one-time code stays unused until the app opens this same address.
+    const here = new URL(`${pathname}${request.nextUrl.search}`, publicOrigin(request));
+    return new NextResponse(returnToAppPage(here), {
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+      },
+    });
+  }
+  // The phone app never shows the website (prices and plans): ADR-0054.
+  if (isMelloxAppAgent(agent) && !opensInApp(pathname)) {
+    return NextResponse.redirect(new URL(user ? "/projects" : "/login", request.url));
+  }
   const isRoot = pathname === "/";
   const isAuthPage = pathname === "/login" || pathname === "/signup";
   const isProtectedPage =
@@ -99,5 +150,14 @@ export const config = {
     "/analytics/:path*",
     "/seo/:path*",
     "/w/:path*",
+    // Where a provider's sign-in returns, for a phone whose browser kept it.
+    "/api/integrations/:provider/callback",
+    "/api/integrations/:provider/instagram-callback",
+    "/api/integrations/:provider/oauth/callback",
+    // Every page, but only for the phone app.
+    {
+      source: "/((?!_next/|api/|.*\\.).*)",
+      has: [{ type: "header", key: "user-agent", value: ".*MelloxApp/.*" }],
+    },
   ],
 };

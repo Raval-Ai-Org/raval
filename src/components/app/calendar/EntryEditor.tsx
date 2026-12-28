@@ -307,7 +307,13 @@ export function EntryEditor({
             >
               <History className="h-4 w-4" />
             </button>
-            <button type="button" onClick={onClose} className={dsIconBtn} aria-label="Close post">
+            <button
+              type="button"
+              data-back
+              onClick={onClose}
+              className={dsIconBtn}
+              aria-label="Close post"
+            >
               <X className="h-4 w-4" />
             </button>
           </div>

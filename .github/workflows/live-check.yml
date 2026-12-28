@@ -1,0 +1,29 @@
+name: Live on mellox.ai
+
+# The phone apps show mellox.ai, so a push has updated them only once it is live.
+# Railway deploys it; this waits for that commit and goes red if it never arrives.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Wait for this commit
+        run: |
+          WANT="${GITHUB_SHA:0:12}"
+          for _ in $(seq 60); do
+            LIVE=$(curl -fsS -m 15 https://mellox.ai/api/health | jq -r '.version.commit // empty' || true)
+            [ "$LIVE" = "$WANT" ] && { echo "Live: website, Android and iPhone all show $WANT."; exit 0; }
+            sleep 30
+          done
+          echo "::error::mellox.ai still shows ${LIVE:-nothing}, not $WANT, after 30 minutes. Check the Railway deploy."
+          exit 1

@@ -3,6 +3,8 @@
  * website never downloads it: every app segment's layout re-exports this (tests/unit/marketing-site.test.ts).
  */
 import "@/styles.css";
+import "@/styles/type-scale.css";
+import "@/styles/phone-app.css";
 
 export default function AppStyles({ children }: { children: React.ReactNode }) {
   return children;

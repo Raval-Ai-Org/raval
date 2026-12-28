@@ -1,23 +1,32 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useNativeApp } from "@/lib/mobile/native";
 import { createGoogleNonce, loadGoogleIdentity, loadGoogleClientId } from "@/lib/google-identity";
+import { PhoneSignIn } from "@/components/mobile/PhoneSignIn";
 import { signInWithGoogle, friendlyAuthError } from "@/lib/auth";
 import styles from "./GoogleSignInButton.module.css";
 
-export function GoogleSignInButton({
-  disabled,
-  onSuccess,
-  onBusyChange,
-  onError,
-  captcha,
-}: {
+export type GoogleSignInProps = {
   disabled: boolean;
   onSuccess: () => Promise<void>;
   onBusyChange: (busy: boolean) => void;
   onError: (error: unknown) => void;
   captcha?: { take(): string | undefined; reset(): void };
-}) {
+};
+
+export function GoogleSignInButton(props: GoogleSignInProps) {
+  // Google refuses its web sign-in inside apps; the phone has its own.
+  return useNativeApp() ? <PhoneSignIn {...props} /> : <WebGoogleButton {...props} />;
+}
+
+function WebGoogleButton({
+  disabled,
+  onSuccess,
+  onBusyChange,
+  onError,
+  captcha,
+}: GoogleSignInProps) {
   const host = useRef<HTMLDivElement>(null);
   const handlers = useRef({ disabled, onSuccess, onBusyChange, onError, captcha });
   handlers.current = { disabled, onSuccess, onBusyChange, onError, captcha };

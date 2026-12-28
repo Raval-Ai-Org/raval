@@ -22,6 +22,7 @@ import {
 } from "@/lib/billing/catalog";
 import { asPlan, formatNumber, freeNudge, type FreeNudge } from "@/lib/billing/present";
 import { useEntitlements } from "@/lib/billing/use-entitlements";
+import { useNativeApp } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 
 import { PlanLock, PrimaryButton } from "./billing-ui";
@@ -38,7 +39,9 @@ function openPlans(credits: number) {
 /** The owner's Free plan state, or null on a paid plan, for a teammate, or while loading. */
 function useFreeOwner(): { credits: number; nudge: FreeNudge | null } | null {
   const { data } = useEntitlements();
-  if (!data?.isOwner || asPlan(data.entitledPlan) !== "free") return null;
+  // The phone app sells nothing (ADR-0054).
+  const native = useNativeApp();
+  if (native || !data?.isOwner || asPlan(data.entitledPlan) !== "free") return null;
   const credits = data.meters.credits.available;
   return { credits, nudge: freeNudge({ credits, nextExpiry: data.meters.credits.nextExpiry }) };
 }
@@ -230,7 +233,8 @@ export function LockedFeaturesView({
 
 export function LockedFeatures({ onBeforeOpen }: { onBeforeOpen?: () => void }) {
   const { data } = useEntitlements();
-  if (!data?.isOwner) return null;
+  const native = useNativeApp();
+  if (native || !data?.isOwner) return null;
   const locked = lockedShowcase(data.features).map((feature) => ({
     feature,
     plan: data.features[feature].requiredPlan,

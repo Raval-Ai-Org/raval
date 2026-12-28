@@ -34,6 +34,7 @@ import {
   exportFileName,
 } from "@/lib/calendar/export";
 import type { CalendarEntry } from "@/lib/calendar/model";
+import { isNativeApp, printFromPhone } from "@/lib/mobile/native";
 
 // A byte-order mark: with it, Excel reads accents and emoji correctly.
 const BOM = String.fromCharCode(0xfeff);
@@ -52,6 +53,12 @@ function download(name: string, content: string, type: string) {
 
 /** Print through a hidden frame, so no pop-up window is ever opened. */
 function printHtml(markup: string) {
+  if (isNativeApp()) {
+    void printFromPhone(markup, "Mellox calendar").catch((error: unknown) =>
+      toast.error(error instanceof Error ? error.message : "Couldn't print."),
+    );
+    return;
+  }
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";

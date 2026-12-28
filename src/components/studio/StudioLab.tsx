@@ -1403,7 +1403,38 @@ const RAIL_ROWS: ContentRow[] = [
   },
 ];
 
+/** One piece of every shape in Review, so a crop in the panel shows at once. */
+const RAIL_SHAPES: ContentRow[] = (
+  [
+    ["s1", "Pour-over, start to finish", "video", "9:16", "thumb-video", "instagram", 6],
+    ["s2", "Fresh beans every Friday", "ad", "1:1", "thumb-square", "facebook", 12],
+    ["s3", "How we roast", "image", "16:9", "thumb-wide", "linkedin", 18],
+    ["s4", "Stop guessing your grind", "story", "9:16", "thumb-tall", "instagram", 24],
+  ] as const
+).map(([id, title, type, ratio, path, platform, ago]) => ({
+  id,
+  title,
+  body: `${title}. Roasted on Tuesday and shipped the same week.`,
+  kind: type,
+  channel: platform,
+  status: "pending",
+  meta: {
+    source: "studio",
+    studio_type: type,
+    group_id: `g-${id}`,
+    job_id: `job-${id}`,
+    platform,
+    asset_storage_path: path,
+    media_type: type === "video" ? "video" : "image",
+    aspect_ratio: ratio,
+  },
+  created_at: minutesAgo(ago),
+  updated_at: minutesAgo(ago),
+  scheduled_at: null,
+}));
+
 const RAIL_GROUPS = groupRows(RAIL_ROWS);
+const RAIL_WALL = groupRows([...RAIL_ROWS, ...RAIL_SHAPES]);
 
 function RailScene() {
   const carousel = session("carousel", "generating");
@@ -1429,12 +1460,18 @@ function RailScene() {
   };
   return (
     <div className="flex flex-wrap items-start justify-center gap-10">
-      <div className="w-[340px] space-y-6 rounded-2xl bg-surface-1 p-3.5 ring-1 ring-border">
+      <div className="w-[360px] max-w-full space-y-6 rounded-2xl bg-surface-1 p-3.5 ring-1 ring-border">
         <PipelineSection
-          groups={RAIL_GROUPS}
+          groups={RAIL_WALL}
           loading={false}
           error={null}
-          thumbs={{ "thumb-1": art(1280, 720, "#223012", "#b5d84a", "Harvest") }}
+          thumbs={{
+            "thumb-1": art(1080, 1350, "#223012", "#b5d84a", "Harvest"),
+            "thumb-video": "/brand/mox/onboarding/film/finish-m.mp4",
+            "thumb-tall": art(1080, 1920, "#0d1a0b", "#9ad13a", "Pour-over"),
+            "thumb-square": art(1080, 1080, "#101820", "#4fd1c5", "Fresh Friday"),
+            "thumb-wide": art(1920, 1080, "#1d1d1d", "#c9f25c", "Roast day"),
+          }}
           jobs={[running.job!, rendering, failed]}
           agentActions={2}
           publishedThisWeek={4}

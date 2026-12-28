@@ -46,6 +46,7 @@ const TILES: Record<
   hackernews: { bg: "#FF6600", glyph: "white", scale: 0.9, glow: "#FF6600" },
   stackexchange: { bg: "#1E5397", glyph: "white", scale: 0.6, glow: "#1E5397" },
   meta: { bg: "#FFFFFF", glyph: "brand", scale: 0.68, glow: "#0081FB" },
+  apple: { bg: "#000000", glyph: "white", scale: 0.58, glow: "#71767B" },
   google: { bg: "#FFFFFF", glyph: "brand", scale: 0.56, glow: "#4285F4" },
   openai: { bg: "#000000", glyph: "white", scale: 0.58, glow: "#71767B" },
   claude: { bg: "#D97757", glyph: "white", scale: 0.58, glow: "#D97757" },

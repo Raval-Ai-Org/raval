@@ -288,11 +288,6 @@ export function SocialAccountsSection({ variant, onConnectedChange }: Props) {
           >
             {variant === "studio" ? "Connections" : "Social accounts"}
           </h3>
-          {variant === "settings" && (
-            <p className="mt-0.5 text-[13px] text-muted-foreground">
-              Where Mellox posts for this workspace
-            </p>
-          )}
         </div>
         {variant === "settings" && (
           <button
@@ -398,9 +393,6 @@ export function SocialAccountsSection({ variant, onConnectedChange }: Props) {
           {visible.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border/80 bg-secondary/20 px-4 py-5 text-center">
               <p className="text-[13px] font-medium">No accounts connected</p>
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                Connect a channel below to publish and schedule from Studio.
-              </p>
             </div>
           ) : (
             visible.map((account) => {
@@ -582,6 +574,7 @@ export function SocialAccountsSection({ variant, onConnectedChange }: Props) {
                 onClick={() => setChooserOpen(false)}
                 className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 aria-label="Close social media chooser"
+                data-back
                 title="Close"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -636,7 +629,7 @@ export function SocialAccountsSection({ variant, onConnectedChange }: Props) {
               </p>
             ) : null}
             <div className="mt-5 flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setPendingPlatform(null)}>
+              <Button variant="outline" data-back onClick={() => setPendingPlatform(null)}>
                 Cancel
               </Button>
               <Button
@@ -675,7 +668,7 @@ export function SocialAccountsSection({ variant, onConnectedChange }: Props) {
                 : ""}
             </p>
             <div className="mt-5 flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setConfirmDisconnect(null)}>
+              <Button variant="outline" data-back onClick={() => setConfirmDisconnect(null)}>
                 Keep connected
               </Button>
               <Button variant="destructive" onClick={() => void disconnect(confirmDisconnect)}>

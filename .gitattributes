@@ -34,3 +34,6 @@
 # Generated — collapse in PR diffs.
 package-lock.json linguist-generated=true -diff
 tsconfig.tsbuildinfo -diff
+
+# Over GitHub's 100 MB file limit, so stored with Git LFS.
+promo/launch-film/mellox-launch-film.mp4 filter=lfs diff=lfs merge=lfs -text

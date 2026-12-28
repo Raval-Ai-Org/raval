@@ -28,12 +28,12 @@ export function TasteStrip({
   const avoided = summary.chips.filter((c) => c.tone === "avoided");
   const hint =
     summary.loves === 0
-      ? "Tap the heart on posts you love. Mellox makes more like them."
+      ? "Heart the posts you love"
       : liked.length || avoided.length
         ? null
         : summary.loves < 2
-          ? "Love one more to start learning."
-          : "Keep going. Mellox learns once two posts agree.";
+          ? "Love one more"
+          : "Keep going";
 
   return (
     <div
@@ -57,7 +57,10 @@ export function TasteStrip({
         </span>
       </button>
 
-      <div className="order-last flex min-w-0 basis-full items-center gap-1.5 overflow-x-auto [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden @xl/library:order-none @xl/library:basis-auto @xl/library:flex-1">
+      <div
+        data-chip-row={hint ? undefined : ""}
+        className="order-last flex min-w-0 basis-full items-center gap-1.5 overflow-x-auto [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden @xl/library:order-none @xl/library:basis-auto @xl/library:flex-1"
+      >
         {hint ? (
           <span className="truncate text-xs text-muted-foreground">{hint}</span>
         ) : (

@@ -17,9 +17,11 @@ import {
   announceConnectResult,
   finishConnectWindow,
   isConnectWindow,
+  openConnectWindow,
 } from "@/lib/connectors/connect-window";
 import { rememberGithubConnected } from "@/lib/connectors/github-return";
 import type { ConnectionView } from "@/lib/connectors/types";
+import { isNativeApp } from "@/lib/mobile/native";
 import { ServerFnError } from "@/lib/rpc-client";
 import { StalledHelp } from "./StalledHelp";
 
@@ -42,6 +44,12 @@ const CONNECTIONS_HREF = WORKSPACES_HOME;
 /** Authorize ↔ install hand-offs in one attempt; stops a misconfigured App from looping. */
 const HOPS_KEY = "mellox:github-connect-hops";
 const RETURN_DELAY_MS = 2500;
+
+/** GitHub's next page: this window on the web, the phone's sign-in window in the app. */
+function goToGithub(url: string) {
+  if (isNativeApp()) openConnectWindow("github").go(url);
+  else window.location.assign(url);
+}
 
 function safePath(path: string | null | undefined): string {
   return path && path.startsWith("/") && !path.startsWith("//") ? path : CONNECTIONS_HREF;
@@ -156,7 +164,7 @@ export function GitHubInstallCallback() {
           }
           hops(count + 1);
           setView({ kind: "continuing", step: result.step });
-          window.setTimeout(() => window.location.assign(result.url), 900);
+          window.setTimeout(() => goToGithub(result.url), 900);
           return;
         }
         hops(0);
@@ -222,7 +230,7 @@ export function GitHubInstallCallback() {
           returnPath: connectionsHref(ws),
         },
       });
-      window.location.assign(url);
+      goToGithub(url);
     } catch (e) {
       setRetrying(false);
       setView({

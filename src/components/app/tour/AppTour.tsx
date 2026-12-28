@@ -478,7 +478,7 @@ export function AppTour({
                 Welcome to Mellox{name ? `, ${name}` : ""}
               </h2>
               <p className="mt-2 max-w-[340px] text-[14px] leading-relaxed text-muted-foreground">
-                I&apos;m Mox. I learn your brand and make your marketing. Let me show you around.
+                I&apos;m Mox. Let me show you around.
               </p>
               <div className="mt-5 grid w-full grid-cols-3 gap-2">
                 {(
@@ -516,9 +516,6 @@ export function AppTour({
                   Skip
                 </button>
               </div>
-              <p className="mt-4 text-[12px] text-muted-foreground">
-                You can take it again from your account menu.
-              </p>
             </div>
           )}
 
@@ -597,10 +594,7 @@ export function AppTour({
         {/* Outside the scrolling part, so Next is always there. */}
         {phase === "stop" && (
           <div className="flex shrink-0 items-center gap-2 px-5 pb-4 pt-4">
-            <span className="min-w-0 flex-1 text-[11.5px] leading-tight text-muted-foreground">
-              <span className="pointer-coarse:hidden">Arrow keys work too</span>
-              <span className="hidden pointer-coarse:inline">Or swipe</span>
-            </span>
+            <span className="min-w-0 flex-1" />
             <button
               type="button"
               onClick={() => go(step - 1)}

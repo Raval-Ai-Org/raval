@@ -266,9 +266,7 @@ export function CreatorComposer({
           <span className="text-muted-foreground">· Change</span>
         </button>
         <span className="text-xs text-muted-foreground">
-          {format
-            ? format.hint
-            : "Mox writes one script in a format that suits your brand. Edit any line."}
+          {format ? format.hint : "Mox picks the format"}
         </span>
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -324,7 +322,12 @@ export function CreatorComposer({
               className="h-10 rounded-full pl-10"
             />
           </div>
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Creator filter">
+          <div
+            data-chip-row
+            className="flex flex-wrap gap-1.5"
+            role="tablist"
+            aria-label="Creator filter"
+          >
             {filters.map((f) => (
               <button
                 key={f.id}
@@ -344,7 +347,10 @@ export function CreatorComposer({
             ))}
           </div>
 
-          <div className="rounded-[var(--ds-radius-tile)] border border-[var(--ds-tile-border)] bg-background/70 p-2.5">
+          <div
+            data-flat-box
+            className="rounded-[var(--ds-radius-tile)] border border-[var(--ds-tile-border)] bg-background/70 p-2.5"
+          >
             {making ? (
               <CreatorMaker
                 price={creatorPrice}
@@ -375,7 +381,6 @@ export function CreatorComposer({
                     <span className="text-[13px] font-semibold text-foreground">
                       Create your own
                     </span>
-                    <span className="text-[11px]">Describe them, Mox makes them</span>
                   </button>
                 </li>
                 {filter === "people" ? (
@@ -389,7 +394,6 @@ export function CreatorComposer({
                       <span className="text-[13px] font-semibold text-foreground">
                         Add photos of your people
                       </span>
-                      <span className="text-[11px]">Your team or ambassadors, in Inspo</span>
                     </button>
                   </li>
                 ) : null}
@@ -522,9 +526,7 @@ export function CreatorComposer({
             ) : (
               <div className="flex items-center gap-3 rounded-2xl bg-[var(--ds-well-bg)] p-3.5">
                 <ShoppingBag className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-                <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-                  Your products appear here from Brand DNA. Add the one to show.
-                </p>
+                <p className="min-w-0 flex-1 text-xs text-muted-foreground">No products yet</p>
                 <Button
                   size="sm"
                   variant="outline"
@@ -640,9 +642,7 @@ export function CreatorComposer({
                     Keep it to {HOOK_TEXT_MAX_WORDS} words or fewer, so it reads in a second.
                   </p>
                 ) : !draft.hookLine.trim() ? (
-                  <p className="text-xs text-muted-foreground">
-                    Leave it empty and Mox writes it with the script.
-                  </p>
+                  <p className="text-xs text-muted-foreground">Empty? Mox writes it.</p>
                 ) : null}
                 <ul
                   className="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2 p-0.5"
@@ -774,11 +774,6 @@ export function CreatorComposer({
                 </span>
                 <div>
                   <p className="text-sm font-semibold">Pick a creator</p>
-                  <p className="text-xs text-muted-foreground">
-                    {suggested.length
-                      ? "The ones under “For your brand” match your audience."
-                      : "Pick the person who will talk about your product."}
-                  </p>
                 </div>
               </div>
             )}
@@ -949,10 +944,7 @@ function CreatorMaker({
     >
       <div>
         <h4 className="text-sm font-semibold">Create your own creator</h4>
-        <p className="text-xs text-muted-foreground">
-          An original person made for your brand, photographed like a real Reel. Make them your
-          brand face so every video has the same person.
-        </p>
+        <p className="text-xs text-muted-foreground">An original person, made for your brand.</p>
       </div>
       <label className="block space-y-1.5">
         <span className="text-xs font-medium">Name</span>

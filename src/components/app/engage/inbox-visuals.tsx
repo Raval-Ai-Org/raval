@@ -6,6 +6,7 @@
 //   ConnectFlow   the first screen: three steps and one Connect pill
 import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 import { Check, MessageCircle, Send, X } from "@/components/icons";
 import { PlatformAppIcon } from "@/components/brand/PlatformAppIcon";
@@ -91,6 +92,7 @@ function Node({
   const body = (
     <>
       <span
+        data-flow-node
         className={cn(
           "relative grid size-[52px] place-items-center rounded-[14px] bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]",
           glow && "ring-1 ring-foreground/25",
@@ -108,7 +110,9 @@ function Node({
           </motion.span>
         )}
       </span>
-      <span className="mt-1.5 text-[11.5px] font-semibold text-muted-foreground">{label}</span>
+      <span className="mt-1.5 text-[11.5px] font-semibold leading-4 text-muted-foreground">
+        {label}
+      </span>
     </>
   );
   return onClick ? (
@@ -155,6 +159,7 @@ export function InboxFlow({
   onAnswered: () => void;
 }) {
   const reduce = useReducedMotion() ?? false;
+  const phone = usePhoneStyle();
   const mood: MoxMood = !autoReply ? "sleep" : asking ? "thinking" : "happy";
   return (
     <div
@@ -167,6 +172,7 @@ export function InboxFlow({
         </h2>
         {canEdit && (
           <label
+            data-inbox-switch
             className={cn(
               "inline-flex h-10 cursor-pointer items-center gap-2.5 rounded-full bg-[var(--ds-well-bg)] px-4 text-[13px] font-semibold text-foreground transition-opacity",
               switching && "opacity-60",
@@ -179,7 +185,7 @@ export function InboxFlow({
               onCheckedChange={onAutoReply}
               aria-label="Auto-reply"
             />
-            Auto-reply
+            <span data-inbox-word>Auto-reply</span>
           </label>
         )}
       </div>
@@ -197,7 +203,8 @@ export function InboxFlow({
             transition={{ duration: 0.9, ease: EASE }}
           />
         </div>
-        {autoReply && <Travelling reduce={reduce} pairs={pairs} />}
+        {/* On a phone the bubbles would cover the boxes they travel between. */}
+        {autoReply && !phone && <Travelling reduce={reduce} pairs={pairs} />}
 
         <div className="flex justify-center">
           <Node count={waiting} label="Needs you" glow={waiting > 0} onClick={onWaiting}>
@@ -287,12 +294,14 @@ export function ChannelChips({
             ) : (
               <PlatformAppIcon platform={c.id as "facebook" | "instagram"} size={16} />
             )}
-            {CHIP_LABEL[c.id]}
+            <span data-inbox-word={c.id === "messages" ? undefined : ""}>{CHIP_LABEL[c.id]}</span>
             <span className={cn("size-2 rounded-full", DOT[c.state])} aria-hidden />
           </button>
         ))}
         {checked && (
-          <span className="ml-1 text-[11.5px] text-muted-foreground">Checked {checked}</span>
+          <span data-inbox-checked className="ml-1 text-[11.5px] text-muted-foreground">
+            Checked {checked}
+          </span>
         )}
       </div>
       <AnimatePresence initial={false}>

@@ -21,6 +21,7 @@ import { addAppEventListener, emitAppEvent, removeAppEventListener } from "@/lib
 import { useNavigate } from "@/lib/navigation";
 import { useServerFn } from "@/lib/use-server-fn";
 import { cn } from "@/lib/utils";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import {
   createContentItem,
   deleteContentItem,
@@ -851,10 +852,7 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
             >
               <AutopilotOrb state="off" size={32} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[12.5px] font-semibold">Autopilot</span>
-                <span className="block truncate text-[11.5px] text-muted-foreground">
-                  Plans and writes every week for you
-                </span>
+                <span className="block text-[14px] font-semibold">Put it on Autopilot</span>
               </span>
               <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             </button>
@@ -891,6 +889,7 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
     />
   );
 
+  const phone = usePhoneStyle();
   const nothingAtAll = entries.length === 0 && slots.length === 0;
   const nothingInRange = inRange.length === 0 && slotsInRange.length === 0;
   const summary = [
@@ -909,7 +908,7 @@ export function ContentCalendar({ workspaceId }: { workspaceId: string | null })
       onOpenChange={setOpen}
       size="2xl"
       Icon={CalendarDays}
-      title="Content Calendar"
+      title={phone ? "Calendar" : "Content Calendar"}
       description={loading || (!inRange.length && !apView) ? undefined : summary}
       headerAccessory={
         workspaceId ? (

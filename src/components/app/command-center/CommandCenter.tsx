@@ -1,5 +1,6 @@
 "use client";
 
+import { isNativeApp, printFromPhone } from "@/lib/mobile/native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MotionConfig, motion } from "framer-motion";
 import { toast } from "@/lib/toast";
@@ -201,13 +202,7 @@ export function CommandCenter() {
     const d = digest();
     const esc = (s: string | number) =>
       String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-    const w = window.open("", "_blank", "width=900,height=1000");
-    if (!w) {
-      toast.error("Pop-up blocked", { description: "Allow pop-ups to print the report." });
-      return;
-    }
-    w.document
-      .write(`<!doctype html><html><head><meta charset="utf-8"><title>Client report — ${esc(d.dateLabel)}</title>
+    const report = `<!doctype html><html><head><meta charset="utf-8"><title>Client report — ${esc(d.dateLabel)}</title>
 <style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#111;margin:40px;line-height:1.5}
 h1{font-size:22px;margin:0}.sub{color:#666;font-size:13px;margin:2px 0 24px}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:24px}
@@ -226,7 +221,19 @@ ${d.perClient.map((c) => `<tr><td>${esc(c.name)}</td><td>${esc(c.health)}</td><t
 </tbody></table>
 ${d.waiting.length ? `<h2>Waiting for review</h2><ul>${d.waiting.map((x) => `<li><b>${esc(x.client)}</b> — ${esc(x.title)}</li>`).join("")}</ul>` : ""}
 <div class="foot">Generated ${esc(new Date().toLocaleString())}</div>
-<script>addEventListener("load",()=>setTimeout(()=>print(),200))</script></body></html>`);
+<script>addEventListener("load",()=>setTimeout(()=>print(),200))</script></body></html>`;
+    if (isNativeApp()) {
+      void printFromPhone(report, "Mellox client report").catch((error: unknown) =>
+        toast.error(error instanceof Error ? error.message : "Couldn't print."),
+      );
+      return;
+    }
+    const w = window.open("", "_blank", "width=900,height=1000");
+    if (!w) {
+      toast.error("Pop-up blocked", { description: "Allow pop-ups to print the report." });
+      return;
+    }
+    w.document.write(report);
     w.document.close();
   };
 

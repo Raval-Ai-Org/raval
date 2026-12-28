@@ -25,3 +25,7 @@ supabase/email-templates/*.html
 # build-industries.mjs); run the script instead of formatting the file.
 src/marketing/components/night-pages.css
 src/marketing/data/industries.generated.ts
+
+# Phone app (Capacitor, mobile/README.md): written by the Android build tools.
+mobile/android
+mobile/ios

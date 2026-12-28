@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, Filter, Plus, Search, X } from "@/components
 import { dsGhostBtn, dsIconBtn } from "@/components/app/surface/buttons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 import {
   CALENDAR_CHANNELS,
@@ -236,17 +237,25 @@ export function CalendarToolbar({
   onFilter: (next: CalendarFilter) => void;
   onNewPost: () => void;
 }) {
+  const phone = usePhoneStyle();
   const unit = view === "week" ? "week" : "month";
   return (
     <div className="@container border-b border-border">
-      <div className="flex flex-wrap items-center gap-1.5 px-3 py-2 sm:px-4">
+      <div data-calendar-bar className="flex flex-wrap items-center gap-1.5 px-3 py-2 sm:px-4">
         <div
           className="min-w-0 text-[15px] font-semibold tracking-[-0.01em]"
           role="heading"
           aria-level={2}
           aria-live="polite"
         >
-          {label}
+          {phone ? (
+            // No room for a Today button beside it: the month itself goes there.
+            <button type="button" onClick={onToday} aria-label={`${label}, go to today`}>
+              {label}
+            </button>
+          ) : (
+            label
+          )}
         </div>
         <div className="flex shrink-0 items-center">
           <button
@@ -269,12 +278,16 @@ export function CalendarToolbar({
         <button
           type="button"
           onClick={onToday}
+          data-calendar-today
           className={cn(dsGhostBtn, "h-8 shrink-0 px-3 text-[12px] max-sm:h-10")}
         >
           Today
         </button>
 
-        <div className="flex min-w-0 basis-full flex-wrap items-center justify-end gap-1.5 @lg:basis-auto @lg:flex-1">
+        <div
+          data-calendar-tools
+          className="flex min-w-0 basis-full flex-wrap items-center justify-end gap-1.5 @lg:basis-auto @lg:flex-1"
+        >
           <SearchBox value={filter.query} onChange={(query) => onFilter({ ...filter, query })} />
           <FilterMenu filter={filter} onChange={onFilter} />
           {showViews && (

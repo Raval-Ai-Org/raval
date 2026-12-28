@@ -5,6 +5,8 @@ import { toast } from "@/lib/toast";
 import { Download, Spinner } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { authedFetch } from "@/lib/authed-fetch";
+import { recordContentUse } from "@/lib/content-uses";
+import { useOptionalWorkspaceId } from "@/components/workspace/WorkspaceProvider";
 
 function extensionFrom(url: string, mimeType?: string | null): string {
   const mimeExtension: Record<string, string> = {
@@ -40,6 +42,7 @@ export function DownloadAssetButton({
   url,
   filename,
   mimeType,
+  contentId,
   className,
   compact = false,
   children,
@@ -47,11 +50,14 @@ export function DownloadAssetButton({
   url?: string | null;
   filename: string;
   mimeType?: string | null;
+  /** The post this file belongs to: taking it counts as using the post. */
+  contentId?: string | null;
   className?: string;
   compact?: boolean;
   children?: React.ReactNode;
 }) {
   const [busy, setBusy] = useState(false);
+  const currentWorkspace = useOptionalWorkspaceId();
 
   const download = async () => {
     if (!url || busy) return;
@@ -83,6 +89,7 @@ export function DownloadAssetButton({
         document.body.appendChild(link);
         link.click();
         link.remove();
+        recordContentUse(currentWorkspace, contentId, "download");
         return;
       }
       const response = await fetch(url);
@@ -96,6 +103,7 @@ export function DownloadAssetButton({
       link.click();
       link.remove();
       URL.revokeObjectURL(link.href);
+      recordContentUse(currentWorkspace, contentId, "download");
     } catch (error) {
       toast.error("Couldn't download asset", {
         description: error instanceof Error ? error.message : "Try again.",

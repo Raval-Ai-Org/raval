@@ -22,7 +22,9 @@ import {
 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { DeliveryView } from "@/components/app/DeliveryView";
+import { recordContentUse } from "@/lib/content-uses";
 import { DownloadAssetButton } from "@/components/app/DownloadAssetButton";
+import { ReportContent } from "@/components/app/ReportContent";
 import { CanvaEditButton } from "./CanvaEditButton";
 import { VisualFeedback } from "./VisualFeedback";
 import { EditVisualText } from "./EditVisualText";
@@ -609,7 +611,10 @@ export function ReviewPanel({
                   .join("\n\n")
               : (draft.variants?.find((v) => v.platform === current)?.body ?? "");
     void navigator.clipboard.writeText(text).then(
-      () => toast.success("Copied to clipboard"),
+      () => {
+        toast.success("Copied to clipboard");
+        recordContentUse(job.workspace_id, job.content_item_ids?.[0], "copy");
+      },
       () => toast.error("Couldn't copy"),
     );
   };
@@ -843,7 +848,7 @@ export function ReviewPanel({
           tone: "warn" as Tone,
           icon: <Eye className="size-4" />,
           title: "Needs your approval",
-          sub: `${versions} · nothing goes out until you approve`,
+          sub: versions,
         };
       case "approved":
         return {
@@ -1232,6 +1237,7 @@ export function ReviewPanel({
           ) : mediaReady ? (
             <DownloadAssetButton
               url={media!.url}
+              contentId={job.content_item_ids?.[0]}
               filename={`mellox-${media!.kind}-${new Date().toISOString().slice(0, 10)}`}
               className="h-10 justify-center bg-primary px-4 text-primary-foreground hover:bg-primary/90"
             />
@@ -1527,6 +1533,11 @@ export function ReviewPanel({
                   >
                     <Copy />
                   </button>
+                  <ReportContent
+                    kind="studio"
+                    reference={job?.id ?? session.id}
+                    className={TOOL_ICON}
+                  />
                   {mediaReady ? (
                     <>
                       <DownloadAssetButton
@@ -1824,9 +1835,6 @@ export function ReviewPanel({
             </InspectorSection>
           ) : canShip ? (
             <InspectorSection title="Publishing">
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Post every version to your connected accounts.
-              </p>
               {rows.length > deliverable.length ? (
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   {rows.length - deliverable.length} version
@@ -1846,9 +1854,6 @@ export function ReviewPanel({
 
           {!board && morePlatforms.length > 0 && !locked ? (
             <InspectorSection title="More platforms">
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Adapt this post for more channels while keeping the existing versions.
-              </p>
               {showExpand ? (
                 <div className="mt-3 space-y-3">
                   <PlatformLogoGrid
@@ -2011,6 +2016,7 @@ export function ReviewPanel({
         ratio={ratio}
         alt={draft.altText ?? draft.title ?? "Generated visual"}
         title={draft.title ?? format.label}
+        contentId={job.content_item_ids?.[0]}
       />
     </div>
   );
