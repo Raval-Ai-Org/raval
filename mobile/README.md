@@ -82,6 +82,11 @@ simulator and sends it to Apple. Treat it as untested until that workflow has pa
 back to the app. It also needs Sign in with Apple turned on in Supabase and the
 `APPLE_*` / `GOOGLE_IOS_CLIENT_ID` values in `.env.example`.
 
+**To try it without an Apple Developer account:** the workflow's `mellox-ipa` download is
+an unsigned app. A sideloading tool signs it with a free Apple ID; Apple lets that run
+for seven days, without Apple sign-in or links that open the app. TestFlight has no
+such limits.
+
 It looks like an iPhone app: Apple's font, round Back, centred titles, grouped lists,
 Apple's switch, alerts and menus (the iPhone part of `src/styles/phone-app.css`). The
 strips by the clock and the home bar take the page's colour and dim with a sheet

@@ -53,6 +53,25 @@ jobs:
             -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/build" \
             CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: .*App/App/|BUILD"
 
+      # An .ipa nobody has signed: a person signs it with their own Apple ID to try
+      # it on their iPhone (mobile/README.md). TestFlight replaces it.
+      - name: Make a file to try on an iPhone
+        run: |
+          set -o pipefail
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath "$RUNNER_TEMP/device" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" MARKETING_VERSION="1.$GITHUB_RUN_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/device.log" | grep -E "error:|BUILD"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/App.app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$RUNNER_TEMP/mellox.ipa" Payload)
+
+      - name: Say what didn't compile
+        if: failure()
+        run: |
+          cat "$RUNNER_TEMP"/*.log 2>/dev/null | grep "error:" | sed 's#.*/App/App/##' | sort -u | head -9 |
+            while read -r line; do echo "::error::$line"; done
+
       - name: Open it and take a picture
         run: |
           DEVICE=$(xcrun simctl list devices available | grep -Eo "iPhone [^(]*\([0-9A-F-]{36}\)" | tail -1 | grep -Eo "[0-9A-F-]{36}")
@@ -64,6 +83,11 @@ jobs:
           xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/mellox-iphone.png"
           # Still running, so it didn't crash on opening.
           xcrun simctl spawn "$DEVICE" launchctl list | grep ai.mellox.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mellox-ipa
+          path: ${{ runner.temp }}/mellox.ipa
 
       - uses: actions/upload-artifact@v4
         if: always()
