@@ -3,18 +3,12 @@
    with the scroll; everything below is already dark (night.css). Written per frame: --p, --n, --t, --d, --w (0..1). */
 .marketing-v2 .ns {
   position: relative;
-  background: color-mix(in srgb, #050706 calc(var(--d, 0) * 100%), #ffffff);
-  --k: calc(11 + 244 * var(--d, 0));
-  --ink: rgb(var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0)));
-  --mute: rgb(
-    var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0)) /
-      calc(0.5 + 0.06 * var(--d, 0))
-  );
-  --line: rgb(
-    var(--k) calc(27 + 228 * var(--d, 0)) calc(46 + 209 * var(--d, 0)) /
-      calc(0.12 + 0.02 * var(--d, 0))
-  );
-} /* --d (dusk) follows the scroll, so the text turns white with the page */
+  background: #050706; /* always night, in light mode too (the hero above still dusks with --d) */
+  --k: calc(11 + 244 * 1);
+  --ink: rgb(var(--k) calc(27 + 228 * 1) calc(46 + 209 * 1));
+  --mute: rgb(var(--k) calc(27 + 228 * 1) calc(46 + 209 * 1) / calc(0.5 + 0.06 * 1));
+  --line: rgb(var(--k) calc(27 + 228 * 1) calc(46 + 209 * 1) / calc(0.12 + 0.02 * 1));
+} /* the band is night from the first pixel, so its words are always white */
 
 .marketing-v2 .ns-inner {
   position: relative;
@@ -27,7 +21,7 @@
   padding: clamp(36px, 5svh, 56px) 24px clamp(64px, 9svh, 90px);
   text-align: center;
   color: var(--ink);
-  opacity: var(--w, 1);
+  opacity: 1;
 }
 .marketing-v2 .ns-title {
   margin: 0;
