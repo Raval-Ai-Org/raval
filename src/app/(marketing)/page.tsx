@@ -106,13 +106,6 @@ export default function Home() {
             <Navbar />
 
             <div className="sky-copy">
-              <Link href="/demo#watch" className="hero-ann">
-                <b className="hero-ann-play">
-                  <Play size={11} fill="currentColor" aria-hidden="true" />
-                </b>
-                Watch the video <span aria-hidden="true">→</span>
-              </Link>
-
               <HeroHeadline />
 
               {/* two lines at most: what it is, and the promise behind the headline */}
@@ -169,6 +162,16 @@ export default function Home() {
 
             <div className="sky-mist" aria-hidden="true" />
             <div className="sky-dusk" aria-hidden="true" />
+
+            {/* the video badge rides with the app window (same place, same move) but sits above the mist, just under it */}
+            <div className="sky-watch">
+              <Link href="/demo#watch" className="hero-watch">
+                <b className="hero-watch-play">
+                  <Play size={15} fill="currentColor" aria-hidden="true" />
+                </b>
+                Watch the video <span aria-hidden="true">→</span>
+              </Link>
+            </div>
 
             <div className="sky-dash">
               <div className="sky-dash-in">

@@ -10,6 +10,27 @@
   --line: rgb(var(--k) calc(27 + 228 * 1) calc(46 + 209 * 1) / calc(0.12 + 0.02 * 1));
 } /* the band is night from the first pixel, so its words are always white */
 
+/* no hard edge: the picture above melts into the night band over a tall black gradient */
+.marketing-v2 .ns {
+  z-index: 2;
+}
+.marketing-v2 .ns::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -220px;
+  height: 221px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(5 7 6 / 0) 0%,
+    rgb(5 7 6 / 0.12) 20%,
+    rgb(5 7 6 / 0.38) 45%,
+    rgb(5 7 6 / 0.72) 72%,
+    #050706 100%
+  );
+}
+
 .marketing-v2 .ns-inner {
   position: relative;
   z-index: 2;

@@ -864,3 +864,78 @@ html[data-sky]
     background-image: url("/Home/scene/hills-m.avif");
   }
 }
+
+/* ---------- "Watch the video": a larger glass badge under the app window. It shares the window's position and move
+   (so it never drifts from it) but sits above the mist, on the meadow. ---------- */
+.marketing-v2 .sky-watch {
+  position: absolute;
+  left: 50%;
+  top: var(--dash-top);
+  z-index: 9;
+  width: var(--dash-w);
+  height: 0;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  transform: translate3d(-50%, calc((1 - var(--p-dash)) * var(--dash-y0)), 0)
+    scale(calc(var(--dash-s0) + (1 - var(--dash-s0)) * var(--p-dash)));
+  will-change: transform;
+}
+.marketing-v2 .sky-watch .hero-watch {
+  position: absolute;
+  top: calc(var(--dash-w) * 1040 / 1540 + 40px); /* the window is 1540:1040 */
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px 10px 10px;
+  border-radius: 99px;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #0d1114;
+  background: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 0.42),
+    0 0 0 4px rgb(13 17 20 / 0.06),
+    0 14px 28px -14px rgb(13 60 35 / 0.4),
+    inset 0 1px 1px #fff;
+  transition:
+    background 0.25s,
+    transform 0.25s;
+}
+.marketing-v2 .sky-watch .hero-watch:hover {
+  background: rgb(255 255 255 / 0.85);
+  transform: translateY(-2px);
+}
+.marketing-v2 .sky-watch .hero-watch-play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #15803d;
+  background: #dcf8a8;
+}
+.marketing-v2 .sky-watch .hero-watch span {
+  transition: transform 0.25s;
+}
+.marketing-v2 .sky-watch .hero-watch:hover span {
+  transform: translateX(3px);
+}
+@media (max-width: 600px) {
+  .marketing-v2 .sky-watch .hero-watch {
+    font-size: 15px;
+    gap: 10px;
+    padding: 8px 18px 8px 8px;
+  }
+  .marketing-v2 .sky-watch .hero-watch-play {
+    width: 28px;
+    height: 28px;
+  }
+}
