@@ -8,6 +8,8 @@ import {
   CREDIT_ACTIONS,
   MAX_USD_PER_CREDIT,
   PLANS,
+  SHORT_CLIP_CREDITS,
+  SHORT_CLIP_MAX_SECONDS,
   UNITS_PER_CREDIT,
   VIDEO_CREDITS_PER_SECOND,
   VIDEO_PLANNED_USD_PER_SECOND,
@@ -59,10 +61,11 @@ export const MARGIN_RULES = { typicalYearly: 0.45, heavyMonthly: 0.3 } as const;
 /** Share of the allowance a scenario uses. */
 const USE: Record<Scenario, number> = { typical: 0.6, heavy: 1, stress: 1 };
 
-/** Credits for a 10-second Standard video, the unit the plan cards count. */
-export const CREDITS_PER_CARD_VIDEO = VIDEO_CREDITS_PER_SECOND.standard * 10;
+/** The video the plan cards count: a short Standard clip at its flat price. */
+export const CARD_VIDEO_SECONDS = SHORT_CLIP_MAX_SECONDS;
+export const CREDITS_PER_CARD_VIDEO = SHORT_CLIP_CREDITS.standard["720p"] / UNITS_PER_CREDIT;
 
-/** What a plan's monthly credits make, for the plan cards ("≈ 150 image posts or 5 videos"). */
+/** What a plan's monthly credits make, for the plan cards ("≈ 150 image posts or 18 short videos"). */
 export function planOutcomes(plan: PlanId): {
   credits: number;
   imagePosts: number;

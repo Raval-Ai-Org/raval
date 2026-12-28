@@ -308,7 +308,7 @@ export function RecentChats({
   const sectionLabel = "px-2.5 pb-1 text-[11px] font-medium text-muted-foreground";
 
   return (
-    <div className="flex flex-col gap-px">
+    <div data-recent-chats className="flex flex-col gap-px">
       <button
         type="button"
         onClick={newChat}

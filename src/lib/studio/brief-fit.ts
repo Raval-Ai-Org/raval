@@ -197,6 +197,14 @@ export function drawnWordsDrift(input: BriefFitInput): string | null {
   return `The drawn words mention none of: ${input.read.keyTerms.slice(0, 4).join(", ")}.`;
 }
 
+/** A draft about something else: only this needs a whole new draft. */
+export function isSubjectDrift(issue: string): boolean {
+  return issue.startsWith("The post drifted from the brief");
+}
+
+/** Quoted words that must be on the picture: the first, then what still fits beside it. */
+const QUOTED_WORDS_MAX = 20;
+
 /** Every reason the copy drifts from the brief; empty when it fits. */
 export function briefFitIssues(input: BriefFitInput): string[] {
   const issues: string[] = [];
@@ -247,7 +255,10 @@ export function briefFitIssues(input: BriefFitInput): string[] {
 
   // The person's quoted words are kept.
   const written = sameWords(copy);
-  for (const quote of input.read.quoted) {
+  let room = QUOTED_WORDS_MAX;
+  for (const [index, quote] of input.read.quoted.entries()) {
+    room -= quote.split(/\s+/).length;
+    if (index > 0 && room < 0) break;
     if (
       quote.split(/\s+/).length <= HEADLINE_MAX_WORDS &&
       !written.includes(sameWords(quote).replace(/[.,!?؟،]+$/u, ""))

@@ -3,7 +3,7 @@ import { pickVideoKind, VIDEO_KINDS } from "./kinds";
 import { clipRoles, lengthNote, structureText } from "./structure";
 import { hooksFor, pickVideoHook, VIDEO_HOOKS } from "./hooks";
 import { textCues, cueFades } from "./overlay";
-import { storyboardIssues, unknownClaims, type VideoStoryboard } from "./storyboard";
+import { tidyOnScreen, storyboardIssues, unknownClaims, type VideoStoryboard } from "./storyboard";
 import { clipPlan } from "./lengths";
 
 const board = (clips: Partial<VideoStoryboard["clips"][number]>[]): VideoStoryboard => ({
@@ -183,4 +183,11 @@ describe("motion graphics kind", () => {
     for (const brief of ["Animated stats for our launch", "Motion graphic of our offer"])
       expect(pickVideoKind(brief)).not.toBe("motion-graphics");
   });
+});
+
+it("drops on-screen words a kind never shows instead of failing the plan", () => {
+  const plan = (texts: string[]) =>
+    ({ logline: "", bible: { cast: [] }, clips: texts.map((onScreen) => ({ onScreen })) }) as never;
+  const words = (sb: { clips: { onScreen?: string }[] }) => sb.clips.map((clip) => clip.onScreen);
+  expect(words(tidyOnScreen(plan(["Half off", "Today"]), "offer-teaser"))).toEqual(["", ""]);
 });

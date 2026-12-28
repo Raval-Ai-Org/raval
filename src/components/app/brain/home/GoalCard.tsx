@@ -31,9 +31,7 @@ export function GoalCard({
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <h3 className="text-[15px] font-semibold leading-tight tracking-tight">Goal</h3>
-          <p className="mt-1 line-clamp-2 text-[12.5px] leading-5 text-muted-foreground">
-            {goal.line}
-          </p>
+          <p className="mt-1 line-clamp-2 text-[14px] leading-5">{goal.line}</p>
         </div>
         {onEdit && (
           <button
@@ -67,15 +65,20 @@ export function GoalCard({
 
       <ul className="mt-3 divide-y divide-[var(--ds-card-border)]">
         {progress.rows.map((row) => (
-          <li key={row.id} className="flex items-start justify-between gap-4 py-2.5 last:pb-0">
-            <div className="min-w-0">
-              <p className="text-[13px] font-medium leading-5">{row.label}</p>
-              <p className="text-[12px] leading-[18px] text-muted-foreground">
+          <li
+            key={row.id}
+            className="flex items-center justify-between gap-4 py-2.5 last:pb-0"
+            title={row.state === "measured" ? row.detail : `${row.reason} ${row.fix}`}
+          >
+            <p className="min-w-0 text-[14px] font-medium leading-5">
+              {row.label}
+              <span className="sr-only">
+                {" "}
                 {row.state === "measured" ? row.detail : `${row.reason} ${row.fix}`}
-              </p>
-            </div>
+              </span>
+            </p>
             {row.state === "measured" ? (
-              <p className="shrink-0 text-[18px] font-semibold leading-5 tracking-[-0.02em] tabular-nums">
+              <p className="shrink-0 text-[22px] font-semibold leading-6 tracking-[-0.02em] tabular-nums">
                 {formatCount(row.value)}
                 {row.target !== null && (
                   <span className="text-[12px] font-normal tracking-normal text-muted-foreground">

@@ -151,7 +151,7 @@ export function QualityScreen() {
             <Stat
               label="People's signals"
               value={`${fmtNumber(data.totals.less)} / ${fmtNumber(data.totals.love)}`}
-              hint={`"less" / "love" · ${fmtNumber(data.totals.quickRedo)} quick revisions · ${fmtNumber(data.totals.accepted)} approved`}
+              hint={`"less" / "love" · ${fmtNumber(data.totals.quickRedo)} quick revisions · ${fmtNumber(data.totals.accepted)} of ${fmtNumber(data.totals.posts)} posts used (${fmtNumber(data.totals.sent)} sent, ${fmtNumber(data.totals.taken)} downloaded or copied)`}
             />
           </div>
 

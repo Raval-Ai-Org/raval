@@ -113,7 +113,7 @@ export function itemSummary(item: CheckoutItem) {
         { Icon: PenLine, text: "Unlimited text posts and publishing" },
         {
           Icon: Video,
-          text: `About ${formatNumber(made.imagePosts)} image posts or ${formatNumber(made.videos)} videos`,
+          text: `About ${formatNumber(made.imagePosts)} image posts or ${formatNumber(made.videos)} 8-second videos`,
         },
         {
           Icon: MessageSquare,

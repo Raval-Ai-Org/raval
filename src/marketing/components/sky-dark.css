@@ -29,11 +29,13 @@
 }
 
 /* clouds: thin and tinted by the light, never bright white patches behind words */
-.marketing-v2:is(html[data-sky="dusk"] *) .sky-cloud :is(img, canvas) {
+.marketing-v2:is(html[data-sky="dusk"] *) .sky-cloud :is(img, canvas),
+.marketing-v2:is(html[data-sky="dusk"] *) .sky-wisps {
   filter: sepia(0.55) saturate(1.9) hue-rotate(-28deg) brightness(0.9);
   opacity: 0.4;
 }
-.marketing-v2:is(html[data-sky="night"] *) .sky-cloud :is(img, canvas) {
+.marketing-v2:is(html[data-sky="night"] *) .sky-cloud :is(img, canvas),
+.marketing-v2:is(html[data-sky="night"] *) .sky-wisps {
   filter: brightness(0.75) sepia(0.35) hue-rotate(180deg);
   opacity: 0.2;
 }

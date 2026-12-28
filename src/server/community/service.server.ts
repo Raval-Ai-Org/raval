@@ -10,6 +10,7 @@
 // Reads for the screen use the caller's RLS client. Writes use the service
 // role, after the server fn checked the caller's role.
 import "server-only";
+import { textFundsOut } from "@/server/ai/provider-funds.server";
 import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -518,6 +519,9 @@ export async function runDueCommunityJobs(
   const deadline = Date.now() + (opts.budgetMs ?? 30_000);
   const max = opts.max ?? 2;
   const tally = { claimed: 0, done: 0, failed: 0, skipped: 0, lost_lease: 0 };
+  // Every AI account is empty: leave the due work where it is, so nothing is
+  // searched for and then thrown away. It runs once there is money again.
+  if (await textFundsOut()) return tally;
   while (tally.claimed < max && Date.now() < deadline - 15_000) {
     const [row] = await claim(1);
     if (!row) break;

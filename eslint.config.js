@@ -18,6 +18,8 @@ export default tseslint.config(
       "dist",
       // Built third-party code: never edited here, so never linted or formatted.
       "vendor/**",
+      // The phone app has its own packages and Capacitor writes into it.
+      "mobile/**",
       "Post Training/**",
       "video-clone/**/yt_dlp/extractor/youtube/jsc/_builtin/vendor/**",
       "next-env.d.ts",

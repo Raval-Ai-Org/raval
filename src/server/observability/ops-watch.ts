@@ -39,6 +39,11 @@ export function spendAnomaly(
   return { anomalous: todayUsd >= floor && todayUsd > baseline * ratio, baselineUsd: baseline };
 }
 
+/** Three or more pictures tried and every one failed. */
+export function picturesStopped(rows: Array<{ status: string }>): boolean {
+  return rows.length >= 3 && rows.every((row) => row.status === "error");
+}
+
 export async function runOpsWatch(deps: {
   db: any;
   alert: (a: Alert) => Promise<boolean>;
@@ -158,7 +163,31 @@ export async function runOpsWatch(deps: {
       alerts.push(key);
   }
 
-  // 6. Retention for operational log tables.
+  // 6. Pictures stopped, whatever the reason: several refused and none made in
+  // a day. A balance check alone misses a dead key or a provider outage.
+  const { data: pictures } = await deps.db
+    .from("ai_usage_events")
+    .select("status")
+    .eq("kind", "image")
+    .eq("cached", false)
+    .gte("created_at", new Date(now - 86_400_000).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  if (picturesStopped((pictures ?? []) as Array<{ status: string }>)) {
+    if (
+      await deps.alert({
+        key: "pictures:stopped",
+        severity: "critical",
+        title: "No picture has been made in 24 hours",
+        detail: `${(pictures ?? []).length} pictures were tried and every one failed. Check the balances and keys at OpenRouter and KIE.`,
+        email: true,
+        cooldownSeconds: 24 * 3600,
+      })
+    )
+      alerts.push("pictures:stopped");
+  }
+
+  // 7. Retention for operational log tables.
   const { data: pruned } = await deps.db.rpc("prune_operational_logs");
 
   return { alerts, pruned: pruned ?? null };

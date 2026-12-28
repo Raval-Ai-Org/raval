@@ -9,6 +9,8 @@
 // If the browser blocks the window, the sign-in opens in this tab instead (the
 // old behaviour), and the callback pages return to where the person started.
 
+import { isNativeApp, openSignIn } from "@/lib/mobile/native";
+
 const CHANNEL = "mellox:connect";
 const MARK = "mellox:connect-window";
 const NAME = "mellox-connect";
@@ -62,6 +64,17 @@ const isProvider = (value: unknown): value is ConnectProvider =>
  * browsers block a window opened after network work.
  */
 export function openConnectWindow(provider: ConnectProvider): ConnectWindow {
+  // The phone app has no windows, and Google and Meta refuse sign-in inside
+  // apps: use the phone's browser (Android) or Apple's sign-in window (iPhone).
+  // The return page opens in the app again (App Links; /api/mobile/connect) and
+  // carries on like the same-tab fallback below.
+  if (isNativeApp()) {
+    return {
+      separate: false,
+      go: (url) => void openSignIn(url).catch(() => window.location.assign(url)),
+      close: () => undefined,
+    };
+  }
   const width = 620;
   const height = 760;
   const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));

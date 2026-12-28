@@ -12,5 +12,10 @@ export async function GET() {
   if (!isGoogleWebClientId(clientId)) {
     return Response.json({ error: "GOOGLE_SIGN_IN_NOT_CONFIGURED" }, { status: 503, headers });
   }
-  return Response.json({ clientId }, { headers });
+  // The iPhone app signs in with a client of its own; left out when there is none.
+  const iosClientId = process.env["GOOGLE_IOS_CLIENT_ID"]?.trim();
+  return Response.json(
+    { clientId, ...(isGoogleWebClientId(iosClientId) ? { iosClientId } : {}) },
+    { headers },
+  );
 }

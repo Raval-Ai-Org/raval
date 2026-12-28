@@ -15,6 +15,11 @@ import type { NextConfig } from "next";
 // also migrates legacy localStorage sessions when needed.
 const isDev = process.env.NODE_ENV !== "production";
 
+// One name per build, the same in the page and on the server: the phone app
+// compares them to notice a deploy (src/lib/mobile/live-update.ts). Kept in the
+// environment so Next's build workers inherit it instead of making their own.
+const buildId = (process.env.MELLOX_BUILD_ID ||= isDev ? "" : Date.now().toString(36));
+
 function supabaseOrigins(): string[] {
   const raw = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "";
   try {
@@ -96,6 +101,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  env: { MELLOX_BUILD_ID: buildId },
   output: "standalone",
   experimental: {
     // framer-motion is imported by ~100 components and isn't on Next's default

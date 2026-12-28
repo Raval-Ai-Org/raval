@@ -135,9 +135,6 @@ function MediaEditor({
           placeholder="e.g. Ribbon cutting at our Lahore store launch"
           className="w-full resize-none rounded-[14px] bg-[var(--ds-well-bg)] px-3 py-2 text-[13px] outline-none ring-1 ring-transparent focus:ring-primary/50"
         />
-        <span className="block text-[11px] text-muted-foreground">
-          Mox uses this to pick the right photo for the right post.
-        </span>
       </label>
       <label className="block space-y-1.5">
         <span className="text-[12px] font-semibold text-muted-foreground">Folder</span>
@@ -202,8 +199,8 @@ function MediaEditor({
       </div>
       <p className="text-[11px] leading-snug text-muted-foreground">
         {lifetime === "temporary"
-          ? "For now: an event or a season. Used a couple of times in the next 30 days, then left alone."
-          : "Always: your product, team or place. Comes back now and then."}
+          ? "Used a couple of times in the next 30 days."
+          : "Comes back now and then."}
       </p>
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={onClose} className={cn(dsGhostBtn, "h-8 px-3 text-[12px]")}>
@@ -529,14 +526,7 @@ export function Media({ view, handlers }: { view: InspoView; handlers: InspoHand
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--ds-radius-tile)] bg-[var(--ds-well-bg)] px-4 py-3">
-        <div className="min-w-0 max-w-[560px]">
-          <p className="text-[13px] font-semibold">Use my media in new posts</p>
-          <p className="text-xs text-muted-foreground">
-            Name a folder or label in a brief (&ldquo;use the launch event photos&rdquo;) and Mox
-            uses exactly those. Otherwise Autopilot, campaigns and Write it for me add them to some
-            posts, never two in a row.
-          </p>
-        </div>
+        <p className="min-w-0 text-[15px] font-semibold">Use my media in new posts</p>
         <Segment
           label="How often"
           value={frequencyOf(view.look.visual?.ownMedia)}

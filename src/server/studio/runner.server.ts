@@ -71,7 +71,16 @@ import {
   MediaSafetyError,
 } from "@/server/guardrails/media-safety.server";
 import { mergeAddedPlatforms } from "@/lib/studio/add-platforms";
+import { z } from "zod";
 import { studioJobRenders, studioTextOnlyRevision } from "@/lib/studio/billing";
+import { applyLines, canRepairWords, draftLines } from "@/lib/studio/words-repair";
+import {
+  inSeriesOrder,
+  isFinishRequest,
+  seriesEditSlot,
+  slideWordsAsked,
+  slotIndex,
+} from "@/lib/studio/series-edit";
 import { retainStudioMedia } from "@/lib/studio/revisions";
 import { studioJobIsStale, studioProviderTaskIsTimedOut } from "@/lib/studio/recovery";
 import { retriesToStart, shouldRetryRefusal } from "@/lib/studio/image-retry";
@@ -99,6 +108,7 @@ import {
   clipPrompt,
   fitStoryboard,
   storyboardIssues,
+  tidyOnScreen,
   storyboardSummary,
   type VideoStoryboard,
 } from "@/lib/studio/video/storyboard";
@@ -314,7 +324,12 @@ import {
   postStyleById,
   type PostStyle,
 } from "@/lib/studio/post-styles";
-import { HEADLINE_MAX_WORDS, briefFitIssues, drawnWordsDrift } from "@/lib/studio/brief-fit";
+import {
+  HEADLINE_MAX_WORDS,
+  briefFitIssues,
+  drawnWordsDrift,
+  isSubjectDrift,
+} from "@/lib/studio/brief-fit";
 import type { VisualSnapshot } from "@/lib/brand-visuals/contracts";
 import { bibleWantsLogo, wantsSupportingLines } from "@/lib/brand-visuals/bible";
 import {
@@ -390,6 +405,8 @@ type ProviderTask = {
    */
   styleReferences?: false;
   referenceAssetPath?: string;
+  /** One slide made again: slide 1, sent after its own current picture. */
+  seriesLeadPath?: string;
   /** Render quality, kept on every restart: "high" for a director picture with words. */
   quality?: "medium" | "high";
   /** The workspace's real logo, drawn on by code once the image is finished. */
@@ -1469,7 +1486,10 @@ function shapeVideoPlan(
   const planned = studioVideoPlan(workspaceId, type, input.controls);
   if (!planned || !parsed.storyboard) return null;
   const voice = videoVoice(input);
-  const fitted = fitStoryboard(parsed.storyboard as VideoStoryboard, planned.plan);
+  const fitted = tidyOnScreen(
+    fitStoryboard(parsed.storyboard as VideoStoryboard, planned.plan),
+    planned.kind,
+  );
   // Code decides whether anything is spoken: unasked voiceover words are dropped.
   const storyboard = voice
     ? fitted
@@ -1915,7 +1935,7 @@ async function startMedia(args: {
   const brand = brandLite((serverDna ?? input.brand) as CreateJobInput["brand"]);
   const styled = brand;
   const refineNote =
-    input.refine && ["media", "all"].includes(input.refine.target)
+    input.refine && (["media", "all"].includes(input.refine.target) || seriesEditSlot(input))
       ? `Revision request: ${input.refine.instruction}`
       : undefined;
   const visualAvoidance = input.refine
@@ -2350,14 +2370,18 @@ ${ctx.brandText}`,
       ).urls
     : seriesReferences;
   const slideQuality = directedSlides ? ("high" as const) : undefined;
+  const series = await seriesStart(job, input, output);
   if (job.type === "carousel" && output.slides?.length) {
     // Slide 1 is drawn first; the others wait for it and start with it as
     // their first reference (ADR-0051). A revision already passes the earlier
     // slide 1 as a reference, so every slide starts at once.
-    const anchored = !args.referenceUrl && output.slides.length > 1;
+    const anchored = !args.referenceUrl && !series.leadUrl && output.slides.length > 1;
+    const slides = output.slides
+      .map((slide, index) => ({ slide, index }))
+      .filter(({ index }) => series.makes(`slide:${index}`));
     return Promise.all(
-      output.slides.map(async (slide, index) => {
-        const prompt = carouselSlidePrompt({
+      slides.map(async ({ slide, index }) => {
+        const slidePrompt = carouselSlidePrompt({
           slide,
           index,
           slides: output.slides!,
@@ -2369,10 +2393,15 @@ ${ctx.brandText}`,
           style: ctx.style ? imageStyleInput(ctx.style) : null,
           revision: refineNote,
           seed: `${seed}:${variationKey}`,
-          anchoredToCover: index > 0 && (anchored || !!args.referenceUrl),
+          anchoredToCover:
+            index > 0 && !series.own && (anchored || !!args.referenceUrl || !!series.leadUrl),
           carouselStyle: carouselStyleById(output.carouselStyle),
           look: output.carouselLook,
         });
+        const prompt = series.own
+          ? `${SERIES_EDIT_RULE("slide", !!series.leadUrl)}\n\n${slidePrompt}`
+          : slidePrompt;
+        const references = series.references(slideReferences);
         if (anchored && index > 0)
           return {
             slot: `slide:${index}`,
@@ -2393,8 +2422,8 @@ ${ctx.brandText}`,
           costTier: input.controls.paymentSource === "creation" ? "standard" : undefined,
           prompt,
           size: size as ImageSize,
-          referenceAssets: slideReferences,
-          meterRoute: "studio.image.slide",
+          referenceAssets: references,
+          meterRoute: series.own ? "studio.image.edit" : "studio.image.slide",
           quality: slideQuality,
         });
         return {
@@ -2402,7 +2431,8 @@ ${ctx.brandText}`,
           kind: "image" as const,
           ratio,
           prompt,
-          referenceAssets: slideReferences,
+          referenceAssets: references,
+          ...series.paths,
           ...(directedSlides ? { styleReferences: false as const } : {}),
           quality: slideQuality,
           startedAt: Date.now(),
@@ -2413,8 +2443,11 @@ ${ctx.brandText}`,
     );
   }
   if (job.type === "story" && output.story?.mode === "frames") {
+    const frames = output.story.frames
+      .map((frame, index) => ({ frame, index }))
+      .filter(({ index }) => series.makes(`frame:${index}`));
     return Promise.all(
-      output.story.frames.map(async (frame, index) => {
+      frames.map(async ({ frame, index }) => {
         const prompt = storyFramePrompt({
           frame,
           index,
@@ -2428,22 +2461,27 @@ ${ctx.brandText}`,
           revision: refineNote,
           novelty: noveltyNote,
         });
-        const renderPrompt = ctx.visualTaste?.direction.composed
-          ? `${prompt}\nRender only the supporting artwork with no words, labels or panels. Exact typography is drawn by Mellox afterward. The source copy describes the mood only.`
+        const framePrompt = series.own
+          ? `${SERIES_EDIT_RULE("frame", !!series.leadUrl)}\n\n${prompt}`
           : prompt;
+        const references = series.references(seriesReferences);
+        const renderPrompt = ctx.visualTaste?.direction.composed
+          ? `${framePrompt}\nRender only the supporting artwork with no words, labels or panels. Exact typography is drawn by Mellox afterward. The source copy describes the mood only.`
+          : framePrompt;
         const started = await startImageTask({
           costTier: input.controls.paymentSource === "creation" ? "standard" : undefined,
           prompt: renderPrompt,
           size: size as ImageSize,
-          referenceAssets: seriesReferences,
-          meterRoute: "studio.image.slide",
+          referenceAssets: references,
+          meterRoute: series.own ? "studio.image.edit" : "studio.image.slide",
         });
         return {
           slot: `frame:${index}`,
           kind: "image" as const,
           ratio,
           prompt: renderPrompt,
-          referenceAssets: seriesReferences,
+          referenceAssets: references,
+          ...series.paths,
           startedAt: Date.now(),
           state: "pending" as const,
           ...started,
@@ -3280,7 +3318,15 @@ async function runJob(client: Db, job: JobRow, input: CreateJobInput, parent: Jo
   const variations = !!parent && isVariationsRequest({ ...input, parentJobId: parent.id });
   if (variations && !parent.output?.media?.some((m) => m.slot === "main" && m.status === "ready"))
     throw new StudioJobError(409, "Make the first picture before asking for more versions.");
-  const mediaOnly = !!parent && !!input.refine && (input.refine.target === "media" || variations);
+  // One slide or frame of a finished set, or the missing pictures of a set that
+  // stopped halfway: everything else stays exactly as it is.
+  const editSlot = parent ? seriesEditSlot(input) : null;
+  if (editSlot && !parent!.output?.media?.some((m) => m.slot === editSlot && m.status === "ready"))
+    throw new StudioJobError(409, "That slide can't be changed on its own. Change the whole set.");
+  const mediaOnly =
+    !!parent &&
+    !!input.refine &&
+    (input.refine.target === "media" || variations || !!editSlot || isFinishRequest(input));
   const addPlatforms = !!input.refine && input.refine.target === "platforms" && !!parent;
   const previousAngle = parent?.output?.angle ?? null;
   // A person's own piece makes the point they asked for (ADR-0051): no random
@@ -3457,6 +3503,8 @@ async function runJob(client: Db, job: JobRow, input: CreateJobInput, parent: Jo
       if (frames.length) output = { ...output, story: { ...output.story, frames } };
     }
   }
+  if (editSlot && slideWordsAsked(input.refine!.instruction))
+    output = await rewriteSeriesWords(output, editSlot, input, ctx);
   const partial: { target: string; error: string }[] = [];
   const firstStage = format.stages[1]?.id ?? "writing";
   const boundedCaption = input.controls.paymentSource === "creation" && isCaptionRevision(input);
@@ -3466,7 +3514,7 @@ async function runJob(client: Db, job: JobRow, input: CreateJobInput, parent: Jo
     // Surface the chosen angle right away so the composer can show the decision.
     await patchJob(client, job.id, { output: { ...output, angle: angle.label } });
     const captionOnly =
-      !!parent && studioTextOnlyRevision(input) && ["image", "video"].includes(type);
+      !!parent && studioTextOnlyRevision(input) && ["image", "video", "carousel"].includes(type);
     const videoPlan =
       boundedCaption || captionOnly ? null : studioVideoPlan(job.workspace_id, type, controls);
     const skills = creativeSkillsFor(job.workspace_id);
@@ -3536,7 +3584,15 @@ async function runJob(client: Db, job: JobRow, input: CreateJobInput, parent: Jo
       : captionOnly
         ? buildCaptionPrompt({
             ...promptArgs,
-            visual: parent!.output.concept ?? parent!.output.altText ?? input.intent.brief,
+            visual:
+              type === "carousel"
+                ? `A carousel whose slides say:\n${(parent!.output.slides ?? [])
+                    .map(
+                      (s, i) =>
+                        `${i + 1}. ${[s.kicker, s.heading, s.body].filter(Boolean).join(" · ")}`,
+                    )
+                    .join("\n")}`
+                : (parent!.output.concept ?? parent!.output.altText ?? input.intent.brief),
           })
         : buildTextPrompt(type, promptArgs);
     if (firstStage !== "writing" && format.stages.some((s) => s.id === "writing")) {
@@ -3547,7 +3603,8 @@ async function runJob(client: Db, job: JobRow, input: CreateJobInput, parent: Jo
     let usableVariants: NonNullable<StudioJobOutput["variants"]> = [];
     // A complete first draft that only earned a softer second take: it ships if
     // that take fails.
-    let usableDraft: { output: StudioJobOutput; partial: typeof partial } | null = null;
+    let usableDraft: { output: StudioJobOutput; partial: typeof partial; fit: number } | null =
+      null;
     const keepUsableDraft = (draft: NonNullable<typeof usableDraft>, reason: unknown) => {
       console.warn("[studio] second take failed; kept the first draft", job.id, reason);
       output = draft.output;
@@ -3629,9 +3686,9 @@ ${siteGlance.note}`
       const similar =
         input.refine || !planned ? null : findSimilarRecent(type, candidate, ctx.recent);
       // The words on the picture still say what the person asked for (brief-fit.ts).
-      const offBrief =
-        input.refine || attempt === 1 || captionOnly || !BRIEF_FIT_TYPES.has(type)
-          ? null
+      const fitOf = (candidate: StudioJobOutput): string[] =>
+        input.refine || captionOnly || !BRIEF_FIT_TYPES.has(type)
+          ? []
           : briefFitIssues({
               read: briefRead,
               headline: candidate.onImageText ?? candidate.slides?.[0]?.heading,
@@ -3662,10 +3719,25 @@ ${siteGlance.note}`
               ]
                 .filter(Boolean)
                 .join(" "),
-              knownFacts: `${input.intent.brief}
-${ctx.brandText}
-${source?.body ?? ""}`,
-            }).join(" ") || null;
+              // This year and what live research found are known too.
+              knownFacts: [
+                input.intent.brief,
+                ctx.brandText,
+                source?.body,
+                new Date().getUTCFullYear(),
+                ctx.liveResearch?.summary,
+                ...(ctx.liveResearch?.sources ?? []).map((s) => s.title),
+              ]
+                .filter(Boolean)
+                .join("\n"),
+            });
+      const fit = fitOf(candidate);
+      // The second take is judged too: it is kept unless it fits the brief worse.
+      if (attempt === 1 && usableDraft && fit.length > usableDraft.fit) {
+        keepUsableDraft(usableDraft, fit.join(" "));
+        break;
+      }
+      const offBrief = attempt === 1 ? null : fit.join(" ") || null;
       // Round 9 shadow: the drawn words alone, recorded and never enforced.
       if (
         creativeSkillsFor(job.workspace_id).relevance &&
@@ -3786,7 +3858,7 @@ ${source?.body ?? ""}`,
       }
       const unusable = similar || uncitedResearch || qualityIssue;
       if (attempt === 0 && (cited || !unusable))
-        usableDraft = { output: cited ?? candidate, partial: [...partial] };
+        usableDraft = { output: cited ?? candidate, partial: [...partial], fit: fit.length };
       else if (usableDraft && unusable) {
         keepUsableDraft(usableDraft, qualityIssue ?? "similar or uncited");
         break;
@@ -3811,6 +3883,54 @@ ${source?.body ?? ""}`,
                       : repeatedJoke
                         ? `It told the same joke as an earlier post (“${repeatedJoke.joke}”). Write a brand-new joke: a different situation, setup and punchline, and a different meme layout.`
                         : `It opened the same way as “${repeatedOpening!.opening}”.`;
+      candidate = { ...candidate, rewriteReason: rejected.slice(0, 300) };
+      if (usableDraft) usableDraft.output.rewriteReason = rejected.slice(0, 300);
+      // Only the words are at fault: they go back alone, with the reason, and
+      // the picture idea stays. The better of the two is kept, never a third take.
+      const wordsOnly =
+        attempt === 0 &&
+        !unusable &&
+        !similar &&
+        !memeIssue &&
+        !repeatedJoke &&
+        !flatStory &&
+        !fit.some(isSubjectDrift) &&
+        canRepairWords(type, candidate);
+      if (wordsOnly) {
+        const captionFault =
+          !fit.length &&
+          !foreignCopy &&
+          (!genericCopy || !copyIssue({ ...candidate, variants: [] }, input.intent.brief)) &&
+          (!repeatedOpening || !findRepeatedOpening({ ...candidate, variants: [] }, ctx.recent));
+        const lines = draftLines(candidate, captionFault ? "caption" : "all");
+        try {
+          await requireActiveJob(client, job);
+          const answer = (await runStructuredPrompt({
+            route: built.route,
+            system: `You are the copywriter for ${ctx.brandName}. A draft was sent back for its words only. Correct what the note says and nothing else: keep the message, the facts, the language, the voice and about the same length. Never add a figure, offer or claim. Return JSON: {"lines":[{"name":string,"text":string}]} with only the lines you changed.`,
+            user: JSON.stringify({
+              note: rejected,
+              brief: input.intent.brief.slice(0, 1500),
+              lines,
+            }),
+            schema: WordsRepairSchema as never,
+            maxTokens: 1500,
+            temperature: 0.4,
+            regenerate: true,
+          })) as z.infer<typeof WordsRepairSchema>;
+          const repaired = applyLines(candidate, lines, answer.lines);
+          output = fitOf(repaired).length <= fit.length ? repaired : candidate;
+        } catch (error) {
+          if (error instanceof StudioJobError && error.status === 409) throw error;
+          console.warn(
+            "[studio] words not corrected; kept the draft",
+            job.id,
+            classify(error).message,
+          );
+          output = candidate;
+        }
+        break;
+      }
       if (attempt === 1 && qualityIssue)
         throw new StudioJobError(502, `${qualityIssue} Try again.`);
       if (attempt === 1 && uncitedResearch)
@@ -3946,12 +4066,14 @@ ${source?.body ?? ""}`,
   // Keep caption generation and its rewrite on the existing writing style.
   // The approved visual layer is applied only when designing/rendering media.
   if (visualLook) ctx.style = visualLook;
+  const textOnlyEdit = !!parent && studioTextOnlyRevision(input);
   // A model can answer the literal text "undefined"; that is no title.
   const ownTitle = output.title?.trim();
   const title = (
     ownTitle && !/^(undefined|null)$/i.test(ownTitle) ? ownTitle : input.intent.brief
   ).slice(0, 120);
-  if (type === "carousel" && output.slides?.length) {
+  // A caption edit or one changed slide keeps the look the set already has.
+  if (type === "carousel" && output.slides?.length && !editSlot && !textOnlyEdit) {
     output = {
       ...output,
       ...(carouselStyle ? { carouselStyle: carouselStyle.id } : {}),
@@ -4038,6 +4160,14 @@ ${source?.body ?? ""}`,
     await requireActiveJob(client, job);
     if (polishStage === "polish") await setStage(client, job.id, "polish");
     const rows = draftRows(type, output, platforms);
+    // A caption edit never rewrites what the post stores about its pictures:
+    // the publisher checks that record before it sends them.
+    if (textOnlyEdit)
+      for (const row of rows) {
+        delete row.meta.slides;
+        delete row.meta.carousel;
+        delete row.meta.story;
+      }
     const ids = await writeDrafts(
       client,
       job,
@@ -4097,7 +4227,7 @@ ${source?.body ?? ""}`,
       addPlatforms,
     );
     job.content_item_ids = ids;
-    if (parent && !needsMedia(type, input)) {
+    if (parent && !needsMedia(type, input) && type !== "carousel" && type !== "story") {
       const asset = parent?.output?.media?.find(
         (item) => item.status === "ready" && item.assetId && item.storagePath,
       );
@@ -4331,9 +4461,18 @@ ${source?.body ?? ""}`,
       currentMedia?.kind === "image"
         ? currentMedia.storagePath
         : parent?.output?.storyboard?.storagePath;
+    // "Create video" on a storyboard opens on the real post or product photo
+    // the plan was written for, never on the storyboard's quick drawing of it.
+    const opensOnRealPicture =
+      parent?.output?.storyboard?.status === "preview" &&
+      !!output.videoPlan &&
+      (!!source?.imagePath || opensOnChosenPhoto(output.videoPlan.kind, controls));
     if (
       mediaOnly &&
       !variations &&
+      !editSlot &&
+      !isFinishRequest(input) &&
+      !opensOnRealPicture &&
       savedFrame &&
       isWorkspaceStoragePath(savedFrame, job.workspace_id)
     ) {
@@ -4385,7 +4524,7 @@ ${source?.body ?? ""}`,
       );
       await patchJob(client, job.id, {
         provider_tasks: tasks,
-        output: { ...output, media: [...keepOldMedia, ...media] },
+        output: { ...output, media: inSeriesOrder([...keepOldMedia, ...media]) },
         title,
       });
       return; // advanced by polling
@@ -4588,7 +4727,8 @@ async function shapeOutput(args: {
   switch (type) {
     case "social": {
       const { variants } = finalizeVariants(platforms, parsed as never);
-      if (!input.controls.includeImage) return { title, variants };
+      // A caption edit never plans a picture.
+      if (!input.controls.includeImage || studioTextOnlyRevision(input)) return { title, variants };
       // A text post with a picture: the picture is planned by the same
       // director as an image post (ADR-0052), so service and text posts get a
       // designed idea, not a generic scene. It fails open to the brief's own
@@ -5076,6 +5216,10 @@ async function finishStoryboardVideo(
     audio: requiresSourceAudio({ requested: video.audio, soundtrackAvailable }),
     reference,
     logoWanted: wantsLogoInVideo(row.input?.intent?.brief),
+    // A video that opens on the product's own photo must show that product.
+    opensOnProduct:
+      !row.input?.intent?.sourceContentId &&
+      openingPhotoFor(plan.kind, row.input?.controls ?? {}) === "product",
   });
   const warnings: string[] = [];
   // The frames the checker saw are kept for staff, never shown as the piece.
@@ -5508,6 +5652,117 @@ function seriesExactWords(row: JobRow, task: ProviderTask): string | null {
     : null;
 }
 
+/** What an image model is told when it changes one picture of a set. */
+const SERIES_EDIT_RULE = (piece: "slide" | "frame", hasLead: boolean) =>
+  [
+    `EDIT OF ONE FINISHED ${piece.toUpperCase()}: the first attached image is this ${piece} as it is now. Change only what the revision request asks and set the exact words below; keep every other part as it is (picture, layout, type, colours).`,
+    hasLead
+      ? `The second attached image is ${piece} 1 of the same set, for its shared look only. Never copy its words or its picture.`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+/**
+ * Which pictures of a set are drawn, and what they are drawn from. A new set
+ * draws them all. One changed slide starts from its own picture with slide 1
+ * beside it; a set that stopped halfway draws what is missing from slide 1.
+ */
+async function seriesStart(job: JobRow, input: CreateJobInput, output: StudioJobOutput) {
+  const own = seriesEditSlot(input);
+  const finishing = isFinishRequest(input);
+  const pathOf = (slot: string) => {
+    const path = output.media?.find((m) => m.slot === slot && m.status === "ready")?.storagePath;
+    return path && isWorkspaceStoragePath(path, job.workspace_id) ? path : null;
+  };
+  const ownPath = own ? pathOf(own) : null;
+  const first = job.type === "carousel" ? "slide:0" : "frame:0";
+  // A Story's frames are meant to differ, so only an edit is shown frame 1.
+  const leadPath =
+    (own && own !== first) || (finishing && job.type === "carousel") ? pathOf(first) : null;
+  const [ownUrl, leadUrl] = await Promise.all(
+    [ownPath, leadPath].map((path) => (path ? signAssetPath(path) : null)),
+  );
+  return {
+    own: ownUrl ? own : null,
+    leadUrl,
+    makes: (slot: string) => (own ? slot === own : finishing ? !pathOf(slot) : true),
+    references: (rest: string[]) =>
+      ownUrl || leadUrl
+        ? [...new Set([ownUrl, leadUrl, ...rest].filter((url): url is string => !!url))].slice(0, 4)
+        : rest,
+    paths: {
+      ...(ownUrl && ownPath ? { referenceAssetPath: ownPath } : {}),
+      ...(leadUrl && leadPath
+        ? ownUrl
+          ? { seriesLeadPath: leadPath }
+          : { referenceAssetPath: leadPath }
+        : {}),
+    },
+  };
+}
+
+const WordsRepairSchema = z.object({
+  lines: z.array(z.object({ name: z.string().max(60), text: z.string().max(4000) })).max(60),
+});
+
+const SeriesWordsSchema = z.object({
+  kicker: z.string().max(80).default(""),
+  heading: z.string().min(1).max(240),
+  body: z.string().max(600).default(""),
+});
+
+/** The new words of one slide or frame. The rest of the set is reference only. */
+async function rewriteSeriesWords(
+  output: StudioJobOutput,
+  slot: string,
+  input: CreateJobInput,
+  ctx: StudioContext,
+): Promise<StudioJobOutput> {
+  const index = slotIndex(slot);
+  const pieces = output.slides ?? output.story?.frames ?? [];
+  const current = pieces[index];
+  if (!current) return output;
+  const say = (piece: { kicker?: string; heading: string; body: string }) => ({
+    kicker: piece.kicker ?? "",
+    heading: piece.heading,
+    body: piece.body,
+  });
+  const next = (await runStructuredPrompt({
+    route: "studio.captions",
+    system: `You change the words on ONE ${input.type === "story" ? "Story frame" : "carousel slide"} for ${ctx.brandName}. Do exactly what the person asks and nothing more: words they give are used letter for letter, and any field they don't mention is returned unchanged. Keep the language and about the same length. Never add a fact, figure, offer or name that isn't already in the set or the request. Return JSON: {"kicker":string,"heading":string,"body":string}.`,
+    user: JSON.stringify({
+      request: input.refine!.instruction,
+      change: { number: index + 1, ...say(current) },
+      wholeSetForReference: pieces.map(say),
+    }),
+    schema: SeriesWordsSchema as never,
+    maxTokens: 600,
+    temperature: 0.3,
+    regenerate: true,
+  })) as z.infer<typeof SeriesWordsSchema>;
+  const words = {
+    kicker: next.kicker.trim() || undefined,
+    heading: next.heading.trim() || current.heading,
+    body: next.body.trim(),
+    // The highlighted words must still be in the heading.
+    emphasis:
+      current.emphasis && next.heading.includes(current.emphasis) ? current.emphasis : undefined,
+  };
+  if (output.slides)
+    return {
+      ...output,
+      slides: output.slides.map((s, i) => (i === index ? { ...s, ...words } : s)),
+    };
+  return {
+    ...output,
+    story: {
+      ...output.story!,
+      frames: output.story!.frames.map((f, i) => (i === index ? { ...f, ...words } : f)),
+    },
+  };
+}
+
 async function retryReferenceUrls(client: Db, row: JobRow, task: ProviderTask) {
   // A design layer is made from its contact sheet, never from the photos.
   if (task.photoDesign) return photoDesignReferences(task.photoDesign, row.workspace_id);
@@ -5526,6 +5781,10 @@ async function retryReferenceUrls(client: Db, row: JobRow, task: ProviderTask) {
     task.referenceAssetPath && isWorkspaceStoragePath(task.referenceAssetPath, row.workspace_id)
       ? await signAssetPath(task.referenceAssetPath)
       : null;
+  const lead =
+    task.seriesLeadPath && isWorkspaceStoragePath(task.seriesLeadPath, row.workspace_id)
+      ? await signAssetPath(task.seriesLeadPath)
+      : null;
   const style =
     task.styleReferences === false
       ? []
@@ -5535,6 +5794,7 @@ async function retryReferenceUrls(client: Db, row: JobRow, task: ProviderTask) {
   return [
     ...new Set([
       ...(previous ? [previous] : []),
+      ...(lead ? [lead] : []),
       ...supplied.map((reference) => reference.url),
       ...style,
     ]),
@@ -6154,17 +6414,6 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
           warnings.push(OVERLAY_FAILED_NOTE);
         }
       }
-      if (
-        row.output?.visualTaste &&
-        finalImage &&
-        !restored?.finished &&
-        task.kind === "image" &&
-        task.logo
-      ) {
-        const placed = await placeBrandLogo(finalImage, task.logo.url, task.logo.corner);
-        finalImage = placed.dataUrl;
-        if (placed.placement?.skipped) warnings.push(LOGO_LEFT_OFF_NOTE);
-      }
       // A storyboard frame is a preview, never published: no vision review.
       const boardFrame = isBoardSlot(task.slot) || row.output?.storyboard?.status === "preview";
       // What the picture must do decides how it is judged (meme, sale, design).
@@ -6173,6 +6422,15 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
         type: row.type,
         goal: row.input?.intent?.goal,
       });
+      // Slides 2 and on are compared with slide 1, the look they must share.
+      const leadPath =
+        row.type === "carousel" && /^slide:[1-9]\d*$/.test(task.slot) && !restored
+          ? media.find((m) => m.slot === "slide:0" && m.status === "ready")?.storagePath
+          : undefined;
+      const leadForReview =
+        leadPath && isWorkspaceStoragePath(leadPath, row.workspace_id)
+          ? await signAssetPath(leadPath).catch(() => null)
+          : null;
       let imageReview: ImageReview | null = restored
         ? restored.review
         : task.kind === "image" && finalImage && !boardFrame
@@ -6203,15 +6461,13 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
                         creativeSkillsFor(row.workspace_id).relevance && row.input?.intent?.brief
                           ? `The person's brief: ${String(row.input.intent.brief).replace(/\s+/g, " ").slice(0, 400)}`
                           : "",
-                        `Scene asked for: ${(row.output?.concept ?? "").slice(0, 900)}`,
+                        `Scene asked for: ${(row.output?.concept ?? "").slice(0, 2600)}`,
                         // Exactly the words the prompt sent (headline and
                         // supporting lines), never words it didn't ask for.
                         ((sent) =>
                           sent?.length
                             ? `Exact words: ${sent.map((w) => JSON.stringify(w)).join(", ")}. No other words.`
-                            : sent === null && row.output?.onImageText
-                              ? `Exact words: ${JSON.stringify(row.output.onImageText)}. No other words.`
-                              : "No words are expected on it. Flag any caption-like sentence or paragraph drawn in it as extra text.")(
+                            : "No words are expected on it. Flag any caption-like sentence or paragraph drawn in it as extra text.")(
                           sentWords(task.prompt),
                         ),
                         `${
@@ -6234,20 +6490,36 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
                         task.prompt.slice(0, 350),
                       ]
               )
+                .concat(
+                  task.logo
+                    ? "The brand's logo is added after this review: never flag it as missing."
+                    : "",
+                )
                 .filter(Boolean)
                 .join("\n"),
               undefined,
               task.productHero
                 ? await productReviewIdentity(c, row, task.productHero)
-                : row.output?.visualTaste
+                : leadForReview
                   ? {
-                      rules: row.output.visualTaste.rules,
-                      references: await resolveVisualReferenceUrls(
-                        row.workspace_id,
-                        row.output.visualTaste,
-                      ),
+                      rules: row.output?.visualTaste?.rules ?? "",
+                      references: [leadForReview],
+                      series: true,
                     }
-                  : undefined,
+                  : row.output?.visualTaste
+                    ? {
+                        rules: row.output.visualTaste.rules,
+                        // A picture made without the brand's old posts is judged
+                        // on the written rules, not against posts it never saw.
+                        references:
+                          task.styleReferences === false
+                            ? []
+                            : await resolveVisualReferenceUrls(
+                                row.workspace_id,
+                                row.output.visualTaste,
+                              ),
+                      }
+                    : undefined,
               reviewKind,
             )
           : null;
@@ -6286,7 +6558,12 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
       const hardNow = hardImageDefects(artIssues).length > 0;
       // Round 10 quality ledger: what the delivered take scored (the kept
       // first take's numbers when it wins).
-      const ledger = { score: decision.score, hard: hardNow, keptFirst: false };
+      const ledger = {
+        score: decision.score,
+        hard: hardNow,
+        keptFirst: false,
+        redoScore: null as number | null,
+      };
       // The redo came back: keep the first picture if it was clearly better.
       // An unreviewed redo never replaces a reviewed picture without a hard defect.
       if (task.firstRender && finalImage) {
@@ -6310,6 +6587,7 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
               score: task.firstRender.score,
               hard: task.firstRender.hard,
               keptFirst: true,
+              redoScore: decision.score,
             });
             // The kept take's own word-free picture stays the one "Edit text" uses.
             if (task.firstRender.artStoragePath && row.output?.artwork)
@@ -6375,6 +6653,9 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
                   : "The previous render was below the creative bar. Make a fresh, stronger composition that applies these specific changes:",
               ...decision.fixes.map((issue) => `- ${issue}`),
               "Preserve the supplied brand identity and exact verified copy. Do not recreate the problem.",
+              leadForReview
+                ? "Keep the shared look of slide 1 (background, grid, type, colours) exactly: this is one slide of a set."
+                : "",
             ].join("\n"),
           ],
           body: task.prompt,
@@ -6415,7 +6696,7 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
       // The logo goes in a corner that is clear of words and the product
       // (measured, pickLogoCorner); with no clear corner it is left off.
       let savedImage = finalImage;
-      if (!row.output?.visualTaste && finalImage && task.kind === "image" && task.logo) {
+      if (finalImage && task.kind === "image" && task.logo) {
         const placed = await placeBrandLogo(finalImage, task.logo.url, task.logo.corner);
         savedImage = placed.dataUrl;
         if (placed.placement?.skipped) warnings.push(LOGO_LEFT_OFF_NOTE);
@@ -6518,6 +6799,7 @@ async function advanceJob(client: unknown, row: JobRow): Promise<JobRow> {
           score: ledger.score,
           hard: ledger.hard,
           keptFirst: ledger.keptFirst,
+          redoScore: ledger.redoScore,
           words: sentWords(task.prompt),
           caption: row.output?.variants?.[0]?.body ?? null,
           model: task.model,

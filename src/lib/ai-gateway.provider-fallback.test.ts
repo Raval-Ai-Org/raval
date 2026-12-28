@@ -105,7 +105,7 @@ describe("a chat reply when the balances are empty", () => {
 });
 
 describe("models kept on KIE while OpenRouter is the main provider", () => {
-  const sol = { models: ["openai/gpt-6.1-sol", "google/gemini-3.8-flash"], messages: [] };
+  const sol = { models: ["openai/gpt-6.2-sol", "google/gemini-3.8-flash"], messages: [] };
 
   it("sends GPT-6.1 Sol to KIE and says so", async () => {
     openRouterAnswers(200, { choices: [{ message: { role: "assistant", content: "or" } }] });

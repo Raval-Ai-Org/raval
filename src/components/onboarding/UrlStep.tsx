@@ -47,9 +47,6 @@ export function UrlStep({
       >
         Let Mellox learn <em>your brand.</em>
       </h1>
-      <p className="mt-3 max-w-lg text-[14.5px] leading-relaxed text-muted-foreground">
-        Mox learns your look, voice and audience from your website.
-      </p>
 
       <form
         className="mt-6"
@@ -106,9 +103,7 @@ export function UrlStep({
       </form>
 
       <div className="mt-6">
-        <p className="ob-hide-short text-[13px] text-muted-foreground">
-          Public pages only. You'll review everything before it's saved.
-        </p>
+        <p className="ob-hide-short text-[13px] text-muted-foreground">Public pages only</p>
         {onNoWebsite && (
           <button
             type="button"

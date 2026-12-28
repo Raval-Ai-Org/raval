@@ -89,7 +89,7 @@ export function PerformanceView({ performance }: { performance: SitePerformance 
       </div>
 
       {field && (
-        <div className="mt-3.5 flex flex-wrap gap-2.5">
+        <div data-vitals className="mt-3.5 flex flex-wrap gap-2.5">
           {VITALS.map((v) => (
             <Vital key={v.id} {...v} metric={field[v.id]} />
           ))}

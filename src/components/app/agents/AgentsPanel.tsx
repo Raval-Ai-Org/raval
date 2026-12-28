@@ -54,8 +54,10 @@ export function AgentsRoster({ agents }: { agents: AgentRow[] }) {
               {STATE_LABEL[agent.state]}
             </span>
           </div>
-          <p className="mt-1 text-[13px] text-muted-foreground">{agent.does}</p>
-          <p className="mt-2 text-[12px] text-muted-foreground">In {agent.place}</p>
+          <p className="mt-1 line-clamp-2 text-[14px] text-muted-foreground" title={agent.does}>
+            {agent.does}
+          </p>
+          <span className="sr-only">In {agent.place}</span>
           {agent.running.length > 0 && (
             <p className="mt-2 text-[12px]">
               Runs weekly:{" "}
@@ -202,7 +204,7 @@ export function AgentsPanel() {
         <BrandCheckBlock workspaceId={workspaceId} />
       </div>
       <div>
-        <GroupLabel>What they found and what waits for you</GroupLabel>
+        <GroupLabel>Waiting for you</GroupLabel>
         <OperationsInbox />
       </div>
     </div>

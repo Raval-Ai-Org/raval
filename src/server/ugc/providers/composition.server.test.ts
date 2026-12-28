@@ -285,6 +285,55 @@ describe("durable video composition", () => {
     expect(second.lastFrameUrl).toBe("https://picture.example/post.jpg");
   });
 
+  it.each([
+    ["kie", undefined, "https://kie.example/first.mp4"],
+    // Opened on an exact picture, or the clip before was made elsewhere:
+    // the clip opens on the stored frame instead.
+    ["kie", true, undefined],
+    ["openrouter", undefined, undefined],
+  ] as const)(
+    "continues a %s clip (exact opening: %s) from %s",
+    async (made, opening, expected) => {
+      const f = fixture();
+      const provider = withVideoComposition(f.base, {
+        store: f.store,
+        assemble: f.assemble,
+        chainFrame: async () => "https://frames.example/1.jpg",
+      });
+      vi.mocked(f.base.submit).mockResolvedValue({
+        ok: true,
+        taskId: "t",
+        provider: made,
+        providerModel: "m",
+        request: {},
+      });
+      vi.mocked(f.base.check).mockResolvedValue({
+        state: "success",
+        providerState: "success",
+        videoUrl: "https://kie.example/first.mp4",
+        costUsd: 0.5,
+        meta: {},
+      });
+      const submitted = await provider.submit({
+        ...f.request,
+        durationSec: 20,
+        clips: [
+          { seconds: 10, prompt: "First" },
+          { seconds: 10, prompt: "Second" },
+        ],
+        chain: { workspaceId: "ws", key: "job-2", leadImages: 0 },
+        firstFrame: opening,
+      });
+      if (!submitted.ok) throw new Error("Submit failed");
+      await provider.check(submitted.taskId);
+      await provider.check(submitted.taskId);
+      const [first, second] = vi.mocked(f.base.submit).mock.calls.map(([request]) => request);
+      expect(first.previousVideoUrl).toBeUndefined();
+      expect(second.previousVideoUrl).toBe(expected);
+      expect(second.firstFrame).toBe(true);
+    },
+  );
+
   it("makes a clip again with the reason after the checks fail it, counting both costs", async () => {
     const f = fixture();
     const submitted = await f.provider.submit({

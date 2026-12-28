@@ -522,6 +522,8 @@ export type StudioJobOutput = {
   technique?: string;
   /** Round 9 shadow check: the drawn words share no word with the brief (recorded only). */
   briefFitShadow?: string;
+  /** Why the first draft was sent back, for staff (never shown as the piece). */
+  rewriteReason?: string;
   /** Meme and other multi-line layouts: the exact lines, in order (categories.ts). */
   onImageLines?: string[];
   /** Meme: the layout the picture is made on (categories.ts MEME_LAYOUTS id). */

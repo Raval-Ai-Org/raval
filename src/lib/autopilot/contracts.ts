@@ -100,19 +100,19 @@ export const DEFAULT_AUTOMATIONS: Automation[] = ["geo_scan", "repurpose", "week
 export const AUTOMATION_INFO: Record<Automation, { label: string; detail: string }> = {
   geo_scan: {
     label: "AI visibility check",
-    detail: "Scans your site every week and lines up fixes.",
+    detail: "Every week",
   },
   repurpose: {
     label: "Reuse what worked",
-    detail: "Each week your best post comes back in a new format.",
+    detail: "Your best post, in a new format",
   },
   publish_articles: {
     label: "Articles to your website",
-    detail: "An article you approve is sent to your blog.",
+    detail: "Only after you approve",
   },
   weekly_report: {
     label: "Weekly summary email",
-    detail: "What went out, how it did and what needs you.",
+    detail: "Every week",
   },
 };
 

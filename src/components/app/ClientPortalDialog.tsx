@@ -209,7 +209,7 @@ export function ClientPortalDialog({ workspaceId }: { workspaceId: string | null
       size="lg"
       Icon={Users}
       title="Client portal"
-      description="Send work to a client and get their answer"
+      srDescription="Send work to a client and get their answer"
       bodyClassName="px-5 py-5 sm:px-6"
     >
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
@@ -963,7 +963,7 @@ function ManageView({ portal, onNew }: { portal: Portal; onNew: () => void }) {
       <EmptyState
         icon={LinkIcon}
         title="No links yet"
-        description="Make a link to show a client your posts."
+        description="Show a client your posts."
         action={<Button onClick={onNew}>Make a link</Button>}
       />
     );

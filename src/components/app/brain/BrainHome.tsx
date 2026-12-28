@@ -240,9 +240,7 @@ function StrategyBar({
             )}
             <Badge count={news} />
           </div>
-          <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-5 text-muted-foreground">
-            {has ? strategy.headline : "One plan from all four brains."}
-          </p>
+          {has && <p className="mt-1.5 line-clamp-2 text-[14px]">{strategy.headline}</p>}
         </div>
         <button
           type="button"
@@ -308,6 +306,7 @@ export function UpdateRow({
       <button
         type="button"
         onClick={onOpen}
+        title={update.detail || undefined}
         className={cn(
           "grid min-h-11 grid-cols-[28px_minmax(0,1fr)_32px] items-center gap-2 rounded-[14px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--ds-well-bg)]",
           dsFocus,
@@ -323,17 +322,13 @@ export function UpdateRow({
         <span className="min-w-0">
           <span
             className={cn(
-              "block truncate text-[13px] leading-5",
+              "block truncate text-[14px] leading-5",
               fresh ? "font-semibold" : "font-medium",
             )}
           >
             {update.title}
           </span>
-          {update.detail && (
-            <span className="block truncate text-[12px] leading-4 text-muted-foreground">
-              {update.detail}
-            </span>
-          )}
+          {update.detail && <span className="sr-only">{update.detail}</span>}
         </span>
         <span className="text-right text-[11px] tabular-nums text-muted-foreground">
           {ago(update.at)}

@@ -66,11 +66,9 @@ export const scoreTone = (score: number): Tone =>
   score >= 80 ? "success" : score >= 55 ? "warning" : "destructive";
 
 export function scoreVerdict(score: number) {
-  if (score >= 80)
-    return { label: "Strong", line: "AI engines can confidently read and cite you." };
-  if (score >= 55)
-    return { label: "Workable", line: "A few fixes will lift how often you're cited." };
-  return { label: "Needs work", line: "Below the bar for AI engines to cite you today." };
+  if (score >= 80) return { label: "Strong", line: "AI engines can read and cite you" };
+  if (score >= 55) return { label: "Workable", line: "A few fixes to go" };
+  return { label: "Needs work", line: "Not ready for AI engines yet" };
 }
 
 export const CATEGORY_ICON: Record<GeoCategoryId, IconType> = {

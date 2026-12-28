@@ -319,8 +319,7 @@ function Empty({ view, handlers }: { view: StrategyView; handlers: StrategyHandl
       <span className="ds-glow grid h-16 w-16 place-items-center rounded-full bg-primary/12 ring-1 ring-primary/30">
         <BrainIcon size={32} />
       </span>
-      <h3 className="mt-4 text-[22px] font-semibold tracking-tight">Your marketing strategy</h3>
-      <p className="mt-1 text-[13.5px] text-muted-foreground">One plan from all four brains.</p>
+      <h3 className="mt-4 text-[28px] font-semibold tracking-tight">Your marketing strategy</h3>
       <div className="mt-6">
         <BrainsRow available={view.available} onOpen={handlers.openBrain} />
       </div>

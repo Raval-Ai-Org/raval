@@ -136,8 +136,8 @@ export function LaunchStep({
           style={{ animationDelay: "80ms" }}
         >
           {kind === "plan"
-            ? "Everything on your plan is switched on and your monthly credits are ready. Mox is waiting for your first idea."
-            : "They work on every brand on your account, for the next 12 months."}
+            ? "Your credits are ready. Mox is waiting for your first idea."
+            : "On every brand, for the next 12 months."}
         </p>
         <CtaButton
           className="checkout-rise mt-7 h-[52px] px-8 text-[15px]"

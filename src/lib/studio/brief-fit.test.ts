@@ -114,3 +114,14 @@ describe("briefFitIssues: invented figures are still caught", () => {
     expect(fit("10 houseplants", { headline: "10k houseplants" })).toMatch(/10k/);
   });
 });
+
+describe("quoted words", () => {
+  it("asks for the first quote and only what fits beside it", () => {
+    const brief =
+      'Post saying "Fresh bread every single morning", "Baked by hand in our kitchen", "Open from seven until noon" and "Ask us about our birthday cakes"';
+    const issues = fit(brief, { headline: "Bread" });
+    expect(issues).toContain("Fresh bread every single morning");
+    expect(issues).toContain("Baked by hand in our kitchen");
+    expect(issues).not.toContain("birthday cakes");
+  });
+});

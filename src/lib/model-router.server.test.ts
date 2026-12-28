@@ -12,12 +12,12 @@ afterEach(() => {
 });
 
 describe("OpenRouter image model router", () => {
-  it("uses Recraft for normal social generation, falling back to Flare then Sunburst", () => {
+  it("uses Flare for normal social generation, falling back to Sunburst", () => {
     const plan = routeImageModel({ prompt: "A simple product tip for a social post" });
     expect(plan).toMatchObject({
-      model: IMAGE_RECRAFT,
-      route: "recraft",
-      fallbacks: [IMAGE_FLARE, IMAGE_SUNBURST],
+      model: IMAGE_FLARE,
+      route: "flare",
+      fallbacks: [IMAGE_SUNBURST],
     });
     expect(plan.reason).toContain("default");
   });
@@ -30,20 +30,29 @@ describe("OpenRouter image model router", () => {
     expect(plan).toMatchObject({
       model: IMAGE_SUNBURST,
       route: "sunburst",
-      fallbacks: [IMAGE_FLARE, IMAGE_RECRAFT],
+      fallbacks: [IMAGE_FLARE],
     });
     // Wording alone never upgrades a request.
     expect(
       routeImageModel({
         prompt: "Cinematic editorial infographic with a bold headline and detailed typography",
       }).model,
-    ).toBe(IMAGE_RECRAFT);
+    ).toBe(IMAGE_FLARE);
+  });
+
+  it("still draws plain pictures with Recraft when it is configured", () => {
+    vi.stubEnv("IMAGE_MODEL_DEFAULT", IMAGE_RECRAFT);
+    expect(routeImageModel({ prompt: "A post" })).toMatchObject({
+      model: IMAGE_RECRAFT,
+      route: "recraft",
+      fallbacks: [IMAGE_FLARE, IMAGE_SUNBURST],
+    });
   });
 
   it("keeps Studio-length prompts off premium (length never means premium)", () => {
     const studioPrompt = "Layout rules and the brand's look, line after line. ".repeat(220);
     expect(studioPrompt.length).toBeGreaterThan(10_000);
-    expect(routeImageModel({ prompt: studioPrompt }).model).toBe(IMAGE_RECRAFT);
+    expect(routeImageModel({ prompt: studioPrompt }).model).toBe(IMAGE_FLARE);
     expect(
       routeImageModel({ prompt: studioPrompt, hasReference: true, brandPrecision: "strict" }),
     ).toMatchObject({ model: IMAGE_FLARE, route: "flare-edit" });

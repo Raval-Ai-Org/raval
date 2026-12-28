@@ -127,12 +127,7 @@ export function ProductsEditor({
 
   return (
     <div>
-      <p className="text-[13.5px] leading-relaxed text-muted-foreground">
-        Posts about a product use its real photo and only the facts here. Labels and packaging are
-        never redrawn.
-      </p>
       <Catalogue
-        className="mt-5"
         products={c.products}
         loading={c.loading}
         busy={c.busy}

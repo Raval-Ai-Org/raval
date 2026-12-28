@@ -62,9 +62,7 @@ export function MakeMoreFrom({
           </li>
         ))}
       </ul>
-      <p className="text-xs text-muted-foreground">
-        Opens a new draft with the same facts. You see the price before anything is made.
-      </p>
+      <p className="text-xs text-muted-foreground">You see the price before anything is made.</p>
     </div>
   );
 }

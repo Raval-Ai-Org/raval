@@ -1140,9 +1140,6 @@ export function IntentStep({
                   <h2 className="text-[17px] font-bold tracking-tight">
                     <span className="ds-grad-text">{format.label}</span> options
                   </h2>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    All optional. Mellox fills in whatever you leave.
-                  </p>
                 </div>
               </div>
               <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 pb-5 [scrollbar-width:thin]">

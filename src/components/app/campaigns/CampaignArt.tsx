@@ -18,8 +18,8 @@ export function CampaignArt({
 }: {
   title?: string | null;
   type?: string | null;
-  /** "banner": the wide top of a card. "tile": a square badge. */
-  size?: "banner" | "tile";
+  /** "banner": the wide top of a card. "tile": a square badge. "cover": the picture alone. */
+  size?: "banner" | "tile" | "cover";
   className?: string;
 }) {
   const t = campaignTheme({ title, type });
@@ -63,15 +63,19 @@ export function CampaignArt({
     <div
       aria-hidden
       className={cn(
-        "relative h-24 select-none overflow-hidden rounded-[16px] ring-1 ring-black/5 dark:ring-white/10",
+        "relative select-none overflow-hidden ring-1 ring-black/5 dark:ring-white/10",
+        size === "cover" ? "block aspect-[4/3] rounded-[22px]" : "h-40 rounded-[18px]",
         className,
       )}
       style={{ background: solid }}
     >
       {photo}
       {/* A soft shade at the bottom so the icon chip reads on any photo. */}
-      <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/35 to-transparent" />
+      {size === "banner" && (
+        <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/35 to-transparent" />
+      )}
       <span
+        hidden={size !== "banner" && showPhoto}
         className="absolute bottom-2.5 left-3 grid size-9 place-items-center overflow-hidden rounded-[13px] text-white shadow-[0_10px_20px_-10px_rgb(0_0_0/0.5)] ring-1 ring-white/50 transition-transform duration-500"
         style={{ background: solid }}
       >

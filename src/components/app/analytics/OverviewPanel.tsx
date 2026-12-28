@@ -121,7 +121,7 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
         {socialReady && socialHero ? (
           <HeroStat
             kpi={socialHero}
-            caption="vs the period before"
+            caption="vs before"
             points={socialHero.key === "social.views" ? social.series : undefined}
             action={<SourceBadge source="social" short />}
           />
@@ -131,7 +131,7 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
         {googleOff ? null : webReady ? (
           <HeroStat
             kpi={findKpi(web.kpis, "ga4.sessions") ?? blank("ga4.sessions")}
-            caption="vs the period before"
+            caption="vs before"
             points={web.series}
             action={<SourceBadge source="ga4" short />}
           />
@@ -141,7 +141,7 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
         {googleOff ? null : seaReady ? (
           <HeroStat
             kpi={findKpi(sea.kpis, "gsc.clicks") ?? blank("gsc.clicks")}
-            caption="vs the period before"
+            caption="vs before"
             points={sea.series}
             action={<SourceBadge source="gsc" short />}
           />
@@ -331,7 +331,7 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
               <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                 {data.aiVisibility.latest
                   ? `Scanned ${new Date(data.aiVisibility.latest.scannedAt).toLocaleDateString()}`
-                  : "See how ready your site is for AI answers."}
+                  : "Not scanned yet"}
               </p>
             </div>
           </div>
@@ -369,9 +369,7 @@ export function OverviewPanel({ onTabChange }: { onTabChange: (t: AnalyticsTab) 
       )}
 
       <p className="px-1 text-[11px] text-muted-foreground">
-        Every number is compared with the period just before it. Google Search data can lag by two
-        to three days, and networks up to two days. A source with nothing to show says so — it is
-        never estimated.
+        Google Search can lag by up to three days, networks by two.
       </p>
     </div>
   );

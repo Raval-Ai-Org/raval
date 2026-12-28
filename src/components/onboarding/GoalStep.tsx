@@ -175,7 +175,7 @@ export function GoalStep({
       {scanStrip}
       {compact ? (
         <p className="text-[13.5px] leading-relaxed text-muted-foreground">
-          Mellox plans every post, the strategy and Autopilot around this.
+          Every post is planned around this.
         </p>
       ) : (
         <>
@@ -189,9 +189,6 @@ export function GoalStep({
           >
             What should your marketing do first?
           </h1>
-          <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
-            You can change it any time.
-          </p>
         </>
       )}
 
@@ -288,7 +285,7 @@ export function GoalStep({
                 </button>
               </div>
               <p className="text-[12.5px] text-muted-foreground">
-                Mellox drafts them. Nothing goes out until you approve it.
+                Nothing goes out until you approve it.
               </p>
             </div>
           </section>

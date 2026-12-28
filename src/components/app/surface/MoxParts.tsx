@@ -12,6 +12,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check } from "@/components/icons";
 import { Mox, type MoxPose } from "@/components/brand/mox/Mox";
 import { MoxFace, type MoxMood } from "@/components/brand/mox/MoxFace";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 import { dsFocus } from "./buttons";
 
@@ -61,6 +62,37 @@ export function StepPills({
     0,
     steps.findIndex((s) => s.id === current),
   );
+  const phone = usePhoneStyle();
+  // Named steps never fit across a phone: a line that fills says the same.
+  if (phone)
+    return (
+      <div className="w-full">
+        <p className="text-[13px] font-medium leading-5 text-muted-foreground">
+          Step {at + 1} of {steps.length} ·{" "}
+          <span className="text-foreground">{steps[at]?.label}</span>
+        </p>
+        <ol aria-label="Steps" className="flex gap-1.5">
+          {steps.map((s, i) => (
+            <li key={s.id} className="flex-1" aria-current={i === at ? "step" : undefined}>
+              <button
+                type="button"
+                disabled={i >= at || !onPick}
+                onClick={() => onPick?.(s.id)}
+                aria-label={s.label}
+                className="grid h-6 w-full items-center"
+              >
+                <span
+                  className={cn(
+                    "h-1 rounded-full transition-colors",
+                    i <= at ? "bg-foreground" : "bg-foreground/10",
+                  )}
+                />
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
   return (
     <ol
       aria-label="Steps"

@@ -103,6 +103,7 @@ function CampaignTabs({
     <div
       role="tablist"
       aria-label="Campaigns"
+      data-section-tabs
       className="relative inline-flex max-w-full overflow-x-auto rounded-full bg-[var(--ds-well-bg)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {(Object.keys(TAB_LABELS) as CampaignsTab[]).map((t) => {
@@ -168,11 +169,7 @@ function Home({
         <div className="relative flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
             <CampaignTabs tab={tab} counts={counts} onTab={handlers.tab} />
-            <p className="text-[13px] text-muted-foreground">
-              {running.length
-                ? `${running.length} running${waiting ? ` · ${waiting} waiting for you` : ""}`
-                : "Launches, events, seasons and sales."}
-            </p>
+            {waiting > 0 && <p className="text-[13px] font-semibold">{waiting} waiting for you</p>}
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button
@@ -200,7 +197,7 @@ function Home({
       </div>
 
       {tab === "overview" ? (
-        <div className="space-y-10">
+        <div className="space-y-12">
           {running.length > 0 && (
             <Block title="Running now">
               <CardGrid campaigns={running} view={view} handlers={handlers} />
@@ -218,10 +215,7 @@ function Home({
           </Block>
 
           {suggestions.length > 0 && view.canEdit && (
-            <Block
-              title="Ideas for you"
-              hint="From your calendar, products and goal. Free to plan out."
-            >
+            <Block title="Ideas for you">
               <Suggestions items={suggestions} handlers={handlers} />
             </Block>
           )}
@@ -239,21 +233,10 @@ function Home({
   );
 }
 
-function Block({
-  title,
-  hint,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
-        {hint && <p className="text-[12px] text-muted-foreground">{hint}</p>}
-      </div>
+      <h2 className="mb-4 text-[20px] font-semibold tracking-[-0.02em]">{title}</h2>
       {children}
     </div>
   );
@@ -365,9 +348,9 @@ function CampaignCard({
       className="ds-tile ds-tile-hover group relative flex w-full flex-col gap-4 overflow-hidden p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
     >
       <div className="relative flex items-start gap-3">
-        <CampaignArt title={c.name} type={c.type} size="tile" />
+        <CampaignArt title={c.name} type={c.type} size="tile" className="size-14" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold tracking-tight">{c.name}</p>
+          <p className="truncate text-[17px] font-semibold tracking-tight">{c.name}</p>
           <p className="truncate text-[12px] text-muted-foreground">
             {playbook?.label ?? "Campaign"}
             {phase && (c.status === "running" || c.status === "paused") ? ` · ${phase.label}` : ""}
@@ -401,7 +384,7 @@ function CampaignCard({
                 key={p.id}
                 src={p.thumb!}
                 alt=""
-                className="size-9 rounded-[10px] object-cover"
+                className="size-14 rounded-[14px] object-cover"
               />
             ))}
           </div>
@@ -450,8 +433,10 @@ function Suggestions({
                 </span>
               </div>
               <div className="min-w-0 flex-1 px-1">
-                <p className="text-[14px] font-semibold leading-snug">{s.title}</p>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">{s.why}</p>
+                <p className="text-[16px] font-semibold leading-snug">{s.title}</p>
+                <p className="mt-1 line-clamp-1 text-[12.5px] text-muted-foreground" title={s.why}>
+                  {s.why}
+                </p>
               </div>
               <button
                 type="button"

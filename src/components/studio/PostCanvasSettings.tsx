@@ -165,7 +165,7 @@ export function PostCanvasSettings({
             aria-hidden
             className="inline-block h-4 w-[9px] rounded-[2px] border-[1.5px] border-[var(--mox-green)]"
           />
-          Full screen 9:16. Each frame is its own Story, shown one after the other.
+          Full screen 9:16
         </p>
       ) : null}
     </fieldset>

@@ -103,8 +103,7 @@ function asks(view: AutopilotView): Ask[] {
       id: "brains",
       tone: "warn",
       icon: Lightbulb,
-      title: `Posts use ${1 + brains.length - empty.length} of ${1 + brains.length} brains`,
-      detail: `Still empty: ${empty.map((r) => BRAIN_NAME[r.id] ?? r.id).join(", ")}`,
+      title: `Mox doesn't know your ${empty.map((r) => BRAIN_NAME[r.id] ?? r.id).join(", ")} yet`,
       cta: "Fill in",
       go: { open: empty[0].id },
     });
@@ -279,7 +278,7 @@ function Figure({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div className="min-w-0 py-3.5">
       <p
-        className="text-[22px] font-semibold leading-none tracking-[-0.02em]"
+        className="text-[28px] font-semibold leading-none tracking-[-0.02em]"
         style={{ whiteSpace: "nowrap" }}
       >
         {value}
@@ -495,10 +494,10 @@ export function Home({
           data-state={paused ? "paused" : "on"}
         >
           <span aria-hidden className="ap-home__wash" />
-          <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3">
-            <AutopilotOrb state={paused ? "paused" : "on"} size={56} />
+          <div data-ap-hero className="relative flex flex-wrap items-center gap-x-4 gap-y-3">
+            <AutopilotOrb state={paused ? "paused" : "on"} size={64} />
             <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-2 text-[24px] font-bold leading-tight tracking-[-0.025em]">
+              <p className="flex flex-wrap items-center gap-2 text-[28px] font-bold leading-tight tracking-[-0.025em]">
                 {paused ? "Autopilot is paused" : "Autopilot is on"}
                 <span className="rounded-full bg-[var(--ds-well-bg)] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-foreground/65">
                   Week {program.week} of {program.totalWeeks}
@@ -556,6 +555,7 @@ export function Home({
           <UpcomingCards
             view={view}
             limit={6}
+            pins
             onOpen={(a) =>
               a.status === "needs_approval" || a.status === "proposed"
                 ? onSection("approvals")
@@ -593,9 +593,6 @@ export function Home({
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-3 text-[12px] text-muted-foreground">
-                    Used in next week&apos;s plan.
-                  </p>
                 </Tile>
               </>
             )}

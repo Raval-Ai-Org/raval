@@ -68,7 +68,12 @@ export async function linkGeneratedStory(args: {
       .update({
         media_url: null,
         meta: mergeMeta(row.meta, {
-          story: { ...story, render_mode: "model", frame_hash: modelFrameHash(args.frames) },
+          story: {
+            ...story,
+            frames: args.frames,
+            render_mode: "model",
+            frame_hash: modelFrameHash(args.frames),
+          },
           asset_storage_paths: paths,
           asset_id: args.assets[0].id,
           asset_storage_path: paths[0],

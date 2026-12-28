@@ -262,7 +262,7 @@ export function AudiencePick({
     <div className="flex h-full min-h-0 flex-col items-center">
       <StepHead
         title="Who are you **talking to**?"
-        sub="Mox found these on your site. Keep the ones that are right."
+        sub="Keep the ones that are right."
         pose="pose-thinking"
         reduce={reduce}
         headingRef={headingRef}
@@ -418,7 +418,7 @@ export function ConnectStep({
     <div className="flex h-full min-h-0 flex-col items-center">
       <StepHead
         title="Where should your posts **go**?"
-        sub="Optional. You can do this later."
+        sub="Optional"
         pose="pose-thumbs"
         reduce={reduce}
         headingRef={headingRef}

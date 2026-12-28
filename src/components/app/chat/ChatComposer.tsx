@@ -35,6 +35,8 @@ import {
 import { cn } from "@/lib/utils";
 import { niceSize, type Attachment } from "@/lib/file-extract";
 import { duration, ease } from "@/lib/motion";
+import { usePhoneStyle } from "@/lib/mobile/native";
+import { ComposerSheet } from "./ComposerSheet";
 
 export const CHAT_MODELS: { id: string; label: string; shortLabel: string; hint: string }[] = [
   { id: "mellox-flash", label: "Mellox Flash", shortLabel: "Flash", hint: "Fast answers" },
@@ -121,6 +123,11 @@ export const ChatComposer = forwardRef<ChatComposerHandle, Props>(function ChatC
   };
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // The phone app: one line, and everything else in the plus's sheet.
+  const phone = usePhoneStyle();
+  const photosRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const dragCounter = useRef(0);
   const shellRef = useRef<HTMLDivElement>(null);
   // Slim: one line with the tools beside it until a person starts writing.
@@ -134,10 +141,10 @@ export const ChatComposer = forwardRef<ChatComposerHandle, Props>(function ChatC
     const ta = textareaRef.current;
     if (!ta) return;
     ta.style.height = "auto";
-    const max = hero ? 260 : 220;
+    const max = phone ? 132 : hero ? 260 : 220;
     ta.style.height = `${Math.min(ta.scrollHeight, max)}px`;
     ta.style.overflowY = ta.scrollHeight > max ? "auto" : "hidden";
-  }, [value, hero, covered, isSlim]);
+  }, [value, hero, covered, isSlim, phone]);
 
   const model = CHAT_MODELS.find((m) => m.id === modelId) ?? CHAT_MODELS[0];
   const billing = useEntitlements();
@@ -147,12 +154,111 @@ export const ChatComposer = forwardRef<ChatComposerHandle, Props>(function ChatC
 
   const setDragging = (on: boolean) => shellRef.current?.toggleAttribute("data-dragging", on);
 
+  const proLock = proGrant && !proGrant.allowed ? proGrant.requiredPlan : null;
+  const input = (
+    <textarea
+      ref={textareaRef}
+      onFocus={() => setWriting(true)}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={(e) => {
+        if (menuOpen) {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            const step = e.key === "ArrowDown" ? 1 : -1;
+            setPicked((i) => (i + step + commands.length) % commands.length);
+            return;
+          }
+          if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") {
+            e.preventDefault();
+            pick(commands[picked] ?? commands[0]);
+            return;
+          }
+          if (e.key === "Escape") {
+            e.preventDefault();
+            setDismissed(true);
+            return;
+          }
+        }
+        // Physical keyboards can send with Enter. On phones, Enter inserts a
+        // line break; the visible Send button avoids accidental sends.
+        const composing = (e.nativeEvent as KeyboardEvent).isComposing || e.keyCode === 229;
+        if (
+          e.key === "Enter" &&
+          !e.shiftKey &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          !composing &&
+          !window.matchMedia("(max-width: 767px)").matches
+        ) {
+          e.preventDefault();
+          if (!streaming) onSend();
+        }
+        if (e.key === "Escape" && streaming) {
+          e.preventDefault();
+          onStop();
+        }
+      }}
+      onPaste={(e) => {
+        const files = Array.from(e.clipboardData?.files ?? []);
+        if (files.length) {
+          e.preventDefault();
+          onAddFiles(files);
+        }
+      }}
+      placeholder={placeholder}
+      rows={1}
+      aria-label="Message Mellox"
+      aria-keyshortcuts="Enter Shift+Enter"
+      aria-controls={menuOpen ? "mx-command-menu" : undefined}
+      aria-activedescendant={menuOpen ? `mx-command-${commands[picked]?.id}` : undefined}
+      className="mx-composer__input"
+    />
+  );
+  const sendButton = (
+    <motion.button
+      type="button"
+      onClick={() => (streaming ? onStop() : onSend())}
+      disabled={!streaming && !canSend}
+      aria-label={streaming ? "Stop" : "Send"}
+      title={streaming ? "Stop (Esc)" : "Send (Enter)"}
+      whileTap={{ scale: 0.9 }}
+      className={cn("mx-send", streaming && "is-streaming", canSend && "is-ready")}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {streaming ? (
+          <motion.span
+            key="stop"
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.4, opacity: 0 }}
+            transition={{ duration: duration.fast }}
+            className="block size-2.5 rounded-[3px] bg-current"
+          />
+        ) : (
+          <motion.span
+            key="send"
+            initial={{ y: 6, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -6, opacity: 0 }}
+            transition={{ duration: duration.fast }}
+            className="grid place-items-center"
+          >
+            <ArrowUp className="size-[18px]" strokeWidth={2.4} />
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.button>
+  );
+
   return (
     <div
       ref={shellRef}
       data-tour="chat"
       className={cn("mx-composer group/composer", hero && "mx-composer--hero")}
       data-slim={isSlim ? "" : undefined}
+      data-phone={phone ? "" : undefined}
       onBlur={(e) => {
         // Leaving the box entirely folds it back; moving to its own tools doesn't.
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setWriting(false);
@@ -196,6 +302,51 @@ export const ChatComposer = forwardRef<ChatComposerHandle, Props>(function ChatC
         }}
       />
 
+      {phone ? (
+        <>
+          {(["photos", "camera"] as const).map((from) => (
+            <input
+              key={from}
+              ref={from === "photos" ? photosRef : cameraRef}
+              type="file"
+              accept="image/*"
+              multiple={from === "photos"}
+              capture={from === "camera" ? "environment" : undefined}
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files?.length) onAddFiles(e.target.files);
+                e.currentTarget.value = "";
+              }}
+            />
+          ))}
+          <ComposerSheet
+            open={sheetOpen}
+            onOpenChange={setSheetOpen}
+            onPickFiles={(from) =>
+              (from === "photos"
+                ? photosRef
+                : from === "camera"
+                  ? cameraRef
+                  : fileInputRef
+              ).current?.click()
+            }
+            models={CHAT_MODELS.map((m) => ({
+              id: m.id,
+              label: m.label,
+              hint:
+                m.id === "mellox-pro" && !proLock && proLeft !== null
+                  ? `${m.hint} · ${proLeft} left`
+                  : m.hint,
+              lock: m.id === "mellox-pro" ? proLock : null,
+            }))}
+            modelId={model.id}
+            onModel={(id) =>
+              id === "mellox-pro" && proLock ? openFeatureUpgrade("pro_chat") : onModelChange(id)
+            }
+          />
+        </>
+      ) : null}
+
       {covered ? (
         <motion.div
           key="cover"
@@ -229,65 +380,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, Props>(function ChatC
             ) : null}
           </AnimatePresence>
 
-          <textarea
-            ref={textareaRef}
-            onFocus={() => setWriting(true)}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (menuOpen) {
-                if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                  e.preventDefault();
-                  const step = e.key === "ArrowDown" ? 1 : -1;
-                  setPicked((i) => (i + step + commands.length) % commands.length);
-                  return;
-                }
-                if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") {
-                  e.preventDefault();
-                  pick(commands[picked] ?? commands[0]);
-                  return;
-                }
-                if (e.key === "Escape") {
-                  e.preventDefault();
-                  setDismissed(true);
-                  return;
-                }
-              }
-              // Physical keyboards can send with Enter. On phones, Enter inserts a
-              // line break; the visible Send button avoids accidental sends.
-              const composing = (e.nativeEvent as KeyboardEvent).isComposing || e.keyCode === 229;
-              if (
-                e.key === "Enter" &&
-                !e.shiftKey &&
-                !e.ctrlKey &&
-                !e.metaKey &&
-                !e.altKey &&
-                !composing &&
-                !window.matchMedia("(max-width: 767px)").matches
-              ) {
-                e.preventDefault();
-                if (!streaming) onSend();
-              }
-              if (e.key === "Escape" && streaming) {
-                e.preventDefault();
-                onStop();
-              }
-            }}
-            onPaste={(e) => {
-              const files = Array.from(e.clipboardData?.files ?? []);
-              if (files.length) {
-                e.preventDefault();
-                onAddFiles(files);
-              }
-            }}
-            placeholder={placeholder}
-            rows={1}
-            aria-label="Message Mellox"
-            aria-keyshortcuts="Enter Shift+Enter"
-            aria-controls={menuOpen ? "mx-command-menu" : undefined}
-            aria-activedescendant={menuOpen ? `mx-command-${commands[picked]?.id}` : undefined}
-            className="mx-composer__input"
-          />
+          {phone ? null : input}
 
           {menuOpen ? (
             <ul
@@ -331,116 +424,104 @@ export const ChatComposer = forwardRef<ChatComposerHandle, Props>(function ChatC
             </ul>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-2.5 pb-2.5 sm:flex-nowrap sm:group-data-[slim]/composer:shrink-0 sm:group-data-[slim]/composer:pb-0 sm:group-data-[slim]/composer:pl-0 sm:group-data-[slim]/composer:pr-2">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="mx-icon-btn size-8 shrink-0"
-              aria-label="Add files"
-              title="Add files (PDF, Word, Excel, images, text)"
-            >
-              <Plus className="size-[18px]" />
-            </button>
-            {onCommand ? (
+          {phone ? (
+            // One line, like the phone's own chat apps: plus, words, send.
+            <div className="mx-composer__line">
               <button
                 type="button"
                 onClick={() => {
-                  onChange(value.startsWith("/") ? "" : "/");
-                  requestAnimationFrame(() => textareaRef.current?.focus());
+                  textareaRef.current?.blur();
+                  setSheetOpen(true);
                 }}
-                className="mx-icon-btn size-8 shrink-0"
-                aria-label="Shortcuts"
-                aria-expanded={menuOpen}
-                title="Shortcuts (type /)"
+                className="mx-icon-btn"
+                aria-label="Add or create"
+                aria-haspopup="dialog"
               >
-                <span className="text-[15px] font-semibold leading-none" aria-hidden>
-                  /
-                </span>
+                <Plus className="size-6" />
               </button>
-            ) : null}
-            {toolbarSlot}
-
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="mx-model-btn"
-                    aria-label={`Model: ${model.label}`}
-                  >
-                    <span className="sm:hidden">{model.shortLabel}</span>
-                    <span className="hidden sm:inline">{model.label}</span>
-                    <ChevronDown className="size-3.5 opacity-60 transition-transform group-data-[state=open]:rotate-180" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" sideOffset={8} className="w-56 p-1.5">
-                  {CHAT_MODELS.map((m) => {
-                    // Pro is a paid plan feature with a monthly message allowance.
-                    const pro = m.id === "mellox-pro";
-                    const lock =
-                      pro && proGrant && !proGrant.allowed ? proGrant.requiredPlan : null;
-                    return (
-                      <DropdownMenuItem
-                        key={m.id}
-                        onSelect={() =>
-                          lock ? openFeatureUpgrade("pro_chat") : onModelChange(m.id)
-                        }
-                        className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[13px] font-medium">{m.label}</div>
-                          <div className="text-[11.5px] text-muted-foreground">
-                            {pro && !lock && proLeft !== null
-                              ? `${m.hint} · ${proLeft} left`
-                              : m.hint}
-                          </div>
-                        </div>
-                        {lock ? (
-                          <PlanLock plan={lock} />
-                        ) : m.id === model.id ? (
-                          <Check className="size-4 text-primary-ink" />
-                        ) : null}
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <motion.button
-                type="button"
-                onClick={() => (streaming ? onStop() : onSend())}
-                disabled={!streaming && !canSend}
-                aria-label={streaming ? "Stop" : "Send"}
-                title={streaming ? "Stop (Esc)" : "Send (Enter)"}
-                whileTap={{ scale: 0.9 }}
-                className={cn("mx-send", streaming && "is-streaming", canSend && "is-ready")}
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  {streaming ? (
-                    <motion.span
-                      key="stop"
-                      initial={{ scale: 0.4, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.4, opacity: 0 }}
-                      transition={{ duration: duration.fast }}
-                      className="block size-2.5 rounded-[3px] bg-current"
-                    />
-                  ) : (
-                    <motion.span
-                      key="send"
-                      initial={{ y: 6, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -6, opacity: 0 }}
-                      transition={{ duration: duration.fast }}
-                      className="grid place-items-center"
-                    >
-                      <ArrowUp className="size-[18px]" strokeWidth={2.4} />
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </motion.button>
+              {input}
+              {streaming || canSend ? sendButton : null}
             </div>
-          </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-2.5 pb-2.5 sm:flex-nowrap sm:group-data-[slim]/composer:shrink-0 sm:group-data-[slim]/composer:pb-0 sm:group-data-[slim]/composer:pl-0 sm:group-data-[slim]/composer:pr-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="mx-icon-btn size-8 shrink-0"
+                aria-label="Add files"
+                title="Add files (PDF, Word, Excel, images, text)"
+              >
+                <Plus className="size-[18px]" />
+              </button>
+              {onCommand ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChange(value.startsWith("/") ? "" : "/");
+                    requestAnimationFrame(() => textareaRef.current?.focus());
+                  }}
+                  className="mx-icon-btn size-8 shrink-0"
+                  aria-label="Shortcuts"
+                  aria-expanded={menuOpen}
+                  title="Shortcuts (type /)"
+                >
+                  <span className="text-[15px] font-semibold leading-none" aria-hidden>
+                    /
+                  </span>
+                </button>
+              ) : null}
+              {toolbarSlot}
+
+              <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="mx-model-btn"
+                      aria-label={`Model: ${model.label}`}
+                    >
+                      <span className="sm:hidden">{model.shortLabel}</span>
+                      <span className="hidden sm:inline">{model.label}</span>
+                      <ChevronDown className="size-3.5 opacity-60 transition-transform group-data-[state=open]:rotate-180" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" sideOffset={8} className="w-56 p-1.5">
+                    {CHAT_MODELS.map((m) => {
+                      // Pro is a paid plan feature with a monthly message allowance.
+                      const pro = m.id === "mellox-pro";
+                      const lock =
+                        pro && proGrant && !proGrant.allowed ? proGrant.requiredPlan : null;
+                      return (
+                        <DropdownMenuItem
+                          key={m.id}
+                          onSelect={() =>
+                            lock ? openFeatureUpgrade("pro_chat") : onModelChange(m.id)
+                          }
+                          className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[13px] font-medium">{m.label}</div>
+                            <div className="text-[11.5px] text-muted-foreground">
+                              {pro && !lock && proLeft !== null
+                                ? `${m.hint} · ${proLeft} left`
+                                : m.hint}
+                            </div>
+                          </div>
+                          {lock ? (
+                            <PlanLock plan={lock} />
+                          ) : m.id === model.id ? (
+                            <Check className="size-4 text-primary-ink" />
+                          ) : null}
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                {sendButton}
+              </div>
+            </div>
+          )}
         </ComposerBody>
       )}
 

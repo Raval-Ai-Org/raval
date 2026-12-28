@@ -774,7 +774,9 @@ export const realPorts: AutopilotPorts = {
         type === "carousel" ||
         type === "story" ||
         withPicture(type, action.platform);
-      return picture && (await imageFundsPaused()) ? PICTURES_PAUSED : null;
+      // Money for the whole set, so a carousel never stops halfway.
+      const pictures = type === "carousel" ? 6 : type === "story" ? 3 : 1;
+      return picture && (await imageFundsPaused(pictures)) ? PICTURES_PAUSED : null;
     },
 
     async advance(workspaceId, jobId) {

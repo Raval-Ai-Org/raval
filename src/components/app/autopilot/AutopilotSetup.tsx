@@ -484,7 +484,7 @@ export function SettingRows({
               on={s.actOnOpportunities}
               onChange={(on) => set("actOnOpportunities", on)}
               label="Respond to what's happening"
-              detail="When a competitor move or trend clearly matters, Mellox adds a post about it. Up to two a week."
+              detail="Up to two extra posts a week."
             />
           </div>
         </Row>
@@ -522,12 +522,9 @@ export function SettingRows({
               />
             ))}
           </div>
-          <Hint>
-            {blogHost && s.automations.includes("publish_articles")
-              ? `Articles go to ${blogHost} only after you approve them. `
-              : ""}
-            Market and competitor watching is always on and feeds your ideas.
-          </Hint>
+          {blogHost && s.automations.includes("publish_articles") && (
+            <Hint>Articles go to {blogHost} only after you approve them.</Hint>
+          )}
         </Row>
 
         <Row
@@ -547,8 +544,7 @@ export function SettingRows({
             onChange={(n) => set("creditCapPerWeek", n * UNITS_PER_CREDIT)}
           />
           <Hint>
-            This pace uses about {formatCredits(estimate)} a week. Text posts are included; each
-            picture costs the same as making it yourself.
+            This pace uses about {formatCredits(estimate)} a week. Text posts are included.
             {s.creditCapPerWeek < estimate && " Below this pace, some posts will be skipped."}
           </Hint>
         </Row>
@@ -599,7 +595,7 @@ function StoriesSettings({
         on={st.enabled}
         onChange={(on) => set("enabled", on)}
         label="Post Stories every day"
-        detail="Short Instagram and Facebook Stories in your brand look, made the day before so you can check them."
+        detail="Made the day before, so you can check them."
       />
 
       {st.enabled && (
@@ -708,12 +704,7 @@ function StoriesSettings({
             on={st.smartTiming}
             onChange={(on) => set("smartTiming", on)}
             label="Pick the best times for me"
-            detail="Once your Stories have numbers, Mellox moves them to the hours they were seen most."
           />
-          <Hint>
-            Stories can&apos;t carry link, poll or music stickers when an app posts them. Mellox
-            writes &quot;link in bio&quot; and asks for replies instead.
-          </Hint>
         </>
       )}
     </>

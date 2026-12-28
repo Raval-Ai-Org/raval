@@ -80,6 +80,7 @@ export function SurfaceLayout<T extends string>({
         <nav aria-label={label} className="flex min-w-0 shrink-0 justify-center px-3 pb-1 pt-1">
           <LayoutGroup id={group}>
             <ul
+              data-section-tabs
               className="flex min-w-0 max-w-full gap-0.5 overflow-x-auto rounded-full bg-[var(--ds-well-bg)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               role="list"
             >
@@ -164,6 +165,7 @@ export function SurfaceLayout<T extends string>({
         {railTop && <div className="mb-4 hidden min-w-0 shrink-0 px-1 lg:block">{railTop}</div>}
         <LayoutGroup id={group}>
           <ul
+            data-section-tabs
             className="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] lg:min-h-0 lg:overflow-y-auto lg:flex-col lg:px-0 lg:py-0 [&::-webkit-scrollbar]:hidden"
             role="list"
           >

@@ -7,6 +7,7 @@ import {
   BUDGET,
   canTurnReasoningOff,
   CONVERSATION,
+  DESIGNER,
   ECONOMY,
   LUNA,
   WRITER,
@@ -116,7 +117,7 @@ describe("task model registry", () => {
     const price: Record<string, number> = {
       [PREMIUM]: 12,
       [ANALYST]: 12,
-      [CONVERSATION]: 12,
+      [DESIGNER]: 24,
       [WORKHORSE]: 4.95,
       [BUDGET]: 0.75,
       [WRITER]: 0.6,

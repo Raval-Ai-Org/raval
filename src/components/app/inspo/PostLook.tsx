@@ -331,11 +331,6 @@ export function PostLook({
             />
           }
         >
-          <p className="mb-3 text-[12px] text-muted-foreground">
-            {v.logo?.use === true
-              ? "Your logo goes on pictures, placed by Mox where it covers no words."
-              : "Off: pictures carry no logo. Switch it on, or ask for the logo in a brief."}
-          </p>
           <AnimatePresence initial={false}>
             {v.logo?.use === true && (
               <motion.div
@@ -390,9 +385,6 @@ export function PostLook({
         </Block>
 
         <Block label="Vibe">
-          <p className="-mt-2 mb-3 text-[12px] text-muted-foreground">
-            A quick starting feel. Your colours and fonts stay as they are.
-          </p>
           <div className="flex flex-wrap gap-2">
             {LOOK_PRESETS.map((preset, i) => (
               <PickChip

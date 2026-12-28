@@ -182,9 +182,7 @@ export function InboxHomeCard({ state, onOpen }: { state: InboxHomeState; onOpen
     return (
       <button type="button" onClick={onOpen} data-testid="home-inbox" className={cn(TILE, dsFocus)}>
         <h3 className="text-[17px] font-semibold tracking-[-0.015em]">Mox answers for you</h3>
-        <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">
-          Comments and DMs on Instagram and Facebook.
-        </p>
+        <span className="sr-only">Comments and DMs on Instagram and Facebook.</span>
         {/* The picture: a comment arrives, Mox answers it. */}
         <div className="mt-auto flex items-end justify-between gap-3 pt-3">
           <span className="inline-flex h-9 shrink-0 items-center rounded-full bg-foreground px-4 text-[13px] font-semibold text-background">
@@ -280,9 +278,7 @@ export function InboxHomeCard({ state, onOpen }: { state: InboxHomeState; onOpen
           </div>
         ) : (
           <p className="pt-2 text-[12.5px] text-muted-foreground">
-            {state.autoReply
-              ? "Mox answers the next comment or DM by itself."
-              : "Turn on Auto-reply and Mox answers."}
+            {state.autoReply ? "All caught up" : "Auto-reply is off"}
           </p>
         )}
       </div>

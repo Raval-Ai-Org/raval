@@ -155,7 +155,7 @@ export function StudioTaskCard({
       data-state={view}
     >
       {working ? <span className="studio-weave absolute inset-0 opacity-50" aria-hidden /> : null}
-      <div className="relative flex items-center gap-3 p-3">
+      <div data-task-row className="relative flex items-center gap-3 p-3">
         <span className="relative">
           <AnimatePresence mode="wait" initial={false}>
             {view === "ready" ? (

@@ -85,6 +85,11 @@ function useEngageHome(workspaceId: string) {
   });
 }
 
+/** How many people wait for an answer; 0 while unknown or switched off. */
+export function useInboxWaiting(workspaceId: string): number {
+  return useEngageHome(workspaceId).data?.counts.waiting ?? 0;
+}
+
 const openInbox = () => emitAppEvent("open:inbox");
 
 export function HomeInbox({

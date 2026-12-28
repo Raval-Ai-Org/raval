@@ -6,7 +6,7 @@
 // provider-neutral results. All HTTP goes through src/lib/kie-gateway.server.ts.
 import "server-only";
 import { createKieTask, getKieTask, KieGatewayError, pickVideoUrl } from "@/lib/kie-gateway.server";
-import { providerSpec, type UgcModel } from "@/lib/ugc/models";
+import { KIE_MUSE_MODEL, providerSpec, type UgcModel } from "@/lib/ugc/models";
 import { fitVideoPrompt } from "@/lib/ugc/prompt-fit";
 import { checkVideoResult } from "@/lib/ugc/quality";
 import { log } from "@/server/observability/logger";
@@ -25,7 +25,13 @@ const RETRYABLE_CATEGORIES = new Set(["rate_limit", "provider", "network", "time
 export function kieGenerationType(model: UgcModel, imageCount: number, firstFrame = false): string {
   if (model.family === "seedance") return imageCount > 0 ? "REFERENCE_IMAGES" : "TEXT";
   // Gemini Omni and Wan open on an exact frame when asked, else take references.
-  if (firstFrame && imageCount > 0 && (model.family === "gemini" || model.family === "wan"))
+  if (
+    firstFrame &&
+    imageCount > 0 &&
+    (model.family === "gemini" ||
+      model.family === "wan" ||
+      providerSpec(model, "kie")?.standIn?.exactFrame)
+  )
     return "FIRST_AND_LAST_FRAMES_2_VIDEO";
   if (imageCount === 0 || !model.images) return "TEXT_2_VIDEO";
   // Veo opens on the exact picture (and may settle on a last one) when asked.
@@ -39,12 +45,54 @@ function veoImages(req: VideoRenderRequest, images: string[]): string[] {
   return req.lastFrameUrl ? [images[0], req.lastFrameUrl] : [images[0]];
 }
 
+type KieChoice = Pick<VideoRenderRequest, "resolution" | "firstFrame" | "previousVideoUrl">;
+
+/** Whether Muse Video 2 makes this render, or the option's stand-in does. */
+function onMuse(model: UgcModel, imageCount: number, req?: KieChoice): boolean {
+  const spec = providerSpec(model, "kie");
+  if (spec?.model !== KIE_MUSE_MODEL) return false;
+  if (!spec.standIn || !req) return true;
+  if (req.resolution === "1080p" || req.resolution === "2k") return false;
+  return !(spec.standIn.exactFrame && req.firstFrame && imageCount > 0 && !req.previousVideoUrl);
+}
+
 /** The Kie model id for a render (MiniMax H3 has one id per input kind). */
-export function kieModelId(model: UgcModel, imageCount: number): string {
+export function kieModelId(model: UgcModel, imageCount: number, req?: KieChoice): string {
   const spec = providerSpec(model, "kie");
   if (!spec) throw new Error(`${model.key} has no KIE model`);
-  if (imageCount === 0 && spec.textModel) return spec.textModel;
-  return spec.model;
+  const used =
+    spec.model === KIE_MUSE_MODEL && !onMuse(model, imageCount, req) ? spec.standIn! : spec;
+  if (imageCount === 0 && used.textModel) return used.textModel;
+  return used.model;
+}
+
+/**
+ * Muse Video 2 (kie.ai/muse-video-2): pictures are cited as @Image1… in the
+ * prompt, a clip is continued through `previous_video`, sound is always made
+ * and 720p is the only size.
+ */
+function museInput(req: VideoRenderRequest, images: string[]): Record<string, unknown> {
+  // A continued clip opens on the clip itself, so its stored last frame isn't sent.
+  const refs = req.previousVideoUrl && req.firstFrame ? images.slice(1) : images;
+  const tags = refs.map((_, i) => `@Image${i + 1}`).join(", ");
+  const lead = [
+    req.previousVideoUrl
+      ? "Continue the previous video from its final frame: the same people, voices, place and light."
+      : req.firstFrame && refs.length
+        ? "The clip opens directly on @Image1, exactly as it is."
+        : "",
+    refs.length ? `Reference pictures, in the order the brief names them: ${tags}.` : "",
+    req.audio === false ? "The clip is silent: no speech, music or sound effects." : "",
+  ].filter(Boolean);
+  return {
+    prompt: fitVideoPrompt([...lead, req.prompt].join("\n"), 32_000),
+    ...(refs.length ? { reference_images: refs } : {}),
+    ...(req.previousVideoUrl ? { previous_video: req.previousVideoUrl } : {}),
+    ratio: req.aspectRatio,
+    resolution: "720p",
+    duration: req.durationSec,
+    nsfw_checker: true,
+  };
 }
 
 /** Kie's MiniMax resolutions are upper-case tiers. */
@@ -55,6 +103,7 @@ export function buildKieInput(req: VideoRenderRequest): Record<string, unknown> 
   const { model } = req;
   const images = model.images ? req.imageUrls.slice(0, model.images.max) : [];
   const audio = req.audio ?? model.nativeAudio;
+  if (onMuse(model, images.length, req)) return museInput(req, images);
   switch (model.family) {
     case "veo": {
       const frames = veoImages(req, images);
@@ -226,7 +275,7 @@ export const kieVideoProvider: VideoProvider = {
     let providerModel: string;
     try {
       input = buildKieInput(req);
-      providerModel = kieModelId(req.model, req.imageUrls.length);
+      providerModel = kieModelId(req.model, req.imageUrls.length, req);
     } catch (error) {
       return {
         ok: false,
@@ -246,6 +295,8 @@ export const kieVideoProvider: VideoProvider = {
         prompt: _prompt,
         image_urls: _i,
         reference_image_urls: _r,
+        reference_images: _m,
+        previous_video: _p,
         first_frame_url: _f,
         last_frame_url: _l,
         ...request

@@ -25,6 +25,7 @@ export function MediaLightbox({
   ratio,
   alt,
   title,
+  contentId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -32,6 +33,7 @@ export function MediaLightbox({
   ratio: AspectRatio;
   alt: string;
   title?: string;
+  contentId?: string | null;
 }) {
   const reduce = useReducedMotion();
   const [zoom, setZoom] = useState(false);
@@ -89,6 +91,7 @@ export function MediaLightbox({
                     ) : null}
                     <DownloadAssetButton
                       url={media.url}
+                      contentId={contentId}
                       filename={`mellox-${media.kind}-${new Date().toISOString().slice(0, 10)}`}
                       compact
                       className={CONTROL}

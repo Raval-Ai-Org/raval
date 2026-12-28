@@ -74,11 +74,7 @@ export function ProjectsLab() {
             <Logo height={30} />
           </header>
 
-          <ProjectsHero
-            reduce={reduce}
-            title="Which brand today, Sam?"
-            subtitle="Open your brand or add another one you run."
-          >
+          <ProjectsHero reduce={reduce} title="Which brand today, Sam?" subtitle="Open your brand.">
             <PasteLinkBar existing={SAMPLES} onCreated={() => {}} />
           </ProjectsHero>
           <UnfinishedSetups

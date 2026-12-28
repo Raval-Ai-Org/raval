@@ -207,6 +207,7 @@ export function ManualBrandStep(p: ManualBrandStepProps) {
         />
 
         <form
+          data-setup-form
           noValidate
           className="mt-6"
           onSubmit={(e) => {
@@ -244,7 +245,7 @@ export function ManualBrandStep(p: ManualBrandStepProps) {
           </AnimatePresence>
 
           {/* Stays in view while a long part scrolls, so Continue is never below the fold. */}
-          <div className="sticky bottom-0 z-10 -mx-1 mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-t-2xl bg-background/90 px-1 py-3 backdrop-blur">
+          <div className="sticky bottom-0 z-10 -mx-1 mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-t-2xl bg-background/90 px-1 py-3 backdrop-blur max-md:-bottom-4 max-md:rounded-2xl max-md:bg-background max-md:px-2 max-md:py-2 max-md:shadow-sm">
             <button
               type="button"
               onClick={back}
@@ -656,7 +657,7 @@ function LookPart({
               {value.logo ? "Looking sharp." : "Drop your logo here"}
             </p>
             <p className="mt-0.5 text-[12px] text-muted-foreground">
-              PNG with a clear background works best. Mellox places it on your posts.
+              PNG with a clear background works best.
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
               <button
@@ -1068,9 +1069,6 @@ function InspirationPart({
           </AnimatePresence>
         </ul>
       )}
-      <p className="text-[12px] text-muted-foreground">
-        They go to your Inspo board, where you can add more any time.
-      </p>
     </div>
   );
 }
@@ -1199,9 +1197,6 @@ function CompetitorsPart({
           Not sure yet? Skip it. Mellox can suggest some once you&rsquo;re in.
         </div>
       )}
-      <p className="text-[12px] text-muted-foreground">
-        They show up in Brain → Competitors, so posts stand apart from theirs.
-      </p>
     </div>
   );
 }

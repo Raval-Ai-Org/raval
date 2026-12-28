@@ -61,8 +61,16 @@ export type ProviderVideoSpec = {
   variant?: string;
   /** KIE only: the model id used when no image is attached (e.g. MiniMax H3 text-to-video). */
   textModel?: string;
-  /** KIE only: the model id used with exactly one first-frame image. */
-  firstFrameModel?: string;
+  /**
+   * KIE only: the model that takes what `model` can't do. Muse Video 2 has no
+   * exact first frame and makes 720p only.
+   */
+  standIn?: {
+    model: string;
+    textModel?: string;
+    /** Also used when the clip must open on an exact picture. */
+    exactFrame: boolean;
+  };
   durations: number[];
   aspectRatios: UgcAspectRatio[];
   resolutions: UgcResolution[];
@@ -269,6 +277,31 @@ const KIE_GROK_VIDEO_15: ProviderVideoSpec = {
   pricing: credits("second", { "480p": 2.4, "720p": 4.5 }),
 };
 
+/** Muse Video 2 on KIE: one id for text, references and continuing a clip. */
+export const KIE_MUSE_MODEL = "muse/video-2-0";
+/** 6 credits a second ($0.03) at 720p, sound included (kie.ai/pricing, 2026-12-27). */
+const MUSE_CREDITS = 6;
+
+// Standard, Long and Cinematic run on Muse Video 2 (model review 2026-12-27:
+// better rated than Grok Imagine 1.5, Wan 3.0 and MiniMax H3). `standIn` is the
+// model each used before, for an exact opening picture or above 720p. Muse
+// draws 720p whatever lower size is asked. An exact opening on Long costs
+// Wan's price; the task's own creditsConsumed is what is metered.
+const KIE_MUSE_STANDARD: ProviderVideoSpec = {
+  ...KIE_GROK_VIDEO_15,
+  model: KIE_MUSE_MODEL,
+  standIn: { model: KIE_GROK_VIDEO_15.model, exactFrame: true },
+  // Grok takes one picture; it only ever gets the opening frame here.
+  images: { mode: "references", max: 9 },
+  pricing: credits("second", { "480p": MUSE_CREDITS, "720p": MUSE_CREDITS }),
+};
+const KIE_MUSE_LONG: ProviderVideoSpec = {
+  ...KIE_WAN_3,
+  model: KIE_MUSE_MODEL,
+  standIn: { model: KIE_WAN_3.model, exactFrame: true },
+  pricing: credits("second", { "480p": MUSE_CREDITS, "720p": MUSE_CREDITS, "1080p": 24 }),
+};
+
 const ENTRIES: Record<UgcModelKey, Entry> = {
   standard: {
     key: "standard",
@@ -277,11 +310,10 @@ const ENTRIES: Record<UgcModelKey, Entry> = {
     tier: "standard",
     description:
       "Realistic creators with lip-synced speech and your product in the shot. The best value for UGC ads.",
-    // Grok Imagine 1.5 on KIE (was Veo 3.1 Fast, cost review 2026-11-12). The
-    // rollback is `family: "veo"` with `kie: KIE_VEO_FAST, openrouter: OR_VEO_FAST`.
+    // Muse Video 2 on KIE; the rollback is `kie: KIE_GROK_VIDEO_15`.
     // OpenRouter's Veo 3.1 Lite stands in only when KIE refuses: the cheapest
     // OpenRouter model that still speaks the lines.
-    providers: { kie: KIE_GROK_VIDEO_15, openrouter: OR_VEO_LITE },
+    providers: { kie: KIE_MUSE_STANDARD, openrouter: OR_VEO_LITE },
     enabledByDefault: true,
   },
   draft: {
@@ -334,8 +366,9 @@ const ENTRIES: Record<UgcModelKey, Entry> = {
     tier: "standard",
     description:
       "Takes up to 15 seconds, square video, and up to 9 product photos for accurate packaging.",
-    // Wan 3.0 on KIE; Seedance 2.0 Fast on OpenRouter only when KIE refuses.
-    providers: { kie: KIE_WAN_3, openrouter: OR_SEEDANCE_FAST },
+    // Muse Video 2 on KIE (rollback: `kie: KIE_WAN_3`); Seedance 2.0 Fast on
+    // OpenRouter only when KIE refuses.
+    providers: { kie: KIE_MUSE_LONG, openrouter: OR_SEEDANCE_FAST },
     enabledByDefault: true,
   },
   cinematic: {
@@ -346,18 +379,23 @@ const ENTRIES: Record<UgcModelKey, Entry> = {
     description: "Controlled camera moves and multi-shot storytelling.",
     providers: {
       kie: {
-        model: "minimax-h3/reference-to-video",
-        textModel: "minimax-h3/text-to-video",
-        firstFrameModel: "minimax-h3/image-to-video",
+        model: KIE_MUSE_MODEL,
+        // MiniMax H3 makes the 2K version. It has no exact opening either, so
+        // an opening picture stays on Muse.
+        standIn: {
+          model: "minimax-h3/reference-to-video",
+          textModel: "minimax-h3/text-to-video",
+          exactFrame: false,
+        },
         durations: range(4, 15),
         aspectRatios: ["9:16", "1:1", "16:9", "4:3", "3:4"],
-        resolutions: ["768p", "2k"],
-        defaultResolution: "768p",
+        resolutions: ["720p", "2k"],
+        defaultResolution: "720p",
         nativeAudio: true,
         spokenDialogue: true,
         images: { mode: "references", max: 9 },
         // Verify on kie.ai/pricing (UGC_PRICE_CINEMATIC_<RES>_CREDITS).
-        pricing: credits("second", { "768p": 20, "2k": 40 }),
+        pricing: credits("second", { "720p": MUSE_CREDITS, "2k": 40 }),
       },
       openrouter: OR_HAILUO_3,
     },

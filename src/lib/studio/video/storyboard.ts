@@ -370,6 +370,22 @@ export type ClipPromptOptions = {
 };
 
 /**
+ * On-screen words a kind never shows are dropped by code instead of sending the
+ * whole plan back: an offer's words are on its end card, a hook line is clip 1's.
+ */
+export function tidyOnScreen(sb: VideoStoryboard, kindId: VideoKindId): VideoStoryboard {
+  const kind = videoKind(kindId);
+  const drops = (index: number) =>
+    kind.id === "offer-teaser" || (kind.words === "hook" && index > 0);
+  return {
+    ...sb,
+    clips: sb.clips.map((clip, i) =>
+      drops(i) && clip.onScreen ? { ...clip, onScreen: "" } : clip,
+    ),
+  };
+}
+
+/**
  * The clip's sound: the scene's own sound and the look's music feel, and a
  * spoken line only when a voice was asked for (its words come from the plan).
  */

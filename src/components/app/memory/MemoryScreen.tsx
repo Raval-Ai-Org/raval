@@ -82,12 +82,7 @@ export function MemoryScreen({
     <div data-testid="memory-screen">
       <Tile className="p-0 sm:p-0">
         <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
-          <div className="min-w-0">
-            <div className="text-[14px] font-medium text-foreground">Use memory</div>
-            <p className="text-[12.5px] text-muted-foreground">
-              Mellox remembers what your team tells it and follows it everywhere.
-            </p>
-          </div>
+          <div className="text-[15px] font-medium text-foreground">Use memory</div>
           <Switch
             checked={view.enabled}
             disabled={!view.canManage || busy}
@@ -118,7 +113,7 @@ export function MemoryScreen({
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 maxLength={MEMORY_MAX_CHARS}
-                placeholder="Something to remember, like “never use red in our images”"
+                placeholder="e.g. Never use red in our images"
                 aria-label="Add a memory"
                 disabled={busy || full}
                 className="min-w-0 flex-1"
@@ -161,7 +156,7 @@ export function MemoryScreen({
             icon={Brain}
             size="sm"
             title="Nothing remembered yet"
-            description="Tell Mellox in chat, like “never use red in our images”, and it shows up here."
+            description="Tell Mox in chat, or add it here."
           />
         </div>
       ) : (

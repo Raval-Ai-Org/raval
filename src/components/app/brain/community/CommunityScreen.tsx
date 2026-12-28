@@ -120,15 +120,11 @@ export function CommunityScreen({
           <div className="flex items-center gap-2">
             <div className="flex gap-1" aria-hidden>
               {COMMUNITY_SOURCES.map((s) => (
-                <SourceMark key={s} source={s} size={22} />
+                <SourceMark key={s} source={s} size={28} />
               ))}
             </div>
-            <h2 className="text-[17px] font-semibold tracking-tight">Communities</h2>
+            <h2 className="text-[26px] font-semibold tracking-[-0.025em]">Communities</h2>
           </div>
-          <p className="max-w-[560px] text-[13px] text-muted-foreground">
-            Real threads where people ask about what you do. Mellox can draft a reply; you post it
-            yourself.
-          </p>
           <JobLine home={home} busy={busy} now={now} />
         </div>
         {canEdit && !never && (
@@ -162,7 +158,7 @@ export function CommunityScreen({
           <EmptyState
             icon={Search}
             title="Find people asking about what you do"
-            description="Mellox looks on Reddit, Quora, Hacker News and Stack Exchange once a day, using your Brand DNA, products, audience and competitors."
+            description="Once a day, on Reddit, Quora, Hacker News and Stack Exchange."
             action={
               canEdit ? (
                 <button
@@ -227,7 +223,7 @@ export function CommunityScreen({
                     }
                     description={
                       home.threads.length === 0 && !busy
-                        ? "Add a few words or a community on the right, then look again."
+                        ? "Add a word or community to look for."
                         : undefined
                     }
                   />
@@ -258,13 +254,11 @@ export function CommunityScreen({
 
 function JobLine({ home, busy, now }: { home: CommunityHome; busy: boolean; now: number }) {
   const parts: string[] = [];
-  if (busy) parts.push("Looking now. New threads show up here in a minute or two.");
-  else if (home.job.state === "paused")
-    parts.push("Paused. Nothing is looked up until you start again.");
+  if (busy) parts.push("Looking now, a minute or two");
+  else if (home.job.state === "paused") parts.push("Paused");
   else if (home.job.lastRunAt) {
     parts.push(`Last looked ${ago(home.job.lastRunAt, now)}`);
     if (home.job.lastFound > 0) parts.push(`${home.job.lastFound} new`);
-    parts.push("looks again every day");
   }
   return (
     <div className="space-y-0.5 text-[12px] text-muted-foreground">
@@ -276,11 +270,6 @@ function JobLine({ home, busy, now }: { home: CommunityHome; busy: boolean; now:
         <p className="text-[12px]">
           Reddit and Quora need web search, which isn't set up here yet. Hacker News and Stack
           Exchange still work.
-        </p>
-      )}
-      {!home.redditApi && home.webSearch && (
-        <p className="text-[12px]">
-          Reddit threads are found through web search. Replies are always posted by you.
         </p>
       )}
     </div>
@@ -550,12 +539,7 @@ function Watches({
   const places = home.watches.filter((w) => w.kind === "community");
   return (
     <div className="ds-tile h-fit space-y-3 p-4" data-testid="community-watches">
-      <div className="space-y-0.5">
-        <p className="text-[13.5px] font-semibold">What to look for</p>
-        <p className="text-[12px] text-muted-foreground">
-          Mellox already uses your Brand DNA, products, audience and competitors. Add more here.
-        </p>
-      </div>
+      <p className="text-[16px] font-semibold">What to look for</p>
       {[
         { label: "Words", list: words },
         { label: "Communities", list: places },

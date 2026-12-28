@@ -200,7 +200,7 @@ describe("video provider fallback", () => {
     });
     const result = await routed.submit(
       request({
-        imageUrls: Array.from({ length: 5 }, (_, i) => `https://owned.test/${i}.png`),
+        imageUrls: Array.from({ length: 12 }, (_, i) => `https://owned.test/${i}.png`),
         requireReferences: true,
         requiredReferenceCount: 1,
       }),
@@ -208,7 +208,7 @@ describe("video provider fallback", () => {
     expect(result.ok).toBe(true);
     if (result.ok)
       expect(result.request.visual_references).toMatchObject({
-        requested: 5,
+        requested: 12,
         used: kie.submits[0].imageUrls.length,
         limited: true,
       });
@@ -309,9 +309,9 @@ describe("video provider fallback", () => {
       primary: () => "kie",
       fallback: () => "openrouter",
     });
-    // Cinematic on KIE (MiniMax H3 768p) → OpenRouter Hailuo 3 renders 2K only.
+    // Cinematic on KIE (Muse Video 2, 720p) → OpenRouter Hailuo 3 renders 2K only.
     await routed.submit(
-      request({ model: UGC_MODELS.cinematic, resolution: "768p", durationSec: 4 }),
+      request({ model: UGC_MODELS.cinematic, resolution: "720p", durationSec: 4 }),
     );
     expect(or.submits[0]).toMatchObject({ resolution: "2k", durationSec: 5 });
   });
@@ -412,7 +412,7 @@ describe("model catalog", () => {
       expect(model.key).toBe(key);
       expect(model.legacy?.aliasOf).toBe(canonicalModelKey(key));
     }
-    expect(resolveUgcModel("kling-3").providerModel).toBe("minimax-h3/reference-to-video");
+    expect(resolveUgcModel("kling-3").providerModel).toBe("muse/video-2-0");
     expect(resolveUgcModel("veo-3-1-fast", "openrouter").providerModel).toBe("google/veo-3.1-lite");
   });
 
@@ -424,7 +424,7 @@ describe("model catalog", () => {
     // Premium's outage fallback is Veo 3.1 Fast, never Hailuo 3 at 2K.
     expect(specFor(UGC_MODELS.premium, "openrouter")!.providerModel).toBe("google/veo-3.1-fast");
     expect(UGC_MODELS.premium.providerModel).toBe("google/gemini-omni-flash-1-2");
-    expect(UGC_MODELS.long.providerModel).toBe("wan/3-0-video");
+    expect(UGC_MODELS.long.providerModel).toBe("muse/video-2-0");
     expect(UGC_MODELS.animation.providerModel).toBe("wan/3-0-video");
     expect(specFor(UGC_MODELS.long, "openrouter")!.providerModel).toBe(
       "bytedance/seedance-2.0-fast",

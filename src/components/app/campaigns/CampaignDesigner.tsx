@@ -243,7 +243,7 @@ export function CampaignDesigner({
               ? `Edit ${editing.name}`
               : brief.name || (playbook ? `New ${playbook.label.toLowerCase()}` : "New campaign")}
           </p>
-          <p className="truncate text-[11.5px] text-muted-foreground">
+          <p data-step-line className="truncate text-[11.5px] text-muted-foreground">
             Step {step + 1} of {STEPS.length} · {STEPS[step]}
           </p>
         </div>
@@ -275,10 +275,7 @@ export function CampaignDesigner({
               transition={{ duration: duration.medium, ease: ease.emphasized }}
             >
               {step === 0 && (
-                <StepIntro
-                  title="What are you planning?"
-                  body="Pick the closest. Each kind has its own steps, from the first tease to the follow-up."
-                >
+                <StepIntro title="What are you planning?">
                   <Gallery onPick={pick} selected={brief.type || null} />
                 </StepIntro>
               )}
@@ -387,7 +384,7 @@ function StepIntro({
   return (
     <div>
       <div className="text-center">
-        <h2 className="text-[24px] font-bold leading-tight tracking-[-0.025em] sm:text-[28px]">
+        <h2 className="text-[28px] font-bold leading-tight tracking-[-0.025em] sm:text-[34px]">
           {lead ? `${lead} ` : ""}
           <span className="ds-grad-text">{tail}</span>
         </h2>
@@ -468,7 +465,7 @@ function Basics({
   linkBad: boolean;
 }) {
   return (
-    <StepIntro title="The basics" body="A name, when it happens, and what it's for.">
+    <StepIntro title="The basics">
       <div className="grid gap-5 @2xl/campaigns:grid-cols-2">
         <Field label="Name" className="@2xl/campaigns:col-span-2">
           <input
@@ -493,7 +490,6 @@ function Basics({
             label={
               playbook.group === "launch" || playbook.id === "event" ? "The big day" : "Main day"
             }
-            hint="Posts build up to it, then follow up after."
           >
             <input
               type="date"
@@ -532,7 +528,7 @@ function Basics({
       </div>
 
       <div className="mt-5 grid gap-5 @2xl/campaigns:grid-cols-[1fr_2fr]">
-        <Field label="Your target" hint="Optional. You enter the real number as it comes in.">
+        <Field label="Your target" hint="Optional">
           <input
             type="number"
             inputMode="numeric"
@@ -551,7 +547,7 @@ function Basics({
           hint={
             linkBad
               ? "Use the full address, starting with https://"
-              : "Your form, shop or booking page. It goes into captions where links work."
+              : "Your form, shop or booking page"
           }
         >
           <input
@@ -613,18 +609,10 @@ function Have({
   };
 
   return (
-    <StepIntro
-      title="What you have"
-      body="Give Mellox what it should work with once. It places your photos and clips across the campaign: close-ups to tease, the main photo for the reveal, the event shots for the recap."
-    >
+    <StepIntro title="What you have">
       <div className="space-y-8">
         <div className="ds-tile flex flex-wrap items-center justify-between gap-3 p-4">
-          <div className="min-w-0">
-            <p className="text-[13.5px] font-semibold">Not sure what to write?</p>
-            <p className="text-[12.5px] text-muted-foreground">
-              Mellox drafts it from your Brand DNA and products. You check it.
-            </p>
-          </div>
+          <p className="min-w-0 text-[13.5px] font-semibold">Not sure what to write?</p>
           <button
             type="button"
             data-testid="write-for-me"
@@ -658,7 +646,7 @@ function Have({
               onChange={(e) => set({ keyMessage: e.target.value })}
             />
           </Field>
-          <Field label="Offer" hint="Only if there is one, with its real terms.">
+          <Field label="Offer" hint="Optional">
             <input
               className={input}
               value={brief.offer}
@@ -669,7 +657,7 @@ function Have({
           </Field>
           <Field
             label="Facts posts may use"
-            hint="One per line: speakers, venue, price, what's new. Posts use nothing else."
+            hint="One per line. Posts use nothing else."
             className="@2xl/campaigns:col-span-2"
           >
             <textarea
@@ -870,10 +858,7 @@ function Have({
 function Channels({ brief, set }: { brief: CampaignBrief; set(p: Partial<CampaignBrief>): void }) {
   const storyOk = brief.channels.some(isStoryPlatform);
   return (
-    <StepIntro
-      title="Where and how often"
-      body="Mellox spreads the posts out and never puts two on the same channel on one day."
-    >
+    <StepIntro title="Where and how often">
       <div className="space-y-8">
         <div>
           <p className="mb-2 text-[12.5px] font-medium text-foreground/85">Channels</p>
@@ -927,11 +912,11 @@ function Channels({ brief, set }: { brief: CampaignBrief; set(p: Partial<Campaig
         <div className="ds-tile flex items-center justify-between gap-3 p-4">
           <div className="min-w-0">
             <p className="text-[13.5px] font-semibold">Stories too</p>
-            <p className="text-[12.5px] text-muted-foreground">
-              {storyOk
-                ? "Countdowns, behind the scenes and reminders on Instagram and Facebook."
-                : "Add Instagram or Facebook to plan Stories."}
-            </p>
+            {!storyOk && (
+              <p className="text-[12.5px] text-muted-foreground">
+                Add Instagram or Facebook to plan Stories.
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -954,7 +939,7 @@ function Channels({ brief, set }: { brief: CampaignBrief; set(p: Partial<Campaig
         </div>
 
         <div className="grid gap-5 @2xl/campaigns:grid-cols-2">
-          <Field label="Hashtag" hint="Optional. Used on every post.">
+          <Field label="Hashtag" hint="Optional">
             <input
               className={input}
               value={brief.hashtag}
@@ -963,7 +948,7 @@ function Channels({ brief, set }: { brief: CampaignBrief; set(p: Partial<Campaig
               onChange={(e) => set({ hashtag: e.target.value })}
             />
           </Field>
-          <Field label="Tone" hint="Optional. Your Brand DNA voice is used either way.">
+          <Field label="Tone" hint="Optional">
             <input
               className={input}
               value={brief.tone}
@@ -1012,7 +997,7 @@ function Preview({
   return (
     <StepIntro
       title="Your campaign"
-      body={`${feed.length} posts${stories ? ` and ${stories} Stories` : ""} from ${shortDate(plan.startsOn)} to ${shortDate(plan.endsOn)}. Write the plan and Mellox fills in what each one says.`}
+      body={`${feed.length} posts${stories ? ` and ${stories} Stories` : ""} from ${shortDate(plan.startsOn)} to ${shortDate(plan.endsOn)}`}
     >
       <ol className="relative space-y-6 before:absolute before:bottom-2 before:left-[11px] before:top-2 before:w-px before:bg-border/70">
         {plan.phases.map((ph, i) => {
@@ -1037,9 +1022,6 @@ function Preview({
                     : `${shortDate(ph.startsOn)} – ${shortDate(ph.endsOn)}`}
                 </p>
               </div>
-              <p className="mt-0.5 max-w-2xl text-[12.5px] leading-relaxed text-muted-foreground">
-                {step.purpose}
-              </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {pp.map((p) => (
                   <PreviewChip

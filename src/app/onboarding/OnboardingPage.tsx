@@ -400,7 +400,8 @@ function Onboarding() {
     return () => window.clearTimeout(timer);
   }, [step, askIndex, manualPart]);
 
-  const startCompetitorResearch = (site: SiteDiscovery) => {
+  /** Starts when the scan is done, so it looks for rivals of what the brand really sells. */
+  const startCompetitorResearch = (site: SiteDiscovery, scan: BrandExtractResult) => {
     if (!workspaceId || competitorFor.current === site.hostname) return;
     competitorFor.current = site.hostname;
     const generation = ++competitorGeneration.current;
@@ -411,7 +412,11 @@ function Onboarding() {
         scanSeed: {
           hostname: site.hostname,
           siteName: (site.siteName || site.title.split(/[|·—-]/)[0]?.trim() || "").slice(0, 100),
-          description: site.description,
+          description: (scan.oneLiner || site.description || "").slice(0, 240),
+          industry: scan.industry?.slice(0, 200),
+          products: scan.products?.slice(0, 400),
+          audience: scan.audience?.slice(0, 300),
+          keywords: scan.keywords?.slice(0, 8).map((word) => word.slice(0, 80)),
         },
       },
     }).then(
@@ -460,6 +465,7 @@ function Onboarding() {
     }
     setProgress({ stage: "fetch_home", message: "Connecting to your website", pct: 3 });
     let latestPct = 3;
+    let site: SiteDiscovery | null = null;
 
     const { error: siteError } = await supabase
       .from("workspaces")
@@ -505,7 +511,7 @@ function Onboarding() {
         onDiscovery: (event) => {
           if (controller.signal.aborted) return;
           setDiscoveries((current) => ({ ...current, [event.kind]: event.data }));
-          if (event.kind === "site") startCompetitorResearch(event.data);
+          if (event.kind === "site") site = event.data;
         },
       });
 
@@ -518,6 +524,7 @@ function Onboarding() {
       if (resultFor.current !== url) setEdits({});
       resultFor.current = url;
       setResult(outcome.result);
+      if (site) startCompetitorResearch(site, outcome.result);
       try {
         localStorage.setItem(scanKey(workspaceId), JSON.stringify({ url, result: outcome.result }));
       } catch {

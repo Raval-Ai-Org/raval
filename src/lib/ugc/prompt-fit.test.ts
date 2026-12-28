@@ -35,3 +35,10 @@ describe("fitVideoPrompt", () => {
     expect(fitted.startsWith("Vertical phone video.")).toBe(true);
   });
 });
+
+it("never trims what the last try got wrong", () => {
+  const note = "FIX FROM THE LAST TRY: the label on the bottle was misspelled.";
+  const fitted = fitVideoPrompt(`${prompt}\n${"More detail. ".repeat(40)}\n\n${note}`, 300);
+  expect(fitted.length).toBeLessThanOrEqual(300);
+  expect(fitted).toContain(note);
+});

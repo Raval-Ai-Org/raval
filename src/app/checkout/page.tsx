@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { SessionGate } from "@/components/auth/SessionGate";
-import { CheckoutFlow } from "@/components/checkout/CheckoutFlow";
+import { CheckoutPage } from "@/components/checkout/CheckoutPage";
 
 // /checkout — Plan → Payment → Launch, full screen and outside the app canvas.
 // Every Upgrade, Plans and Buy press lands here (`checkoutHref`).
@@ -17,7 +17,7 @@ export default function Page() {
   return (
     <SessionGate>
       <Suspense fallback={null}>
-        <CheckoutFlow />
+        <CheckoutPage />
       </Suspense>
     </SessionGate>
   );

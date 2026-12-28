@@ -60,7 +60,7 @@ export function videoProviderForModel(key: UgcModelKey): VideoProviderId {
   const override = process.env[`VIDEO_PROVIDER_${envKey(key)}`]?.trim().toLowerCase();
   if (override === "kie" || override === "openrouter") return override;
   // Every option runs on KIE first (cost review 2026-11-03: Gemini Omni, Wan 3.0
-  // and MiniMax H3 768p are cheaper there than anything OpenRouter offers for
+  // and, since 2026-12-27, Muse Video 2 are cheaper there than anything OpenRouter offers for
   // the same job); OpenRouter takes a render only when KIE refuses it outright.
   return "kie";
 }

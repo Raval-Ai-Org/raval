@@ -18,7 +18,6 @@ import {
   Stop,
   Trash,
   X,
-  CalendarDays,
 } from "@/components/icons";
 import { dsGhostBtn, dsIconBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -251,18 +250,8 @@ function Detail({
         </p>
       )}
 
-      {c.status === "draft" && !c.plan.written && (
-        <div className="ds-tile mt-6 flex flex-wrap items-center gap-3 p-4">
-          <CalendarDays className="size-5 shrink-0 text-primary-ink" />
-          <p className="min-w-0 flex-1 text-[13px] text-muted-foreground">
-            The dates and formats are set. Write the plan and Mellox fills in what each post says,
-            from your brief and Brand DNA.
-          </p>
-        </div>
-      )}
-
       {/* Phases */}
-      <div className="mt-8 space-y-8">
+      <div className="mt-10 space-y-12">
         {c.plan.phases.map((ph, i) => {
           const pieces = c.pieces.filter((p) => p.phase === ph.id);
           const feed = pieces.filter((p) => p.format !== "story");
@@ -282,7 +271,9 @@ function Detail({
                 >
                   {i + 1}
                 </span>
-                <h2 className="text-[15px] font-semibold tracking-tight">{ph.label}</h2>
+                <h2 className="text-[20px] font-semibold tracking-[-0.02em]" title={ph.purpose}>
+                  {ph.label}
+                </h2>
                 <span className="text-[12px] text-muted-foreground">
                   {ph.startsOn === ph.endsOn
                     ? shortDate(ph.startsOn)
@@ -294,11 +285,6 @@ function Detail({
                   </span>
                 )}
               </div>
-              {ph.purpose && (
-                <p className="mb-3 max-w-3xl text-[12.5px] leading-relaxed text-muted-foreground">
-                  {ph.purpose}
-                </p>
-              )}
               <div className="grid gap-3 @xl/campaigns:grid-cols-2 @4xl/campaigns:grid-cols-3">
                 {feed.map((p) => (
                   <PieceCard
@@ -324,7 +310,7 @@ function Detail({
                       type="button"
                       disabled={!s.contentIds[0]}
                       onClick={() => s.contentIds[0] && handlers.openPiece(s.contentIds[0])}
-                      className="relative flex h-[72px] w-[44px] shrink-0 flex-col items-center justify-end overflow-hidden rounded-xl bg-[var(--ds-well-bg)] p-1 ring-1 ring-border/60 transition-transform enabled:"
+                      className="relative flex h-[128px] w-[72px] shrink-0 flex-col items-center justify-end overflow-hidden rounded-xl bg-[var(--ds-well-bg)] p-1 ring-1 ring-border/60 transition-transform enabled:"
                       title={`${shortDate(s.date)} ${s.time} · ${s.title || "Story"}`}
                     >
                       {s.thumb && (
@@ -389,7 +375,7 @@ function Stat({
     <div className="min-w-0">
       <p
         className={cn(
-          "text-[20px] font-semibold leading-none tracking-[-0.02em]",
+          "text-[26px] font-semibold leading-none tracking-[-0.02em]",
           accent && "text-primary-ink",
         )}
       >
@@ -427,7 +413,7 @@ function GoalBox({
           <p className="mt-1.5 text-[11.5px] text-muted-foreground">
             {goal.count !== null && goal.countAt
               ? `You entered it ${new Date(goal.countAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
-              : "Mellox can't see this number. Add it as it comes in."}
+              : "You add this number."}
           </p>
         </div>
         {canEdit && draft === null && (
@@ -568,7 +554,11 @@ function PieceCard({
         type="button"
         disabled={!contentId}
         onClick={() => contentId && onOpen(contentId)}
-        className="relative block aspect-[16/9] w-full overflow-hidden bg-[var(--ds-well-bg)] text-left enabled:cursor-pointer"
+        className={cn(
+          "relative block w-full overflow-hidden bg-[var(--ds-well-bg)] text-left enabled:cursor-pointer",
+          // Nothing made yet: a short band, not a big empty picture.
+          thumb || piece.state === "making" ? "aspect-[4/3]" : "h-11",
+        )}
       >
         {thumb ? (
           <img
@@ -581,11 +571,7 @@ function PieceCard({
           />
         ) : piece.state === "making" ? (
           <div className="studio-weave size-full" />
-        ) : (
-          <div className="grid size-full place-items-center">
-            <ChannelMark platform={piece.platform} size={36} className="opacity-70" />
-          </div>
-        )}
+        ) : null}
         <span className="absolute left-2 top-2 flex items-center gap-1">
           <ChannelMark platform={piece.platform} size={22} className="shadow-sm" />
           <FormatChip format={piece.format} className="bg-background/90 shadow-sm backdrop-blur" />
@@ -654,11 +640,12 @@ function PieceCard({
           </form>
         ) : (
           <>
-            <p className="line-clamp-2 text-[13.5px] font-semibold leading-snug">
+            <p className="line-clamp-2 text-[15px] font-semibold leading-snug">
               {piece.title || (c.plan.written ? "Untitled post" : "Idea comes with the plan")}
             </p>
-            {piece.idea && (
-              <p className="line-clamp-3 text-[12.5px] leading-relaxed text-muted-foreground">
+            {/* A made post shows its picture; the idea is only needed before that. */}
+            {piece.idea && !piece.thumb && (
+              <p className="line-clamp-2 text-[12.5px] leading-relaxed text-muted-foreground">
                 {piece.idea}
               </p>
             )}

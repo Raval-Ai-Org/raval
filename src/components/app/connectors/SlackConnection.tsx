@@ -279,12 +279,7 @@ export function SlackConnection({ workspaceId }: { workspaceId: string }) {
       >
         {connected && expanded && (
           <div className="space-y-7">
-            <Step
-              n={1}
-              title="Where to post"
-              hint="One channel for each kind of update."
-              done={state.channels.length > 0}
-            >
+            <Step n={1} title="Where to post" done={state.channels.length > 0}>
               <div className="space-y-2">
                 {mapping.map((m) => {
                   const current = mapped(m.purpose);

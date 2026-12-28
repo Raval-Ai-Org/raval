@@ -16,6 +16,9 @@ import { onAppEvent } from "@/lib/app-events";
 import { planRank } from "@/lib/billing/catalog";
 import { checkoutHref } from "@/lib/billing/checkout-link";
 import { asPlan, nextPlan, suggestedPlan } from "@/lib/billing/present";
+import { NOT_IN_APP } from "@/lib/mobile/app-pages";
+import { isNativeApp } from "@/lib/mobile/native";
+import { toast } from "@/lib/toast";
 import { useEntitlements } from "@/lib/billing/use-entitlements";
 
 export function UpgradeDialog({ requirePlan = false }: { requirePlan?: boolean }) {
@@ -33,6 +36,10 @@ export function UpgradeDialog({ requirePlan = false }: { requirePlan?: boolean }
   useEffect(
     () =>
       onAppEvent("open:upgrade", (event) => {
+        if (isNativeApp()) {
+          toast.info("Not included in your plan", { id: "not-in-app", description: NOT_IN_APP });
+          return;
+        }
         const block = event.detail ?? null;
         const { current: plan, pathname: from, workspaceId: ws } = state.current;
         const recommended = block

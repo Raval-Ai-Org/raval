@@ -90,13 +90,14 @@ describe("model registry", () => {
     expect(specFor(draft, "openrouter")!.images).toEqual({ mode: "first_frame", max: 1 });
   });
 
-  it("Standard is Grok Imagine 1.5 on KIE: one reference picture, any of its lengths", () => {
+  it("Standard is Muse Video 2 on KIE, with Grok Imagine 1.5 for an exact opening", () => {
     const standard = UGC_MODELS.standard;
-    expect(standard.providerModel).toBe("grok-imagine-video-1-5-preview");
+    expect(standard.providerModel).toBe("muse/video-2-0");
+    expect(specFor(standard, "kie")!.providerModel).toBe("muse/video-2-0");
     expect(durationsFor(standard, true)).toEqual([4, 6, 8]);
-    expect(standard.images).toEqual({ mode: "references", max: 1 });
-    // Measured 2026-11-12: 36 credits for 8 s at 720p.
-    expect(renderCredits(standard.pricing, "720p", 8)).toBe(36);
+    expect(standard.images).toEqual({ mode: "references", max: 9 });
+    // 6 credits a second, sound included.
+    expect(renderCredits(standard.pricing, "720p", 8)).toBe(48);
   });
 
   it("rejects combinations the model can't render", () => {
@@ -136,7 +137,7 @@ describe("model registry", () => {
 
   it("prices per video and per second, in credits (KIE) or USD (OpenRouter)", () => {
     expect(renderCredits(UGC_MODELS.draft.pricing, "720p", 4)).toBe(30);
-    expect(renderCredits(UGC_MODELS.long.pricing, "720p", 10)).toBe(160);
+    expect(renderCredits(UGC_MODELS.long.pricing, "720p", 10)).toBe(60);
     expect(renderCredits(UGC_MODELS.premium.pricing, "1080p", 8)).toBe(80);
     expect(renderCredits(UGC_MODELS.draft.pricing, "480p", 8)).toBeNull();
     const orDraft = specFor(UGC_MODELS.draft, "openrouter")!;

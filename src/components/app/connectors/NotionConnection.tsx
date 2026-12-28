@@ -394,9 +394,7 @@ export function NotionConnection({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Choose your Notion calendar</DialogTitle>
-            <DialogDescription>
-              Mellox keeps your posts in one Notion database. Make a new one, or use one you have.
-            </DialogDescription>
+            <DialogDescription>Make a new database, or use one you have.</DialogDescription>
           </DialogHeader>
           {!destinations ? (
             <div className="space-y-2" role="status" aria-busy="true">

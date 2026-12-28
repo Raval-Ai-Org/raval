@@ -213,7 +213,6 @@ export function MarketBrainPanel({ workspaceId, brandKeywords = [] }: Props) {
             snap.completedAt ? (
               <span data-testid="market-brain-freshness">
                 Updated {relativeTime(snap.completedAt, now)}
-                {snap.nextRunAt ? ` · next refresh ${relativeTime(snap.nextRunAt, now)}` : ""}
               </span>
             ) : (
               "What's moving, read from the web."
@@ -455,9 +454,7 @@ function LensEditor({
             {mode === "setup" ? "Set your market lens" : "Edit market lens"}
           </h3>
           <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
-            {mode === "setup"
-              ? "Choose where you sell and up to 5 topics worth watching. Results are saved and refresh automatically every day."
-              : "Changing the lens starts a new scan. Your current results stay visible until it finishes."}
+            {mode === "setup" ? "Where you sell, and up to 5 topics." : "This starts a new scan."}
           </p>
           <form
             className="mt-3 grid gap-2 @xl:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)_auto]"

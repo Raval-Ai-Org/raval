@@ -10,6 +10,7 @@ import { PLANS, creditsOf, formatCredits } from "@/lib/billing/catalog";
 import { emitAppEvent } from "@/lib/app-events";
 import { formatNumber, walletView } from "@/lib/billing/present";
 import { useEntitlements } from "@/lib/billing/use-entitlements";
+import { useNativeApp } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 
 /**
@@ -19,9 +20,10 @@ import { cn } from "@/lib/utils";
  */
 export function PlanChip({ className }: { className?: string }) {
   const { data } = useEntitlements();
+  const native = useNativeApp();
   if (!data) return null;
   const w = walletView(data);
-  if (w.canUpgrade && (w.free || w.tone !== "ok")) {
+  if (!native && w.canUpgrade && (w.free || w.tone !== "ok")) {
     return (
       <button
         type="button"
@@ -59,6 +61,7 @@ export function PlanChip({ className }: { className?: string }) {
 
 export function WalletPill({ className }: { className?: string }) {
   const { data } = useEntitlements();
+  const native = useNativeApp();
   if (!data) return null;
   const w = walletView(data);
   const { credits, shown, reserved } = w;
@@ -86,7 +89,7 @@ export function WalletPill({ className }: { className?: string }) {
           </span>
         )}
       </button>
-      {w.canUpgrade && (
+      {w.canUpgrade && !native && (
         <button
           type="button"
           onClick={() =>

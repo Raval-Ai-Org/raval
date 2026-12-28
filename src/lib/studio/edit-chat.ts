@@ -4,6 +4,8 @@
 // "versions" makes alternatives to choose from. Pure and browser-safe, so the
 // panel can show the price of a message before it is sent.
 import type { StudioType } from "./formats";
+import { seriesTarget } from "./series-edit";
+import type { MediaOutput } from "./jobs";
 import { MAX_VARIATIONS, MIN_VARIATIONS, VARIATION_TARGET, VARIATION_TYPES } from "./variations";
 
 export type EditAim = "picture" | "words" | "both" | "versions";
@@ -17,6 +19,8 @@ export type EditTurn = {
   /** The job that made the change, once the request was accepted. */
   jobId?: string;
   undone?: boolean;
+  /** The one slide or frame it changed, from 1. */
+  slide?: number;
   at: number;
 };
 
@@ -80,6 +84,34 @@ export function editTarget(aim: EditAim, type: StudioType): string {
   }
 }
 
+/** Words that live on the slides, so rewriting them redraws the set. */
+const ON_SLIDES = /\b(slides?|frames?|cover|headlines?|headings?)\b/i;
+
+/**
+ * What a message really changes: one named slide of a set, only the captions
+ * under a carousel, or the aim's usual target. The chat prices and sends the
+ * same answer.
+ */
+export function resolveEdit(
+  text: string,
+  aim: EditAim,
+  ctx: { type: StudioType; media?: MediaOutput[]; wordsTarget?: string },
+): { target: string; aim: EditAim; slide?: number } {
+  if (aim !== "versions") {
+    const target = seriesTarget(text, ctx.type, ctx.media);
+    if (target) return { target, aim, slide: Number(target.split(":")[1]) + 1 };
+  }
+  if (aim === "words" && ctx.type === "carousel") {
+    if (ON_SLIDES.test(text)) return { target: "all", aim: "both" };
+    const platform = ctx.wordsTarget && ctx.wordsTarget !== "all" ? ctx.wordsTarget : "captions";
+    return { target: platform, aim };
+  }
+  return {
+    target: aim === "words" && ctx.wordsTarget ? ctx.wordsTarget : editTarget(aim, ctx.type),
+    aim,
+  };
+}
+
 export const AIM_LABEL: Record<EditAim, string> = {
   picture: "Picture",
   words: "Words",
@@ -88,7 +120,8 @@ export const AIM_LABEL: Record<EditAim, string> = {
 };
 
 /** What the reply says once the change is made. */
-export function replyFor(aim: EditAim, count?: number): string {
+export function replyFor(aim: EditAim, count?: number, slide?: number): string {
+  if (slide) return `Updated number ${slide}. The others are unchanged.`;
   switch (aim) {
     case "picture":
       return "Updated the picture. The words are unchanged.";

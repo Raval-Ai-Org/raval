@@ -52,7 +52,7 @@ export const COPY: Record<Persona, PersonaCopy> = {
     returningHeadline: (n) => `Which client today${n ? `, ${n}` : ""}?`,
     firstSubhead:
       "Paste a website link to spin up a real client workspace — we'll set up Brand DNA, AEO/GEO and Mellox in seconds.",
-    returningSubhead: "Pick a client brand to work on, or onboard a new one.",
+    returningSubhead: "Pick a client brand.",
     createCta: "New client",
     createFirstCta: "Create client",
     mandatoryTitle: "Add your first client",
@@ -76,7 +76,7 @@ export const COPY: Record<Persona, PersonaCopy> = {
     returningHeadline: (n) => `Which brand today${n ? `, ${n}` : ""}?`,
     firstSubhead:
       "Paste your website link and we'll set up Brand DNA, AEO/GEO and Mellox around your brand in seconds.",
-    returningSubhead: "Open your brand or add another one you run.",
+    returningSubhead: "Open your brand.",
     createCta: "New brand",
     createFirstCta: "Create brand",
     mandatoryTitle: "Set up your brand",
@@ -100,7 +100,7 @@ export const COPY: Record<Persona, PersonaCopy> = {
     returningHeadline: (n) => `Which project today${n ? `, ${n}` : ""}?`,
     firstSubhead:
       "Paste a website link to spin up a project — Brand DNA, AEO/GEO and Mellox in seconds.",
-    returningSubhead: "Pick a project to work on, or start a new one.",
+    returningSubhead: "Pick a project.",
     createCta: "New project",
     createFirstCta: "Create project",
     mandatoryTitle: "Start your first project",

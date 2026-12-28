@@ -8,8 +8,8 @@ const DROPPABLE = ["CREATIVE NOTES", "BRAND VOICE", "CAMERA & LOOK"];
 
 const HEADING = /^([A-Z][A-Z &()/-]{3,})(?=:|\s*\(|\s*$)/;
 
-/** A timed beat ("[0–4s] …", "0-4s: …") or a line somebody speaks. */
-const KEEP = /^\[?[\d.]+\s*[–-]\s*[\d.]+\s?s\b|\bsays:? "|\bVoiceover: "/;
+/** A timed beat ("[0–4s] …", "0-4s: …"), a line somebody speaks, or what the last try got wrong. */
+const KEEP = /^\[?[\d.]+\s*[–-]\s*[\d.]+\s?s\b|\bsays:? "|\bVoiceover: "|^FIX FROM THE LAST TRY:/;
 
 /** A section runs from its heading to the next heading or blank line. */
 function sections(prompt: string): { name: string | null; text: string }[] {

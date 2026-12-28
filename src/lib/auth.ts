@@ -232,3 +232,24 @@ export async function signInWithGoogle(credential: string, nonce: string, captch
   if (!data.session || !data.user) throw new Error("Google sign-in returned no session");
   return data;
 }
+
+/** The iPhone app's Apple sheet. Apple gives the name only the very first time. */
+export async function signInWithApple(
+  person: { idToken: string; name: string },
+  nonce: string,
+  captchaToken?: string,
+) {
+  const { data, error } = await supabase.auth.signInWithIdToken({
+    provider: "apple",
+    token: person.idToken,
+    nonce,
+    ...(captchaToken ? { options: { captchaToken } } : {}),
+  });
+  if (error) throw error;
+  if (!data.session || !data.user) throw new Error("Apple sign-in returned no session");
+  if (person.name && !data.user.user_metadata?.full_name) {
+    // Nice to have: a failure must not undo a good sign-in.
+    await supabase.auth.updateUser({ data: { full_name: person.name } }).catch(() => undefined);
+  }
+  return data;
+}

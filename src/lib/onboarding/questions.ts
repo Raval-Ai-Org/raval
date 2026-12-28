@@ -264,7 +264,7 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
       kind: "pick",
       id: "focus",
       title: "What should your marketing **do**?",
-      sub: "Pick the most important one. You can add numbers later.",
+      sub: "Pick the most important one.",
       options: GOAL_FOCUSES.map((f) => ({
         value: f,
         label: FOCUS_LABELS[f].label,
@@ -294,7 +294,7 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
       kind: "pick",
       id: "rhythm",
       title: "How **often** should Mox post for you?",
-      sub: "You can change this any time.",
+      sub: "Change it any time.",
       options: ([7, 4, 3, 1] as const).map((n) => ({
         value: n,
         ...RHYTHM_LABELS[n],
@@ -307,7 +307,7 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
       kind: "channels",
       id: "channels",
       title: "Where do you **post**?",
-      sub: "Pick yours. You connect them at the end, or later.",
+      sub: "Connect them later.",
     },
     {
       kind: "say",
@@ -362,7 +362,7 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
       kind: "styles",
       id: "styles",
       title: "How should your **posts look**?",
-      sub: "Pick up to 5, or let Mox decide for your brand.",
+      sub: "Pick up to 5.",
     },
     {
       kind: "say",
@@ -374,7 +374,7 @@ export function askScreens(a: Answers, ctx: AskContext): AskScreen[] {
       kind: "photos",
       id: "photos",
       title: "Show Mox your **real** business",
-      sub: "Up to 10 photos of your team, your place and your work. Mox puts them in posts as they are, never redrawn.",
+      sub: "Up to 10 photos. Used as they are, never redrawn.",
     },
   );
   if (!ctx.sourceKnown) {

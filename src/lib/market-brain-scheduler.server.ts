@@ -1,4 +1,5 @@
 import "server-only";
+import { textFundsOut } from "@/server/ai/provider-funds.server";
 import { runWithScope } from "@/server/request-context";
 import { isMissingRpc } from "@/lib/schedules.server";
 import { createHash } from "node:crypto";
@@ -167,6 +168,9 @@ async function runMarketBrainJob(job: MarketBrainJob): Promise<"completed" | "pe
 export async function runDueMarketBrainCollections(
   opts: { workspaceId?: string; max?: number } = {},
 ) {
+  // Every AI account is empty: leave the due work where it is, so nothing is
+  // searched for and then thrown away. It runs once there is money again.
+  if (await textFundsOut()) return { ran: 0, skipped: 0 };
   // Atomic lease claim (FOR UPDATE SKIP LOCKED): overlapping cron invocations
   // never run the same Market Brain job twice.
   const { data: claimed, error } = await supabaseAdmin.rpc("claim_due_scheduled_jobs", {

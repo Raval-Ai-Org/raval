@@ -3,7 +3,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkEnv } from "@/server/env";
 import { cronSecretError, defineCronRoute, setHeartbeatSink } from "@/server/cron";
-import { missedHeartbeats, runOpsWatch, spendAnomaly } from "@/server/observability/ops-watch";
+import {
+  missedHeartbeats,
+  picturesStopped,
+  runOpsWatch,
+  spendAnomaly,
+} from "@/server/observability/ops-watch";
 
 const SECRET = "cron-secret-for-tests-0123456789"; // secret-scan:allow synthetic test fixture
 
@@ -233,7 +238,7 @@ describe("ops-watch", () => {
       from(table: string) {
         const result = { data: tables[table] ?? [], error: null };
         const q: Record<string, unknown> = {};
-        for (const m of ["select", "gte", "like", "in", "limit", "eq"]) q[m] = () => q;
+        for (const m of ["select", "gte", "like", "in", "limit", "eq", "order"]) q[m] = () => q;
         q.then = (ok: (v: unknown) => unknown, bad: (e: unknown) => unknown) =>
           Promise.resolve(result).then(ok, bad);
         return q;
@@ -326,6 +331,13 @@ describe("ops-watch", () => {
     expect(alert).toHaveBeenCalledWith(
       expect.objectContaining({ severity: "critical", email: true, cooldownSeconds: 86_400 }),
     );
+  });
+
+  it("says when every picture of the last day failed", () => {
+    const rows = (...states: string[]) => states.map((status) => ({ status }));
+    expect(picturesStopped(rows("error", "error", "error"))).toBe(true);
+    expect(picturesStopped(rows("error", "error"))).toBe(false);
+    expect(picturesStopped(rows("error", "ok", "error", "error"))).toBe(false);
   });
 
   it("keeps watching when the balances can't be read", async () => {

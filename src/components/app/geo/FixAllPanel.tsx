@@ -345,8 +345,7 @@ function BatchReview({
           <div className="min-w-0 flex-1 space-y-2">
             <p className="text-[13px] font-medium">Merged. Checking your live site</p>
             <p className="text-[12px] text-muted-foreground">
-              Each issue is marked fixed only when its page passes. This can take a few minutes
-              after your site deploys.
+              A few minutes after your site deploys.
             </p>
             <div role="progressbar" className="ds-sheen h-1 rounded-full bg-primary/25" />
           </div>

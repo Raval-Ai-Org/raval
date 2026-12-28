@@ -43,6 +43,7 @@ export const DATA_DELETION: TermsSection[] = [
     id: "request-deletion",
     title: "Ask us to delete your data",
     paras: [
+      "To delete your whole Mellox account yourself, open Mellox on the web or in the app, then Settings, Preferences, Delete my account. It ends your plan and deletes your brands and your sign-in at once.",
       "On Facebook you can also ask from Settings and privacy → Settings → Apps and websites → Mellox → Send request: Mellox deletes at once and gives you a confirmation code you can check on this site.",
       "Or email privacy@mellox.ai with the subject Data deletion request, or use https://mellox.ai/contact. Tell us the Instagram username, Facebook Page or Mellox account email the request is about. We may ask you to confirm the request from that account or email so nobody can delete someone else's data.",
       "If you are not a Mellox customer but commented on or messaged a business that uses Mellox, include the business's account name and your own username. That business controls its own copy of the conversation, but we will delete what Mellox holds.",

@@ -21,6 +21,7 @@ import {
 import { isPhotoDesignType, withResolvedPhotoMode } from "./photo-design/mode";
 import { RECAP_AI_SECONDS } from "./clip-edit";
 import { shortClipPlan, shortClipPrice } from "./short-clip";
+import { isFinishRequest, seriesEditSlot } from "./series-edit";
 
 /** Credits for one extra designed carousel slide (the cover is 1 credit). */
 export const CAROUSEL_SLIDE_CREDITS = 0.75;
@@ -70,7 +71,9 @@ export function studioTextOnlyRevision(input: MediaRequest): boolean {
     input.refine &&
     input.refine.target !== "media" &&
     input.refine.target !== "all" &&
-    input.refine.target !== VARIATION_TARGET,
+    input.refine.target !== VARIATION_TARGET &&
+    !seriesEditSlot(input) &&
+    !isFinishRequest(input),
   );
 }
 
@@ -102,13 +105,15 @@ export function studioChargeFor(args: {
   articleQuality?: string;
   /** More versions of a finished picture: priced per picture. */
   variations?: boolean;
+  /** One slide or frame of a finished set: priced as one picture. */
+  seriesEdit?: boolean;
   videoMode?: string;
   recapMotion?: string;
   videoModelKey?: string;
   durationSec?: number;
   videoResolution?: string;
 }): StudioCharge {
-  if (args.variations) return "image_standard";
+  if (args.variations || args.seriesEdit) return "image_standard";
   if (args.textOnly) return "post_regenerate";
   if (
     (args.type === "video" || args.type === "story") &&
@@ -201,6 +206,7 @@ export function studioPriceLabel(
     regenerate: input.regenerate || Boolean(input.parentJobId),
     textOnly: studioTextOnlyRevision(input),
     variations,
+    seriesEdit: !!seriesEditSlot(input),
   });
   if (action === "studio_short_clip") {
     const plan = shortClipPlan(input);

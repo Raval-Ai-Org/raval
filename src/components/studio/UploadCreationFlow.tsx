@@ -436,11 +436,7 @@ export function UploadCreationFlow({ open, onClose }: { open: boolean; onClose: 
         size="xl"
         Icon={Upload}
         title={kind ? `Upload ${kind === "text" ? "a post" : `a ${kind}`}` : "Upload your content"}
-        description={
-          kind
-            ? "Add your content, shape the captions, then save or publish."
-            : "Start with something you already made."
-        }
+        description={kind ? undefined : "Something you already made"}
         bodyClassName="overflow-y-auto px-4 pb-4 pt-2 sm:px-8"
       >
         <div className="studio-tone-upload mx-auto flex min-h-full w-full max-w-[720px] flex-col">
@@ -640,7 +636,7 @@ export function UploadCreationFlow({ open, onClose }: { open: boolean; onClose: 
               {step === "captions" && (
                 <>
                   <section data-no-rhythm>
-                    <FieldLabel hint="Only channels that fit this content">Platforms</FieldLabel>
+                    <FieldLabel>Platforms</FieldLabel>
                     <PlatformLogoGrid
                       platforms={CHANNELS}
                       isSelected={(platform) => selected.includes(platform)}
@@ -659,8 +655,8 @@ export function UploadCreationFlow({ open, onClose }: { open: boolean; onClose: 
                     <FieldLabel>Captions</FieldLabel>
                     <p className="text-xs text-muted-foreground">
                       {creditsFor("ideas")
-                        ? `Writing, uploading and saving are free. Generating captions costs ${creditsFor("ideas")} credits.`
-                        : "Writing, uploading, saving and generating captions use no credits."}
+                        ? `Generating captions costs ${creditsFor("ideas")} credits. The rest is free.`
+                        : "No credits used here."}
                     </p>
                     <Segmented
                       label="Caption mode"

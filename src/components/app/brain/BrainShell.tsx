@@ -155,6 +155,7 @@ export function BrainShell({ workspaceId, section, tab, onNavigate }: BrainShell
         <div
           role="tablist"
           aria-label="Brain"
+          data-chip-row
           className="flex min-w-0 shrink-0 gap-1 overflow-x-auto border-b border-border/50 px-2 py-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map((t, i) => {
@@ -257,7 +258,7 @@ export function BrainShell({ workspaceId, section, tab, onNavigate }: BrainShell
                             aria-selected={active}
                             onClick={() => onNavigate("home", id === "overview" ? null : id)}
                             className={cn(
-                              "h-8 min-w-0 flex-1 rounded-full px-3 text-[13px] font-medium transition-all duration-200 sm:min-w-[92px] sm:px-4",
+                              "h-8 flex-auto whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-all duration-200 sm:min-w-[92px]",
                               active
                                 ? "bg-[var(--ds-tile-bg)] text-foreground shadow-sm ring-1 ring-primary/30"
                                 : "text-muted-foreground hover:text-foreground",
@@ -363,7 +364,7 @@ export function BrainShell({ workspaceId, section, tab, onNavigate }: BrainShell
                               aria-selected={active}
                               onClick={() => onNavigate("market", m.id)}
                               className={cn(
-                                "h-8 min-w-0 flex-1 rounded-full px-3 text-[13px] font-medium transition-all duration-200 sm:min-w-[110px] sm:px-4",
+                                "h-8 flex-auto whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-all duration-200 sm:min-w-[110px]",
                                 active
                                   ? "bg-[var(--ds-tile-bg)] text-foreground shadow-sm ring-1 ring-primary/30"
                                   : "text-muted-foreground hover:text-foreground",
@@ -388,11 +389,8 @@ export function BrainShell({ workspaceId, section, tab, onNavigate }: BrainShell
                             ),
                           )}
                         </div>
-                        <p className="mt-5 text-[20px] font-bold tracking-tight">
+                        <p className="mt-5 text-[26px] font-bold tracking-tight">
                           Threads where people ask about what you do
-                        </p>
-                        <p className="mt-1 text-[13.5px] text-muted-foreground">
-                          Mox finds them and drafts a helpful reply.
                         </p>
                         <Link
                           href={communitiesPath(workspaceId)}

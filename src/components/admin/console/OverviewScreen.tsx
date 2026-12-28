@@ -296,7 +296,14 @@ function alertsFor(
     });
   }
   for (const provider of balances?.providers ?? []) {
-    if (provider.balanceUsd !== null && provider.balanceUsd < provider.reserveUsd) {
+    if (provider.balanceUsd !== null && provider.balanceUsd < 1) {
+      out.push({
+        id: `empty-${provider.id}`,
+        tone: "danger",
+        text: `${provider.label} is empty (${usd(provider.balanceUsd)}). Top it up or posts and videos stop`,
+        href: "/admin/revenue",
+      });
+    } else if (provider.balanceUsd !== null && provider.balanceUsd < provider.reserveUsd) {
       out.push({
         id: `low-${provider.id}`,
         tone: "danger",

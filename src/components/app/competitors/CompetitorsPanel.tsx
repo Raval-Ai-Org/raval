@@ -277,9 +277,7 @@ function Panel({ workspaceId }: { workspaceId: string }) {
           brain="competitors"
           busy={bootstrapping || discover.isPending || researching > 0}
           title="Your rivals"
-          line={
-            data.competitors.length ? "What they launch, price and say." : "Who you're up against."
-          }
+          line={data.competitors.length ? undefined : "Who you're up against."}
           orbit={data.competitors.slice(0, 4).map((competitor) => (
             <OrbitChip key={competitor.id}>
               <SiteMark domain={competitor.domain} size={24} />

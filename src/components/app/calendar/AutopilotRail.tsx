@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { nextSteps, stepLine } from "@/lib/autopilot/agenda";
 import { MODE_INFO, type ActionView, type AutopilotView } from "@/lib/autopilot/contracts";
 import { pauseReasonText } from "@/lib/autopilot/status";
-import { dayLabel, pieceLabel, StatusPill } from "@/components/app/autopilot/autopilot-ui";
+import { dayLabel, StatusPill } from "@/components/app/autopilot/autopilot-ui";
 import { AutopilotOrb } from "@/components/app/autopilot/composer/AutopilotDeck";
 import type { Section } from "@/components/app/autopilot/AutopilotScreen";
 
@@ -176,9 +176,6 @@ export function AutopilotRail({
                   </span>
                   <span className="mt-1 block truncate text-[12.5px] font-medium">
                     {action.title || "Planned post"}
-                  </span>
-                  <span className="block truncate text-[11px] text-muted-foreground">
-                    {pieceLabel(action)}
                   </span>
                 </button>
               </li>

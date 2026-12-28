@@ -116,8 +116,7 @@
   animation: sky-drift var(--drift, 16s) ease-in-out infinite;
 }
 /* CloudParting.tsx: on mouse screens a canvas twin takes the picture's place, so the cursor can stir the cloud like
-   smoke. The picture stays (hidden) to keep the cloud's size; the canvas has 15% of the picture's width of room on
-   every side (PAD in CloudParting.tsx), so wisps can drift past the picture's edge. */
+   smoke. The picture stays (hidden) to keep the cloud's size; the canvas covers it exactly. */
 .marketing-v2 .sky-cloud.is-parting img {
   visibility: hidden;
 }
@@ -125,25 +124,30 @@
   position: absolute;
   left: 0;
   top: 0;
-  margin: -15% 0 0 -15%;
-  width: 130%;
-  max-width: none;
-  height: auto;
-} /* margins in % follow the width */
+}
+/* the stirred smoke: one layer as big as the stage, so it is never cut off at a cloud's own edges */
+.marketing-v2 .sky-wisps {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .marketing-v2 .sky-cloud-1 {
-  left: -7vw;
-  top: 5vh;
-  width: 38vw;
-  --drift: 17s;
+  left: -8vw;
+  top: 4vh;
+  width: 44vw;
+  --drift: 13s;
   transform: translate3d(calc(var(--p-cloud) * -30vw), calc(var(--p-cloud) * -12vh), 0)
     scale(calc(1 + 0.3 * var(--p-cloud)));
   opacity: calc(0.96 - 0.6 * var(--p-cloud));
 }
 .marketing-v2 .sky-cloud-2 {
-  right: -6vw;
-  top: 17vh;
-  width: 33vw;
-  --drift: 14s;
+  right: -7vw;
+  top: 16vh;
+  width: 38vw;
+  --drift: 11s;
   transform: translate3d(calc(var(--p-cloud) * 30vw), calc(var(--p-cloud) * -8vh), 0)
     scale(calc(1 + 0.3 * var(--p-cloud)));
   opacity: calc(0.92 - 0.6 * var(--p-cloud));
@@ -151,8 +155,8 @@
 .marketing-v2 .sky-cloud-3 {
   right: 19vw;
   top: -2vh;
-  width: 17vw;
-  --drift: 21s;
+  width: 20vw;
+  --drift: 16s;
   transform: translate3d(calc(var(--p-cloud) * 14vw), calc(var(--p-cloud) * -16vh), 0);
   opacity: calc(0.55 - 0.55 * var(--p-cloud));
 }
@@ -167,8 +171,8 @@
 .marketing-v2 .sky-cloud-4 {
   left: 14vw;
   top: 38vh;
-  width: 15vw;
-  --drift: 12s;
+  width: 17.5vw;
+  --drift: 9s;
   transform: translate3d(calc(var(--p-cloud) * -22vw), calc(var(--p-cloud) * -6vh), 0);
   opacity: calc(0.42 - 0.42 * var(--p-cloud));
 }
@@ -374,10 +378,10 @@
     --dash-y0: calc(max(70svh, 560px) - var(--dash-top));
   }
   .marketing-v2 .sky-cloud-1 {
-    width: 60vw;
+    width: 68vw;
   }
   .marketing-v2 .sky-cloud-2 {
-    width: 55vw;
+    width: 62vw;
     top: 26vh;
   }
   .marketing-v2 .sky-cloud-3,

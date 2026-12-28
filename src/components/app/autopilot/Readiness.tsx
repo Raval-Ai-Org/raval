@@ -41,7 +41,10 @@ export function Readiness({
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13.5px] font-medium">{item.label}</p>
-              <p className="truncate text-[12px] text-muted-foreground">{item.detail}</p>
+              {/* A ready row says it all in its title; only a missing one explains itself. */}
+              {!item.ok && (
+                <p className="truncate text-[12px] text-muted-foreground">{item.detail}</p>
+              )}
             </div>
             {!item.ok && (
               <button

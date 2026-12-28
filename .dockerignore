@@ -10,6 +10,8 @@ playwright-report
 .env.*
 !.env.example
 Social-Distribtion-Engine-MelloxAI-SDE
+# The phone app is built on its own (mobile/README.md), never by the website.
+mobile
 docs
 tests
 # Unit tests under src/ import shared fixtures, and next build type-checks them.

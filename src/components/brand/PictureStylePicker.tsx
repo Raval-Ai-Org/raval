@@ -136,10 +136,8 @@ function StyleTile({
         </AnimatePresence>
       </span>
       <span className="flex flex-col gap-0.5 px-2.5 py-2">
-        <span className="text-[12.5px] font-semibold leading-tight">{style.label}</span>
-        <span className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">
-          {style.line}
-        </span>
+        <span className="text-[13.5px] font-semibold leading-tight">{style.label}</span>
+        <span className="sr-only">{style.line}</span>
       </span>
     </motion.button>
   );
@@ -197,8 +195,8 @@ export function PictureStylePicker({
           <span className="block text-[14.5px] font-semibold">Let Mox decide</span>
           <span className="mt-0.5 block text-[12.5px] leading-snug text-muted-foreground">
             {autoCustom
-              ? "Mox makes every picture in your own design, learned from your website and posts."
-              : `Mox rotates ${autoStyles.length} styles that suit your brand, one per post, never the same look twice in a row. Pick your own below to lock them.`}
+              ? "Your own design, learned from your website and posts"
+              : `${autoStyles.length} styles that suit your brand, a new one each post`}
           </span>
           {autoCustom ? (
             <span className="mt-2 inline-flex h-6 items-center gap-1.5 rounded-full bg-white/80 pl-0.5 pr-2 text-[11px] font-semibold ring-1 ring-black/5 dark:bg-white/10">
@@ -279,9 +277,7 @@ export function PictureStylePicker({
         <span className="min-w-0 flex-1">
           <span className="block text-[14.5px] font-semibold">Custom: your own look</span>
           <span className="mt-0.5 block text-[12.5px] leading-snug text-muted-foreground">
-            {customReady
-              ? "Every picture in your website's own design: its art, characters, type and layout. No templates."
-              : "Every picture in your website's own design. Mox reads your site's style first, then follows it."}
+            {customReady ? "Your website's design" : "Your website's design. Mox reads it first."}
           </span>
         </span>
         <AnimatePresence>
@@ -300,7 +296,7 @@ export function PictureStylePicker({
 
       <div className="flex items-baseline justify-between gap-3 px-1 pt-1">
         <span className="text-[12px] font-semibold text-muted-foreground">
-          Or lock your own: up to {MAX_PICTURE_STYLES} styles
+          Or pick up to {MAX_PICTURE_STYLES}
         </span>
         {own.length > 0 && !customOn && (
           <span className="text-[11.5px] text-muted-foreground">

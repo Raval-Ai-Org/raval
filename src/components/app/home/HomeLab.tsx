@@ -6,11 +6,23 @@
 
 import { useState } from "react";
 import { AppCanvas, AppFrame } from "@/components/app/shell/AppFrame";
+import { PhoneBarButton, PhoneBrandButton } from "@/components/app/shell/PhoneTopBar";
+import { PhoneMenuShare } from "@/components/app/shell/PhoneMenuShare";
+import { PhoneHome } from "./PhoneHome";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { SidebarNav } from "@/components/app/shell/SidebarNav";
 import { MoxGaugeView } from "@/components/app/shell/MoxGauge";
 import { Logo } from "@/components/brand/Logo";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
-import { ChevronDown, Globe, PanelRightOpen, Share2, Image, ListChecks } from "@/components/icons";
+import {
+  BookOpen,
+  ChevronDown,
+  Globe,
+  PanelRightOpen,
+  Share2,
+  Image,
+  ListChecks,
+} from "@/components/icons";
 import { AppModalShell } from "@/components/app/AppModalShell";
 import { LanguageGrid } from "@/components/onboarding/LanguageStep";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
@@ -229,7 +241,9 @@ function labMomentum(scene?: string) {
 }
 
 export function HomeLab({ scene }: { scene?: string }) {
+  const phoneStyle = usePhoneStyle();
   const [active, setActive] = useState("home");
+  const [menu, setMenu] = useState(false);
   const [language, setLanguage] = useState("English");
   const [draft, setDraft] = useState("");
   const done = scene === "done" || scene === "streak" || !!scene?.startsWith("inbox");
@@ -379,24 +393,41 @@ export function HomeLab({ scene }: { scene?: string }) {
           data-workspace-column
           className="flex min-w-0 flex-1 flex-col lg:ds-canvas lg:overflow-hidden lg:rounded-tl-[var(--ds-canvas-radius)]"
         >
-          <header className="relative z-20 flex h-14 shrink-0 items-center justify-between px-4">
-            <span className="flex min-w-0 items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-3 text-[13px] font-semibold">
-              <span className="grid size-6 place-items-center rounded-full bg-[var(--mox-lime)] text-[11px] font-bold text-[var(--mox-ink)]">
-                A
+          <header
+            data-app-bar
+            className="relative z-20 flex h-14 shrink-0 items-center justify-between px-4"
+          >
+            {phoneStyle ? (
+              <>
+                <PhoneBarButton onClick={() => setMenu(true)} />
+                <PhoneBrandButton name="Acme Coffee" />
+              </>
+            ) : (
+              <span className="flex min-w-0 items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-3 text-[13px] font-semibold">
+                <span className="grid size-6 place-items-center rounded-full bg-[var(--mox-lime)] text-[11px] font-bold text-[var(--mox-ink)]">
+                  A
+                </span>
+                Acme Coffee
+                <ChevronDown className="size-3 text-muted-foreground" />
+                <StreakChipView m={m} className="ml-1 hidden md:inline-flex" />
               </span>
-              Acme Coffee
-              <ChevronDown className="size-3 text-muted-foreground" />
-              <StreakChipView m={m} className="ml-1 hidden md:inline-flex" />
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="hidden whitespace-nowrap px-3 text-[12.5px] font-semibold text-foreground/80 lg:inline">
-                Starter ↗
+            )}
+            {phoneStyle ? (
+              <PhoneBarButton icon={BookOpen} aria-label="Library" />
+            ) : (
+              <span className="flex items-center gap-1.5">
+                <span className="hidden whitespace-nowrap px-3 text-[12.5px] font-semibold text-foreground/80 lg:inline">
+                  Starter ↗
+                </span>
+                <StudioButtonView state="idle" working={0} unseen={0} onClick={() => {}} />
+                <span
+                  data-round
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-[12.5px] font-semibold text-background"
+                >
+                  <Share2 className="size-3.5" /> <span className="hidden sm:inline">Share</span>
+                </span>
               </span>
-              <StudioButtonView state="idle" working={0} unseen={0} onClick={() => {}} />
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-[12.5px] font-semibold text-background">
-                <Share2 className="size-3.5" /> <span className="hidden sm:inline">Share</span>
-              </span>
-            </span>
+            )}
           </header>
           <AppCanvas className="lg:rounded-none lg:bg-transparent lg:bg-none lg:shadow-none">
             {scene === "generating" && (
@@ -425,7 +456,7 @@ export function HomeLab({ scene }: { scene?: string }) {
               />
             )}
             <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-              <div className="min-h-0 flex-1 overflow-y-auto">
+              <div data-home-scroll className="min-h-0 flex-1 overflow-y-auto">
                 {/* Big windows open in the canvas in the app; the lab draws the
                   Animate view there directly. */}
                 {animating ? (
@@ -455,6 +486,18 @@ export function HomeLab({ scene }: { scene?: string }) {
                       }}
                     />
                   </div>
+                ) : phoneStyle ? (
+                  <PhoneHome
+                    name="Zain Ali"
+                    brand="Acme Coffee"
+                    start={start}
+                    pulse={pulse}
+                    autopilot={{ status: scene === "waiting" ? "running" : null, waiting: 0 }}
+                    create={create}
+                    onOpenWaiting={() => undefined}
+                    onSwipe={() => undefined}
+                    messages={2}
+                  />
                 ) : (
                   <HomeBento
                     start={start}
@@ -507,6 +550,28 @@ export function HomeLab({ scene }: { scene?: string }) {
             </main>
           </AppCanvas>
         </div>
+        {menu && (
+          <aside
+            data-app-sidebar
+            className="fixed inset-y-0 left-0 z-40 w-[86%] max-w-[340px] overflow-hidden rounded-r-[28px] bg-[var(--ds-frame-bg)] shadow-[var(--ds-pop-shadow)]"
+          >
+            {/* The same rows AppShell puts in the phone's menu. */}
+            <div className="flex h-full flex-col px-2.5 pb-3">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-0 pt-3">
+                <SidebarNav
+                  activeId={active}
+                  lockFor={() => null}
+                  showFlag={() => false}
+                  onPick={() => setMenu(false)}
+                />
+                <PhoneMenuShare onPick={() => setMenu(false)} />
+              </div>
+              <div className="border-t border-[var(--ds-card-border)] pt-2.5">
+                <MoxGaugeView wallet={labWallet(310)} />
+              </div>
+            </div>
+          </aside>
+        )}
         {scene === "modal" && (
           <AppModalShell
             open

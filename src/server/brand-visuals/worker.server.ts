@@ -121,6 +121,8 @@ export async function analyzeVisualEvidence(
     noCache: true,
     max_tokens: 7000,
     timeoutMs: 55_000,
+    // A slow answer may still be billed: it is never asked for twice.
+    retryOnTimeout: false,
     messages: [{ role: "user", content }],
   });
   const profile = ProfileSchema.parse(

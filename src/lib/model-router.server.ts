@@ -1,10 +1,9 @@
 // model-router.server.ts — picks the OpenRouter image model for a request.
-// Recraft V4.1 (on test, 2026-11-19, $0.035 a picture) makes plain
-// text-to-image pictures. It takes no quality, background or several
-// references, so anything with a reference photo (carousel slides 2+, product
-// photos, revisions) or a transparent design layer goes to GPT Image 2.5
-// Flare, which is also Recraft's fallback. Rollback: IMAGE_MODEL_DEFAULT=
-// openai/gpt-image-2.5-flare. Sunburst (about twice the
+// GPT Image 2.5 Flare makes every picture (2026-12-27: it ranks far above
+// Recraft V4.1, the default before, and costs about the same). Recraft still
+// works through IMAGE_MODEL_DEFAULT=recraft/recraft-v4.1 for plain pictures;
+// it takes no quality, background or several references, so a reference or
+// transparent job never goes there. Sunburst (about twice the
 // price) is used only when a caller asks for "maximum" quality, or "high"
 // quality with strict brand precision: today only the product cutout, where
 // the real product's edges must survive (Mellox Lean). Prompt length and
@@ -73,7 +72,7 @@ const configured = (name: string, fallback: string) => process.env[name]?.trim()
 // (cinematic, text-heavy, brand-critical), IMAGE_MODEL_EDIT and
 // IMAGE_MODEL_PREMIUM_EDIT. Each tier falls back to the other.
 function catalog(): ModelCatalog {
-  const defaultText = configured("IMAGE_MODEL_DEFAULT", IMAGE_RECRAFT);
+  const defaultText = configured("IMAGE_MODEL_DEFAULT", IMAGE_FLARE);
   const premiumText = configured("IMAGE_MODEL_PREMIUM", IMAGE_SUNBURST);
   // Edits never default to the text model: Recraft takes no reference set.
   const defaultEdit = configured("IMAGE_MODEL_EDIT", IMAGE_FLARE);

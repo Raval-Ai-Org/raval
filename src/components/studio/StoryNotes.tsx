@@ -72,7 +72,7 @@ export function StoryNotes({
     return (
       <div className="space-y-3">
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Post this video as a Story too. It uses the same video, so it costs nothing extra.
+          Post it as a Story too, at no extra cost.
         </p>
         <Button
           variant="outline"

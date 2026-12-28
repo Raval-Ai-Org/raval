@@ -39,7 +39,7 @@ export const MATRIX: MatrixGroup[] = [
         values: each((plan) => plus(plan, n(creditsOf(PLANS[plan].allowances.credits)))),
       },
       {
-        label: "10-second videos, if spent on video",
+        label: "8-second videos, if spent on video",
         values: each((plan) => plus(plan, `≈ ${n(planOutcomes(plan).videos)}`)),
       },
       {

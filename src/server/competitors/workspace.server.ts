@@ -26,6 +26,17 @@ import type { CompetitorView } from "@/lib/competitors/contracts";
 
 type Db = SupabaseClient<never>;
 
+/** What a scan just read, before the person has saved it as Brand DNA. */
+export type CompetitorScanSeed = {
+  hostname: string;
+  siteName: string;
+  description: string;
+  industry?: string;
+  products?: string;
+  audience?: string;
+  keywords?: string[];
+};
+
 function text(value: unknown, max = 400): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
@@ -162,7 +173,7 @@ export async function runDiscoveryForWorkspace(args: {
   supabase: Db;
   workspaceId: string;
   userId: string | null;
-  scanSeed?: { hostname: string; siteName: string; description: string };
+  scanSeed?: CompetitorScanSeed;
 }): Promise<{ suggestions: CompetitorView[]; searched: number; available: boolean }> {
   // Anything already recorded by hand counts as known, so discovery spends its
   // searches on companies the workspace has not thought of yet.
@@ -176,7 +187,7 @@ export async function runDiscoveryForWorkspace(args: {
 
   const context = await loadDiscoveryContext(args.supabase, args.workspaceId);
   if (args.scanSeed) {
-    // The homepage arrives early in the Brand DNA stream. Never let a caller
+    // The scan is not saved yet, so what it read is passed in. Never let a caller
     // research a different website under this workspace's identity.
     const seedHost = hostOf(`https://${args.scanSeed.hostname}`);
     if (!context.domain || seedHost !== context.domain) {
@@ -184,10 +195,10 @@ export async function runDiscoveryForWorkspace(args: {
     }
     context.brandName = text(args.scanSeed.siteName, 100) || context.domain.split(".")[0];
     context.oneLiner = text(args.scanSeed.description, 240);
-    context.industry = "";
-    context.products = "";
-    context.audience = "";
-    context.keywords = [];
+    context.industry = text(args.scanSeed.industry, 200);
+    context.products = text(args.scanSeed.products, 400);
+    context.audience = text(args.scanSeed.audience, 300);
+    context.keywords = list(args.scanSeed.keywords, 8);
   }
   if (!context.brandName && !context.domain) {
     return { suggestions: [], searched: 0, available: webResearchAvailable() };
@@ -213,7 +224,7 @@ export async function bootstrapCompetitorsForWorkspace(args: {
   supabase: Db;
   workspaceId: string;
   userId: string | null;
-  scanSeed?: { hostname: string; siteName: string; description: string };
+  scanSeed?: CompetitorScanSeed;
 }): Promise<{ competitors: CompetitorView[]; searched: number; available: boolean }> {
   if (args.scanSeed) {
     const context = await loadDiscoveryContext(args.supabase, args.workspaceId);

@@ -437,16 +437,53 @@ describe("Kie provider mapping", () => {
     });
   });
 
-  it("builds Grok Imagine 1.5 input: one reference picture, or exact first and last frames", () => {
-    expect(buildKieInput({ ...base, model: UGC_MODELS.standard, imageUrls: ["a", "b"] })).toEqual({
-      prompt: "p",
-      image_urls: ["a"],
-      aspect_ratio: "9:16",
+  it.each(["standard", "long", "cinematic"] as const)("makes %s on Muse Video 2", (key) => {
+    const model = UGC_MODELS[key];
+    const input = buildKieInput({ ...base, model, imageUrls: ["a"] });
+    expect(input).toMatchObject({
+      reference_images: ["a"],
+      ratio: "9:16",
       resolution: "720p",
       duration: 8,
-      enable_audio: true,
-      nsfw_checker: true,
     });
+    expect(String(input.prompt)).toContain("@Image1");
+    expect(String(input.prompt)).toMatch(/\np$/);
+    expect(kieModelId(model, 1, base)).toBe("muse/video-2-0");
+    expect(kieModelId(model, 0, base)).toBe("muse/video-2-0");
+    // No picture: the prompt goes as it is.
+    expect(buildKieInput({ ...base, model, imageUrls: [] })).toMatchObject({ prompt: "p" });
+  });
+
+  it("continues a chained clip on Muse from the clip before", () => {
+    const req = {
+      ...base,
+      model: UGC_MODELS.standard,
+      imageUrls: ["frame", "product"],
+      firstFrame: true,
+      previousVideoUrl: "https://kie/clip.mp4",
+    };
+    const input = buildKieInput(req);
+    expect(input).toMatchObject({
+      previous_video: "https://kie/clip.mp4",
+      reference_images: ["product"],
+    });
+    expect(String(input.prompt)).toContain("Continue the previous video");
+    expect(kieModelId(req.model, 2, req)).toBe("muse/video-2-0");
+  });
+
+  it("keeps exact openings and big sizes on the model that can make them", () => {
+    const framed = { ...base, firstFrame: true };
+    expect(kieModelId(UGC_MODELS.standard, 1, framed)).toBe("grok-imagine-video-1-5-preview");
+    expect(kieModelId(UGC_MODELS.long, 1, framed)).toBe("wan/3-0-video");
+    expect(kieModelId(UGC_MODELS.long, 0, { ...base, resolution: "1080p" })).toBe("wan/3-0-video");
+    // MiniMax has no exact opening, so Cinematic opens on @Image1 with Muse.
+    expect(kieModelId(UGC_MODELS.cinematic, 1, framed)).toBe("muse/video-2-0");
+    expect(
+      buildKieInput({ ...framed, model: UGC_MODELS.cinematic, imageUrls: ["post"] }).prompt,
+    ).toContain("opens directly on @Image1");
+  });
+
+  it("opens Standard on exact first and last frames with Grok Imagine 1.5", () => {
     const framed = buildKieInput({
       ...base,
       model: UGC_MODELS.standard,
@@ -460,7 +497,8 @@ describe("Kie provider mapping", () => {
       ...base,
       model: UGC_MODELS.standard,
       prompt: "x".repeat(6000),
-      imageUrls: [],
+      imageUrls: ["post"],
+      firstFrame: true,
     });
     expect(String(long.prompt).length).toBeLessThanOrEqual(4096);
   });
@@ -482,7 +520,7 @@ describe("Kie provider mapping", () => {
       buildKieInput({ ...base, model: UGC_MODELS.draft, imageUrls: ["frame"], firstFrame: true }),
     ).toMatchObject({ generation_type: "FIRST_AND_LAST_FRAMES_2_VIDEO", image_urls: ["frame"] });
     // Without the flag a picture is still a reference.
-    expect(kieGenerationType(UGC_MODELS.standard, 1)).toBe("REFERENCE_2_VIDEO");
+    expect(kieGenerationType(UGC_MODELS.draft, 1)).toBe("REFERENCE_2_VIDEO");
   });
 
   it("builds Gemini Omni 1.2 input: references only, integer duration, 6 images max", () => {
@@ -500,7 +538,7 @@ describe("Kie provider mapping", () => {
     expect(kieModelId(UGC_MODELS.premium, 2)).toBe("google/gemini-omni-flash-1-2");
   });
 
-  it("builds MiniMax H3 input and picks text- or reference-to-video", () => {
+  it("builds MiniMax H3 input for 2K and picks text- or reference-to-video", () => {
     expect(
       buildKieInput({ ...base, model: UGC_MODELS.cinematic, resolution: "2k", imageUrls: ["a"] }),
     ).toEqual({
@@ -510,8 +548,12 @@ describe("Kie provider mapping", () => {
       resolution: "2K",
       duration: 8,
     });
-    expect(kieModelId(UGC_MODELS.cinematic, 0)).toBe("minimax-h3/text-to-video");
-    expect(kieModelId(UGC_MODELS.cinematic, 2)).toBe("minimax-h3/reference-to-video");
+    expect(kieModelId(UGC_MODELS.cinematic, 0, { ...base, resolution: "2k" })).toBe(
+      "minimax-h3/text-to-video",
+    );
+    expect(kieModelId(UGC_MODELS.cinematic, 2, { ...base, resolution: "2k" })).toBe(
+      "minimax-h3/reference-to-video",
+    );
   });
 
   it("uses text-to-video for the Veo draft tier without images", () => {
@@ -521,10 +563,11 @@ describe("Kie provider mapping", () => {
     });
   });
 
-  it("builds Wan 3.0 input with reference images and audio", () => {
+  it("builds Wan 3.0 input for a Long take at 1080p", () => {
     expect(
       buildKieInput({
         ...base,
+        resolution: "1080p",
         durationSec: 12,
         model: UGC_MODELS.long,
         imageUrls: ["a"],
@@ -533,7 +576,7 @@ describe("Kie provider mapping", () => {
       prompt: "p",
       reference_image_urls: ["a"],
       aspect_ratio: "9:16",
-      resolution: "720P",
+      resolution: "1080P",
       duration: 12,
       audio: true,
       nsfw_checker: true,

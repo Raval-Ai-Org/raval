@@ -27,10 +27,15 @@ for (const vp of VIEWPORTS) {
     test("setup is five steps, each answer already proposed", async ({ page }) => {
       await page.goto("/autopilot-lab?scene=setup", { waitUntil: "domcontentloaded" });
       const frame = page.getByTestId("autopilot-lab-frame");
-      const steps = frame.getByRole("list", { name: "Steps" });
-      await expect(steps).toBeVisible({ timeout: 30_000 });
-      for (const step of ["Goal", "Channels", "Rhythm", "Approval", "Ready"]) {
-        await expect(steps.getByText(step, { exact: true })).toBeVisible();
+      if (vp.name === "mobile") {
+        // The phone look shows one line and a bar instead of five pills.
+        await expect(frame.getByText(/Step 1 of 5/)).toBeVisible({ timeout: 30_000 });
+      } else {
+        const steps = frame.getByRole("list", { name: "Steps" });
+        await expect(steps).toBeVisible({ timeout: 30_000 });
+        for (const step of ["Goal", "Channels", "Rhythm", "Approval", "Ready"]) {
+          await expect(steps.getByText(step, { exact: true })).toBeVisible();
+        }
       }
 
       // 1. Goal: big cards, the proposed one already chosen.

@@ -1,0 +1,54 @@
+/* The app's type scale (2026-12-28, owner's call: "big and clear, like Gemini").
+   Components name a size by its role (`text-[11px]` meta, `text-[13px]` controls
+   and rows); this file is the one place that says how big each role is drawn on
+   a computer. To make the whole app larger or smaller, change it here, never
+   screen by screen. Phones, in the app or a browser, have their own sizes (phone-app.css), and the
+   admin console keeps the small ones: its tables are read, not browsed.
+   Not in a layer, so it wins over the utilities; `:where` keeps it as weak as
+   one class, so a component can still set its own size with `style` or `!`. */
+:where(html:not([data-app])) {
+  --type-9: 10.5px;
+  --type-10: 11.5px;
+  --type-11: 12.5px;
+  --type-12: 13.5px;
+  --type-13: 15px;
+  --type-14: 16px;
+  --type-15: 17px;
+  --type-16: 18px;
+}
+:where([data-admin-shell]) {
+  --type-9: 9px;
+  --type-10: 10.5px;
+  --type-11: 11px;
+  --type-12: 12px;
+  --type-13: 13px;
+  --type-14: 14px;
+  --type-15: 15px;
+  --type-16: 16px;
+}
+:where(html:not([data-app])) {
+  & .text-\[9px\] {
+    font-size: var(--type-9);
+  }
+  & :is(.text-\[10px\], .text-\[10\.5px\]) {
+    font-size: var(--type-10);
+  }
+  & :is(.text-\[11px\], .text-\[11\.5px\]) {
+    font-size: var(--type-11);
+  }
+  & :is(.text-\[12px\], .text-\[12\.5px\], .text-xs) {
+    font-size: var(--type-12);
+  }
+  & :is(.text-\[13px\], .text-\[13\.5px\], .text-sm) {
+    font-size: var(--type-13);
+  }
+  & .text-\[14px\] {
+    font-size: var(--type-14);
+  }
+  & :is(.text-\[15px\], .text-\[15\.5px\]) {
+    font-size: var(--type-15);
+  }
+  & .text-\[16px\] {
+    font-size: var(--type-16);
+  }
+}

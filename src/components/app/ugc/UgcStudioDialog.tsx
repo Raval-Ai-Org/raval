@@ -76,7 +76,6 @@ export function UgcStudioDialog({ workspaceId }: { workspaceId: string | null })
       size="2xl"
       Icon={Video}
       title="AI creator video"
-      description="Pick a creator, write what they say"
       // Opened from Create: Back is one step out, to the list it came from.
       onBack={
         fromCreate

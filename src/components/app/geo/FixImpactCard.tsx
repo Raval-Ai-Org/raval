@@ -180,7 +180,7 @@ export function FixImpactView({
       </div>
 
       <p className="mt-3 text-[11.5px] text-muted-foreground">
-        A before and after in time. Other changes to your site count too.
+        Other changes to your site count too.
         {onOpenPrompts && (
           <>
             {" "}

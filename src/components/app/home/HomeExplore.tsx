@@ -45,7 +45,6 @@ import { useBrandPictures } from "@/components/studio/BrandPictures";
 import type { StudioType } from "@/lib/studio/formats";
 import type { ComingUp } from "@/lib/studio/moments";
 import type { StudioControls } from "@/lib/studio/jobs";
-import { UGC_FORMAT_GROUPS, UGC_FORMATS } from "@/lib/ugc/formats";
 import { cn } from "@/lib/utils";
 import { CreatorPhone, NeedsAndNews } from "./HomeMotion";
 
@@ -67,20 +66,17 @@ type Icon = ComponentType<{ className?: string }>;
 
 function SectionHead({
   title,
-  line,
   action,
   index,
 }: {
   title: string;
-  line?: string;
   action?: { label: string; onClick: () => void };
   index: number;
 }) {
   return (
-    <div className="ds-rise mb-3 mt-10 flex items-end justify-between gap-3" style={rise(index)}>
+    <div className="ds-rise mb-4 mt-12 flex items-end justify-between gap-3" style={rise(index)}>
       <div className="min-w-0">
-        <h3 className="text-[16px] font-semibold tracking-[-0.012em]">{title}</h3>
-        {line ? <p className="mt-0.5 text-[13px] text-muted-foreground">{line}</p> : null}
+        <h3 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h3>
       </div>
       {action ? (
         <button
@@ -109,7 +105,7 @@ function QuickPick({
     <button
       type="button"
       onClick={onClick}
-      className="relative z-[1] inline-flex h-7 max-md:h-9 items-center gap-1 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3 text-[12px] font-medium text-foreground/80 transition-[background-color,border-color,color] duration-200 hover:border-foreground/20 hover:bg-[var(--ds-well-bg)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.98]"
+      className="relative z-[1] inline-flex h-9 items-center gap-1 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3 text-[12px] font-medium text-foreground/80 transition-[background-color,border-color,color] duration-200 hover:border-foreground/20 hover:bg-[var(--ds-well-bg)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.98]"
     >
       {label}
       {lock ? <PlanLock plan={lock} /> : null}
@@ -157,18 +153,13 @@ const REELS = ["walk-and-talk", "cook-with-me", "subway-interview", "storytime"]
   (id) => `/ugc-formats/${id}.jpg`,
 );
 
-const FORMAT_COUNTS = UGC_FORMAT_GROUPS.map((g) => ({
-  ...g,
-  count: UGC_FORMATS.filter((f) => f.group === g.id).length,
-})).filter((g) => g.count > 0);
-
 function CreatorVideos({ create, index }: { create: HomeCreate; index: number }) {
   // Kinds of Reel that suit the brand, others tomorrow.
   const [playing, ...kinds] = useBrandPictures()?.reels ?? REELS;
   const lock = create.lockFor("ugc");
   return (
     <>
-      <SectionHead index={index} title="Creator videos" line="A creator presents your product" />
+      <SectionHead index={index} title="Creator videos" />
       <LayeredCard
         label="Make a creator video"
         onClick={() => create.open("ugc")}
@@ -177,24 +168,10 @@ function CreatorVideos({ create, index }: { create: HomeCreate; index: number })
       >
         <div className="pointer-events-none relative flex flex-col gap-5 @2xl:flex-row @2xl:items-center">
           <div className="min-w-0 flex-1">
-            <h4 className="flex flex-wrap items-center gap-2 text-[19px] font-semibold tracking-[-0.018em]">
+            <h4 className="flex flex-wrap items-center gap-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.025em]">
               Pick a creator, add your product
               {lock && <PlanLock plan={lock} />}
             </h4>
-            <p className="mt-1 max-w-[46ch] text-[13px] leading-snug text-muted-foreground">
-              Mox writes the script in your voice. You edit any line first.
-            </p>
-            <div className="mt-3.5 flex flex-wrap gap-1.5">
-              {FORMAT_COUNTS.map((g) => (
-                <span
-                  key={g.id}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[var(--ds-well-bg)] px-3 text-[12px] font-medium text-foreground/80"
-                >
-                  {g.label}
-                  <span className="tabular-nums text-muted-foreground">{g.count}</span>
-                </span>
-              ))}
-            </div>
           </div>
           {/* A Reel playing, then other kinds of Reel, side by side. */}
           <div className="flex shrink-0 items-center gap-2.5" aria-hidden>
@@ -206,10 +183,10 @@ function CreatorVideos({ create, index }: { create: HomeCreate; index: number })
                 alt=""
                 loading="lazy"
                 decoding="async"
-                width={96}
-                height={168}
+                width={140}
+                height={248}
                 className={cn(
-                  "h-[168px] w-[96px] rounded-[16px] object-cover",
+                  "h-[176px] w-[99px] rounded-[20px] object-cover @2xl:h-[248px] @2xl:w-[140px]",
                   // A phone fits three side by side.
                   i > 1 && "hidden @lg:block",
                 )}
@@ -240,7 +217,6 @@ function BrainTiles({ overview, index }: { overview?: BrainOverview | null; inde
       <SectionHead
         index={index}
         title="Your brand's brain"
-        line="What Mox knows and uses in every piece"
         action={{ label: "Open Brain", onClick: () => emitAppEvent("open:brain") }}
       />
       <div className="ds-rise mb-2.5 empty:hidden">
@@ -297,23 +273,22 @@ function BrainRow({
     <button
       type="button"
       onClick={onClick}
-      className="group flex min-w-0 items-start gap-3.5 border-b border-[var(--ds-card-border)] p-4 text-left transition-colors duration-200 hover:bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary @2xl:p-5 @2xl:odd:border-r"
+      className="group flex min-w-0 items-center gap-4 border-b border-[var(--ds-card-border)] p-4 text-left transition-colors duration-200 hover:bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary @2xl:p-5 @2xl:odd:border-r"
     >
-      <Icon className="mt-px size-5 shrink-0 text-foreground/80" />
+      <Icon className="size-6 shrink-0 text-foreground/80" />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-3">
-          <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold tracking-[-0.01em]">
+          <span className="min-w-0 flex-1 truncate text-[16px] font-semibold tracking-[-0.012em]">
             {label}
           </span>
           {health !== null ? (
             <GradProgress value={health} label={`${label} filled in`} className="w-14 shrink-0" />
           ) : null}
         </span>
-        <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-muted-foreground">
-          {line}
-        </span>
+        {/* What is really stored, on one line; the sentence only for screen readers. */}
+        <span className="sr-only">{line}</span>
         {facts.length ? (
-          <span className="mt-1.5 block truncate text-[12px] font-medium text-foreground/75">
+          <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">
             {facts.join(" · ")}
           </span>
         ) : null}
@@ -337,7 +312,6 @@ function ComingUpSection({ moments, index }: { moments?: ComingUp[] | null; inde
       <SectionHead
         index={index}
         title="Coming up"
-        line="Dates your customers mark, with a way to make them yours"
         action={{ label: "Calendar", onClick: () => emitAppEvent("open:content-calendar") }}
       />
       <div className="grid grid-cols-1 gap-2.5 @2xl:grid-cols-3" data-testid="home-coming-up">
@@ -345,17 +319,16 @@ function ComingUpSection({ moments, index }: { moments?: ComingUp[] | null; inde
           <div
             key={c.id}
             style={rise(index + 1 + i)}
-            className="ds-card ds-rise flex min-w-0 flex-col gap-2 p-4"
+            className="ds-card ds-rise flex min-w-0 flex-col gap-2 p-5"
           >
             <span className="flex items-center gap-2 text-[11.5px] font-semibold text-muted-foreground">
               <CalendarDays className="size-3.5 shrink-0 text-primary-ink" />
               {c.when}
             </span>
-            <span className="truncate text-[14px] font-semibold">{c.name}</span>
-            <span className="line-clamp-2 text-[12.5px] leading-snug text-muted-foreground">
-              {c.line}
+            <span className="line-clamp-2 text-[20px] font-semibold leading-tight tracking-[-0.015em]">
+              {c.name}
             </span>
-            <span className="mt-auto flex flex-wrap gap-1.5 pt-1">
+            <span className="mt-auto flex flex-wrap gap-1.5 pt-4">
               <QuickPick
                 label="Create"
                 onClick={() =>
@@ -368,7 +341,7 @@ function ComingUpSection({ moments, index }: { moments?: ComingUp[] | null; inde
                 }
               />
               <QuickPick
-                label="Plan campaign"
+                label="Campaign"
                 onClick={() =>
                   emitAppEvent("open:campaigns", {
                     type: c.kind,
@@ -398,7 +371,7 @@ function AskMox({
   const asks = askPrompts(pulse);
   return (
     <>
-      <SectionHead index={index} title="Ask Mox" line="Tap one to put it in the message box" />
+      <SectionHead index={index} title="Ask Mox" />
       <div className="ds-rise grid grid-cols-1 gap-2 @xl:grid-cols-2" style={rise(index + 1)}>
         {asks.map((q) => (
           <button
@@ -407,7 +380,7 @@ function AskMox({
             onClick={() => onAsk(q)}
             className="group flex items-center gap-2.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] py-2 pl-2 pr-3 text-left text-[13px] font-medium transition-colors duration-200 hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--ds-well-bg)]">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--ds-well-bg)]">
               <Brain className="size-3.5" />
             </span>
             <span className="min-w-0 flex-1 truncate">{q}</span>

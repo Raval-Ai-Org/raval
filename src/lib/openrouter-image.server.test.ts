@@ -94,14 +94,14 @@ describe("OpenRouter image generation", () => {
       expect(calls).toHaveLength(0);
     },
   );
-  it("routes everyday social images to Recraft and meters OpenRouter's cost", async () => {
+  it("routes everyday social images to Flare and meters OpenRouter's cost", async () => {
     const calls = fakeImages();
     const image = await asUser(() => generateImage({ prompt: "A tip for a social post" }));
-    expect(calls[0]).toMatchObject({ model: IMAGE_RECRAFT, aspectRatio: "1:1" });
-    expect(image).toMatchObject({ model: IMAGE_RECRAFT, route: "recraft", cached: false });
+    expect(calls[0]).toMatchObject({ model: IMAGE_FLARE, aspectRatio: "1:1" });
+    expect(image).toMatchObject({ model: IMAGE_FLARE, route: "flare", cached: false });
     expect(usage.rows[0]).toMatchObject({
       provider: "openrouter",
-      model: IMAGE_RECRAFT,
+      model: IMAGE_FLARE,
       estCostUsd: 0.021,
     });
   });
@@ -125,7 +125,7 @@ describe("OpenRouter image generation", () => {
   it("stops at a failure another model would repeat (out of credits)", async () => {
     vi.stubEnv("KIE_API_KEY", "");
     const calls = fakeImages({
-      [IMAGE_RECRAFT]: new AiGatewayError(402, "no credits", "insufficient_credits"),
+      [IMAGE_FLARE]: new AiGatewayError(402, "no credits", "insufficient_credits"),
     });
     await expect(asUser(() => generateImage({ prompt: "A post" }))).rejects.toMatchObject({
       code: "insufficient_credits",
@@ -142,7 +142,7 @@ describe("OpenRouter image generation", () => {
     const { clearImageFundsPause } = await import("@/server/ai/image-funds.server");
     await clearImageFundsPause();
     const calls = fakeImages({
-      [IMAGE_RECRAFT]: new AiGatewayError(402, "no credits", "insufficient_credits"),
+      [IMAGE_FLARE]: new AiGatewayError(402, "no credits", "insufficient_credits"),
     });
     let first = true;
     restore?.();
@@ -155,8 +155,8 @@ describe("OpenRouter image generation", () => {
       return { b64: "iVBORw0KGgo=", mimeType: "image/png", model: req.model, costUsd: 0.03 };
     });
     const image = await asUser(() => generateImage({ prompt: "A post when money is short" }));
-    // Recraft on OpenRouter was refused; the same picture was drawn by Flare on KIE.
-    expect(calls.map((c) => c.model)).toEqual([IMAGE_RECRAFT, IMAGE_FLARE]);
+    // OpenRouter refused; the same picture was drawn on KIE.
+    expect(calls.map((c) => c.model)).toEqual([IMAGE_FLARE, IMAGE_FLARE]);
     expect(image.model).toBe(IMAGE_FLARE);
     expect(usage.rows.map((r) => [r.provider, r.status ?? "ok"])).toEqual([
       ["openrouter", "error"],
@@ -165,7 +165,37 @@ describe("OpenRouter image generation", () => {
     await clearImageFundsPause();
   });
 
+  it("hands a picture KIE can't pay for to OpenRouter, once", async () => {
+    vi.stubEnv("KIE_API_KEY", "kie-test");
+    vi.stubEnv("OPENROUTER_API_KEY", "or-test");
+    vi.stubEnv("IMAGE_PROVIDER", "kie");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("no", { status: 500 })),
+    );
+    const { clearImageFundsPause } = await import("@/server/ai/image-funds.server");
+    await clearImageFundsPause();
+    let calls = 0;
+    let refusals = 1;
+    restore = setImageTransport(async (req) => {
+      calls += 1;
+      if (calls <= refusals) throw new AiGatewayError(402, "no credits", "insufficient_credits");
+      return { b64: "iVBORw0KGgo=", mimeType: "image/png", model: req.model, costUsd: 0.03 };
+    });
+    await asUser(() => generateImage({ prompt: "A post while KIE is empty" }));
+    expect(usage.rows.map((r) => r.provider)).toEqual(["kie", "openrouter"]);
+    await clearImageFundsPause();
+    calls = 0;
+    refusals = 9;
+    await expect(
+      asUser(() => generateImage({ prompt: "A post while both are empty" })),
+    ).rejects.toMatchObject({ code: "insufficient_credits" });
+    expect(calls).toBe(2);
+    await clearImageFundsPause();
+  });
+
   it("goes on to Flare when Recraft refuses the request", async () => {
+    vi.stubEnv("IMAGE_MODEL_DEFAULT", IMAGE_RECRAFT);
     const calls = fakeImages({
       [IMAGE_RECRAFT]: new AiGatewayError(400, "bad field", "invalid_request"),
     });
@@ -175,6 +205,7 @@ describe("OpenRouter image generation", () => {
   });
 
   it("draws Recraft picks with Flare while images run on KIE", async () => {
+    vi.stubEnv("IMAGE_MODEL_DEFAULT", IMAGE_RECRAFT);
     vi.stubEnv("IMAGE_PROVIDER", "kie");
     const calls = fakeImages();
     const image = await asUser(() => generateImage({ prompt: "A post on KIE" }));
@@ -184,6 +215,7 @@ describe("OpenRouter image generation", () => {
   });
 
   it("keeps transparent design layers off Recraft", async () => {
+    vi.stubEnv("IMAGE_MODEL_DEFAULT", IMAGE_RECRAFT);
     const calls = fakeImages();
     await asUser(() => generateImage({ prompt: "Design layer", background: "transparent" }));
     expect(calls[0]).toMatchObject({ model: IMAGE_FLARE, background: "transparent" });
@@ -230,7 +262,7 @@ describe("OpenRouter image generation", () => {
   it("answers /api/generate-image with the same SSE event as before", async () => {
     fakeImages();
     const res = await asUser(() => imageGenerationStream({ prompt: "A post", size: "1792x1024" }));
-    expect(res.headers.get("X-Creative-Model")).toBe(IMAGE_RECRAFT);
+    expect(res.headers.get("X-Creative-Model")).toBe(IMAGE_FLARE);
     const text = await res.text();
     expect(text).toContain("event: image_generation.completed");
     expect(JSON.parse(text.split("data: ")[1])).toEqual({
@@ -268,6 +300,7 @@ describe("OpenRouter image generation", () => {
   });
 
   it("sends Recraft only the fields it accepts", async () => {
+    vi.stubEnv("IMAGE_MODEL_DEFAULT", IMAGE_RECRAFT);
     vi.stubEnv("OPENROUTER_API_KEY", "sk-or-test");
     const fetchMock = vi.fn(async () =>
       Response.json({ data: [{ b64_json: "AAAA", media_type: "image/png" }] }),

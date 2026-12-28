@@ -27,18 +27,21 @@ import { routingOverrideFor } from "@/server/platform/routing-overrides.server";
 // quality from the Artificial Analysis Intelligence Index v5).
 /**
  * Rare, high-stakes work: code in customer repos, published articles, video
- * storyboards, motion graphics, escalations. Gemini 4 Carbon scores above
- * Opus 5.5 (index 60.0 vs 59.1) at half its price ($2/$10 vs $4/$20), and in
- * the 2026-11-12 side-by-side its storyboards passed every check at about a
- * fifth of Opus's cost. Opus stays one override away (`OPUS`).
+ * storyboards, escalations. Sonnet 5.6 (2026-12-27) scores above Gemini 4
+ * Carbon (index 59 vs 55) at half its price per token. The same model as
+ * CONVERSATION; the routes stay apart so either can move alone.
  */
-export const PREMIUM = "google/gemini-4-carbon";
+export const PREMIUM = "anthropic/claude-sonnet-5.6";
+/** Motion graphics: Gemini 4 Carbon still leads for drawn SVG. */
+export const DESIGNER = "google/gemini-4-carbon";
 /** The previous premium model: kept selectable as the rollback (`AI_MODEL_<ROUTE>`). */
 export const OPUS = "anthropic/claude-opus-5.5";
 /** Analysis and structured reading (Brand DNA, strategy); reads images. */
-export const ANALYST = "openai/gpt-6.1-sol";
+export const ANALYST = "openai/gpt-6.2-sol";
 /** Conversation with tools (Mellox Pro chat, Coach, Creator scripts). */
-export const CONVERSATION = "anthropic/claude-sonnet-5.5";
+export const CONVERSATION = "anthropic/claude-sonnet-5.6";
+/** The models before the 2026-12-27 upgrade: selectable as a rollback. */
+export const PREVIOUS_MODELS = ["anthropic/claude-sonnet-5.5", "openai/gpt-6.1-sol"] as const;
 /**
  * Every text writer people see (Studio copy, Flash chat, plans, briefings) and
  * the small careful jobs; reads pictures. Scores above Gemini 3.8 Flash (index
@@ -86,9 +89,10 @@ export function canTurnReasoningOff(model: string): boolean {
  * Keyed by model id: WRITER, SUMMARY, CAREFUL and ECONOMY are one model.
  */
 const FALLBACKS: Record<string, string[]> = {
+  // PREMIUM and CONVERSATION are one model.
   [PREMIUM]: [WORKHORSE],
+  [DESIGNER]: [WORKHORSE],
   [ANALYST]: [WORKHORSE],
-  [CONVERSATION]: [WORKHORSE],
   // A fallback should not cost more than the model it stands in for.
   [WRITER]: [LUNA],
   [WORKHORSE]: [WRITER],
@@ -100,8 +104,8 @@ const FALLBACKS: Record<string, string[]> = {
 /** Past a workspace's spend ceiling each tier steps down one. */
 const DEGRADE_TO: Record<string, string> = {
   [PREMIUM]: WRITER,
+  [DESIGNER]: WRITER,
   [ANALYST]: WRITER,
-  [CONVERSATION]: WRITER,
   // Already the cheapest that does the work: only the effort steps down.
   [WRITER]: WRITER,
   // Pictures and sound need it (nothing cheaper hears audio).
@@ -247,7 +251,7 @@ const REGISTRY: Record<string, TaskPlan> = {
   "studio.video.storyboard": tier(PREMIUM, "medium", { maxTokens: 6_000, timeoutMs: 240_000 }),
   // A motion graphic's whole HTML/SVG + CSS document (src/lib/studio/motion/);
   // code checks it and draws it, so one careful call is the whole design.
-  "studio.motion.compose": tier(PREMIUM, "medium", { maxTokens: 16_000, timeoutMs: 300_000 }),
+  "studio.motion.compose": tier(DESIGNER, "medium", { maxTokens: 16_000, timeoutMs: 300_000 }),
   // Scores a finished video's sampled frames; code decides (src/lib/studio/video/checks.ts).
   "studio.video.qa": tier(WORKHORSE, "low", { maxTokens: 1_200 }),
   "studio.image.review": tier(WORKHORSE, "low", { maxTokens: 700 }),
@@ -548,7 +552,14 @@ export function geoProbeModels(): string[] {
 
 /** Every model the registry uses, which is all an admin override may choose from. */
 export function knownModels(): Set<string> {
-  const out = new Set<string>([PREMIUM, OPUS, WORKHORSE, ECONOMY, ...Object.keys(FALLBACKS)]);
+  const out = new Set<string>([
+    PREMIUM,
+    OPUS,
+    WORKHORSE,
+    ECONOMY,
+    ...PREVIOUS_MODELS,
+    ...Object.keys(FALLBACKS),
+  ]);
   for (const list of Object.values(FALLBACKS)) for (const model of list) out.add(model);
   for (const plan of Object.values(REGISTRY)) {
     for (const model of plan.models) out.add(model);

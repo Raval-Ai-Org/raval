@@ -33,7 +33,7 @@ const SCENES = [
 type Scene = (typeof SCENES)[number];
 
 const BLOCKS: Partial<Record<Scene, BillingBlock>> = {
-  feature: { code: "upgrade_required", feature: "campaigns", requiredPlan: "growth" },
+  feature: { code: "upgrade_required", feature: "approvals", requiredPlan: "growth" },
   limit: { code: "limit_reached", limit: "competitors", used: 3, max: 3 },
   "brands-window": { code: "limit_reached", limit: "brands", used: 1, max: 1 },
   credits: { code: "insufficient_balance", meter: "credits", needed: 140, available: 35 },

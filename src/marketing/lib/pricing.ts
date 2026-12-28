@@ -64,7 +64,7 @@ export const PLANS: Plan[] = PAID_PLANS.map((id, i) => {
     credits: `${n(made.credits)} credits a month`,
     imagePosts: `≈ ${n(made.imagePosts)} image posts`,
     articles: "Text posts, captions, scripts and articles included",
-    video: `or ≈ ${n(made.videos)} 10-second videos`,
+    video: `or ≈ ${n(made.videos)} 8-second videos`,
     chips: [
       `${n(def.brands)} ${def.brands === 1 ? "brand" : "brands"}`,
       def.seats === null ? "Unlimited seats" : `${n(def.seats)} seats`,
@@ -88,7 +88,7 @@ export const ENTERPRISE_PLAN: Plan = {
   credits: `${n(scaleMade.credits)}+ credits a month`,
   imagePosts: `≈ ${n(scaleMade.imagePosts)}+ image posts`,
   articles: "Text posts, captions, scripts and articles included",
-  video: `or ≈ ${n(scaleMade.videos)}+ 10-second videos`,
+  video: `or ≈ ${n(scaleMade.videos)}+ 8-second videos`,
   chips: [`${n(CATALOG_PLANS.scale.brands)}+ brands`, "Unlimited seats"],
   cta: "Talk to us",
   featuresIntro: `Everything in ${CATALOG_PLANS.agency.label}, plus:`,

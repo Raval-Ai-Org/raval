@@ -354,9 +354,7 @@ export function ScanIntro({ children }: { children: React.ReactNode }) {
       <h3 className="mt-6 text-[26px] font-semibold leading-tight tracking-tight text-foreground sm:text-[30px]">
         How does AI see your site?
       </h3>
-      <p className="mt-2 text-[14px] text-muted-foreground">
-        One scan. Clear fixes. Nothing on your site changes.
-      </p>
+      <p className="mt-2 text-[14px] text-muted-foreground">Nothing on your site changes.</p>
       <div className="mt-7 w-full text-left">{children}</div>
     </motion.div>
   );

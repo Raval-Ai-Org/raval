@@ -328,7 +328,11 @@ export function PlatformLogoGrid<T extends PlatformAppIconId>({
 }) {
   const reduce = useReducedMotionSafe();
   return (
-    <div role={multi ? "group" : "radiogroup"} className={cn("flex flex-wrap gap-2.5", className)}>
+    <div
+      data-logo-grid
+      role={multi ? "group" : "radiogroup"}
+      className={cn("flex flex-wrap gap-2.5", className)}
+    >
       {platforms.map((id, i) => {
         const selected = isSelected(id);
         const disabled = isDisabled?.(id) ?? false;

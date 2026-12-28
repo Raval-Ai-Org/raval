@@ -31,10 +31,15 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: "black-translucent",
   },
+  // Built by scripts/build-app-icon.mjs. One icon that reads on light and dark tabs.
   icons: {
-    icon: [{ url: faviconUrl, type: "image/png", sizes: "any" }],
-    shortcut: [{ url: faviconUrl, type: "image/png" }],
-    apple: [{ url: faviconUrl, type: "image/png" }],
+    icon: [16, 32, 48, 96, 192, 512].map((size) => ({
+      url: `/app-icon/icon-${size}.png`,
+      type: "image/png",
+      sizes: `${size}x${size}`,
+    })),
+    shortcut: [{ url: "/app-icon/favicon.ico" }],
+    apple: [{ url: "/app-icon/apple-icon.png", sizes: "180x180" }],
   },
   openGraph: {
     title: "Mellox AI | Marketing Intelligence Layer",
@@ -79,6 +84,13 @@ const PRE_HYDRATE = `(function(){try{
   var t=ls.getItem('mellox:theme')||ls.getItem('reach-theme')||(location.pathname==='/'?'system':'light');
   var dark = t==='dark' || (t!=='light' && !(mm&&mm('(prefers-color-scheme: light)').matches));
   d.classList.toggle('dark', dark);
+  /* The phone app, and any browser as narrow as a phone, wears the phone look
+     (src/styles/phone-app.css). A window made wider goes back by itself.
+     The width is PHONE_WIDTH in src/lib/mobile/native.ts. */
+  var ua=navigator.userAgent, shell=ua.indexOf('MelloxApp/')>-1, small=mm&&mm('(max-width: 767px)');
+  var look=/iPhone|iPad|Macintosh/.test(ua)?'ios':'android';
+  var dress=function(){ if(shell||(small&&small.matches)) d.dataset.app=look; else delete d.dataset.app; };
+  dress(); if(shell) d.dataset.shell=''; else if(small) small.addEventListener('change',dress);
   var den=ls.getItem('chat-density'); d.dataset.chatDensity=(den==='compact'||den==='comfortable')?den:'comfortable';
   var rm=ls.getItem('chat-reduced-motion');
   if(rm==='1'||rm==='0'){ d.dataset.chatMotion=rm==='1'?'reduced':'full'; }

@@ -49,6 +49,7 @@ export function StudioButtonView({
       aria-label={label}
       title={label}
       data-tour="studio"
+      data-round
       data-state={state}
       className={cn(
         "group relative inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-semibold tracking-tight transition-[background-color,border-color,box-shadow,color] duration-[--motion-duration-base] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 sm:h-9",

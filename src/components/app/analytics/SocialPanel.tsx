@@ -132,7 +132,7 @@ export function SocialStatusNotice({ status }: { status: SocialReport["status"] 
       icon={Heart}
       className="rounded-2xl border border-dashed border-border/80"
       title="Connect your social accounts"
-      description="See views, likes, comments and new followers for every post. No Google needed."
+      description="Views, likes, comments and followers for every post"
       action={
         <Button
           size="sm"
@@ -420,8 +420,7 @@ export function SocialPanel() {
       )}
 
       <p className={cn("px-1 text-[11px] text-muted-foreground")}>
-        A post&apos;s numbers count on the day it went out. Each network reports different numbers;
-        one it doesn&apos;t report is left blank, never guessed.
+        A number a network doesn&apos;t report is left blank.
       </p>
     </div>
   );

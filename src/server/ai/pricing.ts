@@ -19,12 +19,15 @@ type TokenPrice = { inPerM: number; outPerM: number };
 // usage.cost is always preferred over these. Open-weight models list the
 // dearest full-precision host, so an estimate never under-counts.
 const TOKEN_PRICES: Record<string, TokenPrice> = {
-  "google/gemini-4-carbon": { inPerM: 2, outPerM: 10 },
+  // $4/$20 at OpenRouter and Vercel, read from both price lists 2026-12-27.
+  "google/gemini-4-carbon": { inPerM: 4, outPerM: 20 },
   "anthropic/claude-opus-5.5": { inPerM: 4, outPerM: 20 },
+  "anthropic/claude-sonnet-5.6": { inPerM: 2, outPerM: 10 },
   "anthropic/claude-sonnet-5.5": { inPerM: 2, outPerM: 10 },
   "anthropic/claude-haiku-5.5": { inPerM: 0.1, outPerM: 0.5 },
   "google/gemini-3.8-flash": { inPerM: 0.825, outPerM: 4.13 },
   "google/gemini-3.1-flash-lite": { inPerM: 0.25, outPerM: 1.5 },
+  "openai/gpt-6.2-sol": { inPerM: 2, outPerM: 10 },
   "openai/gpt-6.1-sol": { inPerM: 2, outPerM: 10 },
   "openai/gpt-6.1-terra": { inPerM: 1, outPerM: 5 },
   "openai/gpt-6-luna": { inPerM: 0.1, outPerM: 0.5 },

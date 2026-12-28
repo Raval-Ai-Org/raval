@@ -8,6 +8,7 @@ import { PlatformLogoGrid } from "./studio-ui";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, CalendarClock, Check, Send, Spinner } from "@/components/icons";
 import { DISTRIBUTION_PLATFORMS, type DistributionPlatformId } from "@/lib/distribution-platforms";
+import { onConnectResult, openConnectWindow } from "@/lib/connectors/connect-window";
 import type { PlatformId } from "@/lib/social-platforms";
 import {
   getConnections,
@@ -95,10 +96,15 @@ export function StudioPublishFlow({
     setExtraPlatforms([]);
     void refresh();
     const unsubscribe = subscribeSocialConnect(() => void refresh());
+    // Networks signed in through Composio answer on the sign-in window's channel.
+    const offApps = onConnectResult((result) => {
+      if (result.provider === "apps") void refresh();
+    });
     const onFocus = () => void refresh();
     window.addEventListener("focus", onFocus);
     return () => {
       unsubscribe();
+      offApps();
       window.removeEventListener("focus", onFocus);
     };
     // Reset only when the dialog opens or its generated destinations change.
@@ -153,24 +159,20 @@ export function StudioPublishFlow({
   }, [open, tiktokAccountIds, workspaceId, creatorRetry]);
 
   const connect = async (platform: DistributionPlatformId) => {
-    const popup = window.open("about:blank", "_blank", "width=600,height=760");
-    if (!popup) {
-      setError("Allow popups for Mellox, then try connecting again.");
-      return;
-    }
+    // The shared sign-in window: a pop-up on the web, the browser in the phone app.
+    const oauthWindow = openConnectWindow("apps");
     setConnecting(platform);
     setError(null);
     try {
       const response = await oauthStart(workspaceId, platform);
       if (response.authorizationUrl) {
-        popup.location.href = response.authorizationUrl;
-        popup.focus();
+        oauthWindow.go(response.authorizationUrl);
       } else {
-        popup.close();
+        oauthWindow.close();
         await refresh();
       }
     } catch (cause) {
-      popup.close();
+      oauthWindow.close();
       setError(cause instanceof Error ? cause.message : "Could not start the connection.");
     } finally {
       setConnecting(null);
@@ -221,11 +223,7 @@ export function StudioPublishFlow({
             ? "Publish your post"
             : "Schedule your post"
       }
-      description={
-        placement === "stories"
-          ? "It goes to Stories on each account below and shows for 24 hours."
-          : "All ready versions and all connected accounts on each platform are selected."
-      }
+      description={placement === "stories" ? "Shows for 24 hours" : "Everything ready is selected"}
       bodyClassName="px-5 pb-5 pt-3 sm:px-6"
     >
       <AnimatePresence mode="wait">
@@ -246,9 +244,6 @@ export function StudioPublishFlow({
             <h3 className="mt-5 text-lg font-semibold">
               {mode === "publish" ? "Sending your post" : "Setting your schedule"}
             </h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Mellox is preparing each selected version and handing it to your connected accounts.
-            </p>
           </motion.div>
         ) : phase === "done" ? (
           <motion.div
@@ -380,9 +375,6 @@ export function StudioPublishFlow({
                 <summary className="cursor-pointer text-sm font-medium">
                   Need versions for other platforms?
                 </summary>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Create more captions from this post and return here to publish them together.
-                </p>
                 <PlatformLogoGrid
                   className="mt-3"
                   size={40}

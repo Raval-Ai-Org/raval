@@ -127,11 +127,6 @@ export function PlatformControls({
           updateSession(session.id, { controls: { ...c, ...next } });
         }}
       />
-      {c.paymentSource === "creation" && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          Up to three platform versions per creation.
-        </p>
-      )}
     </fieldset>
   );
 }
@@ -337,7 +332,7 @@ export function ControlsPanel({
           <p className="mt-2 text-xs text-muted-foreground">
             {animatedRecap
               ? "Each animated photo is a short clip, priced in credits."
-              : `${recommendedKey && MODEL_NAMES[recommendedKey] ? `${MODEL_NAMES[recommendedKey]} works best for this kind. ` : ""}Videos are priced per second in credits: Economy ${VIDEO_CREDITS_PER_SECOND.draft}, Standard ${VIDEO_CREDITS_PER_SECOND.standard}, Premium ${VIDEO_CREDITS_PER_SECOND.premium}.`}
+              : `${recommendedKey && MODEL_NAMES[recommendedKey] ? `${MODEL_NAMES[recommendedKey]} works best for this kind. ` : ""}Credits per second: Economy ${VIDEO_CREDITS_PER_SECOND.draft}, Standard ${VIDEO_CREDITS_PER_SECOND.standard}, Premium ${VIDEO_CREDITS_PER_SECOND.premium}.`}
           </p>
         </div>
       )}
@@ -421,11 +416,7 @@ export function ControlsPanel({
             {session.type === "script" || (session.type === "video" && !ownFootage && !onCanvas) ? (
               <div>
                 <FieldLabel
-                  hint={
-                    session.type === "video"
-                      ? "Whole clips, each one finished · longer videos use more credits"
-                      : undefined
-                  }
+                  hint={session.type === "video" ? "Longer videos use more credits" : undefined}
                 >
                   Length
                 </FieldLabel>
@@ -476,7 +467,7 @@ export function ControlsPanel({
                     </span>
                     <span className="block text-[11px] text-muted-foreground">
                       {needsStoryboard({ type: session.type, controls: c })
-                        ? "Always for 16 s+ and Premium videos"
+                        ? "Always on for this video"
                         : "See every scene before the video is made"}
                     </span>
                   </span>
@@ -582,8 +573,7 @@ function StoryControls({
           })}
         </div>
         <p className="mt-1.5 text-[11.5px] text-muted-foreground">
-          {getStoryTheme(c.storyTheme)?.detail ??
-            "Each frame says one new thing; Mellox picks a theme your last Stories didn't use."}
+          {getStoryTheme(c.storyTheme)?.detail ?? "Picked to differ from your last Stories"}
         </p>
       </div>
 

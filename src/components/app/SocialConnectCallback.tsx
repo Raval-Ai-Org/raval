@@ -6,13 +6,14 @@
 // tells every open Mellox tab over a BroadcastChannel and closes the popup.
 import { isWorkspaceId, workspacePath, WORKSPACES_HOME } from "@/lib/workspace/paths";
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { CheckCircle, Loader2 } from "@/components/icons";
 import { DISTRIBUTION_PLATFORMS, isDistributionPlatform } from "@/lib/distribution-platforms";
+import { isNativeApp, useNativeApp } from "@/lib/mobile/native";
 import {
   broadcastSocialConnect,
   completeSocialConnect,
@@ -31,9 +32,11 @@ type View =
 const MAX_PAGES = 5;
 /** Back to the workspace the connection was started from — never a guessed one. */
 function backHref(workspaceId: string | null): string {
-  return workspaceId && isWorkspaceId(workspaceId)
-    ? workspacePath(workspaceId, "", { tab: "social" })
-    : WORKSPACES_HOME;
+  if (!workspaceId || !isWorkspaceId(workspaceId)) return WORKSPACES_HOME;
+  // The phone app has no window to go back to: open the accounts list itself.
+  return isNativeApp()
+    ? workspacePath(workspaceId, "channels", { s: "social" })
+    : workspacePath(workspaceId, "", { tab: "social" });
 }
 
 function resolveWorkspaceId(): string | null {
@@ -51,10 +54,14 @@ function finish(platform: string | null) {
 
 export function SocialConnectCallback() {
   const params = useSearchParams();
+  const router = useRouter();
+  const native = useNativeApp();
   const [view, setView] = useState<View>({ kind: "working" });
   const [selected, setSelected] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const started = useRef(false);
+  // Kept from the start: finishing clears the stored record.
+  const resolvedFor = useRef<string | null>(null);
 
   const platform = params.get("platform");
   const meta = isDistributionPlatform(platform) ? DISTRIBUTION_PLATFORMS[platform] : null;
@@ -65,6 +72,7 @@ export function SocialConnectCallback() {
     // effects twice in development).
     if (started.current) return;
     started.current = true;
+    resolvedFor.current = resolveWorkspaceId();
 
     const state = params.get("state") ?? "";
     const status = params.get("status") ?? "";
@@ -164,9 +172,12 @@ export function SocialConnectCallback() {
   useEffect(() => {
     if (view.kind !== "connected") return;
     // Only script-opened windows can close themselves; otherwise the link stays.
-    const t = window.setTimeout(() => window.close(), 1500);
+    const t = window.setTimeout(() => {
+      if (isNativeApp()) router.replace(backHref(resolvedFor.current));
+      else window.close();
+    }, 1500);
     return () => window.clearTimeout(t);
-  }, [view.kind]);
+  }, [view.kind, router]);
 
   const submitSelection = async () => {
     if (view.kind !== "select" || !selected.length) return;
@@ -225,10 +236,10 @@ export function SocialConnectCallback() {
               {label} is connected.
             </p>
             <p className="text-sm text-muted-foreground">
-              You can close this window and return to Mellox.
+              {native ? "Taking you back…" : "You can close this window and return to Mellox."}
             </p>
             <Button asChild variant="outline" className="w-full">
-              <Link href={backHref(resolveWorkspaceId())}>Back to Mellox</Link>
+              <Link href={backHref(resolvedFor.current)}>Back to Mellox</Link>
             </Button>
           </div>
         ) : null}
@@ -296,11 +307,13 @@ export function SocialConnectCallback() {
               <span>{view.message}</span>
             </p>
             <div className="flex gap-2">
-              <Button variant="outline" className="flex-1" onClick={() => window.close()}>
-                Close
-              </Button>
+              {!native && (
+                <Button variant="outline" className="flex-1" onClick={() => window.close()}>
+                  Close
+                </Button>
+              )}
               <Button asChild className="flex-1">
-                <Link href={backHref(resolveWorkspaceId())}>Back to Mellox</Link>
+                <Link href={backHref(resolvedFor.current)}>Back to Mellox</Link>
               </Button>
             </div>
           </div>

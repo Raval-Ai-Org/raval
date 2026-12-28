@@ -22,10 +22,7 @@ export function ScriptVideoActions({
   return (
     <div className="flex w-full flex-col gap-2">
       <p className="text-xs text-muted-foreground">
-        Your script is ready.{" "}
-        {choosing
-          ? "Choose how to bring it to life. Your script carries over."
-          : "Turn it into a video, or copy it to use yourself."}
+        {choosing ? "Your script carries over." : "Your script is ready."}
       </p>
       {choosing ? (
         <>

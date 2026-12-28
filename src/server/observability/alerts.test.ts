@@ -15,7 +15,7 @@ const alert = (over = {}) => ({
 });
 
 beforeEach(() => {
-  mocks.notifyAdmins.mockReset().mockResolvedValue(undefined);
+  mocks.notifyAdmins.mockReset().mockResolvedValue("sent");
   setAlertSink(null);
 });
 afterEach(() => {
@@ -49,5 +49,24 @@ describe("sendAlert", () => {
     );
     expect(await sendAlert(alert({ email: true }))).toBe(true);
     expect(mocks.notifyAdmins).toHaveBeenCalledOnce();
+  });
+
+  it("tries again next time when nobody got it, and only then", async () => {
+    vi.stubEnv("ALERT_WEBHOOK_URL", "");
+    const funds = alert({ email: true });
+    mocks.notifyAdmins.mockResolvedValueOnce("failed");
+    expect(await sendAlert(funds)).toBe(false);
+    expect(await sendAlert(funds)).toBe(true);
+    expect(await sendAlert(funds)).toBe(false);
+    expect(mocks.notifyAdmins).toHaveBeenCalledTimes(2);
+  });
+
+  it("counts a refused webhook as not delivered", async () => {
+    vi.stubEnv("ALERT_WEBHOOK_URL", "https://hooks.example.com/x");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("no", { status: 404 })),
+    );
+    expect(await sendAlert(alert())).toBe(false);
   });
 });

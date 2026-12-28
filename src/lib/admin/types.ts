@@ -1030,7 +1030,14 @@ export type AdminQuality = {
     quickRedo: number;
     less: number;
     love: number;
+    /** Different posts (one post counts once, whatever its slides or edits). */
+    posts: number;
+    /** Posts that were used: sent, taken or approved. */
     accepted: number;
+    /** Published, or saved to a connected app. */
+    sent: number;
+    /** Downloaded, or its words copied. */
+    taken: number;
     deleted: number;
     avgJobMs: number | null;
     avgRenderMs: number | null;

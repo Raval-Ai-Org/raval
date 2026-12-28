@@ -70,9 +70,6 @@ export function FormatPicker({
           <h3 id="format-heading" className="text-base font-semibold tracking-tight">
             Choose a format
           </h3>
-          <p className="text-xs text-muted-foreground">
-            The kind of Reel it is. Each one is filmed, cut and captioned like the real thing.
-          </p>
         </div>
         <div className="relative w-full sm:w-64">
           <Search
@@ -89,7 +86,12 @@ export function FormatPicker({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Format group">
+      <div
+        data-chip-row
+        className="flex flex-wrap gap-1.5"
+        role="tablist"
+        aria-label="Format group"
+      >
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -114,7 +116,7 @@ export function FormatPicker({
         aria-label="Formats"
       >
         {!query.trim() ? (
-          <li>
+          <li data-auto-format>
             <button
               type="button"
               aria-pressed={value === "auto"}
@@ -127,9 +129,7 @@ export function FormatPicker({
             >
               <MoxFace mood="happy" size={52} />
               <span className="text-[13px] font-semibold">Auto</span>
-              <span className="text-[11px] text-muted-foreground">
-                Mox picks a format that suits your brand
-              </span>
+              <span className="text-[11px] text-muted-foreground">Mox picks for you</span>
               {value === "auto" ? <Selected /> : null}
             </button>
           </li>
@@ -200,8 +200,7 @@ export function FormatCard({
         <HookTextSample preset={format.hookText.preset} text={format.hookText.example} size="sm" />
       </span>
       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-2.5 pb-2.5 pt-10 text-white">
-        <span className="block truncate text-[13px] font-semibold">{format.label}</span>
-        <span className="line-clamp-2 text-[11px] leading-snug text-white/80">{format.hint}</span>
+        <span className="block text-[15px] font-semibold leading-tight">{format.label}</span>
       </span>
       <span className="absolute left-2 top-2 flex gap-1">
         {suggested ? (

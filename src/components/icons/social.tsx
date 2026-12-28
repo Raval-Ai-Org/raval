@@ -52,6 +52,7 @@ export const RedditIcon = brandIcon("reddit", "Reddit");
 export const PinterestIcon = brandIcon("pinterest", "Pinterest");
 export const MetaIcon = brandIcon("meta", "Meta");
 export const GoogleIcon = brandIcon("google", "Google");
+export const AppleIcon = brandIcon("apple", "Apple");
 export const OpenaiIcon = brandIcon("openai", "OpenAI");
 export const ClaudeIcon = brandIcon("claude", "Claude");
 export const GeminiIcon = brandIcon("gemini", "Gemini");

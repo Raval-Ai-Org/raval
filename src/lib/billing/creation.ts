@@ -1,6 +1,7 @@
 // Versioned creation allowance. Existing credit grants and purchased credit values
 // keep their original terms; this policy applies to newly issued plan windows.
 import { isVariationsRequest, variationCount } from "@/lib/studio/variations";
+import { seriesEditSlot } from "@/lib/studio/series-edit";
 import type { PlanId } from "./catalog";
 import type { CreateJobInput } from "@/lib/studio/jobs";
 import { shortClipPlan, shortClipPrice } from "@/lib/studio/short-clip";
@@ -40,6 +41,8 @@ export function creationPointsFor(
   if (isCaptionRevision(input)) return 1;
   // More versions of a picture: two points each, like any other picture.
   if (isVariationsRequest(input)) return 2 * variationCount(input.controls);
+  // One slide or frame made again is one picture.
+  if (seriesEditSlot(input)) return 2;
   const c = input.controls;
   const kept = c.referenceAssetIds?.length && (c.referenceMode ?? "preserve") === "preserve";
   // A design with the brand's photos is a picture, asked for or not.

@@ -9,7 +9,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { PLANS, SOFT_LIMIT_RATIO, type Meter } from "@/lib/billing/catalog";
 import { formatMeter } from "@/lib/billing/present";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { appUrl, sendEmail, type EmailMessage } from "@/server/notify/email.server";
+import {
+  appUrl,
+  emailConfigured,
+  sendEmail,
+  type EmailMessage,
+} from "@/server/notify/email.server";
 import type { BillingAccount } from "./accounts.server";
 import { entitledPlanFor } from "./entitlements.server";
 
@@ -62,12 +67,16 @@ export async function notify(args: {
 }
 
 /** Mellox staff inbox for purchase requests (BILLING_ADMIN_EMAILS). */
-export async function notifyAdmins(message: Omit<EmailMessage, "to">): Promise<void> {
+/** "none" when no inbox or sender is set up. Never throws. */
+export async function notifyAdmins(
+  message: Omit<EmailMessage, "to">,
+): Promise<"sent" | "none" | "failed"> {
   const to = (process.env.BILLING_ADMIN_EMAILS ?? "")
     .split(",")
     .map((value) => value.trim())
     .filter((value) => value.includes("@"));
-  if (to.length) await sendEmail({ ...message, to });
+  if (!to.length || !emailConfigured()) return "none";
+  return (await sendEmail({ ...message, to })) ? "sent" : "failed";
 }
 
 /** This month's allowance for a meter (legacy meters get no new grants, so 0). */

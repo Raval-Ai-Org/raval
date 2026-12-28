@@ -1,0 +1,1008 @@
+/* The phone look (ADR-0054). Everything here sits under html[data-app], which
+   PRE_HYDRATE (src/app/layout.tsx) sets in the phone app and in any browser as
+   narrow as a phone, so wider windows and the public website never change.
+   What only suits a real app window sits under html[data-shell].
+   Same screens, same code: this file only dresses them as Android (Material 3)
+   or iPhone. A new screen gets it by using the shared parts: PhoneSheet,
+   AppModalShell, [data-app-bar], [role="dialog"], [role="menu"]. */
+
+/* ── The app's own window: an app, not a page. A browser keeps its pull to
+   refresh, its scrollbars and its press-and-hold menu. ─────────────────── */
+html[data-shell],
+html[data-shell] body {
+  overscroll-behavior: none;
+}
+html[data-shell] ::-webkit-scrollbar {
+  display: none;
+}
+html[data-shell] :is(button, a, nav, header, label, [role="tab"], [role="menuitem"]) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ── Every phone ─────────────────────────────────────────────────────── */
+html[data-app] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+html[data-app] :is(button, a, [role="button"], [role="tab"], [role="menuitem"]) {
+  touch-action: manipulation;
+}
+/* Under 16px an iPhone zooms the page when a field is pressed. */
+html[data-app] :is(input, textarea, select, [contenteditable="true"]) {
+  font-size: max(16px, 1em);
+}
+/* A hint longer than its field ends in dots, never in half a word. */
+html[data-app] :is(input, textarea)::placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-app] input {
+  text-overflow: ellipsis;
+}
+html[data-app] :is([data-section-tabs], [data-chip-row], [data-phone-chips]) {
+  scrollbar-width: none;
+}
+/* A press answers at once. Hover styles stick after a tap, so press replaces them. */
+/* A finger has no hover: without this the last thing pressed stays grey. */
+@media (hover: none) {
+  html[data-app]
+    :where(button):not([class*="bg-"]):not([class*="btn-"]):not([data-slot]):not(:disabled):hover {
+    background-color: transparent;
+  }
+}
+html[data-app] :is(button, a[href], [role="button"]):active {
+  opacity: 0.72;
+  transition-duration: 0s;
+}
+
+/* In the app sign-in is only the form: no product film to scroll past. */
+html[data-shell] [data-auth-scene] {
+  display: none;
+}
+
+/* ── The workspace: one calm surface ─────────────────────────────────────
+   Built like the chat apps people already use: a flat top bar, one screen, one
+   message line at the bottom, and everything else in the menu or a sheet. There
+   is no tab bar and nothing floats over anything. Mox's glow sits low, behind
+   the message line; the top edge stays the plain page colour, because the
+   phone's own status bar takes it (setBars, MelloxPlugin). */
+html[data-app] {
+  --app-surface: #ffffff;
+  --app-line: rgb(22 25 27 / 0.07);
+  --app-chip: rgb(22 25 27 / 0.055);
+  --app-glow: rgb(46 230 107 / 0.2);
+  --app-glow-2: rgb(217 245 58 / 0.24);
+  --app-float-shadow: 0 1px 2px rgb(22 25 27 / 0.05), 0 6px 24px -8px rgb(22 25 27 / 0.16);
+}
+html[data-app].dark {
+  --app-surface: #1e2023;
+  --app-line: rgb(255 255 255 / 0.09);
+  --app-chip: rgb(255 255 255 / 0.09);
+  --app-glow: rgb(46 230 107 / 0.13);
+  --app-glow-2: rgb(217 245 58 / 0.09);
+  --app-float-shadow: 0 6px 24px -8px rgb(0 0 0 / 0.7);
+}
+html[data-app] [data-workspace-column] {
+  background-color: var(--ds-frame-bg);
+}
+@media (max-width: 1023px) {
+  html[data-app] [data-workspace-canvas] {
+    background: none;
+    box-shadow: none;
+  }
+}
+/* The glow belongs to the first screen; a conversation reads on plain paper. */
+html[data-app] [data-workspace-column]:has([data-phone-home]) {
+  background-image:
+    radial-gradient(90% 42% at 15% 100%, var(--app-glow), transparent 100%),
+    radial-gradient(90% 42% at 90% 100%, var(--app-glow-2), transparent 100%);
+}
+html[data-app] [data-app-bar] {
+  height: 56px;
+  padding: 4px;
+}
+
+/* ── The message line ────────────────────────────────────────────────── */
+html[data-app] .mx-composer[data-phone] {
+  border: 0;
+  border-radius: 28px;
+  background: var(--app-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--app-line),
+    var(--app-float-shadow);
+}
+html[data-app] .mx-composer__line {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  min-height: 56px;
+  padding: 4px;
+}
+html[data-app] .mx-composer__line .mx-composer__input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 48px;
+  max-height: 132px;
+  padding: 12px 8px;
+  font-size: 16px;
+  line-height: 24px;
+}
+html[data-app] .mx-composer__line :is(.mx-icon-btn, .mx-send) {
+  flex: none;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  border-radius: 999px;
+}
+html[data-app] .mx-composer__line .mx-icon-btn {
+  color: hsl(var(--foreground));
+}
+
+/* ── Home ────────────────────────────────────────────────────────────── */
+html[data-app] [data-phone-notices] {
+  border-radius: 24px;
+  background: var(--app-surface);
+  padding: 4px;
+  box-shadow: inset 0 0 0 1px var(--app-line);
+}
+html[data-app] [data-phone-chip] {
+  min-height: 44px;
+  background: var(--app-surface);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+}
+/* With the keyboard up only the greeting's name and the message line matter. */
+@media (max-height: 520px) {
+  html[data-app] :is([data-phone-notices], [data-phone-chip]) {
+    display: none;
+  }
+}
+
+/* ── The menu ────────────────────────────────────────────────────────── */
+html[data-app] [data-app-sidebar] :is(nav[aria-label="Workspace"], [data-menu-rows]) button {
+  height: 48px;
+  gap: 16px;
+  padding-inline: 16px;
+  font-size: 15px;
+}
+html[data-app] [data-app-sidebar] :is(nav[aria-label="Workspace"], [data-menu-rows]) button > svg {
+  width: 20px;
+  height: 20px;
+}
+/* The four-brain mark is 16px wide: centre it in the other icons' 20px. */
+html[data-app]
+  [data-app-sidebar]
+  nav[aria-label="Workspace"]
+  button
+  > span[aria-hidden].inline-grid {
+  margin-inline: 2px;
+}
+html[data-app] [data-app-sidebar] :is(nav[aria-label="Workspace"], [data-menu-rows]) p {
+  padding: 4px 16px;
+  font-size: 13px;
+}
+
+/* Chats in the menu are as easy to press as the places above them. */
+html[data-app] [data-recent-chats] > :is(button, label),
+html[data-app] [data-recent-chats] li > :is(button:first-child, input) {
+  height: 48px;
+  gap: 16px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+html[data-app] [data-recent-chats] :is(h4, section > button) {
+  min-height: 32px;
+  padding-inline: 16px;
+  font-size: 13px;
+}
+
+/* ── Bottom sheets ───────────────────────────────────────────────────── */
+html[data-app] [data-phone-scrim] {
+  background: rgb(0 0 0 / 0.4);
+  animation: app-fade 180ms linear;
+}
+html[data-app] [data-phone-sheet] {
+  border-radius: 28px 28px 0 0;
+  background: var(--app-surface);
+  color: hsl(var(--foreground));
+  transition: translate 180ms cubic-bezier(0.2, 0, 0, 1);
+  animation: app-sheet 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+html[data-app] [data-phone-scrim][data-state="closed"] {
+  animation: app-fade-out 160ms linear forwards;
+}
+html[data-app] [data-phone-sheet][data-state="closed"] {
+  animation: app-sheet-out 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes app-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes app-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes app-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes app-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Rows a thumb can hit, and cards that fade out above the message box. */
+html[data-app] [data-touch-rows] {
+  gap: 6px;
+}
+html[data-app] [data-touch-rows] > li > button {
+  min-height: 56px;
+  border-radius: 18px;
+}
+html[data-app] [data-home-scroll]:not(:has([data-phone-home])) {
+  mask-image: linear-gradient(to bottom, black calc(100% - 28px), transparent);
+}
+
+/* Connected accounts and apps: one flat list to scan, not a stack of cards. */
+@media (max-width: 767px) {
+  html[data-app] [data-app-list] {
+    display: block;
+  }
+  html[data-app] [data-app-list] > li > button {
+    min-height: 68px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    box-shadow: none;
+    padding-inline: 4px;
+  }
+  html[data-app] [data-app-list] > li + li {
+    border-top: 1px solid var(--app-line);
+  }
+}
+
+/* ── Windows on a phone: one bar, not a stack of them ────────────────── */
+@media (max-width: 639px) {
+  /* A window's own tools sit beside its title. */
+  html[data-app] [data-window-tools] {
+    order: 0;
+    width: auto;
+    flex: none;
+    flex-wrap: nowrap;
+    padding-bottom: 0;
+  }
+  html[data-app] [data-window-title] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Flat like the top bar: no rings, shadows or gradient beside a title. */
+  html[data-app] [data-window-tools] {
+    gap: 0;
+  }
+  html[data-app] [data-window-tools] :is(button, a) {
+    height: 44px;
+    min-width: 44px;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    color: hsl(var(--foreground));
+  }
+  html[data-app] [data-window-tools] :is(button, a) svg {
+    width: 20px;
+    height: 20px;
+  }
+  /* The one that carries words reads as a quiet pill. */
+  html[data-app] [data-window-tools] [data-slot="button"] {
+    height: 36px;
+    margin-inline-start: 4px;
+    border-radius: 999px;
+    background: var(--app-chip);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  /* The calendar: month, arrows, search, filter and add on one line. */
+  html[data-app] [data-calendar-bar] {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  html[data-app] [data-calendar-tools] {
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  html[data-app] [data-calendar-bar] :is([data-calendar-today], button) {
+    flex: none;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+  html[data-app] [data-calendar-today] {
+    display: none;
+  }
+}
+
+/* ── Inbox: the switch, the channels and the sections each on one line ── */
+@media (max-width: 639px) {
+  html[data-app] [data-flow-node] {
+    box-shadow: inset 0 0 0 1px var(--app-line);
+  }
+  html[data-app] [data-inbox-switch] {
+    background: none;
+    padding: 0;
+  }
+  html[data-app] [data-inbox-refresh] {
+    width: 40px;
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  /* The answer gets the whole width; its buttons go under it. */
+  html[data-app] [data-answer-form] {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  html[data-app] [data-answer-form] > input {
+    flex: 1 0 100%;
+    height: 44px;
+  }
+  html[data-app] [data-inbox-word=""],
+  html[data-app] [data-inbox-word="true"],
+  html[data-app] [data-inbox-checked] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ── Sections of a screen: flat chips that scroll off the edge ──────────
+   No trough around them, so nothing is ever cut inside a box. */
+@media (max-width: 1023px) {
+  html[data-app] nav:has(> [data-section-tabs]) {
+    justify-content: flex-start;
+    border: 0;
+    padding: 0;
+  }
+  html[data-app] [data-section-tabs] {
+    display: flex;
+    justify-content: flex-start;
+    gap: 0;
+    border-radius: 0;
+    background: none;
+    padding: 4px 0;
+  }
+  html[data-app] nav > [data-section-tabs] {
+    padding: 4px 12px 8px;
+    /* The picked one stops clear of the fade at the row's edge. */
+    scroll-padding-inline: 44px;
+  }
+  html[data-app] [data-section-tabs] button {
+    height: 40px;
+    padding-inline: 11px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  html[data-app] [data-section-tabs] button > svg {
+    display: none;
+  }
+  html[data-app] [data-section-tabs] button > .absolute {
+    background: var(--app-chip);
+    box-shadow: none;
+  }
+}
+
+/* More chips than fit fade out softly at whichever edge hides some. When all of
+   them fit there is nothing to scroll, so the fade never runs. */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes app-tab-fade {
+  0% {
+    --fade-start: 0px;
+    --fade-end: 40px;
+  }
+  15%,
+  85% {
+    --fade-start: 40px;
+    --fade-end: 40px;
+  }
+  100% {
+    --fade-start: 40px;
+    --fade-end: 0px;
+  }
+}
+/* Filter chips take one row, however many there are. */
+@media (max-width: 1023px) {
+  html[data-app] [data-chip-row] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  html[data-app] [data-chip-row] > * {
+    flex: none;
+  }
+  /* One frame is enough: a box around a grid of pictures only narrows them,
+     and a list that scrolls inside a page that scrolls traps the thumb. */
+  html[data-app] [data-flat-box] {
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  html[data-app] [data-flat-box] > ul {
+    max-height: none;
+    padding: 0;
+  }
+}
+@supports (animation-timeline: scroll(self inline)) {
+  html[data-app] :is([data-section-tabs], [data-chip-row], [data-phone-chips]) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-start),
+      black calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: app-tab-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+/* Creator formats: Auto is one line above the pictures, not an empty picture. */
+@media (max-width: 639px) {
+  html[data-app] [data-format-line] {
+    display: none;
+  }
+  html[data-app] [data-auto-format] {
+    grid-column: 1 / -1;
+  }
+  html[data-app] [data-auto-format] > button {
+    display: grid;
+    aspect-ratio: auto;
+    grid-template-columns: 52px 1fr;
+    column-gap: 12px;
+    row-gap: 0;
+    padding: 10px 44px 10px 12px;
+    text-align: left;
+  }
+  html[data-app] [data-auto-format] > button > :first-child {
+    grid-row: 1 / 3;
+  }
+  html[data-app] [data-auto-format] > button > :nth-child(2) {
+    align-self: end;
+    font-size: 15px;
+  }
+  html[data-app] [data-auto-format] > button > :nth-child(3) {
+    align-self: start;
+    font-size: 13px;
+  }
+}
+
+/* ── Library: the pictures start as high as they can ─────────────────── */
+@media (max-width: 767px) {
+  /* The window's bar already says Library. */
+  html[data-app] [data-library-head] {
+    display: none;
+  }
+  html[data-app] [data-library-tabs] {
+    margin-top: 0;
+  }
+  html[data-app] [data-library-tabs] > button {
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    box-shadow: none;
+    color: hsl(var(--muted-foreground));
+  }
+  html[data-app] [data-library-tabs] > button[aria-selected="true"] {
+    background: var(--app-chip);
+    color: hsl(var(--foreground));
+  }
+  html[data-app] [data-library-tabs] > button > span:first-child,
+  html[data-app] [data-library-tabs] > button > span + span > span + span {
+    display: none;
+  }
+  html[data-app] [data-library-tabs] > button > span > span {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  html[data-app] [data-library-tools] {
+    margin-top: 4px;
+  }
+  html[data-app] [data-library-tools] > [data-chip-row] {
+    order: 2;
+    width: 100%;
+    margin: 0;
+  }
+}
+
+/* A picture keeps its face: two small buttons in its corner, no shade over it. */
+html[data-app] [data-pin-actions] {
+  justify-content: flex-end;
+  background: none;
+  padding: 0 8px 8px;
+}
+
+@media (max-width: 639px) {
+  /* A brand's address gets the whole line; the button goes under it. */
+  html[data-app] [data-brand-form] {
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 32px;
+  }
+  html[data-app] [data-brand-form] > input {
+    height: 48px;
+    flex: none;
+  }
+  html[data-app] [data-brand-form] > button {
+    width: 100%;
+    justify-content: center;
+  }
+  html[data-app] [data-unfinished] > * {
+    width: 100%;
+  }
+  html[data-app] [data-unfinished] > div {
+    height: 48px;
+    box-shadow: none;
+  }
+  html[data-app] [data-unfinished] > div > button:first-child {
+    flex: 1;
+    height: 44px;
+  }
+  /* The longest name still stays inside the wheel. */
+  html[data-app] [data-ring-label] {
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+  /* Three figures read as one row, not three screens of boxes. */
+  html[data-app] [data-vitals] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  html[data-app] [data-vitals] > div {
+    padding: 12px 10px;
+  }
+  /* One-line and two-line names keep the figures level. */
+  html[data-app] [data-vitals] > div > :first-child {
+    min-height: 32px;
+    line-height: 16px;
+  }
+  html[data-app] [data-vitals] > div > :nth-child(2) {
+    font-size: 18px;
+  }
+  /* Studio's options tab: a thin handle that leaves the page alone. */
+  html[data-app] [aria-label="Open options"] {
+    width: 20px;
+    background: var(--app-chip);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  /* Autopilot's status: the words get the width, Pause goes under them. */
+  html[data-app] [data-ap-hero] {
+    align-items: flex-start;
+  }
+  html[data-app] [data-ap-hero] > div {
+    flex: 1 0 calc(100% - 72px);
+  }
+  html[data-app] [data-ap-hero] > div > :first-child {
+    font-size: 20px;
+  }
+  html[data-app] [data-ap-hero] > button {
+    width: 100%;
+  }
+  html[data-app] [data-flow-rail] {
+    text-align: center;
+  }
+  html[data-app] [data-flow-rail] > li {
+    border: 0;
+    padding: 0;
+  }
+  html[data-app] [data-flow-rail] button {
+    text-align: center;
+  }
+  html[data-app] [data-flow-rail] :is(li, button) > :first-child:not(button) {
+    font-size: 24px;
+  }
+  html[data-app] [data-flow-rail] :is(li, button) > :nth-child(2) {
+    overflow: visible;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  html[data-app] [data-approval-head] {
+    flex-direction: column-reverse;
+  }
+  html[data-app] [data-approval-head] > span {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  /* The line of steps under it already says which one. */
+  html[data-app] [data-step-line] {
+    display: none;
+  }
+  html[data-app] [data-task-row] {
+    flex-wrap: wrap;
+  }
+  html[data-app] [data-task-row] > div:nth-child(2) {
+    flex: 1 0 calc(100% - 60px);
+  }
+  html[data-app] [data-task-row] > div:nth-child(2) p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  html[data-app] [data-task-row] > div:last-child:not(:empty) {
+    margin-left: auto;
+  }
+  /* App icons stand in even columns. */
+  html[data-app] [data-logo-grid]:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+}
+
+/* What a person wrote sits in a quiet bubble; the reply is the page itself. */
+html[data-app] .mx-user-bubble {
+  border-radius: 24px 24px 6px;
+  background: var(--app-chip);
+  color: hsl(var(--foreground));
+  box-shadow: none;
+}
+html[data-app] .mx-task[data-state="failed"] {
+  border-color: var(--app-line);
+}
+
+/* Buttons that stay at the bottom stand on the page, never on the pictures. */
+html[data-app] [data-sticky-actions] {
+  z-index: 10;
+  margin-inline: -16px;
+  background: linear-gradient(transparent, var(--ds-frame-bg) 28px);
+  padding: 32px 16px 12px;
+}
+
+/* ── Create: a list to read down, not a wall of cards ─────────────────── */
+html[data-app] [data-create-grid] {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ── Cards: a hairline and the page, never a shadow ──────────────────── */
+html[data-app][data-app][data-app] {
+  --ds-card-shadow: 0 0 #0000;
+  --ds-card-shadow-hover: 0 0 #0000;
+  --ds-card-border: var(--app-line);
+}
+html[data-app] .ds-window {
+  background-image: none;
+}
+
+/* ── Android (Material 3) ────────────────────────────────────────────── */
+html[data-app="android"] {
+  --ds-pop-radius: 28px;
+}
+/* One size of bar everywhere: 56px, a plain arrow, the title. */
+html[data-app] [data-window-bar] {
+  min-height: 56px;
+  gap: 4px;
+  border: 0;
+  padding: 4px;
+}
+html[data-app="android"] [data-window-back] {
+  width: 48px;
+  height: 48px;
+  background: none;
+  color: hsl(var(--foreground));
+}
+html[data-app="android"] [data-window-title] {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+html[data-app="android"] [role="menu"] {
+  border-radius: 16px;
+}
+html[data-app="android"] [role="menuitem"] {
+  min-height: 48px;
+}
+
+/* ── iPhone ──────────────────────────────────────────────────────────────
+   Apple's own habits on the same screens: the phone's font, a round Back with
+   the title in the middle, grouped lists with inset lines, Apple's switch,
+   alert and menu. Values are Apple's (44pt targets, 17pt titles, system greys). */
+html[data-app="ios"] {
+  /* The layout names the web font on <html> itself, so this has to insist. */
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
+  --font-display: var(--font-sans);
+  --ds-pop-radius: 26px;
+  --app-group-page: #f2f2f7;
+  --app-group: #ffffff;
+  --app-picked: #ffffff;
+  --app-separator: rgb(60 60 67 / 0.18);
+  --app-press: rgb(120 120 128 / 0.16);
+  --app-material: rgb(250 250 250 / 0.82);
+}
+html[data-app="ios"].dark {
+  --app-group-page: #1c1c1e;
+  --app-group: #2c2c2e;
+  --app-picked: #636366;
+  --app-separator: rgb(84 84 88 / 0.6);
+  --app-press: rgb(120 120 128 / 0.32);
+  --app-material: rgb(44 44 46 / 0.82);
+}
+
+/* A row answers a press by turning grey, not by fading. */
+html[data-app="ios"]
+  :is(
+    [data-phone-row],
+    [data-app-list] > li > button,
+    [data-create-grid] > button,
+    [role="menuitem"]
+  ):active {
+  opacity: 1;
+  background-color: var(--app-press);
+}
+
+/* The bars: the title is centred whenever it fits between the two sides. */
+html[data-app="ios"] [data-window-bar] {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  min-height: 52px;
+  padding: 4px 12px;
+}
+html[data-app="ios"] [data-window-bar] > :last-child:empty {
+  display: none;
+}
+html[data-app="ios"] [data-window-bar] > div {
+  grid-row: 1;
+  grid-column: 2;
+}
+html[data-app="ios"] [data-window-bar] > [data-window-tools],
+html[data-app="ios"] [data-window-bar] > [data-window-tools] ~ div {
+  grid-column: 3;
+  justify-self: end;
+}
+html[data-app="ios"] [data-window-title] {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+html[data-app="ios"] [data-window-back] {
+  grid-row: 1;
+  grid-column: 1;
+  width: 44px;
+  height: 44px;
+  background: var(--app-chip);
+  color: hsl(var(--foreground));
+}
+/* The chevron's weight sits left of its box. */
+html[data-app="ios"] [data-window-back] > svg {
+  translate: -1px 0;
+}
+/* Home's bar: the brand in the middle, like a chat's name in Messages. */
+html[data-app="ios"] [data-app-bar] [data-brand-button] {
+  position: absolute;
+  left: 50%;
+  max-width: calc(100% - 128px);
+  translate: -50% 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Few sections are a segmented control: all in view, none to scroll to. */
+@media (min-width: 360px) and (max-width: 1023px) {
+  html[data-app="ios"] [data-section-tabs]:not(:has(> :nth-child(5))) {
+    width: 100%;
+    max-width: none;
+    border-radius: 999px;
+    background: var(--app-press);
+    padding: 3px;
+    mask-image: none;
+    animation: none;
+  }
+  html[data-app="ios"] nav:has(> [data-section-tabs]:not(:has(> :nth-child(5)))) {
+    padding: 6px 16px 10px;
+  }
+  html[data-app="ios"] [data-section-tabs]:not(:has(> :nth-child(5))) > button {
+    height: 36px;
+    min-width: 0;
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+  html[data-app="ios"]
+    [data-section-tabs]:not(:has(> :nth-child(5)))
+    > button[aria-selected="true"] {
+    border-radius: 999px;
+    background: var(--app-picked);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+  }
+  html[data-app="ios"] [data-section-tabs]:not(:has(> :nth-child(5))) > button > .absolute {
+    display: none;
+  }
+}
+
+/* Grouped lists: one rounded card, with lines that start at the words. */
+html[data-app="ios"] [data-phone-sheet] {
+  border-radius: 34px 34px 0 0;
+  background: var(--app-group-page);
+}
+html[data-app="ios"] [data-sheet-tile] {
+  border-radius: 22px;
+  background: var(--app-group);
+}
+html[data-app="ios"] [data-sheet-tile]:active {
+  opacity: 1;
+  background: var(--app-press);
+}
+html[data-app="ios"] [data-row-line] {
+  height: 12px;
+  margin-block: 0;
+  background: none;
+}
+html[data-app="ios"] :is([data-row-group], [data-phone-notices]) {
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--app-group);
+  padding: 0;
+}
+html[data-app="ios"] [data-phone-row] {
+  position: relative;
+  min-height: 60px;
+  border-radius: 0;
+  padding-inline: 16px;
+}
+html[data-app="ios"] [data-phone-row] > span:not([class*="size-"]) > :first-child {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 21px;
+}
+html[data-app="ios"]
+  :is(
+    [data-row-group] > [data-phone-row] + [data-phone-row],
+    [data-phone-notices] > li + li > [data-phone-row],
+    [data-create-grid] > button + button
+  )::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--row-inset, 54px);
+  height: 0.5px;
+  background: var(--app-separator);
+  content: "";
+}
+html[data-app="ios"] [data-create-grid] > button {
+  --row-inset: 64px;
+  position: relative;
+  min-height: 68px;
+  border-radius: 0;
+}
+@media (max-width: 767px) {
+  html[data-app="ios"] [data-app-list] > li + li {
+    border-top: 0.5px solid var(--app-separator);
+  }
+}
+
+/* The menu: the picked place is a grey row, not an outlined pill. */
+html[data-app="ios"] [data-app-sidebar] :is(nav[aria-label="Workspace"], [data-menu-rows]) button {
+  border-radius: 14px;
+  font-size: 16px;
+}
+html[data-app="ios"]
+  [data-app-sidebar]
+  nav[aria-label="Workspace"]
+  button[aria-current]
+  > span.absolute {
+  border: 0;
+  border-radius: 14px;
+  background: var(--app-press);
+  box-shadow: none;
+}
+
+/* Pop-up menus: see-through material, lines between the rows. */
+html[data-app="ios"] [role="menu"] {
+  border: 0;
+  border-radius: 22px;
+  background: var(--app-material);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow:
+    0 0 0 0.5px var(--app-separator),
+    0 12px 48px rgb(0 0 0 / 0.18);
+}
+html[data-app="ios"] [role^="menuitem"] {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+/* Alerts: a small card in the middle, the answers side by side when they fit. */
+html[data-app="ios"] [role="alertdialog"] {
+  width: min(320px, calc(100vw - 48px));
+  border-radius: 34px;
+  background: var(--app-group);
+  padding: 22px 16px 16px;
+}
+html[data-app="ios"] [role="alertdialog"] h2 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+html[data-app="ios"] [data-alert-actions] {
+  flex-flow: row wrap-reverse;
+}
+html[data-app="ios"] [data-alert-actions] > * {
+  flex: 1 1 40%;
+  min-height: 48px;
+  margin: 0;
+  border: 0;
+  padding-inline: 8px;
+  border-radius: 999px;
+  font-size: 16px;
+}
+html[data-app="ios"] [data-alert-actions] > :first-child:not(:only-child) {
+  background-color: var(--app-press);
+}
+
+/* Apple's switch: 51 by 31, green when on. */
+html[data-app="ios"] [role="switch"].peer {
+  width: 51px;
+  height: 31px;
+  background: var(--app-press);
+  box-shadow: none;
+}
+html[data-app="ios"] [role="switch"].peer > span {
+  width: 27px;
+  height: 27px;
+  background: #fff;
+}
+html[data-app="ios"] [role="switch"].peer > span[data-state="checked"] {
+  translate: 20px 0;
+}
+html[data-app="ios"] [role="switch"]:is([data-state="checked"], [aria-checked="true"]) {
+  background: #34c759;
+}
+
+/* In the app the strip by the home bar is the page's own colour, so Home's glow
+   fades out before it instead of ending in a line. */
+html[data-app="ios"][data-shell] [data-workspace-column]:has([data-phone-home]) {
+  background-image:
+    linear-gradient(to top, var(--ds-frame-bg), transparent 56px),
+    radial-gradient(90% 42% at 15% 100%, var(--app-glow), transparent 100%),
+    radial-gradient(90% 42% at 90% 100%, var(--app-glow-2), transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-app] :is([data-phone-sheet], [data-phone-scrim]) {
+    animation: none;
+  }
+}
+
+/* Setup without a website sits on a picture: boxes and picked cards are solid. */
+html[data-app] [data-setup-form] :is(input[type="text"], input:not([type]), textarea) {
+  background-color: white;
+}
+html[data-app] [data-setup-form] :is([aria-checked="true"], [aria-pressed="true"]) {
+  background-color: color-mix(in oklab, hsl(var(--primary)) 10%, white);
+}

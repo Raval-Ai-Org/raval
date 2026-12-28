@@ -235,7 +235,7 @@ function LockedScreen({
         ) : (
           <LockCard
             title="Connect Google"
-            body="See visits to your website and how you show up in Google Search. Your social numbers work without it."
+            body="Your website visits and Google Search, in one place."
           >
             <SourceList />
             <div className="mt-5 flex justify-center">
@@ -280,9 +280,7 @@ export function GoogleConnectBanner({ reconnect = false }: { reconnect?: boolean
         <h3 className="text-[13px] font-semibold tracking-tight">
           {reconnect ? "Google access expired" : "Add your website and Google Search"}
         </h3>
-        <p className="mt-0.5 text-[12px] text-muted-foreground">
-          Visits, conversions, search terms and rankings, next to your social numbers. Read-only.
-        </p>
+        <p className="mt-0.5 text-[12px] text-muted-foreground">Read-only</p>
       </div>
       <ConnectGoogleButton label={reconnect ? "Reconnect Google" : "Connect Google"} />
     </section>

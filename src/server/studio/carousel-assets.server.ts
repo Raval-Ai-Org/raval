@@ -63,6 +63,8 @@ export async function linkGeneratedCarousel(args: {
       .update({
         media_url: null,
         meta: mergeMeta(row.meta, {
+          // The words these pictures carry (one slide may just have been reworded).
+          slides: args.slides,
           carousel: { ...args.spec, render_mode: "model", slide_hash: modelSlideHash(args.slides) },
           asset_storage_paths: paths,
           asset_id: args.assets[0].id,

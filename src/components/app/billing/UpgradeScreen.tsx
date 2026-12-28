@@ -59,7 +59,6 @@ import {
   type BillingBlock,
 } from "@/lib/billing/present";
 import { cn } from "@/lib/utils";
-import { planOutcomes } from "@/lib/billing/plan-economics";
 import { GhostButton, IntervalToggle, PrimaryButton } from "./billing-ui";
 import type { PurchaseKind } from "./use-billing-actions";
 
@@ -222,8 +221,7 @@ function CheckoutNotice({ available }: { available: boolean }) {
       <span>
         {available ? (
           <>
-            <span className="font-semibold text-foreground">Secure checkout by Stripe.</span> Pay
-            with a card or an available wallet. Your purchase activates automatically.
+            <span className="font-semibold text-foreground">Secure checkout by Stripe.</span>
           </>
         ) : (
           <>
@@ -267,8 +265,8 @@ function Hero({
   let tag: string | null = null;
   let title = free ? "Choose your plan to start" : "Get more room to grow";
   let text = free
-    ? `Every plan makes everything: posts, carousels, Stories, ads, articles and videos, with Autopilot, the four brains and AI visibility. From ${formatUsd(annualMonthlyUsd("starter"))} a month.`
-    : "More brands, more credits and more of the tools that do the work for you.";
+    ? `Posts, videos, ads and articles from ${formatUsd(annualMonthlyUsd("starter"))} a month.`
+    : "More brands, credits and tools.";
 
   const empty = block?.code === "insufficient_balance";
   const meter = block?.meter ?? "credits";
@@ -285,7 +283,7 @@ function Hero({
   } else if (empty) {
     Icon = Bolt;
     title = free ? "Choose a plan to keep creating" : outOf;
-    text = `${need}Your plan's credits refill every month and unused ones roll over a month. A top-up adds more right now.`;
+    text = `${need}Your plan refills every month. A top-up adds more right now.`;
   } else if (feature) {
     const min = FEATURES[feature].minPlan;
     Icon = featureIcon(feature);
@@ -296,7 +294,7 @@ function Hero({
     Icon = Gauge;
     title = "Add another brand";
     const max = typeof block.max === "number" ? block.max : PLANS[current].brands;
-    text = `${PLANS[current].label} includes ${max === 1 ? "1 brand" : `${formatNumber(max)} brands`}. A bigger plan gives each brand its own workspace and a full scan.`;
+    text = `${PLANS[current].label} includes ${max === 1 ? "1 brand" : `${formatNumber(max)} brands`}.`;
   } else if (block?.code === "limit_reached") {
     Icon = Gauge;
     title = "You've reached your limit";
@@ -351,22 +349,18 @@ function perDay(yearUsd: number): string {
 /** What a plan gives every month, as short lines. */
 function planNumbers(plan: PlanId): Array<{ Icon: LucideIcon; main: string; note?: string }> {
   const def = PLANS[plan];
-  const made = planOutcomes(plan);
   return [
     {
       Icon: Bolt,
       main: `${formatNumber(creditsOf(def.allowances.credits))} credits a month`,
-      note: `≈ ${formatNumber(made.imagePosts)} image posts or ${formatNumber(made.videos)} 10-second videos`,
     },
     {
       Icon: PenLine,
       main: "Unlimited text posts and publishing",
-      note: "captions, scripts and articles included",
     },
     {
       Icon: MessageSquare,
       main: `${formatNumber(def.allowances.proMessages)} Mellox Pro messages`,
-      note: "unlimited Flash chat",
     },
     {
       Icon: Building2,

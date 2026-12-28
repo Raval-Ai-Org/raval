@@ -203,12 +203,14 @@ export function InboxScreen(props: InboxScreenProps) {
           ) : (
             <button
               type="button"
+              data-inbox-refresh
+              aria-label={props.syncing ? "Reading" : "Refresh"}
               className={cn(dsGhostBtn, "h-9 gap-2 px-3.5 text-[13px]")}
               onClick={props.onSync}
               disabled={props.syncing}
             >
               <RefreshCw className={cn("h-4 w-4", props.syncing && "animate-spin")} />
-              {props.syncing ? "Reading…" : "Refresh"}
+              <span data-inbox-word="">{props.syncing ? "Reading…" : "Refresh"}</span>
             </button>
           ))}
       </div>
@@ -217,6 +219,7 @@ export function InboxScreen(props: InboxScreenProps) {
       <div
         role="tablist"
         aria-label="Inbox sections"
+        data-section-tabs
         className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-[var(--ds-well-bg)] p-1 [scrollbar-width:none]"
       >
         {tabs.map((t) => (
@@ -442,16 +445,13 @@ function QuestionsTile(props: {
   const n = props.questions.length;
   return (
     <div className="ds-tile space-y-3 p-4" data-testid="inbox-questions">
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-foreground text-background">
           <Brain className="size-4" />
         </span>
         <div className="min-w-0">
-          <p className="text-[14px] font-semibold">
+          <p className="text-[17px] font-semibold">
             Mox needs to know {n === 1 ? "one thing" : `${n} things`}
-          </p>
-          <p className="text-[12.5px] text-muted-foreground">
-            Answer once. Mox replies to everyone who asked.
           </p>
         </div>
       </div>
@@ -502,6 +502,7 @@ function QuestionRow(props: {
       </p>
       {props.canEdit && (
         <form
+          data-answer-form
           className="mt-2 flex items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
@@ -568,12 +569,7 @@ function GuidelinesTile(props: {
   return (
     <div className="ds-tile space-y-3 p-4" data-testid="inbox-guidelines">
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <p className="ds-label">How Mox replies</p>
-          <p className="mt-0.5 text-[12px] text-muted-foreground">
-            Your rules for every reply. Tell Mox in chat and they land here.
-          </p>
-        </div>
+        <p className="ds-label">How Mox replies</p>
         {props.canEdit && !editing && (
           <button
             type="button"
@@ -639,7 +635,7 @@ function GuidelinesTile(props: {
             dsFocus,
           )}
         >
-          Add how you like replies: language, tone, what never to promise.
+          Language, tone, what never to promise
         </button>
       )}
     </div>
@@ -941,12 +937,7 @@ function AnswersTile(props: {
   return (
     <div className="ds-tile space-y-3 p-4" data-testid="inbox-answers">
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <p className="ds-label">What people ask</p>
-          <p className="mt-0.5 text-[12px] text-muted-foreground">
-            Mox answers from these, and never makes up the rest.
-          </p>
-        </div>
+        <p className="ds-label">What people ask</p>
         {props.canEdit && !teaching && data.answers.length < MAX_ANSWERS && (
           <button
             type="button"
@@ -982,7 +973,7 @@ function AnswersTile(props: {
             dsFocus,
           )}
         >
-          Start with what people ask most: price, delivery, opening hours, where to buy.
+          Price, delivery, opening hours…
         </button>
       ) : (
         <ul className="space-y-1.5">
@@ -1239,12 +1230,7 @@ function QuickRepliesTile(props: {
   return (
     <div className="ds-tile space-y-3 p-4" data-testid="inbox-quick-replies">
       <div className="flex items-center justify-between gap-2">
-        <div>
-          <p className="ds-label">Quick replies</p>
-          <p className="mt-0.5 text-[12px] text-muted-foreground">
-            Exact words for a keyword, like a link by DM. They go before Mox.
-          </p>
-        </div>
+        <p className="ds-label">Quick replies</p>
         {props.canEdit && data.rules.length > 0 && (
           <div className="flex shrink-0 items-center gap-1">
             <Switch
@@ -1402,7 +1388,7 @@ function QuickReplyDialog(props: {
       <DialogContent className="max-w-[460px] gap-4 rounded-[var(--ds-radius-tile)]">
         <DialogHeader>
           <DialogTitle>{props.id ? "Edit quick reply" : "New quick reply"}</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="sr-only">
             On Instagram and Facebook, on every post. Answered once per comment.
           </DialogDescription>
         </DialogHeader>
@@ -1499,7 +1485,7 @@ function QuickReplyDialog(props: {
                 className="min-h-[60px] rounded-2xl text-[13px]"
               />
               <p className="text-[12px] text-muted-foreground">
-                Mox drafts from What people ask; the reply waits for you to send it.
+                The reply waits for you to send it.
               </p>
             </>
           ) : (
@@ -1567,9 +1553,7 @@ function QuickReplyDialog(props: {
           <label className="flex cursor-pointer items-center justify-between gap-3 px-0.5">
             <span>
               <span className="block text-[13px] font-semibold">Send by itself</span>
-              <span className="block text-[12px] text-muted-foreground">
-                Off: it waits in Waiting for you to press Send.
-              </span>
+              <span className="block text-[12px] text-muted-foreground">Off: you press Send.</span>
             </span>
             <Switch
               checked={r.sendMode === "auto"}

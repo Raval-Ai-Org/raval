@@ -31,7 +31,6 @@ const POPULAR: {
   id: string;
   choice: HomeCreateChoice | "animate";
   label: string;
-  line: string;
   art: FormatArtKind;
   isNew?: boolean;
   /** Where the composer starts (a video kind or the person's own clips). */
@@ -41,14 +40,12 @@ const POPULAR: {
     id: "creator",
     choice: "ugc",
     label: "Creator video",
-    line: "A creator presents your product",
     art: "creator",
   },
   {
     id: "product",
     choice: "video",
     label: "Product video",
-    line: "Your product, animated",
     art: "product",
     controls: { videoKind: "product-motion" },
   },
@@ -56,7 +53,6 @@ const POPULAR: {
     id: "animate",
     choice: "animate",
     label: "Animate",
-    line: "Turn pictures into videos",
     art: "animate",
     isNew: true,
   },
@@ -64,7 +60,6 @@ const POPULAR: {
     id: "clips",
     choice: "video",
     label: "Your clips",
-    line: "Footage in, video out",
     art: "clips",
     isNew: true,
     controls: { videoMode: "brand" },
@@ -73,7 +68,6 @@ const POPULAR: {
     id: "carousel",
     choice: "carousel",
     label: "Carousel",
-    line: "Swipe-through story",
     art: "carousel",
   },
 ];
@@ -111,7 +105,6 @@ function OpenCard({
 /** A format as a poster: what it makes, whole and upright, its name below. */
 function Poster({
   label,
-  line,
   art,
   tag,
   lock,
@@ -119,7 +112,6 @@ function Poster({
   onClick,
 }: {
   label: string;
-  line: string;
   art: FormatArtKind;
   tag?: string;
   lock?: ReactNode;
@@ -132,26 +124,23 @@ function Poster({
       aria-label={label}
       onClick={onClick}
       style={rise(index)}
-      className="ds-rise group flex min-w-0 flex-col justify-start rounded-[16px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+      className="ds-rise group flex min-w-0 flex-col justify-start rounded-[22px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
     >
       <span className="relative block w-full">
         <FormatArt
           kind={art}
           size="lg"
-          className="aspect-[4/5] w-full rounded-[16px] shadow-[var(--ds-card-shadow)] transition-[transform,box-shadow] duration-[var(--ds-dur-hover)] ease-[var(--ds-ease)] [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:shadow-[var(--ds-card-shadow-hover)]"
+          className="aspect-[4/5] w-full rounded-[22px] shadow-[var(--ds-card-shadow)] transition-[transform,box-shadow] duration-[var(--ds-dur-hover)] ease-[var(--ds-ease)] [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:shadow-[var(--ds-card-shadow-hover)]"
         />
         {/* One tag at most: the plan it needs, else what is new. */}
         {lock || tag ? (
-          <span className="absolute right-2 top-2 flex rounded-full bg-white text-[11px] font-semibold text-black">
+          <span className="absolute right-2.5 top-2.5 flex rounded-full bg-white text-[11px] font-semibold text-black">
             {lock ?? <span className="px-2 py-0.5">{tag}</span>}
           </span>
         ) : null}
       </span>
-      <span className="mt-2.5 truncate px-0.5 text-[13.5px] font-semibold tracking-[-0.01em]">
+      <span className="mt-3 truncate px-1 text-[14px] font-semibold tracking-[-0.01em]">
         {label}
-      </span>
-      <span className="mt-0.5 line-clamp-2 block px-0.5 text-[12px] leading-snug text-muted-foreground">
-        {line}
       </span>
     </button>
   );
@@ -167,9 +156,8 @@ function BrandReady() {
       onClick={() => emitAppEvent("open:brain")}
       className="relative h-full w-full min-h-[184px] overflow-hidden p-5 [animation:none] @xl:min-h-[220px]"
     >
-      <h3 className="text-[17px] font-semibold tracking-[-0.015em]">Mox knows your brand</h3>
-      <p className="mt-1 text-[13px] text-muted-foreground">Everything is set up.</p>
-      <Mox pose="face" size={132} float={false} alt="" className="absolute bottom-4 right-5" />
+      <h3 className="text-[22px] font-semibold tracking-[-0.02em]">Mox knows your brand</h3>
+      <Mox pose="face" size={156} float={false} alt="" className="absolute bottom-4 right-5" />
       <CardArrow className="absolute bottom-5 left-5" />
     </OpenCard>
   );
@@ -220,7 +208,7 @@ export function HomeBento({
   }, [start.complete]);
 
   return (
-    <div className="mx-auto w-full max-w-[1040px] px-4 pb-6 pt-4 md:px-8 md:pt-8">
+    <div className="mx-auto w-full max-w-[1180px] px-4 pb-6 pt-4 md:px-8 md:pt-8">
       {/* Columns follow the canvas, not the window: with the Studio rail open
           the canvas is narrow, and three squeezed columns broke words apart. */}
       <div className="@container">
@@ -230,7 +218,7 @@ export function HomeBento({
           extra={!start.complete && inbox ? inbox({ variant: "chip" }) : null}
         />
         {/* Bento */}
-        <div className="grid grid-cols-1 gap-[14px] @xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
           {!start.complete ? (
             <div className="ds-rise" style={rise(1)}>
               <StartHereCard start={start} />
@@ -245,40 +233,37 @@ export function HomeBento({
             label="Swipe ideas"
             onClick={() => (onSwipe ? onSwipe() : create.open("social"))}
             style={rise(2)}
-            className="min-h-[220px] !flex-row !items-stretch gap-5 p-5"
+            className="min-h-[220px] !flex-row !items-stretch gap-5 p-6"
           >
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="block text-[17px] font-semibold tracking-[-0.015em]">
+              <span className="block text-[22px] font-semibold tracking-[-0.02em]">
                 Swipe ideas
-              </span>
-              <span className="mt-1 block max-w-[24ch] text-[13px] leading-snug text-muted-foreground">
-                Keep the ones you like. Mox writes them.
               </span>
               {/* The deck's own two buttons: skip it, or keep it. */}
               <span aria-hidden className="mt-auto flex gap-2.5 pt-4">
-                <span className="grid size-11 place-items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-muted-foreground transition-transform duration-200 group-hover:-translate-x-0.5">
-                  <X className="size-[18px]" />
+                <span className="grid size-14 place-items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-muted-foreground transition-transform duration-200 group-hover:-translate-x-0.5">
+                  <X className="size-6" />
                 </span>
-                <span className="grid size-11 place-items-center rounded-full bg-foreground text-background transition-transform duration-200 group-hover:translate-x-0.5">
-                  <Heart className="size-[18px]" />
+                <span className="grid size-14 place-items-center rounded-full bg-foreground text-background transition-transform duration-200 group-hover:translate-x-0.5">
+                  <Heart className="size-6" />
                 </span>
               </span>
             </span>
             {/* The brand's own posts (else its trade's), turning one by one. */}
-            <SwipePictures className="aspect-[64/83] h-[180px] shrink-0 self-center rounded-[14px] @xl:h-[236px]" />
+            <SwipePictures className="aspect-[64/83] h-[190px] shrink-0 self-center rounded-[18px] @xl:h-[272px]" />
           </OpenCard>
         </div>
 
         {/* Autopilot's own area (Holo): what it is doing, or the way to set it up. */}
         {autopilot ? (
-          <div className="ds-rise mt-[14px]" style={rise(3)}>
+          <div className="ds-rise mt-4" style={rise(3)}>
             {autopilot}
           </div>
         ) : null}
 
         {/* The formats people reach for; See all opens every one. */}
-        <div className="ds-rise mb-3 mt-8 flex items-center justify-between" style={rise(4)}>
-          <h3 className="text-[16px] font-semibold tracking-[-0.012em]">Create</h3>
+        <div className="ds-rise mb-4 mt-10 flex items-center justify-between" style={rise(4)}>
+          <h3 className="text-[22px] font-semibold tracking-[-0.02em]">Create</h3>
           <button
             type="button"
             onClick={() => emitAppEvent("open:create-launcher")}
@@ -287,7 +272,7 @@ export function HomeBento({
             See all
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-x-3.5 gap-y-5 @md:grid-cols-3 @3xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 @md:grid-cols-3 @3xl:grid-cols-6">
           {POPULAR.map((p, i) => {
             const lock = p.choice === "animate" ? null : create.lockFor(p.choice);
             return (
@@ -295,7 +280,6 @@ export function HomeBento({
                 key={p.id}
                 index={5 + i}
                 label={p.label}
-                line={p.line}
                 art={p.art}
                 tag={p.isNew ? "New" : undefined}
                 lock={lock ? <PlanLock plan={lock} /> : undefined}
@@ -311,7 +295,6 @@ export function HomeBento({
           <Poster
             index={5 + POPULAR.length}
             label="Blog ideas"
-            line="Topics to write"
             art="article"
             onClick={() => (onSwipe ? onSwipe("article") : create.open("article"))}
           />
@@ -371,7 +354,7 @@ function RightNow({
             type="button"
             onClick={open}
             className={cn(
-              "inline-flex h-8 max-md:h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-[background-color,border-color,scale] duration-200 active:scale-[0.98]",
+              "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-[background-color,border-color,scale] duration-200 active:scale-[0.98]",
               item.id === "waiting"
                 ? "border-transparent bg-foreground text-background hover:bg-foreground/90"
                 : "border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] hover:border-foreground/20",

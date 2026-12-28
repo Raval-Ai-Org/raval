@@ -6,6 +6,9 @@ import { useServerFn } from "@/lib/use-server-fn";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
+import { DeleteAccount } from "@/components/app/account/DeleteAccount";
+import { opensInApp } from "@/lib/mobile/app-pages";
+import { useNativeApp } from "@/lib/mobile/native";
 import { signOutAndRedirect } from "@/lib/auth";
 import { ensureAuthWorkspace, renameWorkspace } from "@/lib/workspaces.functions";
 import { useQueryClient } from "@tanstack/react-query";
@@ -627,65 +630,76 @@ function AccountMenu({
   avatarUrl: string;
   onSignOut: () => void;
 }) {
+  const [deleting, setDeleting] = useState(false);
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          aria-label={`Account — ${name || email}`}
-          className="group relative grid h-9 w-9 place-items-center rounded-full outline-none transition hover:ring-2 hover:ring-brand-green/40 focus-visible:ring-2 focus-visible:ring-brand-green/60"
+    <>
+      <DeleteAccount open={deleting} onOpenChange={setDeleting} />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            aria-label={`Account — ${name || email}`}
+            className="group relative grid h-9 w-9 place-items-center rounded-full outline-none transition hover:ring-2 hover:ring-brand-green/40 focus-visible:ring-2 focus-visible:ring-brand-green/60"
+          >
+            <Avatar name={name} email={email} avatarUrl={avatarUrl} size={32} />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          sideOffset={10}
+          className="w-[300px] rounded-2xl p-0 overflow-hidden"
         >
-          <Avatar name={name} email={email} avatarUrl={avatarUrl} size={32} />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        sideOffset={10}
-        className="w-[300px] rounded-2xl p-0 overflow-hidden"
-      >
-        <div className="flex flex-col items-center gap-2 px-4 pt-5 pb-4 text-center">
-          <Avatar name={name} email={email} avatarUrl={avatarUrl} size={64} />
-          <div className="mt-1 text-[14px] font-semibold leading-tight text-foreground">
-            Hi, {(name || email.split("@")[0] || "there").split(" ")[0]}!
+          <div className="flex flex-col items-center gap-2 px-4 pt-5 pb-4 text-center">
+            <Avatar name={name} email={email} avatarUrl={avatarUrl} size={64} />
+            <div className="mt-1 text-[14px] font-semibold leading-tight text-foreground">
+              Hi, {(name || email.split("@")[0] || "there").split(" ")[0]}!
+            </div>
+            <div className="text-[12px] text-muted-foreground truncate max-w-full">{email}</div>
           </div>
-          <div className="text-[12px] text-muted-foreground truncate max-w-full">{email}</div>
-        </div>
-        <DropdownMenuSeparator className="m-0" />
-        <div className="p-1.5">
-          <DropdownMenuItem
-            className="gap-2.5 rounded-lg py-2 text-[13px]"
-            onSelect={() => emitAppEvent("open:usage")}
-          >
-            Plan & billing
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="gap-2.5 rounded-lg py-2 text-[13px]"
-            onSelect={() => {
-              window.location.href = "mailto:support@mellox.ai?subject=Mellox%20AI%20support";
-            }}
-          >
-            <HelpCircle className="h-4 w-4 text-muted-foreground" /> Help & support
-          </DropdownMenuItem>
-        </div>
-        <DropdownMenuSeparator className="m-0" />
-        <div className="p-1.5">
-          <DropdownMenuItem
-            className="gap-2.5 rounded-lg py-2 text-[13px] text-red-600 dark:text-red-400 focus:text-red-600"
-            onSelect={onSignOut}
-          >
-            <LogOut className="h-4 w-4" /> Sign out
-          </DropdownMenuItem>
-        </div>
-        <div className="px-4 py-2.5 text-center text-[10.5px] text-muted-foreground/80 border-t border-border/50">
-          <a href="/privacy" target="_blank" rel="noreferrer" className="hover:underline">
-            Privacy
-          </a>
-          {" · "}
-          <a href="/terms" target="_blank" rel="noreferrer" className="hover:underline">
-            Terms
-          </a>
-        </div>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <DropdownMenuSeparator className="m-0" />
+          <div className="p-1.5">
+            <DropdownMenuItem
+              className="gap-2.5 rounded-lg py-2 text-[13px]"
+              onSelect={() => emitAppEvent("open:usage")}
+            >
+              Plan & billing
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="gap-2.5 rounded-lg py-2 text-[13px]"
+              onSelect={() => {
+                window.location.href = "mailto:support@mellox.ai?subject=Mellox%20AI%20support";
+              }}
+            >
+              <HelpCircle className="h-4 w-4 text-muted-foreground" /> Help & support
+            </DropdownMenuItem>
+          </div>
+          <DropdownMenuSeparator className="m-0" />
+          <div className="p-1.5">
+            <DropdownMenuItem
+              className="gap-2.5 rounded-lg py-2 text-[13px] text-red-600 dark:text-red-400 focus:text-red-600"
+              onSelect={onSignOut}
+            >
+              <LogOut className="h-4 w-4" /> Sign out
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="gap-2.5 rounded-lg py-2 text-[13px] text-muted-foreground"
+              // After the menu has closed: two layers closing at once fight over focus.
+              onSelect={() => window.setTimeout(() => setDeleting(true), 0)}
+            >
+              Delete my account
+            </DropdownMenuItem>
+          </div>
+          <div className="px-4 py-2.5 text-center text-[10.5px] text-muted-foreground/80 border-t border-border/50">
+            <a href="/privacy" target="_blank" rel="noreferrer" className="hover:underline">
+              Privacy
+            </a>
+            {" · "}
+            <a href="/terms" target="_blank" rel="noreferrer" className="hover:underline">
+              Terms
+            </a>
+          </div>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 }
 
@@ -966,12 +980,13 @@ function openBrandUpgrade(used?: number, max?: number) {
 /** "1 of 1 brand place" beside the list, with an upgrade link when full. */
 function BrandPlaces() {
   const { data } = useEntitlements();
+  const native = useNativeApp();
   const room = brandRoom(data);
   if (!room || !data?.isOwner) return null;
   return (
     <span className="text-[12px] text-muted-foreground">
       · {room.used} of {room.max} brand {room.max === 1 ? "place" : "places"}
-      {room.full && (
+      {room.full && !native && (
         <>
           {" · "}
           <button
@@ -1085,6 +1100,7 @@ export function PasteLinkBar({
           if (!isValid) inputRef.current?.focus();
           void submit(e);
         }}
+        data-brand-form
         className="flex h-16 items-center gap-2 rounded-full bg-white p-[7px] shadow-[0_18px_44px_-18px_rgb(13_17_20/0.35)] transition-shadow duration-300 focus-within:shadow-[0_0_0_4px_rgb(255_255_255/0.85),0_18px_44px_-18px_rgb(13_17_20/0.35)]"
       >
         <input
@@ -1438,7 +1454,7 @@ export function UnfinishedSetups({
       aria-label="Unfinished setups"
       className="relative z-10 mx-auto -mt-1 w-full max-w-6xl px-4 pb-2 sm:px-5"
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-unfinished className="flex flex-wrap items-center gap-2">
         <span className="mr-1 text-[12px] font-medium text-muted-foreground">Not finished yet</span>
         <AnimatePresence initial={false}>
           {items.map((w, i) => {
@@ -1505,15 +1521,13 @@ const FOOT_LINKS = [
  * then a quiet row of links. Decoration and links only; it starts nothing.
  */
 export function ProjectsFoot() {
+  const native = useNativeApp();
   return (
     <footer className="relative z-10 mx-auto mt-auto w-full max-w-6xl px-5 pb-6 pt-6">
       <div className="ds-backdrop relative isolate h-[260px] overflow-hidden rounded-[26px] text-[var(--mox-ink)] sm:h-[300px]">
         <div className="relative flex flex-col items-center px-6 pt-10 text-center sm:pt-12">
           <p className="text-[26px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[34px]">
             Don&apos;t just rank. Be recommended.
-          </p>
-          <p className="mt-3 max-w-md text-[13.5px] font-medium leading-relaxed text-[var(--mox-ink)]/70">
-            Everything your marketing needs, in one workspace.
           </p>
         </div>
 
@@ -1539,7 +1553,7 @@ export function ProjectsFoot() {
           aria-label="Footer"
           className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1"
         >
-          {FOOT_LINKS.map((link) => (
+          {FOOT_LINKS.filter((link) => !native || opensInApp(link.href)).map((link) => (
             <a
               key={link.href}
               href={link.href}

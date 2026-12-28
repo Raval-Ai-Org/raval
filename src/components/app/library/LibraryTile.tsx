@@ -16,6 +16,7 @@ import { PIN_BUTTON, PinBadge, PinButton, PinCard } from "@/components/app/pins"
 import { TypeGlyph } from "@/components/studio/studio-ui";
 import type { StudioType } from "@/lib/studio/formats";
 import type { Reaction } from "@/lib/taste/contracts";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 
 export type TileAction = {
@@ -41,6 +42,8 @@ export type LibraryTileProps = {
   /** null when this brand hasn't reacted; undefined hides the hearts. */
   reaction?: Reaction | null;
   downloadName: string;
+  /** The post this tile shows (a file that belongs to no post has none). */
+  contentId?: string | null;
   mimeType?: string | null;
   footer?: ReactNode;
   actions?: TileAction[];
@@ -56,6 +59,7 @@ const BURST = [0, 60, 120, 180, 240, 300];
 /** One Library tile: a pin with hearts, download, share and a ••• menu. */
 export function LibraryTile(props: LibraryTileProps) {
   const reduce = useReducedMotionSafe();
+  const phone = usePhoneStyle();
   const [burst, setBurst] = useState(0);
   const loved = props.reaction === "love";
   const less = props.reaction === "less";
@@ -101,7 +105,8 @@ export function LibraryTile(props: LibraryTileProps) {
           ) : undefined
         }
         topRight={
-          props.isNew ? (
+          // Two badges don't fit across a phone's tile; what needs doing wins.
+          props.isNew && !(phone && props.flag) ? (
             <PinBadge>
               <span data-testid="library-new" className="inline-flex items-center gap-1">
                 New
@@ -187,9 +192,11 @@ export function LibraryTile(props: LibraryTileProps) {
                 <Heart className={cn("size-4", loved && "fill-current")} />
               </motion.button>
             ) : null}
-            {props.src ? (
+            {/* The phone app keeps the heart and the menu here; an open piece has Download. */}
+            {props.src && !phone ? (
               <DownloadAssetButton
                 url={props.src}
+                contentId={props.contentId}
                 filename={props.downloadName}
                 mimeType={props.mimeType}
                 compact

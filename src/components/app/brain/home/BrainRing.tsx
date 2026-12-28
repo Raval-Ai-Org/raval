@@ -155,7 +155,10 @@ export function BrainRing({
                   </span>
                 )}
               </span>
-              <span className="mt-2 text-[14px] font-semibold leading-5 tracking-[-0.01em]">
+              <span
+                data-ring-label
+                className="mt-2 text-[14px] font-semibold leading-5 tracking-[-0.01em]"
+              >
                 {meta.label}
               </span>
               <span className="inline-flex max-w-[104px] items-center gap-1 text-center text-[12px] leading-4 tabular-nums text-foreground/65">

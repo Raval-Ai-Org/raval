@@ -928,10 +928,7 @@ export function FindingDetail({
       )}
 
       <Section title="Verification">
-        <p className="text-[12px] text-muted-foreground">
-          Fixed it yourself, or deployed a change? Mellox re-scans the affected page and marks this
-          finding resolved only if the check passes on the live site.
-        </p>
+        <p className="text-[12px] text-muted-foreground">Fixed it? Mellox checks the live page.</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {finding.verifyScope === "full" ? (
             <p className="text-[12px] text-muted-foreground">

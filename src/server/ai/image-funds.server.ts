@@ -21,11 +21,14 @@ import { videoFallbackProvider, videoProvider } from "@/server/ugc/models.server
 import { balanceUsd, forgetBalance, isShort } from "./provider-funds.server";
 
 const PAUSE_KEY = "openrouter:image-funds:paused";
+const KIE_PAUSE_KEY = "kie:image-funds:paused";
 const PAUSE_SECONDS = 5 * 60;
 /** Below this, a high-quality picture's hold is refused (seen at $1.21). */
 const DEFAULT_MIN_BALANCE_USD = 1.5;
 /** Under this KIE can't pay for a picture, or for a short clip. */
 const KIE_MIN_PICTURE_USD = 0.1;
+/** One picture with its review, rounded up; a set also needs money for one redo. */
+const PICTURE_USD = 0.04;
 const KIE_MIN_VIDEO_USD = 0.25;
 
 // Never promise a time here: a person has to top up, and nobody knows when.
@@ -59,9 +62,47 @@ export async function markImageFundsOut(): Promise<void> {
   }
 }
 
+/** Remember that KIE refused a picture for credits, whatever its balance page said. */
+export async function markKieImageFundsOut(): Promise<void> {
+  try {
+    await cache.set(KIE_PAUSE_KEY, { at: new Date().toISOString() }, PAUSE_SECONDS);
+    await forgetBalance("kie");
+    log.error("kie.image.funds_out", { message: "KIE refused a picture for credits." });
+  } catch {
+    /* an optimisation only */
+  }
+}
+
+/** What a set of pictures needs before any of it is written: never a half-made carousel. */
+const setFloor = (pictures: number, minimum: number) =>
+  Math.max(minimum, (Math.max(1, pictures) + 1) * PICTURE_USD);
+
+/** True when KIE can't pay for this many pictures. Never throws. */
+export async function kieImagesPaused(pictures = 1): Promise<boolean> {
+  const floor = setFloor(pictures, KIE_MIN_PICTURE_USD);
+  try {
+    if (await cache.get(KIE_PAUSE_KEY)) {
+      const usd = await balanceUsd("kie");
+      if (usd === null || usd < floor) return true;
+      await cache.del(KIE_PAUSE_KEY).catch(() => {});
+      return false;
+    }
+  } catch {
+    /* read the balance instead */
+  }
+  return isShort("kie", floor);
+}
+
+/** True when OpenRouter can draw a picture KIE can't pay for. */
+export async function openRouterImagesReady(): Promise<boolean> {
+  if (!process.env.OPENROUTER_API_KEY?.trim()) return false;
+  if (process.env.IMAGE_PROVIDER_FALLBACK?.trim().toLowerCase() === "none") return false;
+  return !(await openRouterImagesPaused());
+}
+
 /** Tests and a top-up: lift the pause. */
 export async function clearImageFundsPause(): Promise<void> {
-  await cache.del(PAUSE_KEY).catch(() => {});
+  await Promise.all([PAUSE_KEY, KIE_PAUSE_KEY].map((key) => cache.del(key).catch(() => {})));
   await Promise.all([forgetBalance("openrouter"), forgetBalance("kie")]);
 }
 
@@ -79,13 +120,13 @@ export function kieImagesReady(): boolean {
 /**
  * True when a new picture can't be drawn anywhere: the provider that draws is
  * short of money and nothing with money can take over. Studio refuses the job
- * up front only then.
+ * up front only then. `pictures` is the size of the whole set.
  */
-export async function imageFundsPaused(): Promise<boolean> {
-  // Pictures drawn on KIE never move to OpenRouter, so only KIE's money counts.
-  if (imageProvider() === "kie") return isShort("kie", KIE_MIN_PICTURE_USD);
-  if (!(await openRouterImagesPaused())) return false;
-  return !kieImagesReady() || isShort("kie", KIE_MIN_PICTURE_USD);
+export async function imageFundsPaused(pictures = 1): Promise<boolean> {
+  if (imageProvider() === "kie")
+    return (await kieImagesPaused(pictures)) && !(await openRouterImagesReady());
+  if (!(await openRouterImagesPaused(pictures))) return false;
+  return !kieImagesReady() || kieImagesPaused(pictures);
 }
 
 /** True when neither the video provider nor its fallback can pay for a render. */
@@ -102,19 +143,20 @@ export async function videoFundsPaused(): Promise<boolean> {
  * True when OpenRouter would certainly refuse a picture for credits: a 402 in
  * the last few minutes, or a live balance under the floor. Never throws.
  */
-export async function openRouterImagesPaused(): Promise<boolean> {
+export async function openRouterImagesPaused(pictures = 1): Promise<boolean> {
+  const floor = setFloor(pictures, minBalance());
   try {
     if (await cache.get(PAUSE_KEY)) {
       // A top-up lifts the pause at once instead of after five minutes.
       const usd = await balanceUsd("openrouter");
-      if (usd !== null && usd >= minBalance()) {
+      if (usd !== null && usd >= floor) {
         await cache.del(PAUSE_KEY).catch(() => {});
         return false;
       }
       return true;
     }
     const usd = await balanceUsd("openrouter");
-    if (usd !== null && usd < minBalance()) {
+    if (usd !== null && usd < floor) {
       log.warn("openrouter.image.funds_low", { balanceUsd: Math.round(usd * 100) / 100 });
       return true;
     }

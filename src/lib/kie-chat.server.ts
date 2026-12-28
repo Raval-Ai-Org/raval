@@ -36,6 +36,7 @@ export type KieTarget = { api: KieApi; model: string; id: string };
  */
 const KIE_MODELS: Record<string, Omit<KieTarget, "id">> = {
   "anthropic/claude-opus-5.5": { api: "claude", model: "claude-opus-5-5" },
+  "anthropic/claude-sonnet-5.6": { api: "claude", model: "claude-sonnet-5-6" },
   "anthropic/claude-sonnet-5.5": { api: "claude", model: "claude-sonnet-5-5" },
   "anthropic/claude-haiku-5.5": { api: "claude", model: "claude-haiku-5-5" },
   "google/gemini-4-carbon": { api: "gemini", model: "gemini-4-carbon" },
@@ -61,7 +62,7 @@ export const KIE_STAND_INS: Record<string, string> = {
  * Tried after the plan's own list: the models that answered every probe on
  * 2026-11-25 (KIE's Claude and Gemini 4 Carbon returned intermittent 500s).
  */
-const SAFETY_NET = ["google/gemini-3.8-flash", "openai/gpt-6.1-sol"];
+const SAFETY_NET = ["google/gemini-3.8-flash", "openai/gpt-6.2-sol"];
 
 export function kieTargetFor(openRouterId: string): KieTarget {
   const id = KIE_STAND_INS[openRouterId] ?? openRouterId;
@@ -78,11 +79,11 @@ export function kieTargetFor(openRouterId: string): KieTarget {
 }
 
 /** Reads pictures reliably on KIE (Gemini there often can't open them, 2026-11-25). */
-const VISION_FIRST = "openai/gpt-6.1-sol";
+const VISION_FIRST = "openai/gpt-6.2-sol";
 
 /**
  * The plan's models on KIE, stand-ins applied, then the safety net, no
- * repeats. A request with pictures (and no sound) asks GPT-6.1 Sol before any
+ * repeats. A request with pictures (and no sound) asks GPT-6.2 Sol before any
  * Gemini; sound stays on Gemini, the only one that hears.
  */
 export function kieModelChain(

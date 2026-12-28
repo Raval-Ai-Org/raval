@@ -110,7 +110,10 @@ export function PinCard(props: PinCardProps) {
         {props.overlay}
 
         {props.actions ? (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center bg-gradient-to-t from-black/45 via-black/10 to-transparent px-2 pb-2.5 pt-10 opacity-0 transition-opacity duration-200 group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 [@media(hover:none)]:opacity-100">
+          <div
+            data-pin-actions
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center bg-gradient-to-t from-black/45 via-black/10 to-transparent px-2 pb-2.5 pt-10 opacity-0 transition-opacity duration-200 group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 [@media(hover:none)]:opacity-100"
+          >
             {/* Narrow tiles (a 320px phone) keep all three buttons inside the picture. */}
             <div className="pointer-events-auto flex items-center gap-1.5 @max-[139px]/tile:gap-0.5 @max-[139px]/tile:[&>*]:size-8">
               {props.actions}

@@ -1,10 +1,9 @@
 // ai-provider.server.ts — which provider serves text, vision and pictures.
 //
-// Vercel AI Gateway is the default whenever AI_GATEWAY_API_KEY is set
-// (2026-12-17: OpenRouter refused our cards); without it KIE (kie.ai) is, when
-// KIE_API_KEY is set. AI_PROVIDER=openrouter is the instant rollback; IMAGE_PROVIDER still overrides pictures on its own.
-// AI_PROVIDER=vercel sends text, vision and tool calls through Vercel AI Gateway
-// with OpenRouter as the spare; pictures are not served there yet.
+// OpenRouter is the default whenever OPENROUTER_API_KEY is set (2026-12-27,
+// owner's call: Vercel AI Gateway is no longer used); without it KIE (kie.ai)
+// is, when KIE_API_KEY is set. IMAGE_PROVIDER overrides pictures on its own.
+// A Vercel key alone never turns Vercel on: only AI_PROVIDER=vercel does.
 import "server-only";
 
 export type AiProvider = "kie" | "openrouter" | "vercel";
@@ -14,18 +13,18 @@ export function aiProvider(): AiProvider {
   if (chosen === "openrouter") return "openrouter";
   if (chosen === "vercel") return "vercel";
   if (chosen === "kie") return "kie";
-  if (process.env.AI_GATEWAY_API_KEY?.trim()) return "vercel";
+  if (process.env.OPENROUTER_API_KEY?.trim()) return "openrouter";
   return process.env.KIE_API_KEY?.trim() ? "kie" : "openrouter";
 }
 
 /**
  * Models that stay on KIE while text runs on OpenRouter (2026-11-28). From the
- * real bills, GPT-6.1 Sol costs about a quarter of OpenRouter's price on KIE,
+ * real bills, GPT Sol costs about a quarter of OpenRouter's price on KIE,
  * and it only does analyst work nobody waits on per post (Brand DNA, strategy,
  * audience, campaign plans). Everything a post waits on stays on the faster
  * OpenRouter. AI_KIE_MODELS (comma list, or "none") overrides it.
  */
-export const DEFAULT_KIE_TEXT_MODELS: readonly string[] = ["openai/gpt-6.1-sol"];
+export const DEFAULT_KIE_TEXT_MODELS: readonly string[] = ["openai/gpt-6.2-sol"];
 
 export function kieTextModels(): string[] {
   const raw = process.env.AI_KIE_MODELS?.trim();

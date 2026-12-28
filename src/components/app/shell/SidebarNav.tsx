@@ -145,7 +145,7 @@ export function SidebarNav({
                     lock ? `${item.label} (needs the ${PLANS[lock].label} plan)` : undefined
                   }
                   className={cn(
-                    "group relative flex h-8 w-full shrink-0 items-center max-lg:h-10 gap-2.5 rounded-full px-2.5 text-left text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                    "group relative flex h-9 w-full shrink-0 items-center max-lg:h-10 gap-2.5 rounded-full px-2.5 text-left text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                     active
                       ? "font-semibold text-foreground"
                       : "text-foreground/70 hover:text-foreground",

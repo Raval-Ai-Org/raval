@@ -22,6 +22,6 @@ test("Studio shows inline account connection and platform expansion before publi
 
   await dialog.getByText("Need versions for other platforms?").click();
   await expect(dialog.getByLabel("Facebook", { exact: true })).toBeVisible();
-  await dialog.getByLabel("Facebook", { exact: true }).check();
+  await dialog.getByRole("button", { name: "Facebook", exact: true }).click();
   await expect(dialog.getByRole("button", { name: "Generate selected versions" })).toBeEnabled();
 });

@@ -27,60 +27,62 @@ test.describe("Upgrade lab — laptop", () => {
     page,
   }) => {
     await openScene(page, "feature");
-    await expect(page.getByRole("heading", { name: "Unlock Campaign plans" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Unlock Approval workflows" })).toBeVisible();
     await expect(page.getByText("On Growth and above")).toBeVisible();
     await expect(page.getByTestId("plan-growth")).toHaveAttribute("data-recommended", "true");
-    await expect(page.getByTestId("plan-growth")).toContainText("Unlocks Campaign plans");
+    await expect(page.getByTestId("plan-growth")).toContainText("Unlocks Approval workflows");
     await expect(page.getByTestId("plan-growth")).toContainText("Everything in Starter, plus");
-    await expect(page.getByTestId("plan-growth")).toContainText("6,000 credits a month");
+    await expect(page.getByTestId("plan-growth")).toContainText("500 credits a month");
 
     // The smaller plan says what it leaves out, and can still be chosen.
     await expect(page.getByTestId("missing-starter")).toContainText(
-      "Campaign plans is not included",
+      "Approval workflows is not included",
     );
     await expect(page.getByTestId("missing-growth")).toHaveCount(0);
-    for (const name of ["Starter", "Growth", "Agency", "Scale"]) {
+    for (const name of ["Starter", "Growth", "Agency", "Enterprise"]) {
       const button = page.getByRole("button", { name: `Upgrade to ${name}` });
       await expect(button).toBeEnabled();
-      if (name !== "Scale") await expect(button).toBeInViewport();
+      if (name !== "Enterprise") await expect(button).toBeInViewport();
     }
     await page.getByRole("button", { name: "Upgrade to Starter" }).click();
-    await expect(last(page)).toHaveAttribute("data-last", "choose:plan:starter:$490 a year");
+    await expect(last(page)).toHaveAttribute("data-last", "choose:plan:starter:$468 a year");
   });
 
   test("picking a plan and a billing period changes what is bought", async ({ page }) => {
     await openScene(page, "plans");
-    await expect(page.getByRole("heading", { name: "Do more with Mellox" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Choose your plan to start" })).toBeVisible();
     await expect(page.getByTestId("plan-growth")).toHaveAttribute("data-recommended", "true");
     await expect(page.getByTestId("plan-growth")).toContainText("Recommended");
-    await expect(page.getByTestId("plan-agency")).toContainText("Save $898");
+    await expect(page.getByTestId("plan-agency")).toContainText("Save $960");
 
     await page.getByRole("radio", { name: "Monthly" }).click();
-    await expect(page.getByTestId("plan-agency")).toContainText("Save $898 with yearly");
+    await expect(page.getByTestId("plan-agency")).toContainText("Save $960 with yearly");
     await page.getByRole("button", { name: "Upgrade to Agency" }).click();
-    await expect(last(page)).toHaveAttribute("data-last", "choose:plan:agency:$449 a month");
+    await expect(last(page)).toHaveAttribute("data-last", "choose:plan:agency:$399 a month");
     await expect(page.getByText("Secure checkout by Stripe.")).toBeVisible();
   });
 
-  test("out of free credits shows plans first, with packs one tab away", async ({ page }) => {
+  test("with no plan and no credits, plans come first, with packs one tab away", async ({
+    page,
+  }) => {
     await openScene(page, "empty");
     await expect(
-      page.getByRole("heading", { name: "You've used your free credits" }),
+      page.getByRole("heading", { name: "Choose a plan to keep creating" }),
     ).toBeVisible();
     await expect(page.getByTestId("plan-starter")).toHaveAttribute("data-recommended", "true");
-    await expect(page.getByTestId("plan-starter")).toContainText("2,000 credits a month");
+    await expect(page.getByTestId("plan-starter")).toContainText("150 credits a month");
 
     await page.getByRole("tab", { name: "Credit packs" }).click();
-    await expect(page.getByTestId("pack-credits_25")).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByTestId("pack-credits_50")).toHaveAttribute("aria-checked", "true");
   });
 
   test("the packs view picks the smallest pack that covers what is needed", async ({ page }) => {
     await openScene(page, "credits");
     await expect(page.getByRole("heading", { name: "You're out of credits" })).toBeVisible();
-    await expect(page.getByTestId("pack-credits_25")).toHaveAttribute("aria-checked", "true");
-    await page.getByTestId("pack-credits_100").click();
-    await page.getByRole("button", { name: "Buy 10,500 credits · $100" }).click();
-    await expect(last(page)).toHaveAttribute("data-last", "choose:credit_pack:credits_100:$100");
+    await expect(page.getByTestId("pack-credits_50")).toHaveAttribute("aria-checked", "true");
+    await page.getByTestId("pack-credits_200").click();
+    await page.getByRole("button", { name: "Buy 200 credits · $49" }).click();
+    await expect(last(page)).toHaveAttribute("data-last", "choose:credit_pack:credits_200:$49");
   });
 
   test("a reached limit and a teammate who can't buy say the right thing", async ({ page }) => {
@@ -118,16 +120,16 @@ test.describe("Upgrade lab — pushes inside the app", () => {
 
     const cards = page.getByTestId("free-sidebar-card");
     await expect(cards).toHaveCount(3);
-    await expect(cards.nth(0)).toContainText("64 of 100 credits");
-    await expect(cards.nth(0)).toContainText("Get 2,000 every month");
-    await expect(cards.nth(1)).toContainText("16 free credits left");
-    await expect(cards.nth(2)).toContainText("You've used your free credits");
+    await expect(cards.nth(0)).toContainText("64 of 64 credits");
+    await expect(cards.nth(0)).toContainText("Get 150 credits every month");
+    await expect(cards.nth(1)).toContainText("16 of 16 credits");
+    await expect(cards.nth(2)).toContainText("Choose a plan to start");
 
-    // The chat line only shows once credits are low or gone.
+    // The chat line only shows once credits are gone.
     const strips = page.getByTestId("free-credit-strip");
-    await expect(strips).toHaveCount(2);
+    await expect(strips).toHaveCount(1);
     await strips.nth(0).getByRole("button", { name: "See plans" }).click();
-    await expect(last(page)).toHaveAttribute("data-last", "plans:16");
+    await expect(last(page)).toHaveAttribute("data-last", "plans:0");
 
     await page
       .getByTestId("locked-features")

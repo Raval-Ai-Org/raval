@@ -1,0 +1,20 @@
+{
+  "name": "mellox-mobile",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Mellox phone app: a Capacitor shell around the live web app. See README.md.",
+  "scripts": {
+    "sync": "cap sync",
+    "build:debug": "node build.mjs debug",
+    "build:apk": "node build.mjs apk",
+    "build:release": "node build.mjs release"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

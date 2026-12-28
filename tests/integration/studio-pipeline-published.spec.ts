@@ -34,6 +34,42 @@ test("Studio keeps scheduled and published posts together with accurate delivery
   ).toHaveCount(0);
 });
 
+test("Studio panel shows every piece whole, at its own shape", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/studio-lab?scene=rail", { waitUntil: "domcontentloaded" });
+  const pipeline = page.getByRole("region", { name: "Content pipeline" });
+  const tab = pipeline.getByRole("tab", { name: "Review: 7", exact: true });
+  await expect(tab).toBeVisible({ timeout: 60_000 });
+  await tab.click();
+
+  const media = pipeline.getByTestId("studio-pin-media");
+  await expect(media).toHaveCount(5);
+  // The box a piece sits in has the same shape as the piece: nothing is cut off
+  // and no bars are added.
+  await expect
+    .poll(
+      () =>
+        media.evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const own =
+              node instanceof HTMLVideoElement
+                ? node.videoWidth / node.videoHeight
+                : (node as HTMLImageElement).naturalWidth /
+                  (node as HTMLImageElement).naturalHeight;
+            const fits = getComputedStyle(node).objectFit === "contain";
+            return fits && Math.abs(node.clientWidth / node.clientHeight / own - 1) < 0.03;
+          }),
+        ),
+      { timeout: 20_000 },
+    )
+    .toEqual([true, true, true, true, true]);
+
+  const story = pipeline.getByRole("listitem").filter({ hasText: "Stop guessing your grind" });
+  await story.hover();
+  await story.getByRole("button", { name: "See Stop guessing your grind full size" }).click();
+  await expect(page.getByRole("dialog", { name: "Stop guessing your grind" })).toBeVisible();
+});
+
 test("Library supports the combined pipeline filter", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/studio-lab?scene=library", { waitUntil: "domcontentloaded" });

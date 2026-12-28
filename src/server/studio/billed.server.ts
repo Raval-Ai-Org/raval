@@ -12,6 +12,7 @@ import {
   type StudioCharge,
 } from "@/lib/studio/billing";
 import { isVariationsRequest, variationCount } from "@/lib/studio/variations";
+import { canFinish, isFinishRequest, seriesEditSlot } from "@/lib/studio/series-edit";
 import type { CreateJobInput, StudioJob } from "@/lib/studio/jobs";
 import { createStudioJob } from "@/server/studio/runner.server";
 import { beginDeferredMetered } from "@/server/billing/metered.server";
@@ -91,6 +92,17 @@ export function rendersAtVideoProvider(
   );
 }
 
+/** How many pictures an image model draws for this request (a whole set, not one). */
+export function picturesIn(
+  input: Pick<CreateJobInput, "type" | "controls" | "refine" | "parentJobId">,
+): number {
+  if (isVariationsRequest(input)) return variationCount(input.controls);
+  if (seriesEditSlot(input)) return 1;
+  if (input.type === "carousel") return input.controls.slideCount ?? 6;
+  if (input.type === "story") return input.controls.frameCount ?? 3;
+  return 1;
+}
+
 export type BilledStudioJob = {
   job: StudioJob;
   /** Refreshed from the wallet so held and spent credits stay distinct. */
@@ -126,6 +138,19 @@ export async function createBilledStudioJob(args: {
   background?: boolean;
 }): Promise<BilledStudioJob> {
   const { client, workspaceId, userId, role, input } = args;
+  // Finishing a set that stopped halfway: the same request with the same
+  // settings, read from the stored job, so only its missing pictures are made.
+  if (isFinishRequest(input)) {
+    const { getJobRow } = await import("./runner.server");
+    const failed = await getJobRow(client as never, workspaceId, input.parentJobId!);
+    if (!failed || !canFinish(failed))
+      throw new HttpError(
+        409,
+        "This piece can't be finished from where it stopped. Make it again.",
+      );
+    input.controls = { ...failed.input.controls };
+    input.intent = { ...failed.input.intent };
+  }
   // No money for words or pictures at any provider right now: say so at once,
   // before any hold or writer spend, instead of failing the job ~40 s later.
   if (await textFundsOut()) throw new HttpError(503, WRITING_PAUSED);
@@ -133,7 +158,8 @@ export async function createBilledStudioJob(args: {
     studioJobRenders(input) &&
     input.type !== "video" &&
     !(input.type === "story" && input.controls.storyMode === "video");
-  if (drawsPicture && (await imageFundsPaused())) throw new HttpError(503, PICTURES_PAUSED);
+  if (drawsPicture && (await imageFundsPaused(picturesIn(input))))
+    throw new HttpError(503, PICTURES_PAUSED);
   // The same for a video a provider renders, its storyboard included: a plan
   // nobody can film is money spent on nothing. Videos drawn by code (motion
   // graphics, camera-move recaps, the website reel, own clips) need no provider.
@@ -357,6 +383,7 @@ export async function createBilledStudioJob(args: {
     photoFidelity: input.controls.photoFidelity,
     articleQuality: input.controls.articleQuality,
     variations: isVariationsRequest(input),
+    seriesEdit: !!seriesEditSlot(input),
     videoMode: input.controls.videoMode,
     recapMotion: input.controls.recapMotion,
     videoModelKey: input.controls.videoModelKey,

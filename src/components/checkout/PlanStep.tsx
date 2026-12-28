@@ -78,7 +78,7 @@ function heroCopy(block: BillingBlock | null, current: PlanId, view: "plans" | "
   if (view === "credits")
     return {
       title: block?.code === "insufficient_balance" ? "You're out of credits" : "Get more credits",
-      text: "One-time packs for every brand on your account, valid for 12 months.",
+      text: "One-time packs, valid for 12 months.",
     };
   if (feature)
     return {
@@ -88,16 +88,16 @@ function heroCopy(block: BillingBlock | null, current: PlanId, view: "plans" | "
   if (block?.code === "insufficient_balance")
     return {
       title: free ? "Pick a plan to keep creating" : "More credits, every month",
-      text: "Your plan's credits refill every month and unused ones roll over a month.",
+      text: "They refill every month. Unused ones roll over a month.",
     };
   if (block?.code === "limit_reached")
     return {
       title: block.limit === "brands" ? "Add another brand" : "You've hit your plan's limit",
-      text: "A bigger plan gives you more brands, more credits and more of everything.",
+      text: "More brands, credits and tools.",
     };
   return {
     title: free ? "Marketing that runs itself" : "Get more room to grow",
-    text: `Posts, carousels, Stories, ads, articles and videos, with Autopilot, the four brains and AI visibility. From ${formatUsd(annualMonthlyUsd("starter"))} a month.`,
+    text: `Posts, videos, ads and articles from ${formatUsd(annualMonthlyUsd("starter"))} a month.`,
   };
 }
 

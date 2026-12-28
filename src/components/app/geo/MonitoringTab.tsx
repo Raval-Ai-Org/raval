@@ -101,11 +101,7 @@ export function MonitoringTab({
 
   return (
     <div className="space-y-4">
-      <PanelHeading
-        icon={CalendarClock}
-        title="Scheduled rescans"
-        hint="Track your score and catch regressions automatically"
-      />
+      <PanelHeading icon={CalendarClock} title="Scheduled rescans" />
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -165,7 +161,7 @@ export function MonitoringTab({
           size="sm"
           icon={CalendarClock}
           title="No scheduled rescans"
-          description="A weekly full scan shows whether fixes land and flags new issues before they cost you citations."
+          description="Mellox can scan your site every week."
         />
       ) : (
         <ul className="space-y-2">
@@ -245,10 +241,6 @@ export function MonitoringTab({
           ))}
         </ul>
       )}
-      <p className="text-[11.5px] text-muted-foreground">
-        Scheduled scans use the same page limit as manual scans and run in the background. A
-        resolved finding that appears again in a later scan is reopened automatically.
-      </p>
     </div>
   );
 }

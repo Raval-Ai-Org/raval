@@ -39,7 +39,7 @@ export function StartHereList({
   className?: string;
 }) {
   return (
-    <ul className={cn("flex flex-col gap-1", className)}>
+    <ul data-touch-rows className={cn("flex flex-col gap-1", className)}>
       {steps.map((s, i) => {
         const Icon = ICON[s.id];
         return (
@@ -48,7 +48,7 @@ export function StartHereList({
               type="button"
               onClick={() => onPick(s.id)}
               className={cn(
-                "group flex h-12 w-full items-center gap-2.5 rounded-xl border px-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "group flex h-14 w-full items-center gap-2.5 rounded-2xl border px-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 // What is left leads; a finished step steps back and keeps its tick.
                 s.done
                   ? "border-transparent opacity-60 hover:bg-[var(--ds-well-bg)] hover:opacity-100"
@@ -56,15 +56,13 @@ export function StartHereList({
               )}
             >
               <span className="grid size-9 shrink-0 place-items-center">
-                <Icon className="size-[18px]" />
+                <Icon className="size-[22px]" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[13px] font-semibold leading-tight text-foreground">
+                <span className="block text-[14px] font-semibold leading-tight text-foreground">
                   {s.label}
                 </span>
-                <span className="block text-[12px] leading-tight text-muted-foreground">
-                  {s.hint}
-                </span>
+                <span className="sr-only">{s.hint}</span>
               </span>
               {s.done ? (
                 <span className="mr-1.5 grid size-6 shrink-0 place-items-center rounded-full text-[var(--mox-green-deep)] dark:text-[var(--mox-lime)]">
@@ -87,7 +85,7 @@ export function StartHereCard({ start }: { start: StartHereView }) {
   return (
     <div className="ds-card flex h-full flex-col p-5">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className="text-[17px] font-semibold tracking-[-0.015em]">Start here</h3>
+        <h3 className="text-[22px] font-semibold tracking-[-0.02em]">Start here</h3>
         <span className="text-[12.5px] font-medium tabular-nums text-muted-foreground">
           {start.done}/{start.total}
         </span>
@@ -158,12 +156,10 @@ export function StartHereModal({ workspaceId }: { workspaceId: string }) {
     >
       <div className="flex items-center gap-3 pb-3">
         <Mox pose="wave" size={72} />
-        <p className="text-[14px] font-semibold leading-snug">
-          {allDone ? "I know your brand. " : "Teach me your brand. "}
-          {allDone ? "Let's make something." : "Every step makes posts better."}
+        <p className="text-[20px] font-semibold leading-snug tracking-[-0.015em]">
+          {allDone ? "I know your brand." : "Teach me your brand."}
         </p>
       </div>
-      <p className="mb-1.5 text-[12px] font-semibold tabular-nums text-muted-foreground">{count}</p>
       <GradProgress
         value={start.ready ? start.done / start.total : 0}
         label="Set up"

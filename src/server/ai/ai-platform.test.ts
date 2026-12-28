@@ -187,7 +187,7 @@ describe("structured output", () => {
 
 describe("pricing", () => {
   it.each([
-    { model: "openai/gpt-6.1-sol", inPerM: 2, outPerM: 10, expectedCost: 0.3 },
+    { model: "openai/gpt-6.2-sol", inPerM: 2, outPerM: 10, expectedCost: 0.3 },
     { model: "openai/gpt-6-luna", inPerM: 0.1, outPerM: 0.5, expectedCost: 0.015 },
   ])("prices $model using the upgraded rates", ({ model, inPerM, outPerM, expectedCost }) => {
     expect(tokenPrice(model)).toEqual({ inPerM, outPerM });

@@ -276,6 +276,12 @@ export function withVideoComposition(
               // The frame the clip before ended on must survive routing, and
               // the clip opens on it exactly (a reference would only resemble it).
               requiredReferenceCount: frameUrl ? 1 : request.requiredReferenceCount,
+              // A video that opened on an exact picture stays on the model
+              // that can do that, so its clips are never a mix of two models.
+              previousVideoUrl:
+                frameUrl && !request.firstFrame && before?.provider === "kie"
+                  ? before.videoUrl
+                  : undefined,
               firstFrame: frameUrl ? true : i === 0 ? request.firstFrame : false,
               lastFrameUrl: i === row.state.clips.length - 1 ? request.lastFrameUrl : undefined,
               prompt: clip.prompt ?? segmentVideoPrompt(request.prompt, clip, request.durationSec),

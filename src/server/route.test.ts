@@ -114,7 +114,8 @@ describe("defineRoute", () => {
   });
 
   it.each([
-    [new UpstreamError(402, "AI credits exhausted", { provider: "openrouter" }), 402],
+    // Our own provider account is empty: never the customer's 402 upgrade card.
+    [new UpstreamError(402, "AI credits exhausted", { provider: "openrouter" }), 503],
     [new SsrfBlockedError(), 400],
     [new Error("boom"), 500],
   ])("maps thrown %s to %i", async (error, status) => {

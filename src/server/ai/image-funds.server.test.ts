@@ -3,6 +3,7 @@ import {
   clearImageFundsPause,
   imageFundsPaused,
   kieImagesReady,
+  markKieImageFundsOut,
   PICTURES_PAUSED,
   videoFundsPaused,
 } from "./image-funds.server";
@@ -69,10 +70,30 @@ describe("pictures", () => {
     expect(await imageFundsPaused()).toBe(true);
   });
 
-  it("count only KIE's money when KIE draws", async () => {
+  it("move to OpenRouter when KIE draws but is empty", async () => {
     vi.stubEnv("IMAGE_PROVIDER", "kie");
     balances({ openrouter: 40, kie: -0.006 });
+    expect(await imageFundsPaused()).toBe(false);
+    vi.stubEnv("IMAGE_PROVIDER_FALLBACK", "none");
     expect(await imageFundsPaused()).toBe(true);
+  });
+
+  it("need money for the whole set before any of it is written", async () => {
+    vi.stubEnv("IMAGE_PROVIDER", "kie");
+    balances({ openrouter: 0, kie: 0.2 });
+    expect(await imageFundsPaused(1)).toBe(false);
+    expect(await imageFundsPaused(6)).toBe(true);
+  });
+
+  it("remember a KIE refusal until its balance shows money", async () => {
+    vi.stubEnv("IMAGE_PROVIDER", "kie");
+    balances({ openrouter: 0, kie: null });
+    expect(await imageFundsPaused()).toBe(false);
+    await markKieImageFundsOut();
+    expect(await imageFundsPaused()).toBe(true);
+    await forgetBalance("kie");
+    balances({ openrouter: 0, kie: 5 });
+    expect(await imageFundsPaused()).toBe(false);
   });
 
   it("are refused on a low balance with KIE turned off", async () => {

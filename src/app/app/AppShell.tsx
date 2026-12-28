@@ -29,21 +29,19 @@ import {
   inspoPath,
   workspacePath,
 } from "@/lib/workspace/paths";
-import { BrainIcon } from "@/components/app/brain/BrainMark";
 import { useBrainOverview, useBrainSeen } from "@/components/app/brain/use-brain";
 import type { BrainSection } from "@/lib/brain/brain";
 import {
   ArrowLeft,
   ChevronDown,
-  Home,
   LayoutGrid,
   Menu,
-  MessageCircle,
   PanelRightOpen,
-  Plus,
   Rocket,
   Share2,
   Users,
+  BookOpen,
+  PenLine,
 } from "@/components/icons";
 import {
   DropdownMenu,
@@ -118,6 +116,9 @@ import { BillingPanel } from "@/components/app/BillingPanel";
 import { openFeatureUpgrade } from "@/components/app/FeatureGate";
 import type { PlanId } from "@/lib/billing/catalog";
 import { AppCanvas, AppFrame } from "@/components/app/shell/AppFrame";
+import { PhoneBarButton, PhoneBrandButton } from "@/components/app/shell/PhoneTopBar";
+import { PhoneMenuShare } from "@/components/app/shell/PhoneMenuShare";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { PlanChip } from "@/components/app/billing/WalletPill";
 import { StreakChip } from "@/components/app/shell/Momentum";
 import { MoxGauge } from "@/components/app/shell/MoxGauge";
@@ -217,7 +218,8 @@ function AppShell() {
       window.removeEventListener("orientationchange", on);
     };
   }, []);
-  const sidebarWidth = isCompact ? Math.min(320, Math.round(vw * 0.9)) : 196;
+  const phoneStyle = usePhoneStyle();
+  const sidebarWidth = isCompact ? Math.min(340, Math.round(vw * 0.86)) : 196;
 
   // Swipe gestures on mobile: right-swipe from left edge opens nav; left-swipe closes it.
   useSwipe({
@@ -648,6 +650,7 @@ function AppShell() {
               activeConversationId={activeConversationId}
               onNavigate={closeNavOnPhone}
             />
+            {phoneStyle && <PhoneMenuShare onPick={closeNavOnPhone} />}
             <div className="flex flex-wrap items-center gap-2 px-1">
               <Suspense fallback={null}>
                 <BrainPulse workspaceId={workspaceId} onOpenBrain={openBrain} />
@@ -768,6 +771,9 @@ function AppShell() {
             <motion.aside
               data-app-sidebar
               id="app-inline-nav"
+              // A drawer is a layer of its own, so the phone's Back closes it.
+              role={isCompact ? "dialog" : undefined}
+              aria-label={isCompact ? "Menu" : undefined}
               key="app-inline-nav"
               initial={isCompact ? { x: -sidebarWidth } : { width: 0, opacity: 0 }}
               animate={isCompact ? { x: 0 } : { width: sidebarWidth, opacity: 1 }}
@@ -826,6 +832,7 @@ function AppShell() {
 
         <header
           role="banner"
+          data-app-bar
           className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 px-3 sm:px-4"
         >
           {/* With the Studio rail open on a desktop, the rail runs the full
@@ -839,6 +846,13 @@ function AppShell() {
           ) : null}
           {/* LEFT — menu (tablet; a phone has Menu in the bottom bar) · workspace */}
           <div className="flex min-w-0 items-center gap-2">
+            {phoneStyle && (
+              <PhoneBarButton
+                onClick={() => setNavOpen(true)}
+                aria-controls="app-inline-nav"
+                aria-expanded={navOpen}
+              />
+            )}
             <button
               type="button"
               onClick={() => setNavOpen(true)}
@@ -854,32 +868,36 @@ function AppShell() {
               workspaceName={workspaceName}
               workspaceId={workspaceId}
               trigger={
-                <motion.button
-                  initial={{ opacity: 0, x: -4 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                  title="Workspace menu"
-                  className="group flex min-w-0 items-center gap-2 rounded-full border border-transparent py-1.5 pl-1.5 pr-3 text-[13px] font-semibold tracking-tight text-foreground transition-all hover:border-[var(--ds-card-border)] hover:bg-[var(--ds-card-bg)] hover:shadow-[var(--ds-card-shadow)] data-[state=open]:bg-[var(--ds-card-bg)]"
-                >
-                  {brandLogo ? (
-                    <img
-                      src={brandLogo}
-                      alt=""
-                      className="h-6 w-6 shrink-0 rounded-full bg-background object-contain ring-1 ring-border/60"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).style.display = "none";
-                      }}
-                    />
-                  ) : (
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--mox-lime)] text-[11px] font-bold uppercase text-[var(--mox-ink)]">
-                      {(workspaceName?.[0] ?? "W").toUpperCase()}
+                phoneStyle ? (
+                  <PhoneBrandButton name={workspaceName} />
+                ) : (
+                  <motion.button
+                    initial={{ opacity: 0, x: -4 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    title="Workspace menu"
+                    className="group flex min-w-0 items-center gap-2 rounded-full border border-transparent py-1.5 pl-1.5 pr-3 text-[13px] font-semibold tracking-tight text-foreground transition-all hover:border-[var(--ds-card-border)] hover:bg-[var(--ds-card-bg)] hover:shadow-[var(--ds-card-shadow)] data-[state=open]:bg-[var(--ds-card-bg)]"
+                  >
+                    {brandLogo ? (
+                      <img
+                        src={brandLogo}
+                        alt=""
+                        className="h-6 w-6 shrink-0 rounded-full bg-background object-contain ring-1 ring-border/60"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--mox-lime)] text-[11px] font-bold uppercase text-[var(--mox-ink)]">
+                        {(workspaceName?.[0] ?? "W").toUpperCase()}
+                      </span>
+                    )}
+                    <span className="max-w-[min(34vw,180px)] truncate sm:max-w-[200px]">
+                      {workspaceName}
                     </span>
-                  )}
-                  <span className="max-w-[min(34vw,180px)] truncate sm:max-w-[200px]">
-                    {workspaceName}
-                  </span>
-                  <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground/80 transition group-hover:text-foreground group-data-[state=open]:rotate-180" />
-                </motion.button>
+                    <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground/80 transition group-hover:text-foreground group-data-[state=open]:rotate-180" />
+                  </motion.button>
+                )
               }
             />
             {/* Holo's streak chip: days in a row with a finished piece. */}
@@ -903,7 +921,8 @@ function AppShell() {
 
             <div className="flex shrink-0 items-center gap-1.5">
               {/* While Autopilot runs (or is paused) it shows here on every screen. */}
-              {autopilot?.enabled &&
+              {!phoneStyle &&
+                autopilot?.enabled &&
                 (autopilot.status === "running" || autopilot.status === "paused") && (
                   <AutopilotBeacon
                     state={autopilot.status === "running" ? "on" : "paused"}
@@ -917,62 +936,77 @@ function AppShell() {
                 )}
               {/* Holo's corner: the plan only. The balance is Mox's gauge. */}
               <PlanChip className="hidden lg:inline-flex" />
-              <StudioButton />
+              {!phoneStyle && <StudioButton />}
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    aria-label="Share"
-                    title="Share"
-                    data-tour="share"
-                    className="group relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-foreground px-3 text-[12.5px] font-semibold tracking-tight text-background shadow-sm transition hover:-translate-y-px hover:bg-foreground/90 active:scale-[0.97] sm:h-8 sm:min-w-8 sm:px-3.5"
-                  >
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                    />
-                    <Share2 className="relative h-3.5 w-3.5" strokeWidth={2.4} aria-hidden />
-                    <span className="relative hidden sm:inline">Share</span>
-                    <ChevronDown
-                      className="relative h-3 w-3 opacity-80 transition group-data-[state=open]:rotate-180"
-                      aria-hidden
-                    />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" sideOffset={8} className="w-52 p-1.5">
-                  <DropdownMenuItem
-                    onSelect={(e) => {
-                      e.preventDefault();
-                      emitAppEvent("open:share");
-                    }}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2"
-                  >
-                    <Share2 className="h-4 w-4 text-primary-ink" />
-                    <span className="text-[13px] font-medium">Invite teammates</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={(e) => {
-                      e.preventDefault();
-                      emitAppEvent("open:client-portal");
-                    }}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2"
-                  >
-                    <Users className="h-4 w-4 text-primary-ink" />
-                    <span className="text-[13px] font-medium">Client portal</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onSelect={(e) => {
-                      e.preventDefault();
-                      emitAppEvent("open:publish");
-                    }}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2"
-                  >
-                    <Rocket className="h-4 w-4 text-foreground/80" />
-                    <span className="text-[13px] font-medium">Publish</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {phoneStyle && (
+                // In a chat the way to a new one; otherwise what was made.
+                <PhoneBarButton
+                  icon={activeConversationId ? PenLine : BookOpen}
+                  aria-label={activeConversationId ? "New chat" : "Library"}
+                  onClick={() => {
+                    if (!activeConversationId) return emitAppEvent("open:library");
+                    navigate({ to: chatPath(workspaceId) });
+                    emitAppEvent("chat:focus");
+                  }}
+                />
+              )}
+              {!phoneStyle && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      aria-label="Share"
+                      title="Share"
+                      data-tour="share"
+                      data-round
+                      className="group relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-foreground px-3 text-[12.5px] font-semibold tracking-tight text-background shadow-sm transition hover:-translate-y-px hover:bg-foreground/90 active:scale-[0.97] sm:h-8 sm:min-w-8 sm:px-3.5"
+                    >
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                      />
+                      <Share2 className="relative h-3.5 w-3.5" strokeWidth={2.4} aria-hidden />
+                      <span className="relative hidden sm:inline">Share</span>
+                      <ChevronDown
+                        className="relative h-3 w-3 opacity-80 transition group-data-[state=open]:rotate-180"
+                        aria-hidden
+                      />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" sideOffset={8} className="w-52 p-1.5">
+                    <DropdownMenuItem
+                      onSelect={(e) => {
+                        e.preventDefault();
+                        emitAppEvent("open:share");
+                      }}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2"
+                    >
+                      <Share2 className="h-4 w-4 text-primary-ink" />
+                      <span className="text-[13px] font-medium">Invite teammates</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={(e) => {
+                        e.preventDefault();
+                        emitAppEvent("open:client-portal");
+                      }}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2"
+                    >
+                      <Users className="h-4 w-4 text-primary-ink" />
+                      <span className="text-[13px] font-medium">Client portal</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onSelect={(e) => {
+                        e.preventDefault();
+                        emitAppEvent("open:publish");
+                      }}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2"
+                    >
+                      <Rocket className="h-4 w-4 text-foreground/80" />
+                      <span className="text-[13px] font-medium">Publish</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
 
               {/* Mounted (hidden) so events open the underlying dialogs */}
               <Suspense fallback={null}>
@@ -1007,72 +1041,6 @@ function AppShell() {
             />
           </main>
         </AppCanvas>
-        <nav
-          aria-label="Mobile workspace navigation"
-          className="flex shrink-0 items-center justify-around border-t border-border/50 bg-[var(--ds-frame-bg)] px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden"
-        >
-          <Link
-            to={homeHref}
-            onClick={() => emitAppEvent("shell:leave")}
-            aria-label="Home"
-            aria-current={activeId === "home" ? "page" : undefined}
-            className={cn(
-              "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              activeId === "home" ? "text-foreground" : "text-foreground/60",
-            )}
-          >
-            <Home className="size-5" aria-hidden />
-            <span className="text-[10px] font-semibold">Home</span>
-          </Link>
-          <Link
-            to={chatPath(workspaceId)}
-            onClick={() => emitAppEvent("shell:leave")}
-            aria-label="Chat"
-            aria-current={activeId === "chat" ? "page" : undefined}
-            className={cn(
-              "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              activeId === "chat" ? "text-foreground" : "text-foreground/60",
-            )}
-          >
-            <MessageCircle className="size-5" aria-hidden />
-            <span className="text-[10px] font-semibold">Chat</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => emitAppEvent("open:create-launcher")}
-            className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            aria-label="Create content"
-          >
-            <span className="ds-grad-pill grid h-8 w-11 place-items-center rounded-full">
-              <Plus className="size-5" aria-hidden />
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              emitAppEvent("shell:leave");
-              openBrain();
-            }}
-            className={cn(
-              "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              activeId === "brain" ? "text-foreground" : "text-foreground/60",
-            )}
-            aria-label="Open Brain"
-            aria-current={activeId === "brain" ? "page" : undefined}
-          >
-            <BrainIcon className="size-5" />
-            <span className="text-[10px] font-semibold">Brain</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setNavOpen(true)}
-            className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            aria-label="Open menu"
-          >
-            <Menu className="size-5" aria-hidden />
-            <span className="text-[10px] font-semibold">Menu</span>
-          </button>
-        </nav>
       </div>
 
       <CommandBar />
@@ -1186,7 +1154,7 @@ function WorkspaceSurface({
       window.removeEventListener("orientationchange", on);
     };
   }, []);
-  const studioWidth = isCompact ? Math.min(380, Math.round(vw * 0.92)) : 320;
+  const studioWidth = isCompact ? Math.min(380, Math.round(vw * 0.92)) : 360;
 
   // Swipe gestures on mobile: left-swipe from right edge opens studio; right-swipe closes it.
   useSwipe({

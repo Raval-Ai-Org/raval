@@ -12,6 +12,7 @@ import { asPlan } from "@/lib/billing/present";
 import { useEntitlements } from "@/lib/billing/use-entitlements";
 import { brandLimitCopy, brandRoom } from "@/lib/workspace/brand-room";
 import { cn } from "@/lib/utils";
+import { useNativeApp } from "@/lib/mobile/native";
 import { GhostButton, PrimaryButton } from "./billing-ui";
 
 export function BrandLimitCard({
@@ -66,6 +67,7 @@ export function BrandLimitCardView({
   className?: string;
 }) {
   const copy = brandLimitCopy({ plan, max, usedBy, wanted });
+  const native = useNativeApp(); // the phone app sells nothing (ADR-0054)
   return (
     <div
       role="status"
@@ -81,20 +83,26 @@ export function BrandLimitCardView({
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-semibold text-foreground">{copy.title}</p>
-          <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">{copy.text}</p>
+          <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
+            {native ? "Your plan's brands are all in use." : copy.text}
+          </p>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 sm:pl-12">
-        <PrimaryButton className="h-9" onClick={onUpgrade}>
-          Upgrade now
-        </PrimaryButton>
+        {!native && (
+          <PrimaryButton className="h-9" onClick={onUpgrade}>
+            Upgrade now
+          </PrimaryButton>
+        )}
         {onManage && (
           <GhostButton className="h-9" onClick={onManage}>
             Manage brands
           </GhostButton>
         )}
       </div>
-      {copy.hint && <p className="mt-2 text-[12px] text-muted-foreground sm:pl-12">{copy.hint}</p>}
+      {copy.hint && !native && (
+        <p className="mt-2 text-[12px] text-muted-foreground sm:pl-12">{copy.hint}</p>
+      )}
     </div>
   );
 }

@@ -263,8 +263,8 @@ export function GenerationProgress({
               className="mt-5 text-xs leading-relaxed text-muted-foreground"
             >
               {session.type === "video" && stage?.id === "render"
-                ? "The provider is still rendering your video. It will continue safely in the background, even if you leave this screen."
-                : "Taking longer than usual. You can keep working — we'll tell you when it's ready."}
+                ? "Still rendering. You can leave this screen."
+                : "Taking longer than usual. We'll tell you when it's ready."}
             </motion.p>
           ) : null}
         </AnimatePresence>

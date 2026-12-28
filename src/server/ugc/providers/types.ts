@@ -37,6 +37,12 @@ export type VideoRenderRequest = {
   firstFrame?: boolean;
   /** With `firstFrame`: the picture the clip settles on (a living picture loops back to its post). */
   lastFrameUrl?: string;
+  /**
+   * A chained clip: the finished clip it continues, at a public link. Muse
+   * continues it directly (same people and voices); any other model opens on
+   * the frame in `imageUrls[0]` instead.
+   */
+  previousVideoUrl?: string;
   /** KIE callback; OpenRouter computes its own (see openRouterVideoCallbackUrl). */
   callbackUrl?: string;
   /**

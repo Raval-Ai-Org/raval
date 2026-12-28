@@ -18,7 +18,8 @@ import { studioApi, readBrandPayload, StudioApiError } from "./client";
 import { STUDIO_FORMATS, type StudioType } from "./formats";
 import { categoryById, type CategoryId } from "./categories";
 import { getTemplate, templateFits } from "./templates";
-import { editTarget, planEdit, type EditAim, type EditTurn } from "./edit-chat";
+import { resolveEdit, planEdit, type EditAim, type EditTurn } from "./edit-chat";
+import { canFinish, FINISH_TARGET, sameRequest, seriesPictures } from "./series-edit";
 import { needsStoryboard, withStoryboard } from "./video/board";
 import {
   isActiveJob,
@@ -823,8 +824,21 @@ export async function generate(
     return;
   }
   if (kind === "generate") rememberControls(s.type, s.controls);
-  const parent = kind === "generate" ? null : (s.lastGood ?? s.job);
-  const signature = requestSignature(s, kind, parent?.id, opts.refine);
+  // Asking again for the same set after it stopped halfway makes only what is
+  // missing, with the same words and look, at the piece's one price.
+  const unfinished =
+    kind === "generate" &&
+    s.job &&
+    canFinish(s.job) &&
+    s.job.type === s.type &&
+    sameRequest(s.job, { brief, controls: s.controls })
+      ? s.job
+      : null;
+  const refine = unfinished
+    ? { instruction: "Finish the missing pictures.", target: FINISH_TARGET }
+    : opts.refine;
+  const parent = unfinished ?? (kind === "generate" ? null : (s.lastGood ?? s.job));
+  const signature = requestSignature(s, kind, parent?.id, refine);
   const key = s.retrySignature === signature && s.retryKey ? s.retryKey : newIdempotencyKey();
   patchSession(id, {
     pendingKey: key,
@@ -835,7 +849,7 @@ export async function generate(
     retryKey: null,
     retrySignature: null,
   });
-  await submit(id, key, kind, parent?.id, opts.refine);
+  await submit(id, key, kind, parent?.id, refine);
 }
 
 async function submit(
@@ -980,16 +994,23 @@ export function sendEdit(
   if (!s || !base || s.pendingKey || (s.job && isActiveJob(s.job))) return;
   const instruction = text.trim();
   if (instruction.length < 2) return;
-  const hasPicture = !!base.output?.media?.some((m) => m.slot === "main" && m.status === "ready");
+  const media = base.output?.media;
+  const hasPicture =
+    !!media?.some((m) => m.slot === "main" && m.status === "ready") ||
+    seriesPictures(s.type, media).length > 0;
   const plan = opts.aim
     ? { aim: opts.aim }
     : planEdit(instruction, { type: s.type, hasPicture, designedAd: opts.designedAd });
-  const target =
-    plan.aim === "words" && opts.wordsTarget ? opts.wordsTarget : editTarget(plan.aim, s.type);
+  const { target, aim, slide } = resolveEdit(instruction, plan.aim, {
+    type: s.type,
+    media,
+    wordsTarget: opts.wordsTarget,
+  });
   const turn: EditTurn = {
     id: crypto.randomUUID(),
     text: instruction,
-    aim: plan.aim,
+    aim,
+    ...(slide ? { slide } : {}),
     fromJobId: base.id,
     at: Date.now(),
   };

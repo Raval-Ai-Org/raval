@@ -77,8 +77,8 @@ describeLive("OpenRouter models (live)", () => {
   // schema with reasoning effort, data_collection deny and, for open-weight
   // models, full-precision hosts only.
   it.each([
-    ["analyst", "brand-extract", "openai/gpt-6.1-sol"],
-    ["conversation", "chat.pro", "anthropic/claude-sonnet-5.5"],
+    ["analyst", "brand-extract", "openai/gpt-6.2-sol"],
+    ["conversation", "chat.pro", "anthropic/claude-sonnet-5.6"],
     ["summary", "coach.briefing", "anthropic/claude-haiku-5.5"],
     ["budget", "studio.ideas", "deepseek/deepseek-v4.1-flash-1017"],
     ["labeller", "competitors.updates", "z-ai/glm-5.3-flash"],

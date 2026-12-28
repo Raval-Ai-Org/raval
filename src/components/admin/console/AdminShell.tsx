@@ -246,7 +246,7 @@ export function AdminShell({
   }
 
   return (
-    <div data-mellox-app className="flex h-dvh flex-col bg-background">
+    <div data-mellox-app data-admin-shell className="flex h-dvh flex-col bg-background">
       <header className="flex h-14 shrink-0 items-center gap-3 px-4 sm:px-5">
         <Link href="/admin" className="flex shrink-0 items-center gap-2.5 lg:w-[212px]">
           <MoxFace size={30} />

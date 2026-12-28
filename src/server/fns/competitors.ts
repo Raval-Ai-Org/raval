@@ -107,6 +107,10 @@ export const bootstrapCompetitors = createServerFn({ method: "POST" })
             hostname: z.string().min(3).max(255),
             siteName: z.string().max(100),
             description: z.string().max(240),
+            industry: z.string().max(200).optional(),
+            products: z.string().max(400).optional(),
+            audience: z.string().max(300).optional(),
+            keywords: z.array(z.string().max(80)).max(8).optional(),
           })
           .optional(),
       })

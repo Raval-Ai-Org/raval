@@ -138,6 +138,8 @@ export * from "./social";
 export { Flag, Handshake, MapPin, Smile, Snowflake } from "lucide-react";
 // Studio's "Surprise me" (random idea) button, lucide until a bespoke glyph exists.
 export { Dices } from "lucide-react";
+// Create's format tiles, lucide until bespoke glyphs exist.
+export { GalleryHorizontalEnd, Scissors } from "lucide-react";
 // Studio motion graphics (ADR-0043), lucide until a bespoke glyph exists.
 export { Shapes } from "lucide-react";
 // Admin console: the Stripe balance card, lucide until a bespoke glyph exists.

@@ -9,8 +9,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Layers, RotateCcw, Send, Spinner, PenLine } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { duration, ease } from "@/lib/motion";
-import { AIM_LABEL, editTarget, planEdit, replyFor, type EditAim } from "@/lib/studio/edit-chat";
+import { AIM_LABEL, resolveEdit, planEdit, replyFor, type EditAim } from "@/lib/studio/edit-chat";
 import { REFINE_PRESETS, isActiveJob, type StudioJob } from "@/lib/studio/jobs";
+import { seriesPictures } from "@/lib/studio/series-edit";
 import { studioPriceLabel } from "@/lib/studio/billing";
 import { VARIATION_TYPES, variationCount } from "@/lib/studio/variations";
 import { sendEdit, undoEdit, updateSession, type StudioSession } from "@/lib/studio/session-store";
@@ -60,8 +61,10 @@ export function EditChat({
   const listRef = useRef<HTMLOListElement | null>(null);
   const base = session.lastGood;
   const busy = !!session.pendingKey || !!(session.job && isActiveJob(session.job));
-  const hasPicture = !!base?.output?.media?.some((m) => m.slot === "main" && m.status === "ready");
-  const canVersion = hasPicture && (VARIATION_TYPES as readonly string[]).includes(session.type);
+  const media = base?.output?.media;
+  const hasMain = !!media?.some((m) => m.slot === "main" && m.status === "ready");
+  const hasPicture = hasMain || seriesPictures(session.type, media).length > 0;
+  const canVersion = hasMain && (VARIATION_TYPES as readonly string[]).includes(session.type);
   const turns = useMemo(() => session.edits ?? [], [session.edits]);
 
   const detected = text.trim()
@@ -81,7 +84,7 @@ export function EditChat({
           parentJobId: base.id,
           refine: {
             instruction: "edit",
-            target: a === "words" ? wordsTarget : editTarget(a, session.type),
+            target: resolveEdit(text, a, { type: session.type, media, wordsTarget }).target,
           },
           captionEditsRemaining: base.captionEditsRemaining,
           intent: { brief: session.brief },
@@ -182,6 +185,7 @@ export function EditChat({
                                 turn.aim === "versions"
                                   ? variationCount(job?.input?.controls)
                                   : undefined,
+                                turn.slide,
                               )}
                     </span>
                     {state === "done" &&
@@ -213,8 +217,9 @@ export function EditChat({
         </ol>
       ) : (
         <p className="mb-3 text-[12.5px] leading-snug text-muted-foreground">
-          Say what to change, like “make the background darker” or “shorter caption”. Each change is
-          a new version you can undo.
+          {session.type === "carousel" || session.type === "story"
+            ? `Name one to change only that, like “make ${session.type === "story" ? "frame" : "slide"} 2 brighter”.`
+            : "Like “make the background darker”. You can undo every change."}
         </p>
       )}
 

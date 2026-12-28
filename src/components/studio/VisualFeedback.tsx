@@ -49,9 +49,6 @@ export function VisualFeedback({
         align="end"
       >
         <p className="text-[13px] font-medium">How does this visual feel?</p>
-        <p className="text-[12px] text-muted-foreground">
-          Your feedback helps improve future visuals for this brand.
-        </p>
         <div className="flex flex-wrap gap-1.5">
           {FEEDBACK_REASONS.map((r) => (
             <button

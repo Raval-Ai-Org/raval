@@ -54,7 +54,10 @@ export function TileGroup({ label, children }: { label?: string; children: React
       {label && (
         <h3 className="mb-3 mt-7 px-1 text-[12px] font-semibold text-muted-foreground">{label}</h3>
       )}
-      <ul className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:gap-2.5 md:grid-cols-3">
+      <ul
+        data-app-list
+        className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:gap-2.5 md:grid-cols-3"
+      >
         {children}
       </ul>
     </section>

@@ -1382,7 +1382,7 @@ export function formatVc(videoUnits: number): string {
 
 /**
  * A short clip is one AI clip of 8 seconds or less on Draft (Veo 3.1 Lite) or
- * Standard (Grok Imagine): a picture brought to life, one animated photo in a
+ * Standard (Muse Video 2): a picture brought to life, one animated photo in a
  * recap, a short video or video Story. It has no storyboard, script or music,
  * so it is a flat price per clip (credits), covering even the OpenRouter
  * fallback ($0.40–0.84 a clip).

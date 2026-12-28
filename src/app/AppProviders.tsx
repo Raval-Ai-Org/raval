@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
 import { useState } from "react";
 import { ConnectWindowReturn } from "@/components/app/connectors/ConnectWindowReturn";
+import { NativeAppBridge } from "@/components/mobile/NativeAppBridge";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/hooks/use-theme";
 
@@ -39,6 +40,7 @@ export default function AppProviders({ children }: { children: React.ReactNode }
         {/* Public website analytics are consent-gated by MarketingLayout.
             Never record authenticated workspace/Google reports with Clarity. */}
         <ConnectWindowReturn />
+        <NativeAppBridge />
         {/* JavaScript animation follows the system "reduce motion" setting too. */}
         <MotionConfig reducedMotion="user">
           <main id="main-content" tabIndex={-1}>

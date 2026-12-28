@@ -2,7 +2,7 @@
 // Images API (POST /api/v1/images, confirmed 2026-09-25: synchronous, returns
 // base64 in data[].b64_json with usage.cost).
 //
-// Pipeline: route a model (model-router.server.ts: Recraft V4.1 for plain
+// Pipeline: route a model (model-router.server.ts: GPT Image 2.5 Flare for
 // pictures, GPT Image 2.5 Flare for references and edits, Sunburst for premium) → image budget → per-tenant cache
 // and in-flight dedupe → OpenRouter → metering from usage.cost.
 //
@@ -31,9 +31,12 @@ import { round6, unitPrice } from "@/server/ai/pricing";
 import { getRequestScope } from "@/server/request-context";
 import { log } from "@/server/observability/logger";
 import {
+  kieImagesPaused,
   kieImagesReady,
   markImageFundsOut,
+  markKieImageFundsOut,
   openRouterImagesPaused,
+  openRouterImagesReady,
 } from "@/server/ai/image-funds.server";
 import { imageProvider, kieImage, kieServedModel } from "./kie-image.server";
 import {
@@ -74,7 +77,15 @@ export type ImageGenerationMetadata = {
   referenceAssets?: string[];
 };
 
-export type GeneratedImage = { b64: string; mimeType: string; model: string; costUsd: number };
+export type GeneratedImage = {
+  b64: string;
+  mimeType: string;
+  model: string;
+  costUsd: number;
+  /** What the provider counted, when it says so (metering only). */
+  inputTokens?: number;
+  outputTokens?: number;
+};
 
 /**
  * The GPT Image 2.5 models take 1:1, 16:9, 9:16, 3:4 (and others) but not
@@ -239,6 +250,20 @@ async function sendImageBody(
     mimeType: typeof image?.media_type === "string" ? image.media_type : "image/png",
     model: req.model,
     costUsd: Number.isFinite(cost) ? round6(cost) : fallbackPrice(req.model),
+    ...imageTokens(json?.usage),
+  };
+}
+
+/** The tokens a picture took, when the provider says so. */
+function imageTokens(usage: unknown): { inputTokens?: number; outputTokens?: number } {
+  const u = (usage ?? {}) as Record<string, unknown>;
+  const count = (...keys: string[]) => {
+    const value = keys.map((key) => Number(u[key])).find((n) => Number.isFinite(n) && n > 0);
+    return value === undefined ? undefined : Math.round(value);
+  };
+  return {
+    inputTokens: count("prompt_tokens", "input_tokens"),
+    outputTokens: count("completion_tokens", "output_tokens"),
   };
 }
 
@@ -342,7 +367,11 @@ export async function generateImage(opts: GenerateImageOpts): Promise<GenerateIm
   // KIE draws when it is chosen (IMAGE_PROVIDER=kie), or when OpenRouter is
   // short of money and KIE can take over: a low balance never stops a picture
   // that KIE can make.
-  let onKie = imageProvider() === "kie" || (kieImagesReady() && (await openRouterImagesPaused()));
+  // The other way round too: KIE known to be empty and OpenRouter funded.
+  let onKie =
+    imageProvider() === "kie"
+      ? !((await kieImagesPaused()) && (await openRouterImagesReady()))
+      : kieImagesReady() && (await openRouterImagesPaused());
   const forKie = (list: string[]) =>
     list
       // KIE has no Recraft: a Recraft pick is drawn by Flare there.
@@ -358,6 +387,7 @@ export async function generateImage(opts: GenerateImageOpts): Promise<GenerateIm
   let provider: "kie" | "openrouter" = onKie ? "kie" : "openrouter";
   let lastError: unknown;
   let attempt = 0;
+  let switched = false;
   for (let index = 0; index < candidates.length; index++) {
     const model = candidates[index];
     attempt += 1;
@@ -399,6 +429,9 @@ export async function generateImage(opts: GenerateImageOpts): Promise<GenerateIm
               kind: "image",
               route,
               units: 1,
+              // What the picture was made of: the prompt and reference photos, and the picture.
+              inputTokens: image.inputTokens,
+              outputTokens: image.outputTokens,
               estCostUsd: image.costUsd,
               latencyMs: Date.now() - started,
             });
@@ -439,13 +472,27 @@ export async function generateImage(opts: GenerateImageOpts): Promise<GenerateIm
       if (!onKie && error instanceof AiGatewayError && error.code === "insufficient_credits") {
         await markImageFundsOut();
         // OpenRouter is out of money: the same picture goes to KIE at once.
-        if (kieImagesReady()) {
+        if (!switched && kieImagesReady()) {
+          switched = true;
           onKie = true;
           provider = "kie";
           send = transportOverride ?? kieImage;
           candidates = [...candidates.slice(0, index), ...forKie(candidates.slice(index))];
           index -= 1;
           log.warn("openrouter.image.kie_takeover", { model, attempt });
+          continue;
+        }
+      }
+      if (onKie && error instanceof AiGatewayError && error.code === "insufficient_credits") {
+        await markKieImageFundsOut();
+        // KIE is out of money: the same picture, same model, goes to OpenRouter.
+        if (!switched && (await openRouterImagesReady())) {
+          switched = true;
+          onKie = false;
+          provider = "openrouter";
+          send = transportOverride ?? openRouterImage;
+          index -= 1;
+          log.warn("kie.image.openrouter_takeover", { model, attempt });
           continue;
         }
       }

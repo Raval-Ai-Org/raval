@@ -19,7 +19,7 @@ export function CreatorPhone({ photo, hook }: { photo: string; hook: string }) {
   return (
     <span
       aria-hidden
-      className="relative block h-[168px] w-[96px] shrink-0 overflow-hidden rounded-[16px] border-[3px] border-foreground/85 bg-foreground"
+      className="relative block h-[176px] w-[99px] shrink-0 overflow-hidden rounded-[20px] @2xl:h-[248px] @2xl:w-[140px] border-[3px] border-foreground/85 bg-foreground"
     >
       <img
         src={photo}
@@ -29,7 +29,7 @@ export function CreatorPhone({ photo, hook }: { photo: string; hook: string }) {
         className="absolute inset-0 size-full object-cover"
       />
       <span className="absolute inset-0 bg-gradient-to-b from-black/0 via-black/0 to-black/55" />
-      <span className="home-hook absolute inset-x-2 bottom-5 rounded-md bg-white px-1.5 py-1 text-center text-[9px] font-extrabold leading-tight text-black shadow">
+      <span className="home-hook absolute inset-x-2 bottom-5 rounded-md bg-white px-1.5 py-1 text-center text-[11px] font-extrabold leading-tight text-black shadow">
         {hook}
       </span>
       <span className="absolute left-2 top-2 grid size-6 place-items-center rounded-full bg-black/45 text-white">

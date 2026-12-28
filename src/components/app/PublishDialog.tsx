@@ -126,7 +126,6 @@ export function PublishDialog({ workspaceId, children }: Props) {
         size="md"
         Icon={Rocket}
         title="Publish"
-        description="Approved work on its way out"
         srDescription="Approved posts, scheduled posts and website changes waiting to go live"
         bodyClassName="px-5 py-5 sm:px-6"
       >

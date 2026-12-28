@@ -123,7 +123,7 @@ export function AudienceScreen({
           brain="audience"
           busy={!!building}
           title="Your audience"
-          line={count ? "Every post is written for these people." : "Who Mellox writes for."}
+          line={count ? undefined : "Who Mellox writes for."}
           orbit={view.twins.slice(0, 4).map((twin, i) => (
             <OrbitChip key={twin.id}>
               <span

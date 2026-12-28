@@ -154,7 +154,9 @@ export async function kieImage(req: ImageRequest): Promise<GeneratedImage> {
       aspect_ratio: kieAspectRatio(req.aspectRatio),
       resolution: "1K",
       background: req.background ?? "opaque",
-      ...(imageUrls.length ? { image_urls: imageUrls } : {}),
+      // KIE's name for GPT Image 2.5 references (docs.kie.ai, 2026-12-27). A wrong
+      // name is ignored without an error, and the picture is made without them.
+      ...(imageUrls.length ? { input_urls: imageUrls } : {}),
     };
     const { taskId } = await createKieTask({ model, input });
     const result = await waitForResult(taskId);

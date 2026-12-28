@@ -448,7 +448,7 @@ export function PlanPanel({
               ? "Pick at least one topic"
               : !slots.length
                 ? "Pick at least one day"
-                : "They arrive as drafts. Nothing goes out until you approve it."}
+                : "Nothing goes out until you approve it."}
         </p>
       </div>
     </div>

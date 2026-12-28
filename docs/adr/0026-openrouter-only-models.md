@@ -22,7 +22,7 @@
 4. **Video runs behind a provider interface** (`src/server/ugc/providers/`):
    KIE now (`VIDEO_PROVIDER=kie`, the owner's choice until they replace it),
    OpenRouter built and live-tested, with automatic fallback from KIE to
-   OpenRouter on a *definite* refusal only.
+   OpenRouter on a _definite_ refusal only.
 
 ## Why these tiers
 
@@ -33,11 +33,11 @@
 > [MODEL-USAGE-AUDIT.md](../../MODEL-USAGE-AUDIT.md). The decision itself
 > (OpenRouter only, one plan per route label) is unchanged.
 
-| Tier | Model | Used for | Why |
-| --- | --- | --- | --- |
-| PREMIUM | `anthropic/claude-opus-5.5` | Brand DNA, writing voice, articles that go live, GEO fixes and the coding agent, campaign/coach strategy, market intelligence, experiment hypotheses | Work everything else builds on, or that ships to a customer's site; worth the price ($4/$20 per 1M). |
-| WORKHORSE | `google/gemini-3.8-flash` | Chat, content generation, Studio, vision reads, competitor profiles, UGC scripts | Strong enough for day-to-day generation at a fraction of the cost ($0.75/$3.75). |
-| ECONOMY | `google/gemini-3.1-flash-lite` | High-volume classification: file extraction, history summaries, competitor updates, backlink fit, image moderation | Cheapest reasoning model that honours JSON schemas ($0.25/$1.50). |
+| Tier      | Model                          | Used for                                                                                                                                             | Why                                                                                                  |
+| --------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| PREMIUM   | `anthropic/claude-opus-5.5`    | Brand DNA, writing voice, articles that go live, GEO fixes and the coding agent, campaign/coach strategy, market intelligence, experiment hypotheses | Work everything else builds on, or that ships to a customer's site; worth the price ($4/$20 per 1M). |
+| WORKHORSE | `google/gemini-3.8-flash`      | Chat, content generation, Studio, vision reads, competitor profiles, UGC scripts                                                                     | Strong enough for day-to-day generation at a fraction of the cost ($0.75/$3.75).                     |
+| ECONOMY   | `google/gemini-3.1-flash-lite` | High-volume classification: file extraction, history summaries, competitor updates, backlink fit, image moderation                                   | Cheapest reasoning model that honours JSON schemas ($0.25/$1.50).                                    |
 
 Fallbacks: Premium → Workhorse; Workhorse → `openai/gpt-5.6-terra`;
 Economy → `openai/gpt-5.6-luna`. Past a workspace's spend ceiling every tier
@@ -158,3 +158,14 @@ minutes, `RENDER_TIMEOUT_MS`).
   audio for some Gemini-written UGC scripts on KIE ("unable to generate audio
   for this request"). That's content-dependent at Google and costs nothing,
   but it is a user-visible failure worth watching.
+
+## Update 2026-12-27
+
+- Text is back on OpenRouter; Vercel AI Gateway is no longer used. It runs only
+  with `AI_PROVIDER=vercel`.
+- PREMIUM and CONVERSATION are Sonnet 5.6, ANALYST is GPT-6.2 Sol (on KIE, with
+  OpenRouter as the spare), motion graphics stay on Gemini 4 Carbon (`DESIGNER`).
+- GPT Image 2.5 Flare is the default for every picture; Recraft is opt-in.
+- Standard, Long and Cinematic video are Muse Video 2 on KIE, with the earlier
+  model as `standIn` for exact opening pictures and sizes above 720p. DeepSeek
+  stays on the 1017 snapshot: 1214 costs more on OpenRouter.

@@ -336,7 +336,7 @@ export function AppsReportView({
         <ConnectTile
           app="googleads"
           name="Google Ads"
-          lead="See what your ads cost and bring in, next to your posts, and turn Studio ads into campaigns."
+          lead="What your ads cost and bring in"
           canConnect={canConnect}
           busy={busy === "googleads"}
           onConnect={() => onConnect("googleads")}
@@ -348,7 +348,7 @@ export function AppsReportView({
         <ConnectTile
           app="hubspot"
           name="HubSpot"
-          lead="Count the leads your marketing brings in, measured from your CRM."
+          lead="The leads your marketing brings in"
           canConnect={canConnect}
           busy={busy === "hubspot"}
           onConnect={() => onConnect("hubspot")}

@@ -7,6 +7,7 @@
 // the same setting rows the Settings page uses.
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { usePhoneStyle } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
 import {
   ArrowRight,
@@ -153,6 +154,63 @@ function Choice({
   );
 }
 
+/** The phone app's answer: small, like a reply in a chat, with its tick always in sight. */
+function PhoneAnswer({
+  on,
+  onClick,
+  label,
+  line,
+  role = "radio",
+}: {
+  on: boolean;
+  onClick: () => void;
+  label: string;
+  line?: string;
+  role?: "radio" | "checkbox";
+}) {
+  const many = role === "checkbox";
+  return (
+    <button
+      type="button"
+      role={role}
+      aria-checked={on}
+      aria-label={label}
+      onClick={onClick}
+      className={cn(
+        "flex items-center text-left transition-colors",
+        many ? "min-h-11 gap-2 rounded-full px-4" : "min-h-14 w-full gap-3 rounded-2xl px-4 py-2",
+        on ? "bg-foreground text-background" : "bg-[var(--app-chip)] text-foreground",
+      )}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-medium leading-5">{label}</span>
+        {line ? (
+          <span
+            className={cn(
+              "block truncate text-[13px] leading-[18px]",
+              on ? "text-background/70" : "text-muted-foreground",
+            )}
+          >
+            {line}
+          </span>
+        ) : null}
+      </span>
+      {many && !on ? null : (
+        <span
+          aria-hidden
+          className={cn(
+            "grid shrink-0 place-items-center rounded-full",
+            many ? "size-4" : "size-5",
+            on ? "bg-background text-foreground" : "border border-foreground/25 text-transparent",
+          )}
+        >
+          <Check className="size-3" strokeWidth={3} />
+        </span>
+      )}
+    </button>
+  );
+}
+
 function StepHead({ step }: { step: StepId }) {
   const say = SAY[step];
   return (
@@ -160,7 +218,7 @@ function StepHead({ step }: { step: StepId }) {
       <span className="shrink-0">
         <MoxFace mood={say.mood} size={48} track />
       </span>
-      <h3 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] sm:text-[26px]">
+      <h3 className="text-[24px] font-semibold leading-tight tracking-[-0.02em] sm:text-[32px]">
         {say.line} {say.bold}
       </h3>
     </div>
@@ -176,13 +234,28 @@ function GoalStep({
   s: ProgramSettings;
   set: (patch: Partial<ProgramSettings>) => void;
 }) {
+  const phone = usePhoneStyle();
   const [note, setNote] = useState(Boolean(s.goalNote));
   return (
     <>
-      <div role="radiogroup" aria-label="Goal" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <div
+        role="radiogroup"
+        aria-label="Goal"
+        className={phone ? "grid gap-2" : "grid grid-cols-2 gap-2.5 sm:grid-cols-3"}
+      >
         {AUTOPILOT_GOALS.map((id) => {
           const look = GOAL_LOOK[id];
           const label = PLAN_GOALS.find((g) => g.id === id)?.label ?? id;
+          if (phone)
+            return (
+              <PhoneAnswer
+                key={id}
+                on={s.goal === id}
+                onClick={() => set({ goal: id })}
+                label={label}
+                line={look.line}
+              />
+            );
           return (
             <Choice
               key={id}
@@ -196,14 +269,11 @@ function GoalStep({
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="h-[104px] w-full object-cover sm:h-[124px]"
+                className="h-[120px] w-full object-cover sm:h-[148px]"
                 style={{ objectPosition: look.at }}
               />
-              <span className="px-3.5 pt-3 text-[14.5px] font-semibold leading-tight tracking-[-0.01em]">
+              <span className="px-3.5 py-3.5 text-[15px] font-semibold leading-tight tracking-[-0.01em]">
                 {label}
-              </span>
-              <span className="mt-0.5 px-3.5 pb-3.5 text-[12.5px] leading-snug text-muted-foreground">
-                {look.line}
               </span>
             </Choice>
           );
@@ -243,6 +313,7 @@ function ChannelsStep({
   connected: PlatformId[];
   onOpen: (target: ReadinessItem["id"]) => void;
 }) {
+  const phone = usePhoneStyle();
   const unlinked = s.platforms.filter((p) => !connected.includes(p));
   return (
     <>
@@ -251,7 +322,9 @@ function ChannelsStep({
         size={56}
         isSelected={(id) => s.platforms.includes(id)}
         onToggle={(id) => set({ platforms: toggle(s.platforms, id).slice(0, 5) })}
-        note={(id) => (connected.includes(id) ? null : "not connected")}
+        note={(id) =>
+          phone ? PLATFORMS[id].label : connected.includes(id) ? null : "not connected"
+        }
       />
       {unlinked.length > 0 && (
         <motion.div
@@ -277,7 +350,7 @@ function ChannelsStep({
           on={s.stories.enabled}
           onChange={(on) => set({ stories: { ...s.stories, enabled: on } })}
           label="Daily Stories too"
-          detail="Short Instagram and Facebook Stories in your look, made the day before."
+          detail="Made the day before, so you can check them."
         />
       </div>
     </>
@@ -291,15 +364,30 @@ function RhythmStep({
   s: ProgramSettings;
   set: (patch: Partial<ProgramSettings>) => void;
 }) {
+  const phone = usePhoneStyle();
   const reduce = useReducedMotion();
   return (
     <>
-      <div role="radiogroup" aria-label="How often" className="grid grid-cols-3 gap-2.5">
+      <div
+        role="radiogroup"
+        aria-label="How often"
+        className={phone ? "grid gap-2" : "grid grid-cols-3 gap-2.5"}
+      >
         {PACES.map((p) => {
           const on =
             s.postsPerWeek === p.postsPerWeek &&
             p.weekdays.every((d) => s.weekdays.includes(d)) &&
             s.weekdays.length === p.weekdays.length;
+          if (phone)
+            return (
+              <PhoneAnswer
+                key={p.id}
+                on={on}
+                onClick={() => set({ postsPerWeek: p.postsPerWeek, weekdays: [...p.weekdays] })}
+                label={p.label}
+                line={p.line}
+              />
+            );
           return (
             <Choice
               key={p.id}
@@ -336,23 +424,34 @@ function RhythmStep({
       <div
         role="group"
         aria-label="What Mox makes"
-        className="grid grid-cols-3 gap-2.5 sm:grid-cols-5"
+        className={phone ? "flex flex-wrap gap-2" : "grid grid-cols-3 gap-2.5 sm:grid-cols-5"}
       >
         {AUTOPILOT_TYPES.map((t) => {
           const on = s.contentTypes.includes(t);
+          const pick = () => {
+            const next = toggle(s.contentTypes, t);
+            set({
+              contentTypes: next,
+              videoCapPerWeek: next.includes("video") ? Math.max(1, s.videoCapPerWeek) : 0,
+            });
+          };
+          if (phone)
+            return (
+              <PhoneAnswer
+                key={t}
+                role="checkbox"
+                on={on}
+                onClick={pick}
+                label={STUDIO_FORMATS[t].label}
+              />
+            );
           return (
             <Choice
               key={t}
               role="checkbox"
               on={on}
               label={STUDIO_FORMATS[t].label}
-              onClick={() => {
-                const next = toggle(s.contentTypes, t);
-                set({
-                  contentTypes: next,
-                  videoCapPerWeek: next.includes("video") ? Math.max(1, s.videoCapPerWeek) : 0,
-                });
-              }}
+              onClick={pick}
               className="p-2 text-left"
             >
               <FormatArt
@@ -477,10 +576,10 @@ function Recap({
 }
 
 const WORKS_WITH: { icon: ComponentType<{ className?: string }>; line: string }[] = [
-  { icon: CalendarDays, line: "Fills your calendar, never your days" },
-  { icon: Megaphone, line: "Plans around your campaigns" },
-  { icon: Palette, line: "Made in your Inspo look" },
-  { icon: ImageIcon, line: "Everything saved to Library" },
+  { icon: CalendarDays, line: "Your calendar" },
+  { icon: Megaphone, line: "Your campaigns" },
+  { icon: Palette, line: "Your look" },
+  { icon: ImageIcon, line: "Your Library" },
 ];
 
 function ReadyStep({
@@ -746,13 +845,16 @@ export function AutopilotWizard({
       </AnimatePresence>
 
       {/* Back on the left, the next step floating bottom right (Studio's Generate). */}
-      <div className="pointer-events-none sticky bottom-0 mt-auto flex items-end justify-between gap-3 pt-6">
+      <div
+        data-sticky-actions
+        className="pointer-events-none sticky bottom-0 mt-auto flex items-end justify-between gap-3 pt-6"
+      >
         <span className="pointer-events-auto">
           {at > 0 && <BackPill onClick={() => goTo(STEPS[at - 1].id)} />}
         </span>
         <div className="pointer-events-auto flex flex-col items-end gap-1.5">
           {last && (
-            <span className="rounded-full bg-[var(--ds-card-bg)]/80 px-2.5 py-0.5 text-[11.5px] text-muted-foreground backdrop-blur">
+            <span className="whitespace-nowrap rounded-full bg-[var(--ds-card-bg)]/80 px-2.5 py-0.5 text-[11.5px] text-muted-foreground backdrop-blur">
               About {estimate} credits a week · pause anytime
             </span>
           )}

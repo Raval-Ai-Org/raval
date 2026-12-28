@@ -38,7 +38,7 @@ const GROUP_ICON: Record<StarterGroupId, LucideIcon> = {
   audience: Users,
 };
 
-function greetingFor(hour: number) {
+export function greetingFor(hour: number) {
   if (hour < 5) return "Working late";
   if (hour < 12) return "Good morning";
   if (hour < 18) return "Good afternoon";

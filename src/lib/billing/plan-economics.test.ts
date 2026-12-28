@@ -32,9 +32,9 @@ describe("pricing v4 economics (pessimistic costs)", () => {
   });
 
   it("shows what each plan makes", () => {
-    expect(planOutcomes("starter")).toEqual({ credits: 150, imagePosts: 150, videos: 5 });
-    expect(planOutcomes("growth")).toEqual({ credits: 500, imagePosts: 500, videos: 16 });
-    expect(planOutcomes("agency")).toEqual({ credits: 1500, imagePosts: 1500, videos: 50 });
+    expect(planOutcomes("starter")).toEqual({ credits: 150, imagePosts: 150, videos: 18 });
+    expect(planOutcomes("growth")).toEqual({ credits: 500, imagePosts: 500, videos: 62 });
+    expect(planOutcomes("agency")).toEqual({ credits: 1500, imagePosts: 1500, videos: 187 });
     expect(planOutcomes("free").credits).toBe(0);
   });
 });

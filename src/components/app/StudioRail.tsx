@@ -6,6 +6,7 @@ import { addAppEventListener, emitAppEvent, removeAppEventListener } from "@/lib
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { Maximize2, Play } from "lucide-react";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { toast } from "@/lib/toast";
 import {
@@ -54,12 +55,15 @@ import {
 import { studioApi } from "@/lib/studio/client";
 import { createPostFromDraft } from "@/lib/studio/convert";
 import { StopStudioJobsButton } from "@/components/studio/StopStudioJobsButton";
+import { MediaLightbox } from "@/components/studio/previews/MediaLightbox";
+import { PIN_BUTTON, PinBadge, PinCard } from "@/components/app/pins";
+import { masonry, parseRatio } from "@/lib/library-grid";
+import { closestRatio } from "@/lib/studio/aspect";
 import { studioPriceLabel } from "@/lib/studio/billing";
 import {
   CONTENT_COLUMNS,
   PIPELINE_STATUSES,
   SOURCE_LABEL,
-  ago,
   groupRows,
   matchesStage,
   stageCounts,
@@ -526,15 +530,19 @@ function FailedJobRow({ job, onDismiss }: { job: StudioJob; onDismiss: () => voi
 
 type PipelineStage = "generating" | Exclude<Stage, "published">;
 
-const PIPELINE_STEPS: { id: PipelineStage; label: string; icon: LucideIcon }[] = [
+const PIPELINE_STEPS: { id: PipelineStage; label: string; short?: string; icon: LucideIcon }[] = [
   { id: "generating", label: "Creating", icon: ImageIcon },
   { id: "review", label: "Review", icon: Eye },
   { id: "ready", label: "Ready", icon: Check },
-  { id: "scheduled", label: "Scheduled & Published", icon: CalendarClock },
+  { id: "scheduled", label: "Scheduled & Published", short: "Scheduled", icon: CalendarClock },
 ];
 
 const PIPELINE_TAB_KEY = "studio:pipeline-tab";
-const PIPELINE_VISIBLE = 5;
+const PIPELINE_VISIBLE = 6;
+/** The tallest a piece gets when it is alone in the wall, in px. */
+const LONE_PIN_HEIGHT = 420;
+/** Height of a pin's title and buttons, as a share of its width. */
+const PIN_FOOT = 0.5;
 const DISMISSED_JOBS = "studio:rail-dismissed-jobs";
 
 function rememberTab(id: PipelineStage) {
@@ -716,6 +724,27 @@ export function PipelineSection({
         );
   }, [visibleGroups, active]);
   const visible = list.slice(0, PIPELINE_VISIBLE);
+  // The file's real shape beats the stored one, so a tile always fits its media.
+  const [measured, setMeasured] = useState<Record<string, number>>({});
+  const measure = useCallback(
+    (key: string, ratio: number) =>
+      setMeasured((m) => (Math.abs((m[key] ?? 0) - ratio) < 0.01 ? m : { ...m, [key]: ratio })),
+    [],
+  );
+  // Words alone need less room than a picture.
+  const ratioOf = (g: Group) =>
+    g.storagePath
+      ? (measured[g.key] ?? parseRatio(g.ratio) ?? 4 / 5)
+      : visible.length === 1
+        ? 1.8
+        : 1;
+  // Each pin also carries a title and a button, about half a column wide in height.
+  const columns = masonry(
+    visible,
+    Math.min(2, visible.length),
+    (g) => 1 / (1 / ratioOf(g) + PIN_FOOT),
+  );
+  const hidden = active !== "generating" && list.length > PIPELINE_VISIBLE;
   const openLibrary = (status?: StageFilter) =>
     emitAppEvent("open:library", { tab: "posts", status });
 
@@ -785,19 +814,19 @@ export function PipelineSection({
   const summary =
     active === "generating"
       ? makingCount
-        ? `Making ${makingCount} ${makingCount === 1 ? "piece" : "pieces"}. Each one moves to Review when it's done.`
+        ? `Making ${makingCount} ${makingCount === 1 ? "piece" : "pieces"}`
         : failedJobs.length
           ? `${failedJobs.length} couldn't finish. Retry or dismiss.`
-          : "Nothing is being created right now."
+          : "Nothing being made"
       : active === "review"
         ? counts.review
-          ? `${counts.review} waiting for your approval`
-          : "Nothing waiting for you."
+          ? `${counts.review} waiting for you`
+          : "Nothing waiting"
         : active === "ready"
           ? counts.ready
             ? `${counts.ready} approved, not posted yet`
-            : "Approve a draft and it's ready to post here."
-          : deliverySummary || "Nothing scheduled or published yet.";
+            : "Nothing ready yet"
+          : deliverySummary || "Nothing scheduled yet";
 
   return (
     <section data-no-rhythm aria-labelledby="rail-pipeline" aria-busy={loading}>
@@ -893,7 +922,7 @@ export function PipelineSection({
                   on ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
                 )}
               >
-                {step.label}
+                {step.short ?? step.label}
               </span>
               {on ? (
                 <motion.span
@@ -921,22 +950,15 @@ export function PipelineSection({
       </div>
 
       {loading ? (
-        <div className="space-y-2.5">
-          {[0, 1].map((k) => (
-            <div
-              key={k}
-              className="relative overflow-hidden rounded-2xl bg-surface-3 p-3 ring-1 ring-border/70"
+        <div className="flex items-start gap-3" aria-hidden>
+          {["4 / 5", "9 / 16"].map((shape) => (
+            <span
+              key={shape}
+              style={{ aspectRatio: shape }}
+              className="relative flex-1 overflow-hidden rounded-[var(--ds-radius-tile)] bg-surface-2 ring-1 ring-border/60"
             >
-              <span className="studio-weave absolute inset-0" aria-hidden />
-              <div className="flex gap-3">
-                <div className="size-8 rounded-lg bg-surface-2" />
-                <div className="flex-1 space-y-2 py-0.5">
-                  <div className="h-2 w-2/5 rounded-full bg-surface-2" />
-                  <div className="h-2.5 w-4/5 rounded-full bg-surface-2" />
-                  <div className="h-2 w-3/5 rounded-full bg-surface-2" />
-                </div>
-              </div>
-            </div>
+              <span className="studio-weave absolute inset-0" />
+            </span>
           ))}
         </div>
       ) : error ? (
@@ -958,14 +980,8 @@ export function PipelineSection({
               {creating.map((c) => (
                 <CreatingRow key={`creating-${c.key}`} title={c.title} type={c.type} />
               ))}
-              {activeJobs.map((job, i) => (
-                <JobRow
-                  key={job.id}
-                  job={job}
-                  tracked
-                  defaultOpen={i === 0 && creating.length === 0}
-                  onDismiss={() => {}}
-                />
+              {activeJobs.map((job) => (
+                <JobRow key={job.id} job={job} tracked onDismiss={() => {}} />
               ))}
               {failedJobs.map((job) => (
                 <JobRow
@@ -997,53 +1013,57 @@ export function PipelineSection({
           }
         />
       ) : (
-        <ul key={active} className="space-y-2.5">
-          <AnimatePresence initial={false}>
-            {visible.map((g, i) => (
-              <ApprovalCard
-                key={g.key}
-                group={g}
-                index={i}
-                thumb={g.storagePath ? thumbs[g.storagePath] : undefined}
-                highlight={justFinished.has(g.key)}
-                onChanged={onRefresh}
-                onCreate={(group) => void approveAndCreate(group)}
-                fixture={fixture}
-              />
-            ))}
-          </AnimatePresence>
-        </ul>
-      )}
-
-      {!loading && active !== "generating" && list.length > PIPELINE_VISIBLE ? (
-        <button
-          type="button"
-          onClick={() => openLibrary(active === "scheduled" ? "scheduled-published" : active)}
-          className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
+        // A pin wall: every piece whole, at its own shape. A lone piece gets the
+        // full width, but never grows taller than the panel can show at once.
+        <div
+          key={active}
+          data-testid="studio-wall"
+          className="mx-auto flex items-start gap-3"
+          style={
+            visible.length === 1
+              ? { maxWidth: Math.round(LONE_PIN_HEIGHT * ratioOf(visible[0])) }
+              : undefined
+          }
         >
-          View all {list.length} in Library
-          <ArrowRight className="size-3.5" />
-        </button>
-      ) : null}
+          {columns.map((column, c) => (
+            <ul key={c} className="flex min-w-0 flex-1 flex-col gap-4">
+              <AnimatePresence initial={false}>
+                {column.map((g) => (
+                  <ApprovalCard
+                    key={g.key}
+                    group={g}
+                    index={visible.indexOf(g)}
+                    ratio={ratioOf(g)}
+                    onMeasured={measure}
+                    thumb={g.storagePath ? thumbs[g.storagePath] : undefined}
+                    highlight={justFinished.has(g.key)}
+                    onChanged={onRefresh}
+                    onCreate={(group) => void approveAndCreate(group)}
+                    fixture={fixture}
+                  />
+                ))}
+              </AnimatePresence>
+            </ul>
+          ))}
+        </div>
+      )}
 
       {!loading ? (
         <button
           type="button"
-          onClick={() => openLibrary(publishedThisWeek ? "published" : undefined)}
-          className="group mt-3 flex w-full items-center gap-2 rounded-xl bg-surface-2/60 px-3 py-2 text-left text-[11px] text-muted-foreground ring-1 ring-border/50 transition-colors hover:bg-surface-2 hover:text-foreground"
+          onClick={() =>
+            hidden
+              ? openLibrary(active === "scheduled" ? "scheduled-published" : (active as Stage))
+              : openLibrary(publishedThisWeek ? "published" : undefined)
+          }
+          className="group mx-auto mt-4 flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-3.5 text-xs font-medium text-foreground/85 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55"
         >
-          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary-surface text-primary-ink ring-1 ring-primary-border">
-            <Check className="size-3" strokeWidth={3} />
-          </span>
-          <span className="min-w-0 flex-1 truncate">
-            {publishedThisWeek
+          {hidden
+            ? `View all ${list.length}`
+            : publishedThisWeek
               ? `${publishedThisWeek} published this week`
-              : "Everything you make is saved in Library"}
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-0.5 font-medium">
-            Library
-            <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
-          </span>
+              : "Library"}
+          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </button>
       ) : null}
     </section>
@@ -1114,6 +1134,8 @@ function CreatingRow({ title, type }: { title: string; type: StudioType | "legac
 export function ApprovalCard({
   group,
   thumb,
+  ratio = 4 / 5,
+  onMeasured,
   highlight,
   onChanged,
   onCreate,
@@ -1122,6 +1144,9 @@ export function ApprovalCard({
 }: {
   group: Group;
   thumb?: string;
+  /** Width ÷ height: the pin takes exactly this shape, so nothing is cropped. */
+  ratio?: number;
+  onMeasured?: (key: string, ratio: number) => void;
   highlight: boolean;
   onChanged: () => void;
   /** Approve a text-only draft by creating the finished post from it. */
@@ -1134,6 +1159,7 @@ export function ApprovalCard({
   const reduce = useReducedMotionSafe();
   const [busy, setBusy] = useState(false);
   const [decided, setDecided] = useState<null | "approved" | "rejected" | "draft">(null);
+  const [full, setFull] = useState(false);
   const legacy = group.type === "legacy";
   const stage = group.stage;
   const label = legacy
@@ -1192,242 +1218,218 @@ export function ApprovalCard({
     }
   };
 
-  const iconButton =
-    "grid size-7 place-items-center rounded-full text-muted-foreground transition-colors disabled:opacity-50";
+  const round =
+    "grid size-8 shrink-0 place-items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55 disabled:opacity-50 max-sm:size-10 [&_svg]:size-3.5";
+  // Ink, not the gradient: a wall of bright pills would shout over the pictures.
+  const main =
+    "h-8 min-w-0 flex-1 rounded-full border-transparent bg-foreground px-2 text-xs text-background shadow-none hover:bg-foreground/85 hover:text-background max-sm:h-10";
+  const status =
+    stage === "published" ? (
+      <PinBadge tone="dark">
+        {group.status === "publishing" ? (
+          <Spinner className="size-3 animate-spin" aria-hidden />
+        ) : (
+          <Check className="size-3" strokeWidth={3} aria-hidden />
+        )}
+        {group.status === "publishing" ? "Publishing" : "Published"}
+      </PinBadge>
+    ) : stage === "scheduled" ? (
+      <PinBadge tone="dark" className="max-w-full">
+        <CalendarClock className="size-3 shrink-0" aria-hidden />
+        <span className="truncate">{when(group.scheduledAt)}</span>
+      </PinBadge>
+    ) : group.problem ? (
+      <PinBadge tone="danger">
+        <AlertTriangle className="size-3" aria-hidden />
+        {group.status === "partial_failed" ? "Partly sent" : "Not sent"}
+      </PinBadge>
+    ) : null;
 
   return (
     <motion.li
-      layout
+      layout={reduce ? false : "position"}
       layoutId={`group-${group.key}`}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={
-        reduce
-          ? { opacity: 0 }
-          : {
-              opacity: 0,
-              x: 36,
-              scale: 0.96,
-              transition: { duration: duration.base, ease: ease.accelerate },
-            }
-      }
+      exit={{ opacity: 0, transition: { duration: duration.fast } }}
       transition={{
         delay: Math.min(index, 5) * 0.04,
         duration: duration.medium,
         ease: ease.emphasized,
       }}
-      className={cn(
-        `studio-tone-${legacy ? "article" : group.type} group relative overflow-hidden rounded-2xl bg-surface-3 shadow-1 ring-1 transition-[box-shadow,translate] duration-[--motion-duration-slow] ease-[--motion-ease-emphasized] hover:shadow-[0_16px_36px_-18px_hsl(var(--tone)/0.5)]`,
-        highlight
-          ? "shadow-[0_0_0_4px_hsl(var(--primary)/0.14)] ring-primary"
-          : group.problem
-            ? "ring-danger-border"
-            : "ring-border/70 hover:ring-border-strong",
-      )}
+      className={cn(`studio-tone-${legacy ? "article" : group.type}`, "relative")}
     >
-      <span
-        aria-hidden
+      <PinCard
+        openLabel={`Open ${label}: ${group.title}`}
+        onOpen={open}
+        ratio={ratio}
+        // A moment past zero: the first frame of a video is often black.
+        src={media === "video" ? `${thumb}#t=0.5` : thumb}
+        kind={media ?? "image"}
+        mediaTestId="studio-pin-media"
+        onMeasured={(r) => onMeasured?.(group.key, r)}
         className={cn(
-          "absolute inset-x-0 top-0 z-10 h-[3px]",
-          group.problem
-            ? "bg-danger"
-            : "bg-gradient-to-r from-[hsl(var(--tone))] via-[hsl(var(--tone)/0.45)] to-transparent",
+          "[&>div]:transition-shadow",
+          highlight && "[&>div]:ring-2 [&>div]:ring-primary",
+          group.problem && "[&>div]:ring-danger-border",
         )}
-      />
-      {media ? (
-        <button
-          type="button"
-          onClick={open}
-          tabIndex={-1}
-          aria-hidden
-          className="relative block aspect-[16/9] w-full overflow-hidden bg-surface-2"
-        >
-          {media === "image" ? (
-            <img
-              src={thumb}
-              alt=""
-              className="size-full object-cover transition-transform duration-[--motion-duration-xslow] ease-[--motion-ease-emphasized] group-hover:scale-[1.04]"
-            />
-          ) : (
-            <video
-              src={thumb}
-              muted
-              playsInline
-              preload="metadata"
-              className="size-full object-cover"
-            />
-          )}
-          <span className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/50 to-transparent" />
-          {group.platforms.length ? (
+        content={
+          media ? undefined : (
+            <span className="absolute inset-0 flex flex-col bg-gradient-to-br from-[hsl(var(--tone,var(--primary))/0.18)] via-surface-2 to-surface-2 p-3 pt-11">
+              <span
+                className={cn(
+                  "text-[12.5px] font-medium leading-snug text-foreground/85",
+                  // The badge sits under the words.
+                  status ? "line-clamp-3" : "line-clamp-5",
+                )}
+              >
+                {group.excerpt || group.title}
+              </span>
+            </span>
+          )
+        }
+        topLeft={
+          group.platforms.length ? (
             <PlatformStack
               platforms={group.platforms}
               size={20}
-              className="absolute bottom-2 left-2"
+              max={3}
+              className="[&>span]:grid"
             />
-          ) : null}
-          {media === "video" ? (
-            <span className="absolute right-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur">
-              Video
+          ) : undefined
+        }
+        topRight={
+          media === "video" ? (
+            <span className="grid size-6 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition-opacity duration-200 group-hover/tile:opacity-0">
+              <Play className="size-3 fill-current" aria-label="Video" />
             </span>
-          ) : null}
-        </button>
-      ) : null}
-      <button
-        type="button"
-        onClick={open}
-        className="flex w-full items-start gap-3 px-3 pb-2 pt-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/55"
-      >
-        {!media ? (
-          legacy ? (
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 ring-1 ring-border">
-              <FileText className="size-4 text-muted-foreground" />
-            </span>
-          ) : (
-            <TypeGlyph type={group.type as StudioType} />
-          )
-        ) : null}
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <span className="truncate">{label}</span>
-            {group.source !== "studio" && group.source !== "other" ? (
-              <span className="shrink-0 rounded-full bg-surface-2 px-1.5 py-px text-[11px] font-medium text-muted-foreground">
-                {SOURCE_LABEL[group.source]}
+          ) : !media && !legacy ? (
+            <TypeGlyph type={group.type as StudioType} size="sm" />
+          ) : undefined
+        }
+        overlay={
+          <>
+            {status ? (
+              <span className="pointer-events-none absolute inset-x-2 bottom-2 z-20 flex transition-opacity duration-200 group-hover/tile:opacity-0 [@media(hover:none)]:opacity-100">
+                {status}
               </span>
             ) : null}
-            {!media && group.platforms.length ? (
-              <PlatformStack platforms={group.platforms} size={16} />
+            {media ? (
+              <button
+                type="button"
+                onClick={() => setFull(true)}
+                aria-label={`See ${group.title} full size`}
+                title="Full size"
+                className={cn(
+                  PIN_BUTTON,
+                  "absolute bottom-2 right-2 z-30 size-8 opacity-0 focus-visible:opacity-100 group-hover/tile:opacity-100 [@media(hover:none)]:hidden",
+                )}
+              >
+                <Maximize2 className="size-3.5" />
+              </button>
             ) : null}
-            <span className="ml-auto shrink-0 tabular-nums">{ago(group.createdAt)}</span>
-          </span>
-          <span className="mt-1 line-clamp-2 block text-sm font-medium leading-snug text-foreground">
-            {group.title}
-          </span>
-          {group.excerpt && group.excerpt !== group.title ? (
-            <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">
-              {group.excerpt}
-            </span>
-          ) : null}
-        </span>
-      </button>
+          </>
+        }
+      />
 
-      {stage === "published" ? (
-        <div className="flex items-center gap-1 px-3 pb-3 pt-1">
-          <span className="inline-flex items-center gap-1 rounded-full bg-success-surface px-2 py-0.5 text-[11px] font-semibold text-success ring-1 ring-success-border">
-            {group.status === "publishing" ? (
-              <Spinner className="size-3 animate-spin" aria-hidden />
-            ) : (
-              <Check className="size-3" strokeWidth={3} />
-            )}
-            {group.status === "publishing" ? "Publishing" : "Published"}
-          </span>
+      <p
+        title={group.title}
+        className="line-clamp-2 px-1 pt-2 text-[12.5px] font-medium leading-snug text-foreground"
+      >
+        {group.title}
+      </p>
+      {group.source !== "studio" && group.source !== "other" ? (
+        <p className="px-1 pt-0.5 text-[11px] text-muted-foreground">
+          {SOURCE_LABEL[group.source]}
+        </p>
+      ) : null}
+
+      {/* One main action a piece; the way back is a quiet round button. */}
+      <div className="mt-2 flex items-center gap-1.5">
+        {stage === "published" ? (
           <Button
             size="sm"
-            variant="ghost"
-            className="ml-auto h-7 rounded-full px-2.5"
+            variant="outline"
+            className="h-8 min-w-0 flex-1 rounded-full px-2 text-xs max-sm:h-10"
             onClick={open}
           >
             View delivery
           </Button>
-        </div>
-      ) : stage === "scheduled" ? (
-        <div className="flex items-center gap-1 px-3 pb-3 pt-1">
-          <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-success-surface px-2 py-0.5 text-[11px] font-semibold text-success ring-1 ring-success-border">
-            <CalendarClock className="size-3 shrink-0" />
-            <span className="truncate">{when(group.scheduledAt)}</span>
-          </span>
+        ) : stage === "scheduled" ? (
           <Button
             size="sm"
-            variant="ghost"
-            className="ml-auto h-7 rounded-full px-2.5"
+            variant="outline"
+            className="h-8 min-w-0 flex-1 rounded-full px-2 text-xs max-sm:h-10"
             onClick={open}
           >
             Open
           </Button>
-        </div>
-      ) : stage === "ready" ? (
-        <div className="flex items-center gap-1 px-3 pb-3 pt-1">
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-success-surface px-1 py-px text-[8px] font-semibold leading-tight text-success ring-1 ring-success-border">
-            <Check className="size-2.5" strokeWidth={3} />
-            Not posted
-          </span>
-          <div className="ml-auto flex items-center gap-1">
+        ) : stage === "ready" ? (
+          <>
             <button
               type="button"
               onClick={() => void decide("draft")}
               disabled={busy}
               aria-label={`Move ${group.title} back to review`}
               title="Back to review"
-              className={cn(iconButton, "hover:bg-surface-2 hover:text-foreground")}
+              className={cn(round, "hover:text-foreground")}
             >
-              {busy ? (
-                <Spinner className="size-3.5 animate-spin" aria-hidden />
-              ) : (
-                <RotateCcw className="size-3.5" />
-              )}
+              {busy ? <Spinner className="animate-spin" aria-hidden /> : <RotateCcw />}
             </button>
-            <Button size="sm" className="studio-cta h-7 rounded-full px-3" onClick={open}>
-              <CalendarClock />
-              Schedule or post
-            </Button>
-          </div>
-        </div>
-      ) : group.problem ? (
-        <div className="flex items-center gap-1 px-3 pb-3 pt-1">
-          <span className="inline-flex items-center gap-1 rounded-full bg-danger-surface px-2 py-0.5 text-[11px] font-semibold text-danger ring-1 ring-danger-border">
-            <AlertTriangle className="size-3" />
-            {group.status === "partial_failed" ? "Didn't fully publish" : "Didn't publish"}
-          </span>
-          <Button size="sm" className="ml-auto h-7 rounded-full px-3" onClick={open}>
-            Fix and retry
-          </Button>
-        </div>
-      ) : (
-        <div className="flex items-center gap-1 px-3 pb-3 pt-1">
-          {needsPost ? (
-            <span
-              className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-              title="Approving creates the visual and captions for you"
+            <Button
+              size="sm"
+              variant="outline"
+              className={main}
+              onClick={open}
+              aria-label={`Schedule or post ${group.title}`}
+              title="Schedule or post"
             >
-              <FileText className="size-3" />
-              Text draft
-            </span>
-          ) : null}
-          <div className="ml-auto flex items-center gap-1">
+              <CalendarClock />
+              Post
+            </Button>
+          </>
+        ) : group.problem ? (
+          <Button
+            size="sm"
+            variant="outline"
+            className={main}
+            onClick={open}
+            aria-label={`Fix ${group.title}`}
+          >
+            <RefreshCw />
+            Fix
+          </Button>
+        ) : (
+          <>
             <button
               type="button"
               onClick={() => void decide("rejected")}
               disabled={busy}
               aria-label={`Discard ${group.title}`}
               title="Discard"
-              className={cn(iconButton, "hover:bg-danger-surface hover:text-danger")}
+              className={cn(round, "hover:bg-danger-surface hover:text-danger")}
             >
-              {busy ? (
-                <Spinner className="size-3.5 animate-spin" aria-hidden />
-              ) : (
-                <X className="size-3.5" />
-              )}
+              {busy ? <Spinner className="animate-spin" aria-hidden /> : <X />}
             </button>
-            {needsPost ? null : (
-              <Button size="sm" variant="ghost" className="h-7 rounded-full px-2.5" onClick={open}>
-                Review
-              </Button>
-            )}
             <Button
               size="sm"
-              className="studio-cta h-7 rounded-full px-3"
+              variant="outline"
+              className={main}
               onClick={() => (needsPost && onCreate ? onCreate(group) : void decide("approved"))}
               loading={busy}
               aria-label={
-                needsPost ? `Approve and create ${group.title}` : `Approve ${group.title}`
+                needsPost
+                  ? `Approve and create ${group.title}, ${createPrice}`
+                  : `Approve ${group.title}`
               }
               title={needsPost ? `Create the finished post · ${createPrice}` : undefined}
             >
-              {needsPost ? <PenLine /> : <Check />}
-              {needsPost ? `Create · ${createPrice}` : "Approve"}
+              {needsPost ? null : <Check />}
+              <span className="truncate">{needsPost ? `Create · ${createPrice}` : "Approve"}</span>
             </Button>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
       <AnimatePresence>
         {decided ? (
@@ -1436,7 +1438,7 @@ export function ApprovalCard({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: duration.base }}
-            className="absolute inset-0 z-10 grid place-items-center bg-surface-3/90 backdrop-blur-[2px]"
+            className="absolute inset-0 z-40 grid place-items-center rounded-[var(--ds-radius-tile)] bg-surface-3/90 backdrop-blur-[2px]"
             role="status"
           >
             <span className="flex flex-col items-center gap-2">
@@ -1462,9 +1464,9 @@ export function ApprovalCard({
                   <X className="size-4" />
                 )}
               </motion.span>
-              <span className="text-sm font-medium text-foreground">
+              <span className="text-[13px] font-medium text-foreground">
                 {decided === "approved"
-                  ? "Approved · moving to Ready"
+                  ? "Approved"
                   : decided === "draft"
                     ? "Back in review"
                     : "Discarded"}
@@ -1473,6 +1475,24 @@ export function ApprovalCard({
           </motion.div>
         ) : null}
       </AnimatePresence>
+
+      {media ? (
+        <MediaLightbox
+          open={full}
+          onOpenChange={setFull}
+          media={{
+            slot: "main",
+            kind: media,
+            ratio: closestRatio(ratio),
+            status: "ready",
+            url: thumb,
+          }}
+          ratio={closestRatio(ratio)}
+          alt={group.title}
+          title={group.title}
+          contentId={group.ids[0]}
+        />
+      ) : null}
     </motion.li>
   );
 }

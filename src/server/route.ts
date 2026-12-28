@@ -112,7 +112,10 @@ export function knownErrorResponse(error: unknown): Response | null {
     console.warn(
       `[upstream] ${error.provider} ${error.status} ${error.code ?? ""}: ${error.detail}`,
     );
-    return jsonError(error.status, messageForFailure(error.status, error.code));
+    // 402 means "this customer must pay" to the browser, which answers it with an
+    // upgrade card. A provider that is out of money is Mellox's problem: a 503.
+    const status = error.status === 402 ? 503 : error.status;
+    return jsonError(status, messageForFailure(error.status, error.code));
   }
   if (error instanceof HttpError) {
     return jsonError(error.status, userSafeMessage(error.message, messageForStatus(error.status)));

@@ -6,6 +6,7 @@ import { STUDIO_FORMATS } from "@/lib/studio/formats";
 import { listJobs, StudioJobError } from "@/server/studio/runner.server";
 import { createBilledStudioJob, studioJobRenders } from "@/server/studio/billed.server";
 import { isStoriesEnabled } from "@/lib/feature-flags";
+import { studioTextOnlyRevision } from "@/lib/studio/billing";
 import { recoverStaleStudioJobs } from "@/server/billing/studio-async.server";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ export const POST = defineRoute({
           ? "image"
           : null;
     // A caption-only refine never renders.
-    if (body.refine && body.refine.target !== "media" && body.refine.target !== "all") {
+    if (studioTextOnlyRevision(body)) {
       return { tier: "generate" };
     }
     return { tier: renders ?? "generate" };

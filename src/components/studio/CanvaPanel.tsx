@@ -32,12 +32,14 @@ export function CanvaPanel(props: CanvaPanelProps) {
   const { variant = "button", mode, busy, opened, hasDesign, usingCanva, error } = props;
   const slides = opened && opened.slides.length > 1 ? opened.slides : null;
   const about = !mode
-    ? "Carousels open with their words ready to change. A single picture opens whole, and Canva's Magic Layers can split it."
+    ? props.slideCount > 1
+      ? "The words open ready to change."
+      : "It opens as one picture. Canva's Magic Layers can split it."
     : mode === "flat_image"
-      ? "This opened as one picture. To change its words in Canva, select it, then Edit → Magic Layers or Grab Text."
+      ? "To change the words: select it, then Edit → Magic Layers or Grab Text."
       : props.slideCount > 1 && mode === "magic_layers"
-        ? "Each slide is its own Canva design, with text and elements you can change."
-        : "Text and elements can be changed in Canva.";
+        ? "Each slide is its own Canva design."
+        : "Text and elements can be changed.";
 
   return (
     <Popover open={props.open} onOpenChange={props.onOpenChange}>

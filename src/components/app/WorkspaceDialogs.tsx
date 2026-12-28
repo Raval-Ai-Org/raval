@@ -25,6 +25,7 @@ import { useBrandDna } from "@/hooks/use-brand-dna";
 import { LanguageGrid } from "@/components/onboarding/LanguageStep";
 import { contentLanguageOf, withLanguage } from "@/lib/brand-look/languages";
 import { tidyLook } from "@/lib/inspo/look";
+import { DeleteAccount } from "@/components/app/account/DeleteAccount";
 import { MainMarket } from "@/components/app/MainMarket";
 import { cn } from "@/lib/utils";
 import {
@@ -195,16 +196,12 @@ function SettingsDialog({
             </SurfacePage>
           )}
           {section === "agents" && (
-            <SurfacePage title="Agents" subtitle="Who does what for this brand" width="narrow">
+            <SurfacePage title="Agents" width="narrow">
               {workspaceId ? <AgentsPanel /> : noWorkspace}
             </SurfacePage>
           )}
           {section === "memory" && (
-            <SurfacePage
-              title="Memory"
-              subtitle="What your team told Mellox to remember"
-              width="narrow"
-            >
+            <SurfacePage title="Memory" width="narrow">
               {workspaceId && memoryAvailable ? (
                 <MemoryPanel workspaceId={workspaceId} />
               ) : (
@@ -217,7 +214,7 @@ function SettingsDialog({
             </SurfacePage>
           )}
           {section === "language" && (
-            <SurfacePage title="Language" subtitle="What Mox writes your posts in" width="narrow">
+            <SurfacePage title="Language" width="narrow">
               {workspaceId ? (
                 <>
                   <ContentLanguage workspaceId={workspaceId} />
@@ -256,6 +253,8 @@ function SettingsDialog({
                   );
                 })}
               </div>
+              <GroupLabel>Account</GroupLabel>
+              <DeleteAccount />
             </SurfacePage>
           )}
         </div>

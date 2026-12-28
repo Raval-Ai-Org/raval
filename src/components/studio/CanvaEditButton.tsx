@@ -16,6 +16,7 @@ import {
 } from "@/lib/canva.functions";
 import { startAppConnect } from "@/lib/integrations.functions";
 import { onConnectResult, openConnectWindow } from "@/lib/connectors/connect-window";
+import { isNativeApp, openInBrowser } from "@/lib/mobile/native";
 import { CanvaPanel, type CanvaPanelProps } from "./CanvaPanel";
 
 type EditState = Awaited<ReturnType<typeof getCanvaEditState>>;
@@ -119,6 +120,7 @@ export function CanvaEditButton({
       }
       const result = await createCanvaEdit({ data: { workspaceId, assetId, contentId } });
       if (tab && !tab.closed) tab.location.replace(result.editUrl);
+      else if (isNativeApp()) void openInBrowser(result.editUrl);
       setOpened(result);
       await refresh();
     } catch (cause) {

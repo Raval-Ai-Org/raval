@@ -86,13 +86,8 @@ function SiteDesignStrip({
     >
       <div className="flex flex-col items-start gap-4">
         <div className="min-w-0">
-          <span className="block text-[17px] font-semibold tracking-[-0.015em]">
+          <span className="block text-[20px] font-semibold leading-tight tracking-[-0.02em]">
             Your website&rsquo;s design
-          </span>
-          <span className="mt-1 block text-[13px] leading-snug text-muted-foreground">
-            {following
-              ? "Mox makes your pictures in this design: its world, art, type and layout."
-              : "Screenshots of your site. Mox learns your design from them."}
           </span>
         </div>
         {following && (
@@ -330,14 +325,9 @@ export function Board({ view, handlers }: { view: InspoView; handlers: InspoHand
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <span className="block text-[14px] font-semibold">
+                <span className="block text-[18px] font-semibold tracking-[-0.015em]">
                   {taste.auto ? "In use — Mellox picked this from your site" : "Pick your style"}
                 </span>
-                {taste.auto && (
-                  <span className="block text-[12px] text-muted-foreground">
-                    Your posts already follow it. Keep it, pick another, or stop.
-                  </span>
-                )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <AdherencePill

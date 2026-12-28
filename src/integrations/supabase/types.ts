@@ -5324,6 +5324,45 @@ export type Database = {
           },
         ];
       };
+      content_uses: {
+        Row: {
+          content_item_id: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          workspace_id: string;
+        };
+        Insert: {
+          content_item_id: string;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          workspace_id: string;
+        };
+        Update: {
+          content_item_id?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "content_uses_content_item_id_fkey";
+            columns: ["content_item_id"];
+            isOneToOne: false;
+            referencedRelation: "content_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "content_uses_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       conversations: {
         Row: {
           archived_at: string | null;
@@ -8766,18 +8805,21 @@ export type Database = {
       };
       meta_page_tokens: {
         Row: {
+          expires_at: string | null;
           page_row_id: string;
           page_token_enc: string;
           updated_at: string;
           workspace_id: string;
         };
         Insert: {
+          expires_at?: string | null;
           page_row_id: string;
           page_token_enc: string;
           updated_at?: string;
           workspace_id: string;
         };
         Update: {
+          expires_at?: string | null;
           page_row_id?: string;
           page_token_enc?: string;
           updated_at?: string;
@@ -8808,6 +8850,8 @@ export type Database = {
           ig_user_id: string | null;
           ig_username: string | null;
           last_error: string | null;
+          login: string;
+          login_user_id: string | null;
           page_id: string;
           page_name: string;
           synced_at: string | null;
@@ -8821,6 +8865,8 @@ export type Database = {
           ig_user_id?: string | null;
           ig_username?: string | null;
           last_error?: string | null;
+          login?: string;
+          login_user_id?: string | null;
           page_id: string;
           page_name: string;
           synced_at?: string | null;
@@ -8834,6 +8880,8 @@ export type Database = {
           ig_user_id?: string | null;
           ig_username?: string | null;
           last_error?: string | null;
+          login?: string;
+          login_user_id?: string | null;
           page_id?: string;
           page_name?: string;
           synced_at?: string | null;
@@ -10947,6 +10995,99 @@ export type Database = {
           },
         ];
       };
+      studio_quality_events: {
+        Row: {
+          attempt: number;
+          country: string | null;
+          created_at: string;
+          final: boolean;
+          hard_defect: boolean;
+          id: string;
+          issues: Json;
+          job_id: string;
+          job_ms: number | null;
+          kept_first: boolean;
+          language: string | null;
+          model: string | null;
+          redo_reason: string | null;
+          render_ms: number | null;
+          review_kind: string | null;
+          review_status: string | null;
+          score: number | null;
+          scores: Json;
+          script: string | null;
+          sector: string | null;
+          slot: string;
+          studio_type: string;
+          workspace_id: string;
+        };
+        Insert: {
+          attempt?: number;
+          country?: string | null;
+          created_at?: string;
+          final?: boolean;
+          hard_defect?: boolean;
+          id?: string;
+          issues?: Json;
+          job_id: string;
+          job_ms?: number | null;
+          kept_first?: boolean;
+          language?: string | null;
+          model?: string | null;
+          redo_reason?: string | null;
+          render_ms?: number | null;
+          review_kind?: string | null;
+          review_status?: string | null;
+          score?: number | null;
+          scores?: Json;
+          script?: string | null;
+          sector?: string | null;
+          slot: string;
+          studio_type: string;
+          workspace_id: string;
+        };
+        Update: {
+          attempt?: number;
+          country?: string | null;
+          created_at?: string;
+          final?: boolean;
+          hard_defect?: boolean;
+          id?: string;
+          issues?: Json;
+          job_id?: string;
+          job_ms?: number | null;
+          kept_first?: boolean;
+          language?: string | null;
+          model?: string | null;
+          redo_reason?: string | null;
+          render_ms?: number | null;
+          review_kind?: string | null;
+          review_status?: string | null;
+          score?: number | null;
+          scores?: Json;
+          script?: string | null;
+          sector?: string | null;
+          slot?: string;
+          studio_type?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "studio_quality_events_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "studio_jobs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "studio_quality_events_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       tracked_links: {
         Row: {
           clicks: number;
@@ -12913,6 +13054,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_growth: { Args: { p_days: number }; Returns: Json };
       admin_health: { Args: never; Returns: Json };
       admin_integrations: { Args: never; Returns: Json };
       admin_jobs: {
@@ -12952,6 +13094,7 @@ export type Database = {
         Returns: Json;
       };
       admin_overview: { Args: never; Returns: Json };
+      admin_quality: { Args: { p_days: number }; Returns: Json };
       admin_route_override_set: {
         Args: {
           p_actor: string;
@@ -13025,6 +13168,7 @@ export type Database = {
         Returns: Json;
       };
       admin_usage: { Args: { p_days: number }; Returns: Json };
+      admin_user_activity: { Args: { p_user: string; p_days: number }; Returns: Json };
       admin_user_add_note: {
         Args: {
           p_actor: string;

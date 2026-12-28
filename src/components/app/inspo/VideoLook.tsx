@@ -121,9 +121,6 @@ export function VideoLook({
             </span>
           }
         >
-          <p className="mb-3 text-xs text-muted-foreground">
-            Every video plan Mox writes leans on these. None picked: Mox chooses per video.
-          </p>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-5">
             {VIDEO_KINDS.filter(
               (k) => k.id !== "motion-graphics" && !RETIRED_VIDEO_KINDS.includes(k.id),
@@ -280,9 +277,6 @@ export function VideoLook({
             />
           }
         >
-          <p className="mb-3 text-xs text-muted-foreground">
-            Big words over the first seconds, so people stop scrolling.
-          </p>
           {hookOn && (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {HOOK_TEXT_PRESETS.map((p) => {
@@ -336,9 +330,6 @@ export function VideoLook({
             </span>
           }
         >
-          <p className="mb-3 text-xs text-muted-foreground">
-            They come first under &ldquo;For your brand&rdquo; in the creator studio.
-          </p>
           <div className="mb-3 flex gap-1 overflow-x-auto pb-0.5 [scrollbar-width:none]">
             {UGC_FORMAT_GROUPS.map((g) => {
               const on = g.id === group;
@@ -669,12 +660,7 @@ function BrandFace({
           )}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13.5px] font-semibold">{name ?? "No brand face yet"}</p>
-          <p className="text-xs text-muted-foreground">
-            {name
-              ? "Every creator video uses this person, so your brand has one face."
-              : "Pick one creator for all your creator videos, or add your own person."}
-          </p>
+          <p className="truncate text-[15px] font-semibold">{name ?? "Pick one for every video"}</p>
         </div>
         {name ? (
           <button
@@ -759,8 +745,7 @@ function BrandFace({
         </button>
       </div>
       <p className="mt-1.5 text-[11.5px] text-muted-foreground">
-        Your own person is saved as an Inspo &ldquo;Person&rdquo; photo. Only use people who agreed
-        to be in your videos.
+        Only add people who agreed to be in your videos.
       </p>
     </Block>
   );

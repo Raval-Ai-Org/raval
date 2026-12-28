@@ -1,6 +1,6 @@
 import { isGoogleWebClientId } from "@/lib/google-auth-config";
 
-export async function loadGoogleClientId(): Promise<string> {
+async function loadConfig(): Promise<{ clientId: string; iosClientId: string | null }> {
   const response = await fetch("/api/auth/google/config", {
     cache: "no-store",
     credentials: "same-origin",
@@ -8,9 +8,21 @@ export async function loadGoogleClientId(): Promise<string> {
   });
   if (!response.ok) throw new Error("Google sign-in configuration unavailable");
   const data: unknown = await response.json();
-  const clientId = data && typeof data === "object" && "clientId" in data ? data.clientId : null;
+  const read = (key: string) =>
+    data && typeof data === "object" ? (data as Record<string, unknown>)[key] : null;
+  const clientId = read("clientId");
+  const iosClientId = read("iosClientId");
   if (!isGoogleWebClientId(clientId)) throw new Error("Google sign-in configuration unavailable");
-  return clientId;
+  return { clientId, iosClientId: isGoogleWebClientId(iosClientId) ? iosClientId : null };
+}
+
+export async function loadGoogleClientId(): Promise<string> {
+  return (await loadConfig()).clientId;
+}
+
+/** The iPhone app's own client, or null when it isn't set up. */
+export async function loadGoogleIosClientId(): Promise<string | null> {
+  return (await loadConfig()).iosClientId;
 }
 
 export type GoogleIdentity = {

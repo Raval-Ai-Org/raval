@@ -1,0 +1,19 @@
+{
+  "appId": "ai.mellox.app",
+  "appName": "Mellox",
+  "webDir": "www",
+  "loggingBehavior": "debug",
+  "server": {
+    "url": "https://mellox.ai",
+    "appStartPath": "/projects"
+  },
+  "android": {
+    "appendUserAgent": "MelloxApp/1",
+    "backgroundColor": "#ffffff"
+  },
+  "ios": {
+    "appendUserAgent": "MelloxApp/1",
+    "backgroundColor": "#ffffff",
+    "contentInset": "never"
+  }
+}

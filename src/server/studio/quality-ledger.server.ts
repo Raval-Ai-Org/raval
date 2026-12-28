@@ -27,6 +27,8 @@ export type QualityEvent = {
   hard: boolean;
   redoReason?: "hard" | "score" | "best" | null;
   keptFirst?: boolean;
+  /** What the redo itself scored, when the first take was kept over it. */
+  redoScore?: number | null;
   /** The words drawn on the picture (headline and lines), for the script. */
   words?: readonly string[] | null;
   /** The caption, used for the script only when no words are drawn. */
@@ -51,6 +53,8 @@ export function qualityRow(event: QualityEvent) {
       ([, v]) => typeof v === "number" && Number.isFinite(v),
     ),
   );
+  if (event.keptFirst && typeof event.redoScore === "number" && Number.isFinite(event.redoScore))
+    scores.redo = event.redoScore;
   const drawn = (event.words ?? []).join(" ").trim();
   return {
     workspace_id: event.workspaceId,
@@ -81,14 +85,45 @@ export function qualityRow(event: QualityEvent) {
   };
 }
 
+/**
+ * What the brand is (its trade and content language), read from Brand DNA so the
+ * report can say which kinds of business get weak pictures. A failed read
+ * leaves them empty.
+ */
+async function brandFacts(
+  db: SupabaseClient,
+  workspaceId: string,
+): Promise<{ sector: string | null; language: string | null; country: string | null }> {
+  const { data } = await db
+    .from("workspace_brand_dna")
+    .select("dna")
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+  const dna = (data?.dna ?? {}) as {
+    industry?: unknown;
+    look?: { writing?: { language?: unknown }; market?: { country?: unknown } };
+  };
+  const said = (value: unknown) =>
+    typeof value === "string" && value.trim() ? value.trim() : null;
+  return {
+    sector: said(dna.industry),
+    language: said(dna.look?.writing?.language),
+    country: said(dna.look?.market?.country),
+  };
+}
+
 /** Keep one review. Idempotent on (job, slot, attempt); never throws. */
 export async function recordQualityEvent(event: QualityEvent): Promise<void> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as unknown as SupabaseClient;
+    const brand = await brandFacts(db, event.workspaceId).catch(() => null);
     const { error } = await db
       .from("studio_quality_events")
-      .upsert(qualityRow(event), { onConflict: "job_id,slot,attempt", ignoreDuplicates: false });
+      .upsert(qualityRow({ ...brand, ...event }), {
+        onConflict: "job_id,slot,attempt",
+        ignoreDuplicates: false,
+      });
     if (error) console.warn("[studio] quality ledger not written", error.message);
   } catch (error) {
     console.warn("[studio] quality ledger not written", error);

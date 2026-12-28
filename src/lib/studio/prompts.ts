@@ -1406,7 +1406,9 @@ export function buildVideoStoryboardPrompt(
         `Each clip has "opensOn" (the first frame; from clip 2 on it is the frame the clip before ended on), 2 to 4 "shots" with times in seconds inside that clip, "endsOn" (the exact final frame, still for half a second), "sound" (the scene's own sound and the music feel) and "onScreen" (${
           kind.words === "hook"
             ? "on clip 1 only: the hook line, 3-12 words, held over the whole video. Write it the way the best Reels do: a sharp promise, a surprising truth, a question or a POV the audience recognises, using only the brand's facts. Every other clip's onScreen is empty"
-            : "at most one phrase of 2-6 words, or empty"
+            : kind.id === "offer-teaser"
+              ? "always empty: the offer's words go on the end card"
+              : "at most one phrase of 2-6 words, or empty"
         }; Mellox sets these words on the finished video with exact spelling, so the footage itself carries no readable words apart from the product's own label).`,
         voice
           ? "A voiceover was asked for: each clip's `voiceover` is the exact words spoken over it, about two words a second, in the brand's voice, using only facts from the brief and brand details. Together they read as one message that lands on the last clip."

@@ -1,6 +1,8 @@
 // POST /api/ugc/projects/:id/concepts — generate grounded ad concepts for the
 // project's product and brief, or rewrite the current script.
 import { GenerateConceptsBody } from "@/lib/ugc/schemas";
+import { WRITING_PAUSED } from "@/server/ai/image-funds.server";
+import { textFundsOut } from "@/server/ai/provider-funds.server";
 import { HttpError } from "@/server/http-error";
 import { defineRoute } from "@/server/route";
 import { runMetered } from "@/server/billing/metered.server";
@@ -29,6 +31,8 @@ export const POST = defineRoute({
     const id = idAfter(request, "projects");
     const ctx = await projectContext(supabase, workspaceId, id);
     if (!ctx.product.name) throw new HttpError(400, "Add the product first.");
+    // No provider can pay for writing: say so before anything is charged.
+    if (await textFundsOut()) throw new HttpError(503, WRITING_PAUSED);
     const conceptCtx = {
       product: ctx.product,
       brief: ctx.brief,

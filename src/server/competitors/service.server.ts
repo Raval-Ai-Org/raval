@@ -19,6 +19,7 @@ import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
+import { textFundsOut } from "@/server/ai/provider-funds.server";
 import { runWithScope } from "@/server/request-context";
 import { hostOf } from "@/lib/research/sources";
 import { buildCompetitorProfile } from "./profile.server";
@@ -99,7 +100,8 @@ export function profileDue(row: Pick<CompetitorRow, "profile" | "profile_status"
 }
 
 /** Look for what changed since the last sweep and store it. Returns how many were new. */
-async function sweepForUpdates(row: CompetitorRow): Promise<number> {
+/** What a sweep found; null when it couldn't really look (search, model or save failed). */
+async function sweepForUpdates(row: CompetitorRow): Promise<number | null> {
   try {
     const { data: existing } = await supabaseAdmin
       .from("competitor_updates")
@@ -107,13 +109,14 @@ async function sweepForUpdates(row: CompetitorRow): Promise<number> {
       .eq("competitor_id", row.id)
       .order("detected_at", { ascending: false })
       .limit(200);
-    const { updates } = await detectCompetitorUpdates({
+    const { updates, checked } = await detectCompetitorUpdates({
       name: row.name,
       domain: row.domain,
       lastCheckedAt: row.updates_checked_at,
       knownFingerprints: (existing ?? []).map((entry) => entry.fingerprint),
       knownUrls: (existing ?? []).map((entry) => entry.source_url),
     });
+    if (!checked) return null;
     if (!updates.length) return 0;
     // ignoreDuplicates: the unique index on (competitor_id, fingerprint)
     // is the real guard, so a race between the cron and a manual refresh
@@ -135,12 +138,12 @@ async function sweepForUpdates(row: CompetitorRow): Promise<number> {
     );
     if (error) {
       console.error("[competitors] failed to store updates", error.message);
-      return 0;
+      return null;
     }
     return updates.length;
   } catch (error) {
     console.error("[competitors] update sweep failed", error);
-    return 0;
+    return null;
   }
 }
 
@@ -212,7 +215,8 @@ async function advanceCompetitor(
     }
 
     // A plan with no sweeps gets the first profile only, never the news search.
-    const found = sweep ? await sweepForUpdates(row) : 0;
+    const swept = sweep ? await sweepForUpdates(row) : null;
+    const found = swept ?? 0;
     if (found > 0) {
       // A competitor moved: let Autopilot judge whether it is worth a response (no-op when off).
       const { requestOpportunityScan } = await import("@/server/autopilot/service.server");
@@ -223,9 +227,9 @@ async function advanceCompetitor(
       ? Math.min(3, Math.floor(lookbackDays(row.updates_checked_at) / 2))
       : 0;
     const released = await patchLeased(row.id, worker, {
-      // Only a real sweep moves the window, so the first one after an upgrade
-      // still looks back over everything it missed.
-      ...(sweep ? { updates_checked_at: new Date().toISOString() } : {}),
+      // Only a sweep that really looked moves the window, so the next one after
+      // an upgrade or an outage still covers everything that was missed.
+      ...(swept !== null ? { updates_checked_at: new Date().toISOString() } : {}),
       lease_until: null,
       locked_by: null,
       attempt_count: 0,
@@ -281,6 +285,9 @@ export async function runDueCompetitorJobs(
   const deadline = Date.now() + (opts.budgetMs ?? 45_000);
   const max = opts.max ?? 3;
   const tally = { claimed: 0, done: 0, failed: 0, lost_lease: 0, skipped: 0 };
+  // Every AI account is empty: leave the due work where it is, so nothing is
+  // searched for and then thrown away. It runs once there is money again.
+  if (await textFundsOut()) return tally;
   while (tally.claimed < max && Date.now() < deadline - 15_000) {
     const [row] = await claim(1);
     if (!row) break;

@@ -17,6 +17,7 @@ import {
   pickAll,
   stripHtml,
 } from "@/lib/crawl/html";
+import { pagesText } from "@/lib/crawl/page-text";
 import { fetchPublicText } from "@/server/safe-fetch";
 import { pickDetectedFonts } from "@/lib/crawl/fonts";
 import { detectSiteFonts } from "@/server/fonts/detect.server";
@@ -42,6 +43,9 @@ import {
   type ProductCandidate,
 } from "@/lib/products/catalog";
 import { parseProductPage } from "@/lib/ugc/product-page";
+
+/** Website characters the brand scan reads: all of a usual site, home page and eight more. */
+const SITE_TEXT_MAX = 33_000;
 
 export type Brand = {
   brandName: string;
@@ -636,13 +640,15 @@ export async function runBrandExtraction(
       },
     });
 
-    const labeledText = [
-      `[HOMEPAGE ${safeUrl.toString()}]\n${stripHtml(homeHtml, 5000)}`,
-      ...subUrls.map((u, i) => `[PAGE ${u}]\n${stripHtml(subHtmls[i] || "", 3500)}`),
-    ]
-      .filter((s) => !s.endsWith("\n"))
-      .join("\n\n---\n\n")
-      .slice(0, 22000);
+    // Text repeated on every page is read once, so every page fetched is read.
+    const labeledText = pagesText(
+      [
+        { label: `[HOMEPAGE ${safeUrl.toString()}]`, html: homeHtml },
+        ...subUrls.map((u, i) => ({ label: `[PAGE ${u}]`, html: subHtmls[i] || "" })),
+      ],
+      stripHtml,
+      SITE_TEXT_MAX,
+    );
 
     // 4b. External research
     const seedName =

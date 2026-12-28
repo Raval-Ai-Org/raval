@@ -239,9 +239,7 @@ export function PostLookPreview({
             </div>
           )}
           <p className="px-3 py-2.5 text-[11.5px] leading-snug text-muted-foreground">
-            {custom
-              ? "Your website. Mox makes every picture in this design."
-              : "Example. Yours use your own words and colours."}
+            {custom ? "Your website" : "Example"}
           </p>
         </div>
       )}

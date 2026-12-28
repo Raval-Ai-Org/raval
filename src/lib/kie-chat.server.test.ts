@@ -10,9 +10,16 @@ describe("KIE model mapping", () => {
       model: "claude-haiku-5-5",
     });
     expect(kieTargetFor("google/gemini-4-carbon")).toMatchObject({ api: "gemini" });
-    expect(kieTargetFor("openai/gpt-6.1-sol")).toMatchObject({
+    expect(kieTargetFor("openai/gpt-6.2-sol")).toMatchObject({
       api: "codex",
-      model: "gpt-6-1-sol",
+      model: "gpt-6-2-sol",
+    });
+  });
+
+  it("knows the Sonnet the gateway asks for", () => {
+    expect(kieTargetFor("anthropic/claude-sonnet-5.6")).toMatchObject({
+      api: "claude",
+      model: "claude-sonnet-5-6",
     });
   });
 
@@ -26,13 +33,13 @@ describe("KIE model mapping", () => {
     expect(chain.map((t) => t.id)).toEqual([
       "anthropic/claude-haiku-5.5",
       "google/gemini-3.8-flash",
-      "openai/gpt-6.1-sol",
+      "openai/gpt-6.2-sol",
     ]);
   });
 
-  it("asks GPT-6.1 Sol before Gemini when there are pictures", () => {
+  it("asks GPT-6.2 Sol before Gemini when there are pictures", () => {
     const chain = kieModelChain(["google/gemini-3.8-flash"], { images: true });
-    expect(chain.map((t) => t.id)).toEqual(["openai/gpt-6.1-sol", "google/gemini-3.8-flash"]);
+    expect(chain.map((t) => t.id)).toEqual(["openai/gpt-6.2-sol", "google/gemini-3.8-flash"]);
     const heard = kieModelChain(["google/gemini-3.8-flash"], { images: true, audio: true });
     expect(heard[0].id).toBe("google/gemini-3.8-flash");
   });
