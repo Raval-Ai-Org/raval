@@ -105,10 +105,10 @@ function GoalScene() {
 
 function BrainsScene() {
   const nodes = [
-    { n: "Brand", c: "#CBE960", x: 12, y: 16 },
-    { n: "Audience", c: "#0756E7", x: 88, y: 16 },
-    { n: "Competitors", c: "#EE3445", x: 12, y: 84 },
-    { n: "Market", c: "#FE7032", x: 88, y: 84 },
+    { n: "Brand", c: "#FF5C38", x: 12, y: 16 },
+    { n: "Audience", c: "#F5349A", x: 88, y: 16 },
+    { n: "Competitors", c: "#B53BEA", x: 12, y: 84 },
+    { n: "Market", c: "#6CC61E", x: 88, y: 84 },
   ];
   return (
     <div className="sc-win">

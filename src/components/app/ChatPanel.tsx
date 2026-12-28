@@ -66,12 +66,19 @@ import { ChatComposer, CHAT_MODELS, type ChatComposerHandle } from "./chat/ChatC
 
 import { autopilotPath, useComposerAutopilot } from "./autopilot/composer/useComposerAutopilot";
 import { useWorkspacePulse } from "./pulse/use-pulse";
+import { useWaitingPosts } from "./approvals/use-waiting-posts";
+import type { WaitingPost } from "@/lib/approvals/waiting";
+import { openItemOrJob } from "@/hooks/use-studio";
 import { WaitingChip } from "./pulse/WaitingChip";
 import { ChatGreeting, ChatStarters, type Starter } from "./chat/ChatEmptyState";
 import { HomeBento } from "./home/HomeBento";
 import { PhoneHome } from "./home/PhoneHome";
 import { usePhoneStyle } from "@/lib/mobile/native";
 import { HomeAutopilot } from "./autopilot/home/HomeAutopilot";
+import { useHomeReport } from "./home/use-home-report";
+import { brandInk, homeResults, homeSuggestions, ideaCards } from "@/lib/home/command-center";
+import { cachedIdeas } from "@/lib/studio/idea-cache";
+import type { StudioIdea } from "@/lib/studio/ideas";
 import { HomeInbox, useInboxWaiting } from "./engage/home/HomeInbox";
 import { shouldAskClarify } from "@/lib/chat/clarify-gate";
 import { useStartHere } from "./home/use-start-here";
@@ -1775,12 +1782,12 @@ export function ChatPanel({
   ];
   // Home's cards (free reads; a card only opens a place).
   const startHere = useStartHere(workspaceId);
-  // Same cached read Start here already makes: real lines on Home's brain tiles.
+  // Same cached read Start here already makes: what is new and what is missing.
   const brainOverview = useBrainOverview(workspaceId).data ?? null;
   const openCreate = useOpenCreate();
-  // Home's idea cards (Holo's Idea swipe): the deck itself, any format or
-  // blog topics. Picking one opens the composer with it; nothing is made yet.
-  const [swipe, setSwipe] = useState<{ type?: StudioType } | null>(null);
+  // Home's idea deck (Holo's Idea swipe). Picking one opens the composer with
+  // it; nothing is made yet.
+  const [swipe, setSwipe] = useState(false);
   // Ideas are a model call: they load when a person opens the deck (the
   // last batch this browser kept shows at once), never on idle or hover.
   const openWaiting = () => {
@@ -1794,6 +1801,46 @@ export function ChatPanel({
     });
   };
 
+  // Home as a command center: the last 28 days from stored rows, what to do
+  // next, and ideas already in this browser (never a model call from here).
+  const report = useHomeReport(workspaceId, docked);
+  const results = useMemo(
+    () => (report.data ? homeResults(report.data, pulse) : report.error ? undefined : null),
+    [report.data, report.error, pulse],
+  );
+  const suggestions = useMemo(
+    () => homeSuggestions({ brain: brainOverview, pulse, report: report.data, comingUp }),
+    [brainOverview, pulse, report.data, comingUp],
+  );
+  const [madeIdeas, setMadeIdeas] = useState<StudioIdea[]>([]);
+  // Read again when the deck closes (it may have brought new ones) or the brand changes.
+  useEffect(() => {
+    if (docked && !swipe) setMadeIdeas(cachedIdeas(workspaceId)?.ideas ?? []);
+  }, [docked, swipe, workspaceId, dna]);
+  const ideaLook = {
+    titles: ideaCards({
+      ideas: madeIdeas,
+      comingUp,
+      products: pulse?.products,
+      brandName: dna.brandName,
+    }),
+    brand: dna.brandName,
+    logoUrl: dna.logoUrl,
+    color: brandInk(dna.colors),
+  };
+
+  // Posts to approve right on Home, the same list on the web and in the apps.
+  const waitingPosts = useWaitingPosts(workspaceId, docked);
+  const approvals = waitingPosts.list
+    ? {
+        list: waitingPosts.list,
+        onApprove: waitingPosts.approve,
+        onSkip: waitingPosts.skip,
+        onOpen: (post: WaitingPost) => void openItemOrJob(post.contentItemId),
+        onSeeAll: openWaiting,
+      }
+    : null;
+
   const layoutTransition = reducedMotion
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 260, damping: 32, mass: 0.9 };
@@ -1803,9 +1850,8 @@ export function ChatPanel({
       {docked && swipe ? (
         <IdeaSwipeDeck
           open
-          onOpenChange={(next) => !next && setSwipe(null)}
+          onOpenChange={setSwipe}
           workspaceId={workspaceId}
-          type={swipe.type}
           onPick={(idea) => openCreate.open(idea.type, { brief: idea.brief })}
         />
       ) : null}
@@ -1834,26 +1880,27 @@ export function ChatPanel({
               autopilot={autopilotStatus?.enabled ? autopilotStatus : null}
               create={openCreate}
               onOpenWaiting={openWaiting}
-              onSwipe={() => setSwipe({})}
+              onSwipe={() => setSwipe(true)}
+              results={results}
+              next={suggestions[0]}
               messages={inboxWaiting}
+              approvals={approvals}
             />
           ) : home ? (
             // Coming back to Home fades the cards in (CSS only, never left half-drawn).
             <div className="ds-enter">
               <HomeBento
                 start={startHere}
-                create={openCreate}
+                next={suggestions}
+                results={results}
+                ideas={ideaLook}
                 pulse={pulse}
                 onOpenWaiting={openWaiting}
-                onSwipe={(type) => setSwipe({ type })}
+                onSwipe={() => setSwipe(true)}
                 brain={brainOverview}
-                onAsk={(text) => {
-                  setInput(text);
-                  composerRef.current?.focus();
-                }}
                 autopilot={<HomeAutopilot workspaceId={workspaceId} campaigns={pulse?.campaigns} />}
-                inbox={(v) => <HomeInbox workspaceId={workspaceId} {...v} />}
-                comingUp={comingUp}
+                inbox={<HomeInbox workspaceId={workspaceId} />}
+                approvals={approvals}
               />
             </div>
           ) : empty ? (

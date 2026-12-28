@@ -95,16 +95,16 @@ function AiVisibility() {
 
 function FourBrains() {
   const brains = [
-    ["brand", "Brand Brain", "Never off-voice", "#b489d1"],
-    ["customer", "Customer Brain", "Never generic", "#fe7032"],
-    ["competitor", "Competitor Brain", "Never blindsided", "#0756e7"],
-    ["market", "Market Brain", "Never stale", "#ee3445"],
+    ["brand", "Brand Brain", "Never off-voice", "#ff5c38"],
+    ["audience", "Customer Brain", "Never generic", "#f5349a"],
+    ["competitors", "Competitor Brain", "Never blindsided", "#b53bea"],
+    ["market", "Market Brain", "Never stale", "#5cb013"],
   ];
   return (
     <div className="ft-vis ft-vis-brains">
       {brains.map(([k, n, t, c]) => (
         <div key={k} className="ft-vcard ft-brain" style={{ ["--c" as string]: c }}>
-          <img loading="lazy" decoding="async" src={`/brains/${k}.svg`} alt="" width={44} height={44} />
+          <img loading="lazy" decoding="async" src={`/brains/${k}-s.webp`} alt="" width={64} height={64} />
           <div>
             <h4>{n}</h4>
             <p>{t}</p>

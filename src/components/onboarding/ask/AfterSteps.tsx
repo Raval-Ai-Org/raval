@@ -12,7 +12,8 @@ import { BrandFontFields } from "@/components/app/brain/brand/look/BrandFonts";
 import type { StyleTypography } from "@/lib/brand-look/spec";
 import { BrandMark } from "../ui";
 import { hostOf } from "../url";
-import { BrainRing } from "./ScanDock";
+import { BrainCharacter } from "@/components/app/brain/BrainCharacter";
+import { useTurns } from "@/components/app/brain/use-turns";
 import { Highlighted, poseSrc } from "./text";
 
 /** A step's heading: one line, one **highlighted** part, Mox beside it. */
@@ -434,11 +435,14 @@ export function ConnectStep({
 
 export type Learned = Partial<Record<BrainId, string>>;
 
+const ALL_BRAINS = BRAINS.map(() => true);
+
 /**
  * The four brains assemble around Mox with one thing each learned, then the
  * press-and-hold goes in. Nothing is made or charged here.
  */
 export function DoneBrains({ learned, reduce }: { learned: Learned; reduce: boolean }) {
+  const turns = useTurns(ALL_BRAINS);
   return (
     <ul className="grid w-full max-w-[460px] grid-cols-2 gap-2">
       {BRAINS.map((b, i) => (
@@ -454,7 +458,12 @@ export function DoneBrains({ learned, reduce }: { learned: Learned; reduce: bool
           }}
           className="ob-glass flex min-w-0 items-center gap-2 rounded-[20px] py-1.5 pl-1.5 pr-3 text-left"
         >
-          <BrainRing brain={b} value={1} size={30} reduce={reduce} delay={0.5 + i * 0.12} />
+          <BrainCharacter
+            brain={b}
+            rest="cue"
+            cue={turns[i]}
+            className="-my-3 -ml-2 -mr-1.5 w-[76px] shrink-0"
+          />
           <span className="min-w-0">
             <span className="block text-[12px] font-semibold leading-tight">
               {BRAIN_META[b].label}

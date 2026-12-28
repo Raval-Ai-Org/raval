@@ -12,6 +12,7 @@ Audience, Competitors, Market) and the marketing strategy written from them.
 | Route                  | `/w/<id>/app/brain?s=<section>&t=<place>` (`brainPath`)            |
 | Window and tabs        | `src/components/app/BrainRoute.tsx`, `brain/BrainShell.tsx`        |
 | Marks                  | `brain/BrainMark.tsx` (`BrainMark`, `BrainIcon`)                   |
+| Characters             | `brain/BrainCharacter.tsx`, `brain/use-turns.ts`                   |
 | Home                   | `brain/BrainHome.tsx` (presentational)                             |
 | Today (Coach briefing) | `brain/home/TodayBrief.tsx`                                        |
 | Strategy               | `brain/strategy/StrategyScreen.tsx` (+ `StrategyPanel`)            |
@@ -25,6 +26,35 @@ Audience, Competitors, Market) and the marketing strategy written from them.
 | Brand look (pure)      | `src/lib/brand-look/`                                              |
 | Brand look (server)    | `src/server/brand-look/resolve.server.ts`                          |
 | Lab                    | `/brain-lab` (`brain/BrainLab.tsx`), development only              |
+
+## The four characters
+
+Each brain is a character: the artist (Brand), the shopper (Audience), the
+detective (Competitors), the analyst (Market). The owner's originals and their
+cut-outs are in `docs/marketing/brain-characters/`; everything the product shows
+is written from them by `scripts/brain-characters.py` (`cut`, `stills`,
+`films <ffmpeg>`, `dance <ffmpeg>`). Never hand-edit `public/brains/`.
+
+- **Small** (under about 60px): `BrainMark`, the still; under 14px, its glyph.
+- **Large**: `BrainCharacter`, the still with its film played over it
+  (`MatteFilm`: H.264 with the matte below the colour, 140-520 KB). It dances
+  first, then does its own work, in turn.
+- **The dances** come from Google Flow clips
+  (`docs/marketing/brain-characters/clips/`, green or blue screen). The script
+  cuts them (`CUTS`), takes the screen out and starts and ends them on the still.
+- **The eyes are always the owner's solid black ones.** Flow likes to paint
+  white eyes with brown irises: ask for "solid glossy black ovals, no white, no
+  iris"; behind glasses the script lays the owner's own eyes back (`own_eyes`).
+- **Never cut.** The character fills 63% of its frame (`FILL`), so a whole dance
+  fits with at least 3.5% air on every side. The box is bigger than the
+  character looks: size it for the dance and pull it in with negative margins,
+  never with `overflow-hidden`. The "ever cut" test in
+  `tests/integration/brain-lab.spec.ts` checks six screens at six sizes.
+- **One acts at a time.** In a group, `useTurns` hands out the turns and each
+  character gets `rest="cue"`. Never let all four move together.
+- **In onboarding the character lives inside the scan bar** (`ScanDock`), small,
+  one at a time (`brainAtWork`). Nothing opens from the bar.
+- The website has its own player (`src/marketing/components/BrainFilm.tsx`).
 
 ## Sections
 

@@ -50,7 +50,7 @@
 .marketing-v2 .st-logos img { display: block; width: 80%; height: 80%; object-fit: contain; }
 .marketing-v2 .st-logos .is-invert img { filter: invert(1); }
 .marketing-v2 .st-logos b, .marketing-v2 .st-faces b { display: grid; place-items: center; width: clamp(28px, 14cqw, 42px); aspect-ratio: 1; margin-left: 8px; border-radius: 50%; font-size: 18px; font-weight: 500; line-height: 1; background: #cbe960; color: #14532d; }
-.marketing-v2 .st-brains i { display: block; width: 80%; height: 80%; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.marketing-v2 .st-brains img { display: block; width: 116%; max-width: none; height: 116%; object-fit: contain; }
 .marketing-v2 .st-faces { gap: 0; }
 .marketing-v2 .st-faces img { width: clamp(28px, 14cqw, 42px); aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 3px #f3f7f4; }
 .marketing-v2 .st-faces img + img { margin-left: -5px; }

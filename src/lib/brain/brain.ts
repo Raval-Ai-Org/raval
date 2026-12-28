@@ -13,16 +13,16 @@ export function isBrainSection(value: unknown): value is BrainSection {
   return typeof value === "string" && (BRAIN_SECTIONS as readonly string[]).includes(value);
 }
 
-/** Identity colours of the four brains (the Mellox Micro 5 glyph set). */
+/** Identity colours of the four brains: the colour each character is made of (public/brains). */
 export const BRAIN_META: Record<
   BrainId | "strategy" | "home",
   { label: string; color: string; blurb: string }
 > = {
   home: { label: "Brain", color: "hsl(var(--primary))", blurb: "Everything Mellox knows" },
-  brand: { label: "Brand", color: "#B489D1", blurb: "Who you are" },
-  audience: { label: "Audience", color: "#0756E7", blurb: "Who it's for" },
-  competitors: { label: "Competitors", color: "#EE3445", blurb: "Who you're up against" },
-  market: { label: "Market", color: "#FE7032", blurb: "What's moving" },
+  brand: { label: "Brand", color: "#FF5C38", blurb: "Who you are" },
+  audience: { label: "Audience", color: "#F5349A", blurb: "Who it's for" },
+  competitors: { label: "Competitors", color: "#B53BEA", blurb: "Who you're up against" },
+  market: { label: "Market", color: "#6CC61E", blurb: "What's moving" },
   strategy: { label: "Strategy", color: "hsl(var(--primary))", blurb: "The plan" },
 };
 

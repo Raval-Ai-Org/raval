@@ -5,7 +5,7 @@ import { openAppUi, prepareAppUi } from "../fixtures/app-ui";
 // signed-in fixture): it opens, renders without a page error or a crashed
 // window, closes with Escape, leaves nothing locked, and the sidebar still
 // answers afterwards. Windows that are pages of their own (Brain, Inspo,
-// Autopilot, Campaigns…) need a real route change, which the lab can't make.
+// Autopilot, Campaigns, Upgrade…) need a real route change, which the lab can't make.
 
 const WINDOWS: { event: string; detail?: unknown }[] = [
   { event: "open:library" },
@@ -22,7 +22,6 @@ const WINDOWS: { event: string; detail?: unknown }[] = [
   { event: "open:settings" },
   { event: "open:usage" },
   { event: "open:command-bar" },
-  { event: "open:upgrade" },
 ];
 
 async function visibleDialogs(page: Page) {

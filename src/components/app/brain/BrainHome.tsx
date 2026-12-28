@@ -5,6 +5,7 @@
 //
 // Layout note: blocks here are <div>s, not <section>s — the app's global
 // rhythm rule adds a gap between sibling sections, which breaks a grid.
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Check, ChevronRight, Lock } from "@/components/icons";
 import { dsFocus, dsGhostBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
@@ -18,10 +19,13 @@ import {
   type BrainSection,
   type BrainUpdate,
 } from "@/lib/brain/brain";
+import { MoxFace } from "@/components/brand/mox/MoxFace";
+import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { cn } from "@/lib/utils";
+import { BrainCharacter } from "./BrainCharacter";
 import { BrainIcon, BrainMark } from "./BrainMark";
 import { GoalCard } from "./home/GoalCard";
-import { BrainRing } from "./home/BrainRing";
+import { useTurns } from "./use-turns";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -36,49 +40,6 @@ export type BrainHomeProps = {
   onEditGoal?: () => void;
 };
 
-/** A ring that fills to `value` percent, with the number inside. */
-function HealthRing({ value, color, locked }: { value: number; color: string; locked?: boolean }) {
-  const size = 40;
-  const r = 16;
-  const c = 2 * Math.PI * r;
-  return (
-    <span className="relative grid h-10 w-10 shrink-0 place-items-center">
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 40 40"
-        className="absolute inset-0 -rotate-90"
-        aria-hidden
-      >
-        <circle
-          cx={20}
-          cy={20}
-          r={r}
-          fill="none"
-          stroke="var(--ds-well-bg-hover)"
-          strokeWidth={3.5}
-        />
-        <motion.circle
-          cx={20}
-          cy={20}
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth={3.5}
-          strokeLinecap="round"
-          strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          animate={{ strokeDashoffset: c * (1 - Math.max(0, Math.min(100, value)) / 100) }}
-          transition={{ duration: 0.9, ease: EASE, delay: 0.15 }}
-        />
-      </svg>
-      <span className="relative text-[11px] font-semibold tabular-nums leading-none text-foreground/80">
-        {locked ? <Lock className="h-3.5 w-3.5" /> : value}
-      </span>
-    </span>
-  );
-}
-
 function Badge({ count }: { count: number }) {
   if (!count) return null;
   return (
@@ -88,12 +49,17 @@ function Badge({ count }: { count: number }) {
   );
 }
 
+/**
+ * One brain: its character standing in its own colour, then its name, how much
+ * it knows and one line of news. Pointing at the card makes the character act.
+ */
 function BrainTile({
   brain,
   card,
   news,
   lockedPlan,
   index,
+  turn,
   onOpen,
 }: {
   brain: BrainId;
@@ -101,54 +67,77 @@ function BrainTile({
   news: number;
   lockedPlan?: string;
   index: number;
+  /** Goes up when it is this character's turn to act. */
+  turn: number;
   onOpen: () => void;
 }) {
+  const reduce = useReducedMotionSafe();
+  const [cue, setCue] = useState(0);
   const meta = BRAIN_META[brain];
   const line = lockedPlan ? `${lockedPlan} plan` : card.headline;
+  const value = lockedPlan ? 0 : Math.max(0, Math.min(100, card.health));
+  const tone = (pct: number) => `color-mix(in srgb, ${meta.color} ${pct}%, var(--ds-card-bg))`;
   return (
     <motion.button
       type="button"
       onClick={onOpen}
-      initial={{ opacity: 0, y: 10 }}
+      onPointerEnter={() => setCue((n) => n + 1)}
+      onFocus={() => setCue((n) => n + 1)}
+      initial={reduce ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.06, ease: EASE }}
-      whileHover={{ y: -3 }}
+      transition={{ duration: 0.45, delay: index * 0.07, ease: EASE }}
+      whileHover={reduce ? undefined : { y: -3 }}
       aria-label={`${meta.label}: ${line}${news ? `, ${news} new` : ""}`}
-      className={cn(
-        "ds-tile group relative grid h-full grid-rows-[40px_auto_1fr] gap-3 overflow-hidden p-4 text-left",
-        dsFocus,
-      )}
+      className={cn("ds-tile group relative flex h-full flex-col p-2 text-left", dsFocus)}
     >
-      {/* The brain's colour, as a soft wash that brightens on hover. */}
-      <span className="relative flex items-center justify-between">
-        <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-[var(--ds-well-bg)]">
-          <BrainMark
-            brain={brain}
-            size={22}
-            active={news > 0}
-            muted={!card.ready}
-            delay={index * 0.08}
-          />
+      <span
+        className="relative grid h-[124px] grid-cols-1 place-items-center overflow-hidden rounded-[16px] @3xl:h-[156px]"
+        style={{ background: `linear-gradient(180deg, ${tone(7)}, ${tone(26)})` }}
+      >
+        <BrainCharacter
+          brain={brain}
+          rest="cue"
+          cue={cue + turn}
+          muted={!card.ready || !!lockedPlan}
+          className="w-[124px] max-w-full transition-transform duration-500 ease-out group-hover:scale-[1.05] @3xl:w-[156px]"
+        />
+        {(news > 0 || lockedPlan) && (
+          <span className="absolute right-2 top-2">
+            {lockedPlan ? (
+              <span className="grid size-6 place-items-center rounded-full bg-[var(--ds-card-bg)] shadow-sm">
+                <Lock className="size-3.5" />
+              </span>
+            ) : (
+              <Badge count={news} />
+            )}
+          </span>
+        )}
+      </span>
+      <span className="flex flex-1 flex-col px-1.5 pb-2 pt-3 @sm:px-2">
+        <span className="flex items-baseline justify-between gap-1 @sm:gap-2">
+          <span className="truncate text-[13.5px] font-semibold leading-5 tracking-tight @sm:text-[15px]">
+            {meta.label}
+          </span>
+          {!lockedPlan && card.ready && (
+            <span className="text-[12px] font-semibold tabular-nums @sm:text-[13px]">{value}%</span>
+          )}
         </span>
-        <HealthRing value={card.health} color={meta.color} locked={!!lockedPlan} />
-      </span>
-      <span className="relative flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="text-[15px] font-semibold leading-none tracking-tight">{meta.label}</span>
-        <Badge count={news} />
-      </span>
-      <span className="relative flex flex-col justify-between gap-3">
-        <span className="line-clamp-2 text-[12.5px] leading-5 text-muted-foreground sm:line-clamp-1">
+        <span className="mt-1 line-clamp-2 min-h-10 text-[12.5px] leading-5 text-muted-foreground">
           {line}
         </span>
-        <span className="flex min-h-[22px] flex-wrap gap-1.5">
-          {(lockedPlan ? [] : card.facts).map((fact) => (
-            <span
-              key={fact}
-              className="ds-well rounded-full px-2 text-[11px] leading-[22px] text-foreground/75"
-            >
-              {fact}
-            </span>
-          ))}
+        <span className="mt-auto block pt-2.5" aria-hidden>
+          <span
+            className="block h-1.5 overflow-hidden rounded-full"
+            style={{ background: tone(16) }}
+          >
+            <motion.span
+              className="block h-full rounded-full"
+              style={{ background: meta.color }}
+              initial={reduce ? false : { width: 0 }}
+              animate={{ width: `${value}%` }}
+              transition={{ duration: 0.9, delay: 0.2 + index * 0.07, ease: EASE }}
+            />
+          </span>
         </span>
       </span>
     </motion.button>
@@ -157,12 +146,13 @@ function BrainTile({
 
 /**
  * One stem down from each brain, a rail joining them, and a drop into the
- * strategy. Plain boxes on the same grid as the cards, so every line sits
- * exactly under a card's centre.
+ * strategy, with Mox on it: how much Mellox knows overall. Plain boxes on the
+ * same grid as the cards, so every line sits exactly under a card's centre.
  */
-function Flow({ lit, columns }: { lit: boolean[]; columns: string }) {
+function Flow({ shown, lit, known }: { shown: BrainId[]; lit: boolean[]; known: number }) {
+  const columns = shown.length === 4 ? "grid-cols-4" : "grid-cols-3";
   return (
-    <div className="relative hidden h-9 sm:block" aria-hidden>
+    <div className="relative hidden h-[72px] @2xl:block">
       <div className={cn("grid h-4 gap-3", columns)}>
         {lit.map((on, i) => (
           <span key={i} className="flex justify-center">
@@ -171,7 +161,7 @@ function Flow({ lit, columns }: { lit: boolean[]; columns: string }) {
               animate={{ scaleY: 1 }}
               transition={{ duration: 0.3, delay: 0.25 + i * 0.06, ease: EASE }}
               className="h-full w-px origin-top"
-              style={{ background: on ? BRAIN_META[BRAINS[i]].color : "var(--ds-tile-border)" }}
+              style={{ background: on ? BRAIN_META[shown[i]].color : "var(--ds-tile-border)" }}
             />
           </span>
         ))}
@@ -195,11 +185,15 @@ function Flow({ lit, columns }: { lit: boolean[]; columns: string }) {
         className="absolute bottom-0 left-1/2 top-4 w-px origin-top -translate-x-1/2 bg-primary/60"
       />
       <motion.span
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 0.3, delay: 0.9, ease: EASE }}
-        className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-primary"
-      />
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "spring", stiffness: 300, damping: 22, delay: 0.6 }}
+        style={{ x: "-50%" }}
+        className="absolute left-1/2 top-[22px] inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--ds-card-bg)] pl-1.5 pr-3.5 text-[13px] font-semibold tabular-nums shadow-[var(--ds-card-shadow)] ring-1 ring-[var(--ds-card-border)]"
+      >
+        <MoxFace mood={known >= 60 ? "happy" : "thinking"} size={26} />
+        {known}% known
+      </motion.span>
     </div>
   );
 }
@@ -281,6 +275,28 @@ function StrategyBar({
           </ul>
         </div>
       )}
+      {!has && (
+        // The outline of what will stand here once it is written.
+        <div aria-hidden className="mt-4">
+          <div className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+            {[35, 25, 20, 20].map((share, i) => (
+              <span
+                key={i}
+                className="h-full rounded-full bg-[var(--ds-well-bg)]"
+                style={{ width: `${share}%` }}
+              />
+            ))}
+          </div>
+          <div className="mt-3 divide-y divide-[var(--ds-card-border)]">
+            {["w-2/5", "w-1/3", "w-1/2", "w-1/4"].map((width) => (
+              <div key={width} className="flex items-center gap-2.5 py-3">
+                <span className="size-2 rounded-full bg-[var(--ds-well-bg)]" />
+                <span className={cn("h-2.5 rounded-full bg-[var(--ds-well-bg)]", width)} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 }
@@ -316,7 +332,7 @@ export function UpdateRow({
           {update.brain === "strategy" ? (
             <BrainIcon size={16} />
           ) : (
-            <BrainMark brain={update.brain} size={15} active={fresh} />
+            <BrainMark brain={update.brain} size={22} active={fresh} />
           )}
         </span>
         <span className="min-w-0">
@@ -366,10 +382,11 @@ function ColumnTitle({ children, count }: { children: string; count?: number }) 
 
 export function BrainHome({ overview, news, locked = {}, onOpen, onEditGoal }: BrainHomeProps) {
   const shown = BRAINS.filter((b) => overview.brains[b].enabled);
-  const columns = shown.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2 sm:grid-cols-3";
-  const wheel = shown.length === 4;
-  // With no goal yet, what to do next fills the space beside the wheel.
-  const beside = wheel && !overview.goal;
+  const known = Math.round(
+    shown.reduce((sum, b) => sum + overview.brains[b].health, 0) / Math.max(1, shown.length),
+  );
+  // With no goal yet, what to do next fills the space beside the strategy.
+  const beside = !overview.goal;
   const next = (
     <div role="region" aria-label="Next">
       <ColumnTitle count={overview.needs.length}>Next</ColumnTitle>
@@ -394,7 +411,7 @@ export function BrainHome({ overview, news, locked = {}, onOpen, onEditGoal }: B
                   {need.brain === "strategy" ? (
                     <BrainIcon size={16} />
                   ) : (
-                    <BrainMark brain={need.brain} size={15} />
+                    <BrainMark brain={need.brain} size={22} />
                   )}
                 </span>
                 <span className="min-w-0 text-[13px] font-medium leading-snug">{need.label}</span>
@@ -415,52 +432,46 @@ export function BrainHome({ overview, news, locked = {}, onOpen, onEditGoal }: B
       )}
     </div>
   );
+  // One character acts at a time; an empty or locked brain waits.
+  const turns = useTurns(shown.map((b) => overview.brains[b].ready && !locked[b]));
   return (
-    <div className="mx-auto w-full max-w-[1040px] px-4 pb-10 pt-5 sm:px-6">
-      {!wheel && (
-        <>
-          <div className={cn("grid auto-rows-fr gap-3", columns)}>
-            {shown.map((brain, i) => (
-              <BrainTile
-                key={brain}
-                brain={brain}
-                card={overview.brains[brain]}
-                news={news[brain]}
-                lockedPlan={locked[brain]}
-                index={i}
-                onOpen={() => onOpen(brain)}
-              />
-            ))}
-          </div>
-          <Flow
-            lit={shown.map((b) => overview.brains[b].ready)}
-            columns={columns.replace("grid-cols-2 ", "")}
-          />
-          <div className="h-3 sm:hidden" />
-        </>
-      )}
-
-      <div className={cn("grid gap-3", wheel && "lg:grid-cols-[400px_minmax(0,1fr)]")}>
-        {wheel && (
-          <div className="ds-tile grid place-items-center p-6">
-            <BrainRing overview={overview} news={news} locked={locked} onOpen={(b) => onOpen(b)} />
-          </div>
+    // Laid out by its own width, not the screen's: the sidebar takes a share of it.
+    <div className="@container mx-auto w-full max-w-[1040px] px-4 pb-10 pt-5 sm:px-6">
+      <div
+        className={cn(
+          "grid auto-rows-fr grid-cols-2 gap-3",
+          shown.length === 4 ? "@2xl:grid-cols-4" : "@2xl:grid-cols-3",
         )}
-        <div className="flex min-w-0 flex-col gap-3 [&>*]:flex-1">
-          <StrategyBar
-            strategy={overview.strategy}
-            news={news.strategy}
-            onOpen={() => onOpen("strategy")}
+      >
+        {shown.map((brain, i) => (
+          <BrainTile
+            key={brain}
+            brain={brain}
+            card={overview.brains[brain]}
+            news={news[brain]}
+            lockedPlan={locked[brain]}
+            index={i}
+            turn={turns[i] ?? 0}
+            onOpen={() => onOpen(brain)}
           />
-          {overview.goal && <GoalCard goal={overview.goal} onEdit={onEditGoal} />}
-          {beside && next}
-        </div>
+        ))}
+      </div>
+      <Flow shown={shown} lit={shown.map((b) => overview.brains[b].ready)} known={known} />
+      <div className="h-3 @2xl:hidden" />
+
+      <div className="grid gap-3 @3xl:grid-cols-2">
+        <StrategyBar
+          strategy={overview.strategy}
+          news={news.strategy}
+          onOpen={() => onOpen("strategy")}
+        />
+        {overview.goal ? <GoalCard goal={overview.goal} onEdit={onEditGoal} /> : next}
       </div>
 
       <div
         className={cn(
           "mt-6 grid items-start gap-6",
-          !beside && "lg:grid-cols-[minmax(0,1fr)_300px]",
+          !beside && "@3xl:grid-cols-[minmax(0,1fr)_300px]",
         )}
       >
         <div role="region" aria-label="What's new">

@@ -39,15 +39,11 @@ export type PictureCard = (typeof PICTURE_CARDS)[number];
 export type SceneCard = "creator" | "clips" | "slideshow" | "idea";
 
 export type BrandPictures = {
-  /** Pictures the Swipe ideas card turns through. */
+  /** The brand's own pictures for the Swipe ideas card; empty when it has none (never a sample). */
   swipe: CardPicture[];
   cards: Record<PictureCard | SceneCard, CardPicture>;
-  /** Kinds of Reel beside the playing one. */
-  reels: string[];
   /** The headline on the drawn article. */
   headline: string;
-  /** The brand has a picture of its own on screen. */
-  own: boolean;
 };
 
 const wall = (name: string) => `/Home/wall/${name}.webp`;
@@ -55,8 +51,6 @@ const scene = (name: string) => `/ugc-formats/${name}.jpg`;
 
 type Pool = {
   pictures: string[];
-  /** The closest matches, when the rest are only neighbours: the Swipe card shows just these. */
-  closest?: string[];
   reels: string[];
   headline: string;
 };
@@ -69,7 +63,6 @@ const POOLS = {
   },
   sweets: {
     pictures: ["wagashi-box-1", "wagashi-sweet-1", "burger-1", "burger-5", "burger-2", "burger-4"],
-    closest: ["wagashi-box-1", "wagashi-sweet-1"],
     reels: ["asmr-hands", "try-test", "cook-with-me", "subway-interview", "walk-and-talk"],
     headline: "Made by hand, every morning",
   },
@@ -245,7 +238,6 @@ export function brandPictures(input: {
     seed,
   ).map((p) => p.url);
   const examples = turn(pool.pictures, seed).map(wall);
-  const closest = turn(pool.closest ?? pool.pictures, seed).map(wall);
 
   const used = new Set<string>();
   const next = (...lists: string[][]): CardPicture => {
@@ -258,15 +250,14 @@ export function brandPictures(input: {
 
   // One picture for the deck first, then the cards in the order they are seen,
   // then the deck's others: a small library is spread, not used up at once.
-  const first = next(posts, products, closest);
+  const swipe = own.length ? [next(posts, products)] : [];
   const cards = {} as BrandPictures["cards"];
   for (const card of PICTURE_CARDS)
     cards[card] =
       card === "product" || card === "photo"
         ? next(products, posts, examples)
         : next(posts, products, examples);
-  const swipe = [first];
-  for (const src of [...posts, ...products, ...(own.length ? [] : closest)]) {
+  for (const src of [...posts, ...products]) {
     if (swipe.length >= 4) break;
     if (!swipe.some((s) => s.src === src)) swipe.push({ src, whole: true });
   }
@@ -295,9 +286,7 @@ export function brandPictures(input: {
   return {
     swipe,
     cards,
-    reels: reels.slice(1, 5),
     headline:
       own.length && brand && brand.length <= 24 ? `The story behind ${brand}` : pool.headline,
-    own: own.length > 0,
   };
 }

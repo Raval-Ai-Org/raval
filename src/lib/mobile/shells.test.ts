@@ -34,6 +34,12 @@ describe("the two phone shells", () => {
     expect(read(`${IOS}/App/MelloxPlugin.swift`)).toContain(`scheme = "${APP_ID}"`);
   });
 
+  it("show the live website, so every web change is in the apps by itself", () => {
+    // Never a copy of the screens inside the app: that would go out of date.
+    const { server } = JSON.parse(readFileSync("mobile/capacitor.config.json", "utf8"));
+    expect(server.url).toBe("https://mellox.ai");
+  });
+
   it("carry a file for the page they start on", () => {
     // Capacitor on iPhone quits at launch when the start path isn't also a file
     // in the app, even though the page itself comes from mellox.ai.

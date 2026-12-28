@@ -38,6 +38,10 @@ Rebuilding it as a native app would mean two products to keep in step.
   same screen: Mox, a greeting, at most two lines that need the person, and a row
   of chips. It is the one screen drawn only for phones; it reads the same data
   and opens the same places as the web Home.
+- **Home approves posts (2026-12-29, owner's call: the app is mainly where people say
+  yes).** While made posts wait, Home shows them as cards with Approve, Skip and Edit;
+  the greeting shrinks and the chips step aside. The web Home shows the same component
+  above its cards. A planned post that isn't made yet stays one line.
 - **Small choices, not big cards.** A question's answers are short rows with a
   tick (`PhoneAnswer` in `AutopilotWizard`), Create is a list, steps are one thin
   line (`StepPills`). Filters stay on one row that scrolls (`data-chip-row`,

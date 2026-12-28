@@ -190,11 +190,11 @@ export function BrainShell({ workspaceId, section, tab, onNavigate }: BrainShell
                     }}
                   />
                 )}
-                <span className="relative grid h-5 w-5 place-items-center">
+                <span className="relative grid h-6 w-6 place-items-center">
                   {isBrain ? (
                     <BrainMark
                       brain={t.id as BrainId}
-                      size={18}
+                      size={24}
                       delay={i * 0.05}
                       active={count > 0 && !active}
                       muted={!!lock}
@@ -274,12 +274,12 @@ export function BrainShell({ workspaceId, section, tab, onNavigate }: BrainShell
                   <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
                     {homeTab === "overview" &&
                       (overview.isLoading ? (
-                        <div className="mx-auto max-w-[1040px] space-y-3 px-4 pt-5 sm:px-6">
-                          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <div className="@container mx-auto max-w-[1040px] space-y-3 px-4 pt-5 sm:px-6">
+                          <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
                             {BRAINS.map((b) => (
                               <Skeleton
                                 key={b}
-                                className="h-[150px] rounded-[var(--ds-radius-tile)]"
+                                className="h-[240px] rounded-[var(--ds-radius-tile)] @3xl:h-[286px]"
                               />
                             ))}
                           </div>

@@ -2,22 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BrainMark } from "@/components/app/brain/BrainMark";
+import { BrainCharacter } from "@/components/app/brain/BrainCharacter";
 import { Check, RefreshCw } from "@/components/icons";
 import type { Discoveries } from "@/lib/brand-extract-events";
-import { BRAINS, BRAIN_META, type BrainId } from "@/lib/brain/brain";
-import { brainFill, foundSoFar, type ScanState } from "@/lib/onboarding/brains";
+import type { BrainId } from "@/lib/brain/brain";
+import { brainAtWork, foundSoFar, type ScanState } from "@/lib/onboarding/brains";
 import { cn } from "@/lib/utils";
 import { SCAN_PHASES } from "../phases";
 import { BrandMark } from "../ui";
 import { hostOf } from "../url";
 
 /**
- * The scan, as a glass pill at the bottom (Native's pattern), so nobody
- * waits for it: the four brains fill as the server really moves through its
- * parts, the current line changes with the server's own message, and what
- * was found pops in. `flash` (a counter) shows "Added to Brand DNA" after
- * each answer. Tap opens a small panel with each brain.
+ * The scan, as one small glass bar at the bottom (Native's pattern), so nobody
+ * waits for it. The brain at work stands inside the bar, one character at a
+ * time, and hands over when the server moves on; the line beside it is the
+ * server's own message. `flash` (a counter) shows "Saved for your posts" after
+ * each answer. Nothing opens from it: the bar is all there is.
  */
 export function ScanDock({
   url,
@@ -40,7 +40,6 @@ export function ScanDock({
   reduce: boolean;
   onRetry: () => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [flashing, setFlashing] = useState(false);
   useEffect(() => {
     if (!flash) return;
@@ -49,13 +48,20 @@ export function ScanDock({
     return () => window.clearTimeout(t);
   }, [flash]);
 
-  const fill = brainFill(status, phase, pct, discoveries);
+  // While the research feeds two brains, they swap places after each performance.
+  const [turn, setTurn] = useState(0);
+  const loading = status === "loading";
+  useEffect(() => {
+    if (!loading || phase !== 2) return;
+    const t = window.setInterval(() => setTurn((n) => n + 1), 7600);
+    return () => window.clearInterval(t);
+  }, [loading, phase]);
+  const atWork = brainAtWork(status, phase, turn);
   const failed = status === "error";
   const done = status === "ok";
   const site = discoveries.site;
   const name = site?.siteName || hostOf(url);
   const found = foundSoFar(discoveries);
-  const colors = (discoveries.identity?.colors ?? []).slice(0, 4);
   const line = failed
     ? "The scan didn't finish"
     : done
@@ -69,52 +75,8 @@ export function ScanDock({
       <span role="status" className="sr-only">
         {line}
       </span>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 340, damping: 28 }}
-            className="ob-glass absolute bottom-[calc(100%+10px)] left-1/2 z-30 w-[min(92vw,360px)] -translate-x-1/2 rounded-[var(--ds-radius-tile)] p-3"
-          >
-            <p className="px-1 pb-2 text-[12px] font-semibold text-muted-foreground">
-              What Mox is learning about {name}
-            </p>
-            <ul className="grid grid-cols-2 gap-2">
-              {BRAINS.map((b) => (
-                <li key={b} className="flex items-center gap-2 rounded-2xl bg-card/80 p-2">
-                  <BrainRing brain={b} value={fill[b]} size={34} reduce={reduce} />
-                  <span className="min-w-0">
-                    <span className="block text-[12.5px] font-semibold">{BRAIN_META[b].label}</span>
-                    <span className="block truncate text-[11px] text-muted-foreground">
-                      {fill[b] >= 1 ? "Ready" : fill[b] > 0 ? "Learning…" : "Waiting"}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {colors.length > 0 && (
-              <div className="mt-2 flex items-center gap-1.5 px-1">
-                <span className="text-[11px] text-muted-foreground">Colours</span>
-                {colors.map((c) => (
-                  <span
-                    key={c}
-                    className="size-4 rounded-full border border-black/10"
-                    style={{ background: c }}
-                  />
-                ))}
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <motion.button
-        type="button"
+      <motion.div
         layout
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.94 }}
         animate={{ opacity: 1, y: 0, scale: flashing && !reduce ? [1, 1.025, 1] : 1 }}
         transition={{ type: "spring", stiffness: 320, damping: 28 }}
@@ -128,11 +90,19 @@ export function ScanDock({
       >
         <span className="flex items-center gap-3">
           <span className="relative shrink-0">
-            <BrandMark
-              sources={[site?.logoUrl, site?.faviconUrl]}
-              name={name}
-              size={done ? 32 : 38}
-            />
+            {loading ? (
+              <Handover
+                brain={atWork}
+                reduce={reduce}
+                className="ob-dock-brain -mx-2.5 -my-2.5 w-[64px]"
+              />
+            ) : (
+              <BrandMark
+                sources={[site?.logoUrl, site?.faviconUrl]}
+                name={name}
+                size={done ? 32 : 38}
+              />
+            )}
             {done && (
               <span className="absolute -bottom-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-white">
                 <Check className="size-2.5" strokeWidth={3.5} aria-hidden />
@@ -162,24 +132,8 @@ export function ScanDock({
             </AnimatePresence>
           </span>
           {!done && !failed && (
-            <span className="ob-dock-extra flex shrink-0 flex-col items-end gap-1">
-              <span className="flex items-center">
-                <AnimatePresence initial={false}>
-                  {colors.map((c, i) => (
-                    <motion.span
-                      key={c}
-                      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ type: "spring", stiffness: 420, damping: 22, delay: i * 0.06 }}
-                      className="-ml-1 size-3.5 rounded-full border-2 border-white shadow-sm first:ml-0"
-                      style={{ background: c }}
-                    />
-                  ))}
-                </AnimatePresence>
-              </span>
-              <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
-                {timeLeft(pct)}
-              </span>
+            <span className="ob-dock-extra shrink-0 text-[11px] font-medium tabular-nums text-muted-foreground">
+              {timeLeft(pct)}
             </span>
           )}
           {failed && <span aria-hidden className="h-8 w-[84px] shrink-0" />}
@@ -200,8 +154,8 @@ export function ScanDock({
             />
           </span>
         )}
-      </motion.button>
-      {/* Beside the pill's own button, never inside it. */}
+      </motion.div>
+      {/* On the bar, over the room kept for it. */}
       {failed && (
         <button
           type="button"
@@ -222,61 +176,34 @@ function timeLeft(pct: number) {
   return "~1 min left";
 }
 
-/** One brain's glyph inside a ring that fills in the brain's own colour. */
-export function BrainRing({
+/** One character leaves, the next one hops in: there is never more than one. */
+function Handover({
   brain,
-  value,
-  size,
   reduce,
-  delay = 0,
+  className,
 }: {
   brain: BrainId;
-  value: number;
-  size: number;
   reduce: boolean;
-  delay?: number;
+  className?: string;
 }) {
-  const stroke = Math.max(2, size / 12);
-  const r = size / 2 - stroke / 2;
-  const c = 2 * Math.PI * r;
-  const color = BRAIN_META[brain].color;
-  const full = value >= 1;
   return (
-    <span
-      className="relative grid shrink-0 place-items-center rounded-full bg-card shadow-[0_0_0_2px_hsl(var(--card))]"
-      style={{ width: size, height: size }}
-      title={BRAIN_META[brain].label}
-    >
-      <svg width={size} height={size} className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={stroke}
-          className="text-foreground/[0.07]"
-        />
-        <motion.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={c}
-          initial={false}
-          animate={{ strokeDashoffset: c * (1 - Math.max(0.02, value)) }}
-          transition={{ duration: reduce ? 0 : 0.9, ease: [0.16, 1, 0.3, 1], delay }}
-        />
-      </svg>
-      <BrainMark
-        brain={brain}
-        size={Math.round(size * 0.52)}
-        active={value > 0 && !full && !reduce}
-        muted={value === 0}
-      />
+    <span className={cn("relative block aspect-square", className)}>
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={brain}
+          className="absolute inset-0 block origin-bottom"
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: "22%", scale: 0.7 }}
+          animate={{ opacity: 1, y: "0%", scale: 1 }}
+          exit={
+            reduce
+              ? { opacity: 0 }
+              : { opacity: 0, scale: 0.8, y: "10%", transition: { duration: 0.16 } }
+          }
+          transition={{ type: "spring", stiffness: 340, damping: 19, delay: reduce ? 0 : 0.1 }}
+        >
+          <BrainCharacter brain={brain} busy shadow={false} className="size-full" />
+        </motion.span>
+      </AnimatePresence>
     </span>
   );
 }

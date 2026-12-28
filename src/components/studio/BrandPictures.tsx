@@ -11,6 +11,7 @@ import { brandPictures, type BrandPictures, type CardPicture } from "@/lib/home/
 import { localDay } from "@/lib/home/momentum";
 import { useBrandDna } from "@/hooks/use-brand-dna";
 import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
+import { readableOn } from "@/lib/brand-look/color";
 import { cn } from "@/lib/utils";
 
 /** `undefined`: outside a brand (a lab). `null`: still finding out. */
@@ -104,19 +105,64 @@ export function CardImage({
   );
 }
 
+/** What the Swipe ideas card draws when the brand has no pictures of its own. */
+export type IdeaCardLook = {
+  /** Ideas for this brand (`ideaCards`), never sample pictures. */
+  titles: string[];
+  brand?: string | null;
+  logoUrl?: string | null;
+  /** The brand's strong colour (`brandInk`); ink without one. */
+  color?: string | null;
+};
+
+/** One idea as a card in the brand's own colour, with its logo. */
+function IdeaCard({ title, look }: { title: string; look: IdeaCardLook }) {
+  const [noLogo, setNoLogo] = useState(false);
+  const bg = look.color ?? "#16181a";
+  return (
+    <span
+      className="absolute inset-0 flex flex-col p-4"
+      style={{ backgroundColor: bg, color: readableOn(bg) }}
+    >
+      {look.logoUrl && !noLogo ? (
+        <span className="grid size-10 place-items-center overflow-hidden rounded-xl bg-white p-1.5">
+          <img
+            src={look.logoUrl}
+            alt=""
+            loading="lazy"
+            onError={() => setNoLogo(true)}
+            className="max-h-full max-w-full object-contain"
+          />
+        </span>
+      ) : null}
+      <span
+        className={cn(
+          "mt-auto line-clamp-6 text-balance pb-1 font-semibold leading-[1.15] tracking-[-0.02em]",
+          title.length > 60 ? "text-[15px]" : title.length > 32 ? "text-[18px]" : "text-[22px]",
+        )}
+      >
+        {title}
+      </span>
+    </span>
+  );
+}
+
 const TURN_MS = 4200;
 
 /**
- * The deck on the Swipe ideas card: one picture at a time, turning slowly. It
- * goes round once and rests; pointing at the card turns it on again.
+ * The deck on the Swipe ideas card: the brand's own pictures, else its ideas
+ * as cards in its colour, one at a time. It goes round once and rests;
+ * pointing at the card turns it on again.
  */
-export function SwipePictures({ className }: { className?: string }) {
+export function SwipePictures({ ideas, className }: { ideas: IdeaCardLook; className?: string }) {
   const all = useBrandPictures();
   const [at, setAt] = useState(0);
   const [over, setOver] = useState(false);
   const [broken, setBroken] = useState<string[]>([]);
-  const list = (all?.swipe ?? []).filter((p) => !broken.includes(p.src));
-  const n = list.length;
+  const pictures = (all?.swipe ?? []).filter((p) => !broken.includes(p.src));
+  // Still finding out (`null`): an empty card, not one that then changes.
+  const titles = all === null || pictures.length ? [] : ideas.titles;
+  const n = pictures.length || titles.length;
 
   useEffect(() => {
     if (n < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -130,6 +176,16 @@ export function SwipePictures({ className }: { className?: string }) {
     return () => window.clearInterval(timer);
   }, [n, over]);
 
+  const slide = (key: string, i: number, children: ReactNode) => (
+    <span
+      key={key}
+      data-shown={i === at % n}
+      className="absolute inset-0 overflow-hidden opacity-0 transition-opacity duration-700 ease-[var(--ds-ease)] data-[shown=true]:opacity-100 motion-reduce:transition-none"
+    >
+      {children}
+    </span>
+  );
+
   return (
     <span
       aria-hidden
@@ -137,23 +193,17 @@ export function SwipePictures({ className }: { className?: string }) {
       onPointerLeave={() => setOver(false)}
       className={cn("relative block overflow-hidden bg-[var(--ds-well-bg)]", className)}
     >
-      {list.map((p, i) => (
-        <span
-          key={p.src}
-          data-shown={i === at % n}
-          className="absolute inset-0 overflow-hidden opacity-0 transition-opacity duration-700 ease-[var(--ds-ease)] data-[shown=true]:opacity-100 motion-reduce:transition-none"
-        >
-          {/* Only the one on show and its neighbours are loaded. */}
-          {[0, 1, n - 1].includes((i - (at % n) + n) % n) && (
+      {pictures.map((p, i) =>
+        slide(
+          p.src,
+          i,
+          // Only the one on show and its neighbours are loaded.
+          [0, 1, n - 1].includes((i - (at % n) + n) % n) ? (
             <CardImage picture={p} onError={() => setBroken((b) => [...b, p.src])} />
-          )}
-        </span>
-      ))}
-      {all && !all.own ? (
-        <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold leading-4 text-black/70 shadow-sm">
-          Example
-        </span>
-      ) : null}
+          ) : null,
+        ),
+      )}
+      {titles.map((t, i) => slide(t, i, <IdeaCard title={t} look={ideas} />))}
       <span className="absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-black/[0.06] dark:ring-white/10" />
     </span>
   );

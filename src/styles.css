@@ -6323,52 +6323,6 @@ pre {
   animation: none;
 }
 
-/* ═══ Home's moving pictures (HomeExplore) ═══════════════════════════════
- *   home-hook    a caption that slides in, holds and leaves
- *   home-play    a video's progress bar filling
- * Decoration only: never a number. All off for reduced motion. */
-.home-hook {
-  animation: home-hook 4.5s var(--ds-ease) infinite;
-}
-@keyframes home-hook {
-  0%,
-  8% {
-    opacity: 0;
-    transform: translateY(6px) scale(0.96);
-  }
-  16%,
-  78% {
-    opacity: 1;
-    transform: none;
-  }
-  90%,
-  100% {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-.home-play {
-  transform-origin: left;
-  animation: home-play 4.5s linear infinite;
-}
-@keyframes home-play {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-hook,
-  .home-play {
-    animation: none;
-  }
-}
-:root[data-chat-motion="reduced"] :is(.home-hook, .home-play) {
-  animation: none;
-}
-
 /* ═══ Pop-ups (Mellox 2.0) ═══════════════════════════════════════════════
  *   ds-scrim   the soft blurred backdrop behind any pop-up
  *   ds-pop     a floating white window that springs in

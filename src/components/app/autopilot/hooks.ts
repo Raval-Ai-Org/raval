@@ -10,6 +10,7 @@ import { useNavigate } from "@/lib/navigation";
 import { workspacePath } from "@/lib/workspace/paths";
 import type { OpportunityFormat, ProgramSettings } from "@/lib/autopilot/contracts";
 import type { PlatformId } from "@/lib/social-platforms";
+import { pulseKeys } from "../pulse/use-pulse";
 import {
   approveAutopilotPlan,
   decideAutopilotAction,
@@ -29,6 +30,8 @@ export const autopilotKeys = {
   all: (ws: string | null) => ["autopilot", ws] as const,
   view: (ws: string | null) => ["autopilot", ws, "view"] as const,
   status: (ws: string | null) => ["autopilot", ws, "status"] as const,
+  /** Home's approvals (approvals/use-waiting-posts.ts); dropped with the rest. */
+  waiting: (ws: string | null) => ["autopilot", ws, "waiting"] as const,
   /** Cross-client, so it is keyed to the account rather than one workspace. */
   agency: ["account", "autopilot"] as const,
 };
@@ -141,6 +144,8 @@ export function useAutopilotActions(workspaceId: string) {
   const refresh = () => {
     void client.invalidateQueries({ queryKey: autopilotKeys.all(workspaceId) });
     void client.invalidateQueries({ queryKey: autopilotKeys.agency });
+    // The "waits for you" counts on Home and in the message box.
+    void client.invalidateQueries({ queryKey: pulseKeys.all(workspaceId) });
     // Approvals and new drafts change the calendar, the library and the review queue too.
     emitAppEvent("content:changed");
   };

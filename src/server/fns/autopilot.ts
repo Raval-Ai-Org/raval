@@ -5,6 +5,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { rateLimitFor } from "@/server/rate-limit";
 import { OPPORTUNITY_FORMATS, ProgramSettingsSchema } from "@/lib/autopilot/contracts";
 import { PlatformIdSchema } from "@/lib/studio/jobs";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { WaitingPosts } from "@/lib/approvals/waiting";
 import type { ServerFnContext } from "@/server/server-fn";
 import type { WorkspaceRole } from "@/server/api-auth";
 
@@ -105,6 +107,28 @@ export const approveAutopilotPlan = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const c = await caller(context, data.workspaceId, "editor");
     return c.service.approvePlan(c.caller);
+  });
+
+/**
+ * The posts waiting for a person's OK, for Home on the web and in the phone
+ * apps. Free read; empty while Autopilot is off here. Never 404s.
+ */
+export const getWaitingPosts = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object(ws).parse(data))
+  .handler(async ({ data, context }): Promise<WaitingPosts> => {
+    const { requireWorkspaceRole } = await import("@/server/workspace-access.server");
+    const role = await requireWorkspaceRole(context, data.workspaceId, "viewer");
+    const { isAutopilotEnabled } = await import("@/lib/feature-flags");
+    if (!isAutopilotEnabled(data.workspaceId))
+      return { posts: [], total: 0, planned: 0, canEdit: false };
+    const { roleAtLeast } = await import("@/server/api-auth");
+    const { readWaitingPosts } = await import("@/server/approvals/waiting.server");
+    return readWaitingPosts(
+      context.supabase as unknown as SupabaseClient,
+      data.workspaceId,
+      roleAtLeast(role, "editor"),
+    );
   });
 
 export const decideAutopilotAction = createServerFn({ method: "POST" })

@@ -607,10 +607,10 @@ const GROUPS = [
 ];
 /** The four brains with their real logos (public/brains) in their own colours. */
 const BRAINS = [
-  { name: "Brand", logo: "/brains/brand.svg", color: "#B489D1" },
-  { name: "Audience", logo: "/brains/customer.svg", color: "#0756E7" },
-  { name: "Competitors", logo: "/brains/competitor.svg", color: "#EE3445" },
-  { name: "Market", logo: "/brains/market.svg", color: "#FE7032" },
+  { name: "Brand", logo: "/brains/brand.svg", color: "#FF5C38" },
+  { name: "Audience", logo: "/brains/customer.svg", color: "#F5349A" },
+  { name: "Competitors", logo: "/brains/competitor.svg", color: "#B53BEA" },
+  { name: "Market", logo: "/brains/market.svg", color: "#6CC61E" },
 ];
 
 export function LearnScene({ lt }: SceneProps) {

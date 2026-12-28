@@ -2,7 +2,7 @@
 
 // Development-only visual check for Mellox 2.0's frame, sidebar and Home
 // (`/home-lab`), with sample data and no sign-in. `?scene=done` shows a brand
-// that finished Start here; `?scene=waiting` shows posts waiting.
+// that finished Start here; `results-none` one with nothing connected; `?scene=waiting` shows posts waiting.
 
 import { useState } from "react";
 import { AppCanvas, AppFrame } from "@/components/app/shell/AppFrame";
@@ -33,53 +33,118 @@ import { startHere } from "@/lib/home/start-here";
 import { EMPTY_PULSE, type WorkspacePulse } from "@/lib/pulse/pulse";
 import { BrandPicturesValue } from "@/components/studio/BrandPictures";
 import { brandPictures } from "@/lib/home/brand-pictures";
+import { withoutPosts, type WaitingPost, type WaitingPosts } from "@/lib/approvals/waiting";
 import { HomeBento } from "./HomeBento";
-import {
-  InboxChip,
-  InboxHomeCard,
-  type InboxHomeState,
-} from "@/components/app/engage/home/InboxHomeCard";
+import { InboxChip } from "@/components/app/engage/home/InboxChip";
+import { compareMetric } from "@/lib/analytics/compare";
+import type { MetricKey } from "@/lib/analytics/metrics";
+import type { Kpi, OverviewReport, SeriesPoint } from "@/lib/analytics/types";
+import { homeResults, homeSuggestions, ideaCards } from "@/lib/home/command-center";
 
-/** Sample Inbox card (`?scene=inbox-connect` shows the invite). */
-const LAB_INBOX: Extract<InboxHomeState, { kind: "live" }> = {
-  kind: "live",
-  autoReply: true,
-  waiting: 2,
-  answered: 41,
-  byMox: 34,
-  channels: { facebook: true, instagram: true, dms: true },
-  broken: false,
-  asked: [
-    { question: "Do you deliver to Lahore?", count: 6 },
-    { question: "Is the 1 litre cold brew back in stock?", count: 3 },
-  ],
-  latest: [
-    {
-      id: "a",
-      platform: "instagram",
-      kind: "comment",
-      said: "Is this available in oat milk?",
-      reply: "Yes! Every drink comes with oat milk on request 🌾",
-      byMox: true,
-    },
-    {
-      id: "b",
-      platform: "facebook",
-      kind: "dm",
-      said: "What time do you open on Sunday?",
-      reply: "We open at 10 on Sundays. See you there!",
-      byMox: true,
-    },
-    {
-      id: "c",
-      platform: "instagram",
-      kind: "comment",
-      said: "Love this 😍",
-      reply: "Thank you so much! 💛",
-      byMox: false,
-    },
-  ],
+/** Sample posts to approve (`?scene=waiting`; `waiting-one` shows a lone one). */
+const LAB_WAITING: WaitingPosts = {
+  posts: (
+    [
+      [
+        "burger-1",
+        "instagram",
+        "carousel",
+        6,
+        "Three winter drinks worth the walk",
+        "Cinnamon, orange, or a little of both? Our winter menu is here, and the first cup is the hardest choice you'll make today.",
+      ],
+      [
+        "wagashi-box-1",
+        "facebook",
+        "image",
+        26,
+        "Made by hand, every morning",
+        "Every box is packed by the same two people who made what is inside it.",
+      ],
+      [
+        null,
+        "linkedin",
+        "social",
+        50,
+        "The 2 a.m. roast that changed our house blend",
+        "Most roasters will tell you consistency is everything. We agree. Which is why one night last spring we threw out a whole batch and started again. Here is what we changed, and why your flat whites taste the way they do now.",
+      ],
+    ] as const
+  ).map(([file, platform, contentType, hours, title, words], i) => ({
+    actionId: `lab-wait-${i}`,
+    contentItemId: `lab-post-${i}`,
+    title,
+    words,
+    platform,
+    contentType,
+    plannedFor: new Date(Date.now() + hours * 3_600_000).toISOString(),
+    campaign: null,
+    media: file
+      ? { url: `/Home/wall/${file}.webp`, kind: "image" as const, count: i ? 1 : 5 }
+      : null,
+  })),
+  total: 3,
+  planned: 0,
+  canEdit: true,
 };
+
+const at = (key: MetricKey, value: number | null, previous: number | null = null): Kpi => ({
+  key,
+  value,
+  comparison: compareMetric(key, value, previous, { previousCovered: previous !== null }),
+});
+
+/** Sample results: `results-none` is a brand with nothing connected. */
+function labReport(connected: boolean): OverviewReport {
+  const days = (top: number): SeriesPoint[] =>
+    Array.from({ length: 28 }, (_, i) => ({
+      date: `2026-12-${i + 1}`,
+      previousDate: `2026-11-${i + 1}`,
+      value: Math.round(top * (0.4 + i / 50 + Math.sin(i * 1.3) / 6)),
+      previous: null,
+    }));
+  const status = {
+    state: connected ? ("ready" as const) : ("not_connected" as const),
+    source: null,
+    firstDate: null,
+    lastDate: null,
+    message: null,
+  };
+  const some = (kpis: Kpi[]) => (connected ? kpis : []);
+  return {
+    mellox: {
+      source: "mellox",
+      window: null as never,
+      kpis: some([at("mellox.published", 14, 9)]),
+    },
+    website: {
+      status,
+      window: null,
+      kpis: some([at("ga4.sessions", 3480, 3120)]),
+      series: connected ? days(150) : [],
+    },
+    search: {
+      status,
+      window: null,
+      kpis: some([at("gsc.clicks", 612, 640)]),
+      series: connected ? days(28) : [],
+    },
+    aiVisibility: {} as never,
+    social: {
+      status: {
+        state: connected ? "ready" : "no_accounts",
+        accounts: connected ? 2 : 0,
+        reconnect: 0,
+        lastSyncedAt: null,
+      },
+      window: null,
+      kpis: some([at("social.views", 48200, 38900), at("social.engagement", 1930, 1710)]),
+      series: connected ? days(2100) : [],
+      byPlatform: [],
+      topPosts: [],
+    },
+  };
+}
 import { ChatComposer, CHAT_MODELS } from "@/components/app/chat/ChatComposer";
 import { StartHereList } from "./StartHere";
 import { GeneratingPanelView } from "@/components/studio/GeneratingPanel";
@@ -246,7 +311,11 @@ export function HomeLab({ scene }: { scene?: string }) {
   const [menu, setMenu] = useState(false);
   const [language, setLanguage] = useState("English");
   const [draft, setDraft] = useState("");
-  const done = scene === "done" || scene === "streak" || !!scene?.startsWith("inbox");
+  const done =
+    scene === "done" ||
+    scene === "streak" ||
+    !!scene?.startsWith("results") ||
+    !!scene?.startsWith("pictures");
   const m = labMomentum(scene);
   const [animateDraft, setAnimateDraft] = useState<AnimateDraft>({
     ...EMPTY_ANIMATE_DRAFT,
@@ -256,6 +325,23 @@ export function HomeLab({ scene }: { scene?: string }) {
     style: animateStyles().find((s) => s.videoKind === "living-picture") ?? null,
   });
   const [labPictures, setLabPictures] = useState<AnimatePicture[]>(LAB_PICTURES);
+  const waiting = Boolean(scene?.startsWith("waiting"));
+  const [decided, setDecided] = useState<string[]>(
+    scene === "waiting-one" ? ["lab-wait-1", "lab-wait-2"] : [],
+  );
+  const decide = (post: WaitingPost) => setDecided((ids) => [...ids, post.actionId]);
+  const approvals = waiting
+    ? {
+        list: {
+          ...withoutPosts(LAB_WAITING, new Set(decided)),
+          canEdit: scene !== "waiting-viewer",
+        },
+        onApprove: decide,
+        onSkip: decide,
+        onOpen: () => toast("Opens the post"),
+        onSeeAll: () => toast("Opens Autopilot"),
+      }
+    : null;
   const animating = scene === "animate" || scene === "animate-motion" || scene === "animate-empty";
   const start = {
     ...startHere({
@@ -269,14 +355,18 @@ export function HomeLab({ scene }: { scene?: string }) {
   const pulse: WorkspacePulse = {
     ...EMPTY_PULSE,
     products: ["Cold brew", "House blend"],
-    campaigns:
-      scene === "waiting"
-        ? [{ id: "c1", name: "Winter warmers", phase: "Tease", keyDate: null, waiting: 2 }]
-        : [],
+    campaigns: waiting
+      ? [{ id: "c1", name: "Winter warmers", phase: "Tease", keyDate: null, waiting: 2 }]
+      : [],
     goal: done ? { focus: "sales", label: "Sell more" } : null,
-    waiting: scene === "waiting" ? 3 : 0,
-    autopilot: { status: scene === "waiting" ? "running" : null, waiting: 0 },
+    waiting: waiting ? 3 - decided.length : 0,
+    autopilot: { status: waiting ? "running" : null, waiting: 0 },
   };
+  const brain = labBrain(done && scene !== "results-none");
+  const moments = labComingUp(new Date(), { country: "AE", count: 3, withinDays: 90 });
+  const report = labReport(scene !== "results-none");
+  const results = scene === "results-loading" ? null : homeResults(report, pulse);
+  const suggestions = homeSuggestions({ brain, pulse, report, comingUp: moments });
   if (scene === "faces") {
     const moods = ["happy", "thinking", "wow", "sad", "sleep", "excited", "scanning"] as const;
     return (
@@ -492,37 +582,48 @@ export function HomeLab({ scene }: { scene?: string }) {
                     brand="Acme Coffee"
                     start={start}
                     pulse={pulse}
-                    autopilot={{ status: scene === "waiting" ? "running" : null, waiting: 0 }}
+                    autopilot={{ status: waiting ? "running" : null, waiting: 0 }}
                     create={create}
                     onOpenWaiting={() => undefined}
                     onSwipe={() => undefined}
-                    messages={2}
+                    messages={done ? 0 : 2}
+                    approvals={approvals}
+                    results={results}
+                    next={suggestions[0]}
                   />
                 ) : (
                   <HomeBento
                     start={start}
                     pulse={pulse}
                     onOpenWaiting={() => undefined}
-                    create={create}
-                    brain={labBrain(done)}
-                    onAsk={(t) => setDraft(t)}
-                    comingUp={labComingUp(new Date(), { country: "AE", count: 3, withinDays: 90 })}
-                    inbox={({ variant }) => {
-                      const state: InboxHomeState =
-                        scene === "inbox-connect"
-                          ? { kind: "connect" }
-                          : scene === "inbox-fix"
-                            ? { ...LAB_INBOX, broken: true, fix: "Reconnect" }
-                            : scene === "inbox-quiet"
-                              ? { ...LAB_INBOX, waiting: 0, fix: "Add Instagram", latest: [] }
-                              : LAB_INBOX;
-                      const open = () => toast("Opens Inbox");
-                      return variant === "chip" ? (
-                        <InboxChip state={state} onOpen={open} />
-                      ) : (
-                        <InboxHomeCard state={state} onOpen={open} />
-                      );
+                    onSwipe={() => toast("Opens the idea deck")}
+                    next={suggestions}
+                    results={results}
+                    ideas={{
+                      titles: ideaCards({
+                        ideas:
+                          trade === "new"
+                            ? []
+                            : [
+                                { title: "Three winter drinks worth the walk" },
+                                { title: "Why we roast at 5 a.m." },
+                              ],
+                        comingUp: moments,
+                        products: pulse.products,
+                        brandName: "Acme Coffee",
+                      }),
+                      brand: "Acme Coffee",
+                      logoUrl: "/icon-192.png",
+                      color: trade === "new" ? null : "#7a3b1d",
                     }}
+                    approvals={approvals}
+                    brain={brain}
+                    inbox={
+                      <InboxChip
+                        state={{ kind: "live", waiting: 2, broken: false, fix: null }}
+                        onOpen={() => toast("Opens Inbox")}
+                      />
+                    }
                   />
                 )}
               </div>

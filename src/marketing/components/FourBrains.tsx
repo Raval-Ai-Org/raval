@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./four-brains.css";
+import BrainFilm, { type BrainName } from "./BrainFilm";
 import FloatCursors, { DULL, type FloatCursor } from "./FloatCursors";
 import {
   BrandScreen,
   CompetitorScreen,
   CustomerScreen,
-  FourMark,
   MarketScreen,
   StrategyScreen,
 } from "./BrainScreens";
@@ -43,7 +43,7 @@ type Brain = {
   key: string;
   title: string;
   text: string;
-  icon: string;
+  film?: BrainName;
   color: string;
   tags: string[];
   points: string[];
@@ -56,8 +56,8 @@ const BRAINS: Brain[] = [
     key: "brand",
     title: "Brand Brain",
     text: "Learns your voice, colours and rules from your website, so every post sounds like you.",
-    icon: "/brains/brand.svg",
-    color: "#b489d1",
+    film: "brand",
+    color: "#ff5c38",
     tags: ["Voice", "Colours", "Rules"],
     points: [
       "Reads your site and pulls out your colours and fonts",
@@ -69,8 +69,8 @@ const BRAINS: Brain[] = [
     key: "customer",
     title: "Customer Brain",
     text: "Knows who you write for: what they want, what they struggle with and what makes them act.",
-    icon: "/brains/customer.svg",
-    color: "#0756e7",
+    film: "audience",
+    color: "#f5349a",
     tags: ["Audience", "Pain points", "Triggers"],
     points: [
       "Maps what your audience wants and struggles with",
@@ -82,8 +82,8 @@ const BRAINS: Brain[] = [
     key: "market",
     title: "Market Brain",
     text: "Reads recent coverage of your market and turns it into your next marketing move.",
-    icon: "/brains/market.svg",
-    color: "#fe7032",
+    film: "market",
+    color: "#5cb013",
     tags: ["Coverage", "Trends", "Next move"],
     points: [
       "Scans recent coverage across your market",
@@ -95,8 +95,8 @@ const BRAINS: Brain[] = [
     key: "competitor",
     title: "Competitor Brain",
     text: "Tracks the brands you compete with and flags what changed, so nothing catches you off guard.",
-    icon: "/brains/competitor.svg",
-    color: "#ee3445",
+    film: "competitors",
+    color: "#b53bea",
     tags: ["Rivals", "Changes", "Alerts"],
     points: [
       "Finds and profiles the brands you compete with",
@@ -108,7 +108,6 @@ const BRAINS: Brain[] = [
     key: "strategy",
     title: "Your strategy",
     text: "All four brains combined into one plan: what to say, to whom, where and how often.",
-    icon: "",
     color: "#22c55e",
     tags: ["What to say", "To whom", "Where", "How often"],
     points: [
@@ -121,12 +120,23 @@ const BRAINS: Brain[] = [
 ];
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const icon = (b: Brain) =>
-  b.icon ? (
-    <i style={{ maskImage: `url(${b.icon})`, WebkitMaskImage: `url(${b.icon})` }} />
-  ) : (
-    <FourMark />
-  );
+const CAST: BrainName[] = ["brand", "audience", "competitors", "market"];
+/** The brain's character; the strategy shows all four together. */
+const cast = (b: Brain, on: boolean) =>
+  b.film ? <BrainFilm name={b.film} on={on} /> : <Together on={on} />;
+
+/** Side by side, they take turns: one dances, the other three stand and wait. */
+function Together({ on }: { on: boolean }) {
+  const [turn, setTurn] = useState(0);
+  return CAST.map((n, i) => (
+    <BrainFilm
+      key={n}
+      name={n}
+      on={on && turn === i}
+      onDone={() => setTurn((t) => (t + 1) % CAST.length)}
+    />
+  ));
+}
 
 /**
  * The four brains as a split story, pinned for the length of the section. Left: a hillside with the brain’s screen. Right:
@@ -275,8 +285,8 @@ export default function FourBrains() {
               >
                 <div className="fb-copy">
                   <div className="fb-top">
-                    <div className="fb-ico" aria-hidden="true">
-                      {icon(b)}
+                    <div className={`fb-cast${b.film ? "" : " is-all"}`} aria-hidden="true">
+                      {cast(b, i === active)}
                     </div>
                     <span className="fb-num" aria-hidden="true">
                       0{i + 1} / 0{BRAINS.length}

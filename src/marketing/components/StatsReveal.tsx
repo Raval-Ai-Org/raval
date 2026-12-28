@@ -11,7 +11,7 @@ type Logo = { src: string; alt: string; invert?: boolean };
 type Art =
   | { kind: "faces"; extra: string }
   | { kind: "logos"; items: Logo[]; extra?: string }
-  | { kind: "brains"; items: { icon: string; color: string; alt: string }[] };
+  | { kind: "brains"; items: { src: string; alt: string }[] };
 
 const lg = (src: string, alt: string, invert = false): Logo => ({ src, alt, invert });
 
@@ -69,10 +69,10 @@ const CARDS: {
     art: {
       kind: "brains",
       items: [
-        { icon: "/brains/brand.svg", color: "#b489d1", alt: "Brand" },
-        { icon: "/brains/customer.svg", color: "#0756e7", alt: "Customer" },
-        { icon: "/brains/market.svg", color: "#fe7032", alt: "Market" },
-        { icon: "/brains/competitor.svg", color: "#ee3445", alt: "Competitor" },
+        { src: "/brains/brand-s.webp", alt: "Brand" },
+        { src: "/brains/audience-s.webp", alt: "Customer" },
+        { src: "/brains/market-s.webp", alt: "Market" },
+        { src: "/brains/competitors-s.webp", alt: "Competitor" },
       ],
     },
   },
@@ -133,13 +133,7 @@ function CardArt({ art }: { art: Art }) {
       <div className="st-art st-brains" aria-hidden="true">
         {art.items.map((b) => (
           <span key={b.alt} title={b.alt}>
-            <i
-              style={{
-                background: b.color,
-                maskImage: `url(${b.icon})`,
-                WebkitMaskImage: `url(${b.icon})`,
-              }}
-            />
+            <img loading="lazy" decoding="async" src={b.src} alt="" width={42} height={42} />
           </span>
         ))}
       </div>

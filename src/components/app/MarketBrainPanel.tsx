@@ -185,7 +185,7 @@ export function MarketBrainPanel({ workspaceId, brandKeywords = [] }: Props) {
             ...(direction
               ? [
                   <OrbitChip key="direction">
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-[#FE7032]/15 text-[#FE7032]">
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-[#6CC61E]/15 text-[#4C9410]">
                       {direction === "declining" ? (
                         <TrendingDown className="h-3.5 w-3.5" />
                       ) : (

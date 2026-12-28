@@ -51,10 +51,10 @@ export function ScanSteps({
               )}
               title={`${BRAIN_META[id].label}: ${step === "running" ? "working" : step === "done" ? "up to date" : "not scanned yet"}`}
             >
-              <span className="relative grid h-5 w-5 place-items-center">
+              <span className="relative grid h-6 w-6 place-items-center">
                 <BrainMark
                   brain={id}
-                  size={16}
+                  size={24}
                   active={step === "running"}
                   muted={step === "idle"}
                 />

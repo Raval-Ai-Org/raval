@@ -8,10 +8,10 @@ import "./brain-strategy.css";
 /** The four brain marks together: the Strategy icon. */
 export function FourMark() {
   const m = [
-    ["/brains/brand.svg", "#b489d1"],
-    ["/brains/customer.svg", "#0756e7"],
-    ["/brains/competitor.svg", "#ee3445"],
-    ["/brains/market.svg", "#fe7032"],
+    ["/brains/brand.svg", "#ff5c38"],
+    ["/brains/customer.svg", "#f5349a"],
+    ["/brains/competitor.svg", "#b53bea"],
+    ["/brains/market.svg", "#6cc61e"],
   ];
   return (
     <span className="bs-four" aria-hidden="true">

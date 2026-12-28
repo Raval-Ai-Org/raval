@@ -33,7 +33,7 @@ export function CompetitorCard({
       <div
         className="relative h-20 shrink-0"
         style={{
-          background: "color-mix(in srgb, #EE3445 7%, transparent)",
+          background: "color-mix(in srgb, #B53BEA 7%, transparent)",
         }}
       >
         <div className="absolute right-3 top-3 flex items-center gap-1.5">

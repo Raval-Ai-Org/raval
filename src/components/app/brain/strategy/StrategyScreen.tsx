@@ -39,7 +39,9 @@ import {
 import { normalizeShares } from "@/lib/strategy/ground";
 import { PLAN_GOALS } from "@/lib/calendar/planner";
 import { cn } from "@/lib/utils";
+import { BrainCharacter } from "../BrainCharacter";
 import { BrainIcon, BrainMark } from "../BrainMark";
+import { useTurns } from "../use-turns";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -92,7 +94,7 @@ function Block({
       className={cn("ds-tile p-4 sm:p-5", className)}
     >
       <header className="mb-3 flex items-center gap-2">
-        {mark && <BrainMark brain={mark} size={16} />}
+        {mark && <BrainMark brain={mark} size={20} />}
         <h4 className="ds-label">{title}</h4>
       </header>
       {children}
@@ -227,26 +229,38 @@ function WeekDots({ count }: { count: number }) {
 function BrainsRow({
   available,
   onOpen,
-  pulsing,
 }: {
   available: StrategyView["available"];
   onOpen?: (brain: BrainId) => void;
-  pulsing?: boolean;
 }) {
+  const turns = useTurns(BRAINS.map((b) => available[b]));
   return (
     <div className="flex flex-wrap items-stretch justify-center gap-2.5">
       {BRAINS.map((brain, i) => {
         const on = available[brain];
         const body = (
           <>
-            <BrainMark brain={brain} size={30} muted={!on} active={pulsing && on} delay={i * 0.1} />
-            <span className="mt-2 text-[12.5px] font-medium">{BRAIN_META[brain].label}</span>
-            <span className={cn("text-[11px]", on ? "text-primary-ink" : "text-muted-foreground")}>
+            <BrainCharacter
+              brain={brain}
+              rest="cue"
+              cue={turns[i]}
+              muted={!on}
+              className="-mb-2 -mt-3 w-[96px]"
+            />
+            <span className="mt-1.5 text-[12.5px] font-medium leading-5">
+              {BRAIN_META[brain].label}
+            </span>
+            <span
+              className={cn(
+                "text-[11px] leading-4",
+                on ? "text-primary-ink" : "text-muted-foreground",
+              )}
+            >
               {on ? "Ready" : "Empty"}
             </span>
           </>
         );
-        const cls = "ds-tile flex w-[104px] flex-col items-center px-3 py-3 text-center";
+        const cls = "ds-tile flex w-[112px] flex-col items-center px-3 py-3 text-center";
         return on || !onOpen ? (
           <div key={brain} className={cls}>
             {body}
@@ -274,7 +288,7 @@ function Writing({ available }: { available: StrategyView["available"] }) {
       className="mx-auto flex max-w-[560px] flex-col items-center px-4 py-14 text-center"
       role="status"
     >
-      <BrainsRow available={available} pulsing />
+      <BrainsRow available={available} />
       <svg
         viewBox="0 0 100 20"
         className="my-3 h-10 w-[70%]"
@@ -417,7 +431,7 @@ export function StrategyScreen({
         )}
         <span className="flex items-center gap-1.5" title="Built from">
           {BRAINS.map((b) => (
-            <BrainMark key={b} brain={b} size={14} muted={!view.builtFrom[b]} />
+            <BrainMark key={b} brain={b} size={20} muted={!view.builtFrom[b]} />
           ))}
         </span>
         {view.canEdit && (
@@ -520,7 +534,7 @@ export function StrategyScreen({
         className="ds-tile relative overflow-hidden p-5 ring-1 ring-primary/20 sm:p-7"
       >
         <div className="flex items-center gap-2">
-          <BrainMark brain="brand" size={16} />
+          <BrainMark brain="brand" size={20} />
           <span className="ds-label">Positioning</span>
         </div>
         <div className="mt-3 text-[20px] font-semibold leading-snug tracking-tight sm:text-[24px]">

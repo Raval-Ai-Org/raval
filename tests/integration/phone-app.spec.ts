@@ -68,6 +68,40 @@ test("Home is one calm screen with a one-line message box", async ({ page }) => 
   }
 });
 
+test("posts that wait are approved right on Home", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto("/home-lab?scene=waiting", { waitUntil: "domcontentloaded", timeout: 180_000 });
+  const cards = page.locator("[data-approval]");
+  await expect(cards).toHaveCount(3, { timeout: 60_000 });
+  const count = page.locator("[data-approvals-count]");
+  await expect(count).toHaveText("3");
+  // Approve and Skip are on screen without scrolling, and easy to press.
+  for (const name of ["Approve", "Skip", "Edit"]) {
+    const box = (await cards.first().getByRole("button", { name, exact: true }).boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.y + box.height).toBeLessThan(page.viewportSize()!.height);
+  }
+  const first = await cards.first().getAttribute("aria-label");
+  await cards.first().getByRole("button", { name: "Approve" }).click();
+  await expect(count).toHaveText("2");
+  expect(await cards.first().getAttribute("aria-label")).not.toBe(first);
+  await cards.first().getByRole("button", { name: "Skip" }).click();
+  await cards.first().getByRole("button", { name: "Approve" }).click();
+  // Nothing left: Home is the calm greeting with its chips again.
+  await expect(page.locator("[data-approvals]")).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Create" })).toBeVisible();
+});
+
+test("someone who can only look has no Approve button", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto("/home-lab?scene=waiting-viewer", {
+    waitUntil: "domcontentloaded",
+    timeout: 180_000,
+  });
+  await expect(page.locator("[data-approval]")).toHaveCount(3, { timeout: 60_000 });
+  await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(0);
+});
+
 test("the plus opens a sheet with even tiles, and Back closes it", async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto("/home-lab", { waitUntil: "domcontentloaded", timeout: 180_000 });

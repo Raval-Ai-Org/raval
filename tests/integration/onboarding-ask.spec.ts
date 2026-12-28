@@ -118,14 +118,17 @@ test.describe("One-question onboarding — behaviour", () => {
     await expect(page.getByTestId("lab-last")).toHaveText("styles:auto");
   });
 
-  test("the scan dock shows the four brains and opens", async ({ page }) => {
+  test("one brain at a time works inside the scan bar", async ({ page }) => {
     await openLab(page, "step=ask&id=role&scan=loading");
     const dock = page.locator("footer .ob-dock");
     await expect(dock).toContainText("Researching your market");
-    await dock.click();
-    for (const brain of ["Brand", "Audience", "Competitors", "Market"]) {
-      await expect(page.getByText(brain, { exact: true }).first()).toBeVisible();
-    }
+    await expect(dock.locator("[data-brain-character]")).toHaveCount(1);
+    // The character stays inside the bar, and pressing the bar opens nothing.
+    const bar = await dock.boundingBox();
+    const brain = await dock.locator("[data-brain-character]").boundingBox();
+    expect(brain!.y).toBeGreaterThanOrEqual(bar!.y - 1);
+    expect(brain!.y + brain!.height).toBeLessThanOrEqual(bar!.y + bar!.height + 1);
+    await expect(dock.getByRole("button")).toHaveCount(0);
   });
 
   test("Mox's lines sit over a living scene, never a picture in a box", async ({ page }) => {

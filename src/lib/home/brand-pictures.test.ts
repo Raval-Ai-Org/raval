@@ -7,7 +7,7 @@ const base = { workspaceId: "ws-1", day: "2026-12-24", facts: {} };
 const posts = (n: number): OwnPicture[] =>
   Array.from({ length: n }, (_, i) => ({ url: `https://x.test/p${i}`, from: "post" }));
 const onScreen = (p: ReturnType<typeof brandPictures>) => [
-  p.swipe[0].src,
+  ...p.swipe.slice(0, 1).map((s) => s.src),
   ...PICTURE_CARDS.map((c) => p.cards[c].src),
 ];
 
@@ -32,13 +32,13 @@ describe("brandPictures", () => {
     expect(onScreen(p).every((s) => s.startsWith("https://x.test/"))).toBe(true);
     expect(p.cards.product.src).toBe("https://x.test/shoe");
     expect(p.swipe.every((s) => s.whole)).toBe(true);
-    expect(p.own).toBe(true);
   });
 
   it("never shows a construction firm a burger", () => {
     const p = brandPictures({ ...base, facts: { industry: "Construction" } });
     expect(JSON.stringify(p)).not.toContain("burger");
-    expect(p.own).toBe(false);
+    // A sample is never offered as the brand's own idea.
+    expect(p.swipe).toEqual([]);
   });
 
   it("does not repeat a picture while others are left", () => {
@@ -57,7 +57,7 @@ describe("brandPictures", () => {
     const today = brandPictures({ ...base, facts });
     expect(brandPictures({ ...base, facts })).toEqual(today);
     const tomorrow = brandPictures({ ...base, facts, day: "2026-12-25" });
-    expect(tomorrow.swipe[0].src).not.toBe(today.swipe[0].src);
+    expect(tomorrow.cards.post.src).not.toBe(today.cards.post.src);
   });
 
   it("only names files that exist", () => {
@@ -82,7 +82,6 @@ describe("brandPictures", () => {
         for (const src of [
           ...p.swipe.map((s) => s.src),
           ...Object.values(p.cards).map((c) => c.src),
-          ...p.reels,
         ])
           named.add(src);
       }

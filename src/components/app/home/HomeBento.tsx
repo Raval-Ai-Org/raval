@@ -1,204 +1,96 @@
 "use client";
 
-// Home (Mellox 2.0, ADR-0044), Holo style: straight into a bento of cards and
-// the real message box docked under it (ChatPanel keeps the box). Every card
-// opens an existing place; nothing here starts paid work by itself.
+// Home on the web (Mellox 2.0, ADR-0044): the brand's command center, kept
+// short on purpose. Top to bottom: posts to approve, what is happening now,
+// what to do next beside Swipe ideas, the real numbers beside what is new, and
+// Autopilot. The message box is docked under it (ChatPanel keeps the box).
+// Every card opens an existing place; nothing here starts paid work by itself,
+// and nothing that the sidebar or Create already shows is repeated here.
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { CardArrow } from "@/components/app/surface/MoxParts";
-import { PlanLock } from "@/components/app/billing/billing-ui";
-import type { StudioType } from "@/lib/studio/formats";
 import { emitAppEvent } from "@/lib/app-events";
+import type { BrainOverview } from "@/lib/brain/brain";
 import { celebrate } from "@/lib/celebrate";
+import type { HomeResults, Suggestion } from "@/lib/home/command-center";
+import { latestUpdates, rightNow } from "@/lib/home/explore";
 import type { WorkspacePulse } from "@/lib/pulse/pulse";
 import { cn } from "@/lib/utils";
 import { Heart, X } from "@/components/icons";
-import { Mox } from "@/components/brand/mox/Mox";
-import { FormatArt, type FormatArtKind } from "@/components/studio/FormatArt";
-import { SwipePictures } from "@/components/studio/BrandPictures";
+import { SwipePictures, type IdeaCardLook } from "@/components/studio/BrandPictures";
+import { ApprovalsRow, type ApprovalsRowProps } from "../approvals/ApprovalsRow";
+import { LatelyCard, ResultsCard } from "./HomeResults";
+import { NextUpCard } from "./NextUp";
 import { StartHereCard, type StartHereView } from "./StartHere";
-import { HomeExplore, type HomeCreate, type HomeCreateChoice } from "./HomeExplore";
-import type { BrainOverview } from "@/lib/brain/brain";
-import type { ComingUp } from "@/lib/studio/moments";
-import { rightNow } from "@/lib/home/explore";
-
-/**
- * Holo's "Most popular" row: what people bring (a picture, their clips) and
- * the formats they reach for. Each opens an existing place; nothing is made
- * until Generate.
- */
-const POPULAR: {
-  id: string;
-  choice: HomeCreateChoice | "animate";
-  label: string;
-  art: FormatArtKind;
-  isNew?: boolean;
-  /** Where the composer starts (a video kind or the person's own clips). */
-  controls?: { videoMode?: "brand"; videoKind?: "product-motion" };
-}[] = [
-  {
-    id: "creator",
-    choice: "ugc",
-    label: "Creator video",
-    art: "creator",
-  },
-  {
-    id: "product",
-    choice: "video",
-    label: "Product video",
-    art: "product",
-    controls: { videoKind: "product-motion" },
-  },
-  {
-    id: "animate",
-    choice: "animate",
-    label: "Animate",
-    art: "animate",
-    isNew: true,
-  },
-  {
-    id: "clips",
-    choice: "video",
-    label: "Your clips",
-    art: "clips",
-    isNew: true,
-    controls: { videoMode: "brand" },
-  },
-  {
-    id: "carousel",
-    choice: "carousel",
-    label: "Carousel",
-    art: "carousel",
-  },
-];
-
-/** A whole-card button. The hover (a quiet lift) lives in `ds-card-hover`. */
-function OpenCard({
-  children,
-  className,
-  style,
-  onClick,
-  label,
-}: {
-  children: ReactNode;
-  className?: string;
-  style?: CSSProperties;
-  onClick: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      style={style}
-      className={cn(
-        "ds-card ds-card-hover ds-rise group flex flex-col items-start text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-        className,
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-/** A format as a poster: what it makes, whole and upright, its name below. */
-function Poster({
-  label,
-  art,
-  tag,
-  lock,
-  index,
-  onClick,
-}: {
-  label: string;
-  art: FormatArtKind;
-  tag?: string;
-  lock?: ReactNode;
-  index: number;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      style={rise(index)}
-      className="ds-rise group flex min-w-0 flex-col justify-start rounded-[22px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-    >
-      <span className="relative block w-full">
-        <FormatArt
-          kind={art}
-          size="lg"
-          className="aspect-[4/5] w-full rounded-[22px] shadow-[var(--ds-card-shadow)] transition-[transform,box-shadow] duration-[var(--ds-dur-hover)] ease-[var(--ds-ease)] [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:shadow-[var(--ds-card-shadow-hover)]"
-        />
-        {/* One tag at most: the plan it needs, else what is new. */}
-        {lock || tag ? (
-          <span className="absolute right-2.5 top-2.5 flex rounded-full bg-white text-[11px] font-semibold text-black">
-            {lock ?? <span className="px-2 py-0.5">{tag}</span>}
-          </span>
-        ) : null}
-      </span>
-      <span className="mt-3 truncate px-1 text-[14px] font-semibold tracking-[-0.01em]">
-        {label}
-      </span>
-    </button>
-  );
-}
 
 const rise = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
 
-/** Start here is done and there is no Inbox: Mox says the brand is set up. */
-function BrandReady() {
+function SwipeIdeas({ ideas, onSwipe }: { ideas: IdeaCardLook; onSwipe: () => void }) {
   return (
-    <OpenCard
-      label="Open Brain"
-      onClick={() => emitAppEvent("open:brain")}
-      className="relative h-full w-full min-h-[184px] overflow-hidden p-5 [animation:none] @xl:min-h-[220px]"
+    <button
+      type="button"
+      aria-label="Swipe ideas"
+      onClick={onSwipe}
+      className="ds-card ds-card-hover group flex h-full min-h-[220px] w-full items-stretch gap-5 p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
-      <h3 className="text-[22px] font-semibold tracking-[-0.02em]">Mox knows your brand</h3>
-      <Mox pose="face" size={156} float={false} alt="" className="absolute bottom-4 right-5" />
-      <CardArrow className="absolute bottom-5 left-5" />
-    </OpenCard>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[22px] font-semibold leading-8 tracking-[-0.02em]">Swipe ideas</span>
+        {ideas.brand ? (
+          <span className="truncate text-[13px] text-muted-foreground">For {ideas.brand}</span>
+        ) : null}
+        {/* The deck's own two buttons: skip it, or keep it. */}
+        <span aria-hidden className="mt-auto flex gap-2.5 pt-4">
+          <span className="grid size-14 place-items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-muted-foreground transition-transform duration-200 group-hover:-translate-x-0.5">
+            <X className="size-6" />
+          </span>
+          <span className="grid size-14 place-items-center rounded-full bg-foreground text-background transition-transform duration-200 group-hover:translate-x-0.5">
+            <Heart className="size-6" />
+          </span>
+        </span>
+      </span>
+      {/* The brand's own posts and products, else its ideas in its own colour. */}
+      <SwipePictures
+        ideas={ideas}
+        className="aspect-[4/5] h-[200px] shrink-0 self-center rounded-[18px] @xl:h-[250px]"
+      />
+    </button>
   );
 }
 
 /** Presentational: ChatPanel wires it, `/home-lab` renders it with sample data. */
 export function HomeBento({
   start,
-  create,
+  next,
+  results,
+  ideas,
   onSwipe,
   autopilot,
   inbox,
   brain,
-  onAsk,
   pulse,
   onOpenWaiting,
-  comingUp,
+  approvals,
 }: {
-  /** Opens the idea deck (any format, or blog topics). */
-  onSwipe?: (type?: StudioType) => void;
   start: StartHereView;
-  /** What is happening now (free read): the strip on top and Ask Mox. */
+  /** What to do next, once Start here is finished (`homeSuggestions`). */
+  next: Suggestion[];
+  /** The last 28 days (`homeResults`): null while it loads, undefined when it can't be read. */
+  results?: HomeResults | null;
+  /** What the Swipe ideas card shows when the brand has no pictures yet. */
+  ideas: IdeaCardLook;
+  /** Opens the idea deck. */
+  onSwipe: () => void;
+  /** What is happening now (free read): the strip on top. */
   pulse?: WorkspacePulse | null | undefined;
   /** Opens the place where the waiting posts are. */
   onOpenWaiting?: () => void;
-  /** `useOpenCreate()`: starts a format, or says which plan it needs. */
-  create: HomeCreate;
-  /** The free Brain overview: real lines on the brain tiles. */
+  /** The free Brain overview: what it found lately. */
   brain?: BrainOverview | null;
-  /** Puts a question in the message box (never sends it). */
-  onAsk?: (text: string) => void;
-  /** Home's Autopilot area (HomeAutopilot), under the top cards. */
+  /** Home's Autopilot area (HomeAutopilot). */
   autopilot?: ReactNode;
-  /**
-   * Home's Inbox (HomeInbox): the first tile once Start here is done (in
-   * "Mox knows your brand"'s old place; `fallback` when the Inbox is off),
-   * else a chip in the Right now strip when something needs a person.
-   */
-  inbox?: (view: { variant: "tile" | "chip"; fallback?: ReactNode }) => ReactNode;
-  /** The next dates that fit the brand (Round 10); the section hides when empty. */
-  comingUp?: ComingUp[] | null;
+  /** The Inbox chip in the Right now strip; draws nothing when nobody waits. */
+  inbox?: ReactNode;
+  /** Posts to approve right here (ApprovalsRow, the same one the apps show). */
+  approvals?: Omit<ApprovalsRowProps, "className"> | null;
 }) {
   // Confetti only when Start here finishes while you watch, never on load.
   const wasComplete = useRef(start.complete);
@@ -206,108 +98,60 @@ export function HomeBento({
     if (start.complete && !wasComplete.current) celebrate();
     wasComplete.current = start.complete;
   }, [start.complete]);
+  const updates = latestUpdates(brain, 5);
+  const setUp = !start.ready || !start.complete;
+  const first = setUp || next.length > 0;
 
   return (
     <div className="mx-auto w-full max-w-[1180px] px-4 pb-6 pt-4 md:px-8 md:pt-8">
       {/* Columns follow the canvas, not the window: with the Studio rail open
-          the canvas is narrow, and three squeezed columns broke words apart. */}
+          the canvas is narrow, and squeezed columns broke words apart. */}
       <div className="@container">
+        {approvals?.list.posts.length ? (
+          <ApprovalsRow {...approvals} className="ds-rise mb-5" />
+        ) : null}
         <RightNow
           pulse={pulse}
+          // The posts themselves are right above: no chip to say so again.
+          approving={Boolean(approvals?.list.posts.length)}
           onOpenWaiting={onOpenWaiting}
-          extra={!start.complete && inbox ? inbox({ variant: "chip" }) : null}
+          extra={inbox}
         />
-        {/* Bento */}
-        <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
-          {!start.complete ? (
-            <div className="ds-rise" style={rise(1)}>
-              <StartHereCard start={start} />
+        <div className={cn("grid grid-cols-1 gap-4", first && "@xl:grid-cols-2")}>
+          {first ? (
+            <div className="ds-rise min-w-0" style={rise(1)}>
+              {setUp ? <StartHereCard start={start} /> : <NextUpCard items={next} />}
             </div>
-          ) : (
-            <div className="ds-rise" style={rise(1)}>
-              {inbox ? inbox({ variant: "tile", fallback: <BrandReady /> }) : <BrandReady />}
-            </div>
-          )}
-
-          <OpenCard
-            label="Swipe ideas"
-            onClick={() => (onSwipe ? onSwipe() : create.open("social"))}
-            style={rise(2)}
-            className="min-h-[220px] !flex-row !items-stretch gap-5 p-6"
-          >
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="block text-[22px] font-semibold tracking-[-0.02em]">
-                Swipe ideas
-              </span>
-              {/* The deck's own two buttons: skip it, or keep it. */}
-              <span aria-hidden className="mt-auto flex gap-2.5 pt-4">
-                <span className="grid size-14 place-items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-muted-foreground transition-transform duration-200 group-hover:-translate-x-0.5">
-                  <X className="size-6" />
-                </span>
-                <span className="grid size-14 place-items-center rounded-full bg-foreground text-background transition-transform duration-200 group-hover:translate-x-0.5">
-                  <Heart className="size-6" />
-                </span>
-              </span>
-            </span>
-            {/* The brand's own posts (else its trade's), turning one by one. */}
-            <SwipePictures className="aspect-[64/83] h-[190px] shrink-0 self-center rounded-[18px] @xl:h-[272px]" />
-          </OpenCard>
+          ) : null}
+          <div className="ds-rise min-w-0" style={rise(2)}>
+            <SwipeIdeas ideas={ideas} onSwipe={onSwipe} />
+          </div>
         </div>
 
-        {/* Autopilot's own area (Holo): what it is doing, or the way to set it up. */}
-        {autopilot ? (
-          <div className="ds-rise mt-4" style={rise(3)}>
-            {autopilot}
+        {results !== undefined || updates.length ? (
+          <div className="ds-rise mt-4 grid grid-cols-1 gap-4 @3xl:grid-cols-5" style={rise(3)}>
+            {results !== undefined ? (
+              <ResultsCard
+                results={results}
+                wide={!updates.length}
+                className={updates.length ? "@3xl:col-span-3" : "@3xl:col-span-5"}
+              />
+            ) : null}
+            {updates.length ? (
+              <LatelyCard
+                updates={updates}
+                className={results !== undefined ? "@3xl:col-span-2" : "@3xl:col-span-5"}
+              />
+            ) : null}
           </div>
         ) : null}
 
-        {/* The formats people reach for; See all opens every one. */}
-        <div className="ds-rise mb-4 mt-10 flex items-center justify-between" style={rise(4)}>
-          <h3 className="text-[22px] font-semibold tracking-[-0.02em]">Create</h3>
-          <button
-            type="button"
-            onClick={() => emitAppEvent("open:create-launcher")}
-            className="rounded-full px-2.5 py-1 text-[12px] font-semibold text-muted-foreground transition-colors hover:bg-[var(--ds-well-bg)] hover:text-foreground max-md:h-10 max-md:px-3.5"
-          >
-            See all
-          </button>
-        </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 @md:grid-cols-3 @3xl:grid-cols-6">
-          {POPULAR.map((p, i) => {
-            const lock = p.choice === "animate" ? null : create.lockFor(p.choice);
-            return (
-              <Poster
-                key={p.id}
-                index={5 + i}
-                label={p.label}
-                art={p.art}
-                tag={p.isNew ? "New" : undefined}
-                lock={lock ? <PlanLock plan={lock} /> : undefined}
-                onClick={() =>
-                  p.choice === "animate"
-                    ? emitAppEvent("open:animate")
-                    : create.open(p.choice, p.controls ? { controls: p.controls } : undefined)
-                }
-              />
-            );
-          })}
-          {/* Blog topics to write about: the idea deck, articles only. */}
-          <Poster
-            index={5 + POPULAR.length}
-            label="Blog ideas"
-            art="article"
-            onClick={() => (onSwipe ? onSwipe("article") : create.open("article"))}
-          />
-        </div>
-
-        {/* Creator videos, the brain, dates and questions (scroll on). */}
-        <HomeExplore
-          create={create}
-          onAsk={onAsk}
-          brain={brain}
-          pulse={pulse}
-          comingUp={comingUp}
-        />
+        {/* Autopilot's own area (Holo): what it is doing, or the way to set it up. */}
+        {autopilot ? (
+          <div className="ds-rise mt-4" style={rise(4)}>
+            {autopilot}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -320,19 +164,21 @@ export function HomeBento({
  */
 function RightNow({
   pulse,
+  approving,
   onOpenWaiting,
   extra,
 }: {
   pulse?: WorkspacePulse | null;
+  approving?: boolean;
   onOpenWaiting?: () => void;
   /** The Inbox chip; it draws nothing when nothing needs a person. */
   extra?: ReactNode;
 }) {
-  const items = rightNow(pulse);
+  const items = rightNow(pulse).filter((item) => !approving || item.id !== "waiting");
   if (!items.length && !extra) return null;
   return (
     <div
-      className="ds-rise -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] empty:hidden"
+      className="ds-rise -mx-1 mb-3 flex items-center gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] empty:hidden"
       style={rise(0)}
       aria-label="Right now"
       role="list"

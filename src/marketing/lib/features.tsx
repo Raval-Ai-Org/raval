@@ -261,25 +261,25 @@ export const FEATURES: Feature[] = [
     items: [
       {
         icon: Palette,
-        img: "/brains/brand.svg",
+        img: "/brains/brand-s.webp",
         title: "Brand Brain: never off-voice",
         text: "The keeper of who you are. It holds your voice, positioning and the rules you never want broken.",
       },
       {
         icon: UserRound,
-        img: "/brains/customer.svg",
+        img: "/brains/audience-s.webp",
         title: "Customer Brain: never generic",
         text: "The one listening to your audience. It reads real intent and buying signal, so drafts are written for an actual person.",
       },
       {
         icon: Swords,
-        img: "/brains/competitor.svg",
+        img: "/brains/competitors-s.webp",
         title: "Competitor Brain: never blindsided",
         text: "The one watching the room. It tracks how rivals show up in AI answers and points at the gap to close next.",
       },
       {
         icon: TrendingUp,
-        img: "/brains/market.svg",
+        img: "/brains/market-s.webp",
         title: "Market Brain: never stale",
         text: "The one looking further out. It scans the wider category for shifts and openings so your strategy keeps moving.",
       },

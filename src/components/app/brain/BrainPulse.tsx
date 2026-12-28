@@ -57,12 +57,12 @@ export function BrainPulseView({
             dsFocus,
           )}
         >
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1">
             {BRAINS.map((brain, i) => (
               <BrainMark
                 key={brain}
                 brain={brain}
-                size={13}
+                size={17}
                 delay={i * 0.06}
                 active={news[brain] > 0}
                 muted={!!overview && !overview.brains[brain].ready}

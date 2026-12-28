@@ -9,6 +9,7 @@ import { goalProgress } from "@/lib/goals/progress";
 import type { MarketingStrategy, StrategyView } from "@/lib/strategy/contracts";
 import { cn } from "@/lib/utils";
 import { BrainHome } from "./BrainHome";
+import { BrainCharacter } from "./BrainCharacter";
 import { BrainIcon, BrainMark } from "./BrainMark";
 import { BrainPulseView } from "./BrainPulse";
 import { ScanSteps } from "./brand/ScanSteps";
@@ -432,9 +433,11 @@ export function BrainLab() {
           <div className="flex flex-wrap items-end gap-8 p-8">
             {(["brand", "audience", "competitors", "market"] as const).map((b, i) => (
               <div key={b} className="flex flex-col items-center gap-3">
-                <BrainMark brain={b} size={96} delay={i * 0.15} />
+                <BrainCharacter brain={b} className="w-[200px]" />
+                <BrainMark brain={b} size={64} delay={i * 0.15} />
                 <BrainMark brain={b} size={40} active />
                 <BrainMark brain={b} size={18} muted />
+                <BrainMark brain={b} size={10} />
                 <span className="text-[12px] text-muted-foreground">{b}</span>
               </div>
             ))}

@@ -139,3 +139,59 @@ for (const vp of VIEWPORTS) {
     });
   });
 }
+
+/**
+ * A character is never cut: its drawn part (it keeps at least 3.5% of air on every
+ * side in all frames, scripts/brain-characters.py) stays inside every box that clips.
+ */
+test("no brain character is ever cut, at any size", async ({ page }) => {
+  test.setTimeout(240_000);
+  const cut = () =>
+    page.evaluate(() => {
+      const bad: string[] = [];
+      document.querySelectorAll<HTMLElement>("[data-brain-character]").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const air = r.width * 0.035;
+        for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
+          const style = getComputedStyle(box);
+          const b = box.getBoundingClientRect();
+          const hides = (v: string) => v === "hidden" || v === "clip";
+          const x = hides(style.overflowX) && (r.left + air < b.left || r.right - air > b.right);
+          const y = hides(style.overflowY) && (r.top + air < b.top || r.bottom - air > b.bottom);
+          if (x || y) bad.push(`${el.dataset.brainCharacter} in .${box.className.slice(0, 50)}`);
+        }
+        if (r.left + air < 0 || r.right - air > window.innerWidth)
+          bad.push(`${el.dataset.brainCharacter} off screen`);
+      });
+      return bad;
+    });
+  const screens = [
+    ["/brain-lab?scene=home", "button [data-brain-character]"],
+    ["/brain-lab?scene=strategy-empty", "[data-brain-character]"],
+    ["/audience-lab", "[data-brain-character]"],
+    ["/audience-lab?state=empty", "[data-brain-character]"],
+    ["/onboarding-lab?step=ask&id=role&scan=loading", ".ob-dock [data-brain-character]"],
+    ["/onboarding-lab?step=done&film=0", "[data-brain-character]"],
+  ] as const;
+  for (const [url, first] of screens) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    await expect(page.locator(first).first()).toBeVisible({ timeout: 60_000 });
+    for (const [width, height] of [
+      [320, 640],
+      [390, 844],
+      [640, 900],
+      [768, 1024],
+      [1024, 700],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(cut, { message: `${url} at ${width}`, timeout: 8_000 }).toEqual([]);
+      if (url.endsWith("scene=home")) {
+        await page.locator("button:has([data-brain-character])").first().hover();
+        await page.waitForTimeout(550);
+        expect(await cut(), `${url} at ${width}, pointed at`).toEqual([]);
+      }
+    }
+  }
+});

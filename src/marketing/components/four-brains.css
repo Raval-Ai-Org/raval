@@ -2,7 +2,8 @@
 .marketing-v2 .fb {
   --fb-ink: #0d1114;
   --fb-mut: rgb(13 17 20 / 0.6);
-  padding: clamp(56px, 8vw, 110px) 0 clamp(40px, 6vw, 80px);
+  /* no room kept below: the picture runs to the end of the section, never a strip of nothing under it */
+  padding: clamp(56px, 8vw, 110px) 0 0;
   background: #eff1f3;
   color: var(--fb-ink);
 }
@@ -61,7 +62,6 @@
 }
 .marketing-v2 .fb-media {
   position: relative;
-  margin-block: 16px;
   overflow: hidden;
   border-radius: 0 36px 36px 0;
 }
@@ -128,10 +128,12 @@
 .marketing-v2 .fb-top {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 26px;
+  gap: 20px;
+  margin-bottom: 18px;
 }
 .marketing-v2 .fb-num {
+  flex: none;
+  white-space: nowrap;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -150,35 +152,55 @@
   line-height: 1.6;
   color: var(--fb-mut);
 }
-.marketing-v2 .fb-ico {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--c) 14%, #fff);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent);
+/* the character, standing on a soft disc of its own colour */
+.marketing-v2 .fb-cast {
+  position: relative;
+  flex: none;
+  width: clamp(80px, min(9.6vw, 16svh), 138px);
+  aspect-ratio: 1;
 }
-.marketing-v2 .fb-ico i {
+.marketing-v2 .fb-cast::before {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c) 6%, transparent),
+    color-mix(in srgb, var(--c) 26%, transparent)
+  );
+}
+.marketing-v2 .fb-cast img,
+.marketing-v2 .fb-cast canvas {
+  position: absolute;
+  inset: 0;
   display: block;
-  width: 28px;
-  height: 28px;
-  background: var(--c);
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-}
-.marketing-v2 .fb-ico .bs-four {
-  width: 28px;
-  height: 28px;
-  gap: 3px;
-}
-.marketing-v2 .fb-ico .bs-four i {
   width: 100%;
   height: 100%;
+}
+.marketing-v2 .fb-cast .brain-film {
+  position: absolute;
+  inset: -15%;
+}
+/* all four, shoulder to shoulder */
+.marketing-v2 .fb-cast.is-all {
+  display: flex;
+  --cast: clamp(66px, min(6.4vw, 13svh), 98px);
+  width: auto;
+  height: var(--cast);
+  aspect-ratio: auto;
+}
+.marketing-v2 .fb-cast.is-all::before {
+  display: none;
+}
+/* a film keeps air around its character for the dance, so each box is bigger than its place in the row */
+.marketing-v2 .fb-cast.is-all .brain-film {
+  position: relative;
+  inset: auto;
+  flex: none;
+  width: calc(var(--cast) * 1.4);
+  height: calc(var(--cast) * 1.4);
+  margin: calc(var(--cast) * -0.2);
 }
 .marketing-v2 .fb-points {
   display: grid;
@@ -230,15 +252,11 @@
     gap: 12px;
     margin-bottom: 12px;
   }
-  .marketing-v2 .fb-ico {
-    width: 40px;
-    height: 40px;
-    border-radius: 13px;
+  .marketing-v2 .fb-cast {
+    width: 72px;
   }
-  .marketing-v2 .fb-ico i,
-  .marketing-v2 .fb-ico .bs-four {
-    width: 20px;
-    height: 20px;
+  .marketing-v2 .fb-cast.is-all {
+    --cast: 54px;
   }
   .marketing-v2 .fb-copy h3 {
     font-size: 1.6rem;
@@ -261,6 +279,18 @@
     height: 18px;
   }
 }
+/* the narrowest phones: the words wrap more, so they get a little more height and a smaller character */
+@media (max-width: 359px) and (min-height: 521px) {
+  .marketing-v2 .fb-split {
+    grid-template-rows: minmax(0, 1fr) 368px;
+  }
+  .marketing-v2 .fb-cast {
+    width: 60px;
+  }
+  .marketing-v2 .fb-cast.is-all {
+    --cast: 50px;
+  }
+}
 /* tablets held upright: room for bigger words */
 @media (min-width: 600px) and (max-width: 900px) and (min-height: 800px) {
   .marketing-v2 .fb-split {
@@ -274,10 +304,11 @@
     width: 100%;
     max-width: 38rem;
   }
-  .marketing-v2 .fb-ico {
-    width: 52px;
-    height: 52px;
-    border-radius: 16px;
+  .marketing-v2 .fb-cast {
+    width: 88px;
+  }
+  .marketing-v2 .fb-cast.is-all {
+    --cast: 78px;
   }
   .marketing-v2 .fb-copy h3 {
     font-size: 2.3rem;
@@ -308,7 +339,6 @@
     grid-template-rows: minmax(0, 1fr);
   }
   .marketing-v2 .fb-media {
-    margin-block: 12px;
     border-radius: 0 24px 24px 0;
   }
   .marketing-v2 .fb-block {

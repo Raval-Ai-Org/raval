@@ -36,3 +36,7 @@ export const decideOpportunity = serverFn<typeof Handlers.decideOpportunity>(
 export const getAgencyAutopilot = serverFn<typeof Handlers.getAgencyAutopilot>(
   "autopilot/getAgencyAutopilot",
 );
+/** Posts waiting for a person's OK, for Home (web and phone apps). */
+export const getWaitingPosts = serverFn<typeof Handlers.getWaitingPosts>(
+  "autopilot/getWaitingPosts",
+);

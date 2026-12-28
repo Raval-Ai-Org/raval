@@ -1,29 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brainFill, foundSoFar } from "./brains";
-
-describe("brainFill", () => {
-  it("is empty before the scan and full after it", () => {
-    expect(brainFill("idle", 0, 0, {})).toEqual({
-      brand: 0,
-      audience: 0,
-      competitors: 0,
-      market: 0,
-    });
-    expect(brainFill("ok", 0, 0, {})).toEqual({ brand: 1, audience: 1, competitors: 1, market: 1 });
-  });
-
-  it("only fills market and competitors once the research ran", () => {
-    const early = brainFill("loading", 0, 20, {});
-    expect(early.brand).toBeCloseTo(0.2);
-    expect(early.market).toBe(0);
-    expect(early.competitors).toBe(0);
-    const found = brainFill("loading", 2, 60, {
-      market: { mentions: 3, about: 1, competitors: 2, reviews: 0 },
-    });
-    expect(found.market).toBeGreaterThan(0.5);
-    expect(found.competitors).toBeLessThan(1);
-  });
-});
+import { brainAtWork, foundSoFar } from "./brains";
 
 describe("foundSoFar", () => {
   it("says nothing until something was found", () => {
@@ -39,5 +15,18 @@ describe("foundSoFar", () => {
         },
       }),
     ).toBe("2 colours");
+  });
+});
+
+describe("brainAtWork", () => {
+  it("puts one brain on stage, the one the scan is really on", () => {
+    expect(brainAtWork("loading", 0)).toBe("brand");
+    expect(brainAtWork("loading", 3, 5)).toBe("audience");
+    expect([0, 1, 2].map((t) => brainAtWork("loading", 2, t))).toEqual([
+      "market",
+      "competitors",
+      "market",
+    ]);
+    expect(brainAtWork("ok", 2, 1)).toBe("brand");
   });
 });

@@ -4,14 +4,15 @@
 //
 // The stage fills the canvas (like Brand's tile grid), scrolls on its own and
 // lays out by its own width (`@container`), never the window's. A brain opens
-// on `BrainHero`: Autopilot's hero card with the brain's own mark and colour
-// wash, one title, one short line, one action, and a row of big figures. What
+// on `BrainHero`: Autopilot's hero card with the brain's own character and
+// colour wash, one title, one short line, one action, and a row of big figures. What
 // follows are big cards, not paragraphs.
-import type { ComponentType, ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { BRAIN_META, type BrainId } from "@/lib/brain/brain";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { cn } from "@/lib/utils";
+import { BrainCharacter } from "./BrainCharacter";
 import { BrainMark } from "./BrainMark";
 
 /** Full-canvas scroll area with the same padding as Brand. */
@@ -43,8 +44,8 @@ export type BrainFigure = {
  * A brain's hero, Holo style: a coloured card with a small badge, one big
  * title, at most one
  * short line, big bare numbers, the action, and the brain's art on the right:
- * its mark on a floating tile with rings and the brain's own things orbiting
- * (group faces, competitor icons, keywords).
+ * its character, acting, with the brain's own things floating around it (group
+ * faces, competitor icons, keywords).
  */
 export function BrainHero({
   brain,
@@ -64,7 +65,7 @@ export function BrainHero({
   figures?: BrainFigure[];
   /** Up to four small things that float around the art (faces, icons, words). */
   orbit?: ReactNode[];
-  /** Work is running here: the mark pulses and the rings turn. */
+  /** Work is running here: the character keeps acting and a light turns. */
   busy?: boolean;
   /** A test hook on the row of figures. */
   figuresTestId?: string;
@@ -81,10 +82,10 @@ export function BrainHero({
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
-          background: `radial-gradient(60% 90% at 88% 40%, color-mix(in srgb, ${color} 5%, transparent), transparent 70%)`,
+          background: `radial-gradient(46% 120% at 84% 46%, color-mix(in srgb, ${color} 15%, transparent), transparent 72%)`,
         }}
       />
-      <div className="grid items-center gap-4 p-5 sm:p-7 @2xl/hero:grid-cols-[minmax(0,1fr)_280px] @4xl/hero:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid items-center gap-x-4 gap-y-1 p-5 sm:p-7 @2xl/hero:grid-cols-[minmax(0,1fr)_320px] @4xl/hero:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ds-card-bg)]/80 py-1 pl-1.5 pr-3 text-[12px] font-semibold shadow-sm ring-1 ring-[var(--ds-card-border)] backdrop-blur">
             <BrainMark brain={brain} size={16} active={busy} />
@@ -116,12 +117,13 @@ export function BrainHero({
 }
 
 const ORBIT_SPOTS = [
-  "left-[4%] top-[14%]",
-  "right-[2%] top-[8%]",
-  "right-[6%] bottom-[10%]",
-  "left-[8%] bottom-[6%]",
+  "left-0 top-[12%]",
+  "right-0 top-[4%]",
+  "right-0 bottom-[16%]",
+  "left-0 bottom-[8%]",
 ];
 
+/** The character on a soft disc of its own colour. It acts when pointed at. */
 function BrainArt({
   brain,
   orbit = [],
@@ -132,48 +134,47 @@ function BrainArt({
   busy: boolean;
 }) {
   const reduce = useReducedMotionSafe();
+  const [cue, setCue] = useState(0);
   const color = BRAIN_META[brain].color;
-  const ring = (pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+  const tone = (pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
   return (
     <div
       aria-hidden
-      className="relative mx-auto hidden h-[176px] w-full max-w-[300px] @2xl/hero:block"
+      onPointerEnter={() => setCue((n) => n + 1)}
+      className="relative order-first mx-auto h-[140px] w-full max-w-[380px] @2xl/hero:order-none @2xl/hero:h-[208px]"
     >
-      {/* Rings */}
-      {[164, 118].map((size, i) => (
-        <span
-          key={size}
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border"
-          style={{
-            width: size,
-            height: size,
-            borderColor: ring(i === 0 ? 16 : 24),
-            background: i === 1 ? ring(6) : undefined,
-          }}
-        />
-      ))}
-      <motion.span
-        className="absolute left-1/2 top-1/2 h-[164px] w-[164px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{
-          background: `conic-gradient(from 0deg, transparent 0 45%, ${ring(70)} 72%, transparent 100%)`,
-          WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 0)",
-          mask: "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 0)",
-        }}
-        animate={reduce ? undefined : { rotate: 360 }}
-        transition={{ duration: busy ? 4 : 18, repeat: Infinity, ease: "linear" }}
-      />
-      {/* The mark on its floating tile */}
       <span
-        className="absolute left-1/2 top-1/2 grid h-[68px] w-[68px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[var(--ds-radius-tile)] bg-[var(--ds-card-bg)]"
-        style={{ boxShadow: "var(--ds-card-shadow-hover)" }}
+        className="absolute left-1/2 top-1/2 aspect-square h-[82%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{ background: `linear-gradient(180deg, ${tone(6)}, ${tone(24)})` }}
+      />
+      {busy && (
+        <motion.span
+          className="absolute left-1/2 top-1/2 aspect-square h-[90%] rounded-full"
+          style={{
+            x: "-50%",
+            y: "-50%",
+            background: `conic-gradient(from 0deg, transparent 0 45%, ${tone(80)} 72%, transparent 100%)`,
+            WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0)",
+            mask: "radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0)",
+          }}
+          animate={reduce ? undefined : { rotate: 360 }}
+          transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+        />
+      )}
+      <motion.span
+        className="absolute inset-y-0 left-1/2 aspect-square"
+        style={{ x: "-50%" }}
+        initial={reduce ? false : { opacity: 0, y: 18, scale: 0.9 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 220, damping: 20 }}
       >
-        <BrainMark brain={brain} size={36} active={busy} />
-      </span>
+        <BrainCharacter brain={brain} cue={cue} busy={busy} className="size-full" />
+      </motion.span>
       {/* The brain's own things, floating */}
       {orbit.slice(0, 4).map((item, i) => (
         <motion.span
           key={i}
-          className={cn("absolute", ORBIT_SPOTS[i])}
+          className={cn("absolute hidden @2xl/hero:block", ORBIT_SPOTS[i])}
           initial={reduce ? false : { opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.45, delay: 0.12 + i * 0.07, ease: [0.16, 1, 0.3, 1] }}
@@ -188,7 +189,7 @@ function BrainArt({
 /** A floating pill for the art: an icon or face, and a word or two. */
 export function OrbitChip({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex max-w-[150px] items-center gap-1.5 rounded-full bg-[var(--ds-card-bg)] py-1 pl-1 pr-3 text-[12px] font-semibold shadow-[0_8px_22px_-10px_hsl(160_30%_12%/0.35)] ring-1 ring-[var(--ds-card-border)]">
+    <span className="inline-flex max-w-[128px] items-center gap-1.5 rounded-full bg-[var(--ds-card-bg)] py-1 pl-1 pr-3 text-[12px] font-semibold shadow-[0_8px_22px_-10px_hsl(160_30%_12%/0.35)] ring-1 ring-[var(--ds-card-border)]">
       {children}
     </span>
   );
@@ -311,7 +312,7 @@ export function BrainLabel({ children, action }: { children: ReactNode; action?:
   );
 }
 
-/** A big, friendly empty card: the brain's mark, one line, the buttons. */
+/** A big, friendly empty card: the brain's character, one line, the buttons. */
 export function BrainEmpty({
   brain,
   title,
@@ -323,16 +324,10 @@ export function BrainEmpty({
   line?: string;
   children?: ReactNode;
 }) {
-  const color = BRAIN_META[brain].color;
   return (
-    <div className="mt-4 flex flex-col items-center rounded-[var(--ds-radius-tile,20px)] border border-dashed border-border/70 px-6 py-12 text-center">
-      <span
-        className="grid h-20 w-20 place-items-center rounded-3xl"
-        style={{ background: `color-mix(in srgb, ${color} 10%, transparent)` }}
-      >
-        <BrainMark brain={brain} size={44} muted />
-      </span>
-      <p className="mt-4 text-[17px] font-semibold">{title}</p>
+    <div className="mt-4 flex flex-col items-center rounded-[var(--ds-radius-tile,20px)] border border-dashed border-border/70 px-6 py-10 text-center">
+      <BrainCharacter brain={brain} className="w-[148px]" />
+      <p className="mt-2 text-[17px] font-semibold">{title}</p>
       {line && <p className="mt-1 max-w-[46ch] text-[13.5px] text-muted-foreground">{line}</p>}
       {children && (
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">{children}</div>

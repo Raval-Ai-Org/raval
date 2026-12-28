@@ -54,7 +54,7 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
   Create is Holo's "choose a method" card grid (`CreateLauncher`): nine cards,
   3×3, one screen with no scroll; Image post, Carousel and Story open straight
   away (never hidden in a "Social posts" group); Home's
-  Swipe ideas / Blog ideas open `IdeaSwipeDeck` (a pick only fills a brief);
+  Swipe ideas opens `IdeaSwipeDeck` (a pick only fills a brief);
   `GeneratingPanel` floats on the canvas while pieces are made. On desktop the Studio composer fills the canvas too (`useEmbedRect`), as a page, not a window: Back pill, step pills, no window buttons, one narrow centred column (prompt, platforms, then the shape on the canvas: size, slides, Story frames — `PostCanvasSettings`, videos `VideoCanvasSettings` — and one Options pill); the right side panel (Holo) is one list, no tabs: product or service first (big cards with "None"), goal, the format's own settings (no kind of post: kinds are retired, ADR-0051), templates. No ideas there: Surprise me writes the idea; nothing is drawn before it is made; Generate floats bottom right. A finished picture shows alone ("Show as post" brings the mock back), tools under it, versions down the right edge. `.studio-cta` is the Mox gradient pill. Big windows on the canvas are non-modal (`src/lib/shell/window.ts`): the sidebar stays usable, a sidebar press closes the window, and `shell:window` keeps the sidebar highlight right. Surfaces with sections use `SurfaceLayout` top tabs, never a second sidebar. Mox is
   the guide (`Mox` renders, `MoxFace` moods in `src/components/brand/mox/`).
   Mox's gradient only on the canvas wash, the primary pill, progress bars and
@@ -77,14 +77,16 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
   pure; `BrandPicturesProvider` in the workspace's app layout): its own finished
   posts, then product photos, then examples from its trade (`POOLS`), turned
   daily, none twice on a screen. Never hard-code a picture on Home or Create;
-  add examples to a pool.
-  Home is `HomeBento` above the message box (`/home-lab`); its cards only open
-  existing places via `useOpenCreate`. It scrolls on into `HomeExplore`:
-  Creator
-  videos, the brain tiles with "To finish" / "Lately" (Brain overview rows
-  only) and Ask Mox (fills the box, never sends). Pure rules
-  in `src/lib/home/explore.ts`; the moving pictures (`HomeMotion`, `home-*`
-  keyframes) are decoration and never show a number. Chat has its own entry (`chatPath`).
+  add examples to a pool. The Swipe ideas card never shows an example: with no
+  pictures of its own it draws the brand's ideas in its colour (`ideaCards`).
+  Home is `HomeBento` above the message box (`/home-lab`), a short command
+  center (2026-12-29, owner's call: no long scroll, little text): posts to
+  approve, Right now chips, `StartHereCard` (once finished, `NextUpCard`:
+  `homeSuggestions`) beside Swipe ideas, `ResultsCard` (the last 28 days,
+  `homeResults`) beside "What's new", then Autopilot. Pure rules in
+  `src/lib/home/command-center.ts`: free reads only, a missing number is left
+  out, never 0. Don't add sections for what the sidebar or Create already
+  shows. Chat has its own entry (`chatPath`).
   A solid primary fill (`bg-primary text-primary-foreground`) paints the Mox
   gradient with ink text (rule at the end of `styles.css`); never draw a flat
   neon-lime pill, tick or ring. Sidebar rows may carry a `badge`
@@ -95,7 +97,7 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
   `MOMENTUM_LEVELS`, add never reorder). Counted only from finished Studio
   jobs that aren't revisions, read in the free pulse (`made`); a failed read
   shows nothing, never a zero streak. It only reads and opens Create.
-  **Animate** (Home → Most popular, `open:animate`, `studio/AnimateFlow.tsx`):
+  **Animate** (Create → Animate, `open:animate`, `studio/AnimateFlow.tsx`):
   pick a Library picture, then a motion style; `animateOpen` (repurpose.ts)
   opens the video draft with the picture kept. Nothing is made or charged
   until Generate.
@@ -376,6 +378,10 @@ Brand Styles and the Brand Kit are gone — never add them back).
 - `BrainHome`, `StrategyScreen` and `BrainPulseView` are presentational;
   `/brain-lab` renders them with sample data in development
   (`tests/integration/brain-lab.spec.ts`).
+- The four brains are characters (`BrainCharacter` large, `BrainMark` small), made
+  only by `scripts/brain-characters.py` from the owner's art. In a group one acts at
+  a time (`useTurns`), never all four together. Their eyes stay solid black and a
+  dance is never cut (leave the frame's air alone). See docs/brain.md.
 - Live check: `tests/live/brain.live.ts` (model call behind
   `STRATEGY_LIVE_AI=yes`).
 
@@ -469,8 +475,9 @@ Full reference: [docs/onboarding.md](docs/onboarding.md), decision record
   "Who runs it" line, `answersToGoals` → `decideGoals`, approval → Autopilot's
   proposed mode); never overwrite a value a person set. The shell
   (`components/onboarding/ask/Stage.tsx`) never scrolls: the primary pill is
-  always in the dock, and the scan runs in `ScanDock`, where the four brains
-  fill from real scan progress (`src/lib/onboarding/brains.ts`). It is always
+  always in the dock, and the scan runs in `ScanDock`: one small bar
+  with the brain at work inside it, one at a time (`src/lib/onboarding/brains.ts`);
+  nothing opens from it. It is always
   daylight (`useDaylight`): the website's hills behind questions, a full-screen
   living scene (`films.ts`, `SceneFilm`) behind each Mox line, never a Mox
   picture in a box beside the words. Films come from
@@ -1321,7 +1328,7 @@ from `evals/creative/blind-build.ts`, checked free by
   (modest imagery, weekend, currency, numerals) through `lookTextFor`).
   Moment ids, market ids and seasonal campaign kinds are stored: add, never
   rename. "Coming up" (`comingUp`) is free and always offered, never forced:
-  the Studio and idea-deck chip, a chat starter, Home's Coming up cards.
+  the Studio and idea-deck chip, a chat starter, Home's Next up.
 - **Tracked links** (`FEATURE_FLAG_TRACKED_LINKS_ENABLED`,
   `src/lib/links/tracked.ts`, `/l/[slug]`): own-site links in captions on
   clickable networks become short links; people's clicks (never bots) show in
@@ -2059,6 +2066,15 @@ Decision record [ADR-0054](docs/adr/0054-phone-app.md), how to build
   deploy (`src/lib/mobile/live-update.ts`, `MELLOX_BUILD_ID`), never over an open
   window or typed text; a push to `main` that touches `mobile/` is sent to the stores
   by `android.yml` / `ios.yml`. Never number a store version by hand.
+- **Both apps show the live site** (`mobile/capacitor.config.json`, a test checks it):
+  a feature or design changed on the web is in the apps after the deploy, with no new
+  file. Never copy screens into `mobile/`; build once and check it at phone width.
+- **Home is the approval gateway** (2026-12-29, owner's call): made posts that wait for
+  a person are approved on Home, in one component for web and apps (`ApprovalsRow`,
+  `src/components/app/approvals/`; rules `src/lib/approvals/waiting.ts`; free read
+  `getWaitingPosts`). Decisions go only through `decideAutopilotAction`. Skip waits five
+  seconds for Undo. Anything that changes a post emits `content:changed`, so every
+  screen reads again.
 - **One codebase, two looks.** Every phone style sits under `html[data-app]` in
   `src/styles/phone-app.css` (Android / iPhone); never fork a screen for the app.
   Browsers narrower than 768px wear it too (2026-12-28, owner's call), wider ones and
