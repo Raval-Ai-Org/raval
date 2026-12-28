@@ -83,12 +83,13 @@ jobs:
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE"
           xcrun simctl install "$DEVICE" "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/App.app"
-          APP=$(xcrun simctl launch "$DEVICE" ai.mellox.app | grep -Eo "[0-9]+$")
+          APP=$(xcrun simctl launch --stdout="$RUNNER_TEMP/app.log" --stderr="$RUNNER_TEMP/app.log" "$DEVICE" ai.mellox.app | grep -Eo "[0-9]+$")
           sleep 25
           xcrun simctl io "$DEVICE" screenshot "$RUNNER_TEMP/mellox-iphone.png"
           # Still running, so it didn't crash on opening.
           if ! kill -0 "$APP"; then
             echo "::error::The app closed by itself after opening."
+            tail -5 "$RUNNER_TEMP/app.log" | cut -c1-300 | sed 's/^/::error::/' || true
             for report in ~/Library/Logs/DiagnosticReports/App*.ips; do
               [ -f "$report" ] && tail -n +2 "$report" |
                 jq -r '"::error::\(.exception.type) \(.termination.indicator // "") \((.asi // {}) | tostring | .[0:500]) at \([.threads[] | select(.triggered) | .frames[:8][].symbol // "?"] | join(" < "))"'

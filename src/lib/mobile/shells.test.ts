@@ -34,6 +34,13 @@ describe("the two phone shells", () => {
     expect(read(`${IOS}/App/MelloxPlugin.swift`)).toContain(`scheme = "${APP_ID}"`);
   });
 
+  it("carry a file for the page they start on", () => {
+    // Capacitor on iPhone quits at launch when the start path isn't also a file
+    // in the app, even though the page itself comes from mellox.ai.
+    const { webDir, server } = JSON.parse(read("mobile/capacitor.config.json"));
+    expect(existsSync(`mobile/${webDir}${server.appStartPath}`)).toBe(true);
+  });
+
   it("answer everything the page asks", () => {
     const android = all(
       read(`${java}/MelloxPlugin.java`),
