@@ -34,8 +34,8 @@ const Schema = z.object({
   OPENROUTER_WEBHOOK_SECRET: z.string().optional(),
   VIDEO_PROVIDER: z.enum(["kie", "openrouter"]).optional(),
   VIDEO_PROVIDER_FALLBACK: z.enum(["openrouter", "kie", "none"]).optional(),
-  // Temporary: "kie" draws pictures on KIE while OpenRouter has no balance.
-  IMAGE_PROVIDER: z.enum(["kie", "openrouter"]).optional(),
+  // Who draws pictures; unset follows AI_PROVIDER.
+  IMAGE_PROVIDER: z.enum(["kie", "openrouter", "vercel"]).optional(),
   // KIE draws a picture OpenRouter can't pay for (default on with KIE_API_KEY); "none" = off.
   IMAGE_PROVIDER_FALLBACK: z.enum(["kie", "none"]).optional(),
   IMAGE_MODEL_DEFAULT: z.string().optional(),
