@@ -1,13 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   archiveUrl,
-  domainLabel,
   hasReadableContent,
-  isAboutSite,
   looksLikeBlockPage,
   pickLogo,
   readSitePage,
 } from "./brand-extract.server";
+import { domainLabel, isAboutSite } from "@/lib/research/sources";
 
 const PAGE = `<html><head><title>Brand</title></head><body>${"Real copy. ".repeat(50)}</body></html>`;
 const WALL = "<html><body><h1>Access Denied</h1>You don't have permission.</body></html>";

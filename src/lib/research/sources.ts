@@ -236,3 +236,31 @@ export function formatSourcesForPrompt(sources: readonly WebSource[], maxChars =
   });
   return lines.join("\n\n");
 }
+
+/** The name part of a web address: "shop.acme.co.uk" → "acme". */
+export function domainLabel(hostname: string): string {
+  const parts = hostname
+    .toLowerCase()
+    .replace(/^www\./, "")
+    .split(".");
+  if (parts.length < 2) return parts[0] ?? "";
+  const at = parts.length > 2 && parts[parts.length - 2].length <= 3 ? 3 : 2;
+  return parts[parts.length - at];
+}
+
+/** Whether a search result is about this site: on its domain, or naming it. */
+export function isAboutSite(
+  result: { url: string; title: string; snippet: string },
+  hostname: string,
+): boolean {
+  const domain = hostname.toLowerCase().replace(/^www\./, "");
+  try {
+    const host = new URL(result.url).hostname.toLowerCase().replace(/^www\./, "");
+    if (host === domain || host.endsWith(`.${domain}`)) return true;
+  } catch {
+    return false;
+  }
+  const squash = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const label = squash(domainLabel(domain));
+  return label.length >= 4 && squash(`${result.title} ${result.snippet}`).includes(label);
+}

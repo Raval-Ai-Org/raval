@@ -37,6 +37,7 @@ const jobs = () => db.from("brand_visual_capture_jobs");
 type WorkerJob = CaptureJob & {
   mode: "website" | "references";
   created_by: string;
+  idempotency_key?: string | null;
   lease_token: string;
 };
 
@@ -433,13 +434,18 @@ export async function advanceVisualCapture(id: string, workspaceId?: string): Pr
     }
     // The row is shown in Inspo as it is: keep browser and supplier wording in the log.
     console.warn("[brand-visuals] capture step failed", upstreamDetail(error).slice(0, 600));
+    // The included first read starts by itself, so its failure says nothing on
+    // screen; a person's own "Learn my style" still explains itself.
+    const automatic = !!row.idempotency_key?.startsWith("included-site-read:");
     await checkpoint({
       status: attempts >= 2 ? "failed" : "queued",
       attempts,
-      error: userSafeMessage(
-        error instanceof Error ? error.message.split("\n")[0].slice(0, 400) : null,
-        "We couldn't look at your site's pages just now. Please try again.",
-      ),
+      error: automatic
+        ? null
+        : userSafeMessage(
+            error instanceof Error ? error.message.split("\n")[0].slice(0, 400) : null,
+            "We couldn't look at your site's pages just now. Please try again.",
+          ),
     });
   }
 }

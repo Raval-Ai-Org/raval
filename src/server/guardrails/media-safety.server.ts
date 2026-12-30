@@ -104,7 +104,9 @@ export async function assertSafeMediaPrompt(prompt: string): Promise<void> {
       return null;
     }
   };
-  const first = await read(false);
+  // One unanswered read is a provider hiccup, so it is asked once more. With no
+  // answer at all the generation still pauses.
+  const first = (await read(false)) ?? (await read(true));
   if (!first) refuse([], true);
   if (first.kind === "safe") return;
 

@@ -10,7 +10,7 @@ import {
   synthesizeCompetitorProfile,
 } from "@/server/research/competitor-intel.server";
 import { webSearchMany } from "@/server/research/web-search.server";
-import { dedupeSources, hostOf, isAggregatorSource } from "@/lib/research/sources";
+import { dedupeSources, hostOf, isAboutSite, isAggregatorSource } from "@/lib/research/sources";
 import type { CompetitorProfile } from "@/lib/competitors/contracts";
 
 /** Pages worth reading on almost any company site, when a crawler can't find them for us. */
@@ -55,14 +55,27 @@ export async function buildCompetitorProfile(input: ProfileInput): Promise<Compe
     ...COMMON_PATHS.map((path) => `${baseUrl.replace(/\/+$/, "")}${path}`),
   ];
 
-  const { pages, provider } = await fetchCompetitorPages(baseUrl, {
+  const read = await fetchCompetitorPages(baseUrl, {
     extraUrls: [...new Set(ownPageUrls)].slice(0, 6),
   });
+  const { provider } = read;
+  let { pages } = read;
+
+  // A site that refuses readers is described from what search results say
+  // about it; nothing more is asked of the site itself.
+  if (!pages.length) {
+    pages = dedupeSources(
+      [...discovered, ...coverage].filter((source) => isAboutSite(source, input.domain)),
+      { perHost: 8, limit: 12 },
+    ).map((source) => ({
+      url: source.url,
+      markdown: `${source.title}\n${source.snippet}`,
+      links: [],
+    }));
+  }
 
   if (!pages.length) {
-    throw new Error(
-      "Could not read anything from this website. It may block automated readers, or web research is not configured.",
-    );
+    throw new Error("We couldn't find public information about this company yet.");
   }
 
   // Only genuinely third-party coverage informs the profile — quoting the
