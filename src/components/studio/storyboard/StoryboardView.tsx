@@ -17,10 +17,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Music, Pause } from "lucide-react";
 import { ArrowRight, Camera, Clock, Mic, Pencil, Play, Type, Video } from "@/components/icons";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { duration, ease } from "@/lib/motion";
 import { keyFrameFor, timecode, type Board, type BoardScene } from "@/lib/studio/video/board";
+import { DotField } from "../making/MakingTile";
 
 export type BoardFrame = { status: "pending" | "ready" | "failed"; url?: string };
 
@@ -351,7 +351,7 @@ function FrameArt({
   const { slot, own } = keyFrameFor(board, index);
   const frame = slot ? frames[slot] : undefined;
   const scene = board.scenes[index];
-  if (frame?.status === "pending") return <Skeleton className="absolute inset-0 rounded-none" />;
+  if (frame?.status === "pending") return <DotField id={`board:${slot}`} />;
   if (frame?.status === "ready" && frame.url) {
     return (
       <>

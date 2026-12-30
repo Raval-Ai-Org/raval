@@ -30,7 +30,6 @@ import {
 import { useBrainOverview, useBrainSeen } from "@/components/app/brain/use-brain";
 import type { BrainSection } from "@/lib/brain/brain";
 import {
-  ArrowLeft,
   ChevronDown,
   LayoutGrid,
   Menu,
@@ -38,7 +37,6 @@ import {
   Rocket,
   Share2,
   Users,
-  BookOpen,
   PenLine,
 } from "@/components/icons";
 import {
@@ -53,6 +51,7 @@ import { CommandBar } from "@/components/app/CommandBar";
 import { LibraryDialog } from "@/components/app/LibraryDialog";
 import { TopBarActions } from "@/components/app/TopBarActions";
 import { StudioRail } from "@/components/app/StudioRail";
+import { StudioDrawer } from "@/components/app/shell/StudioDrawer";
 import { RecentChats } from "@/components/app/RecentChats";
 import { AccountMenu, AccountMenuCompact } from "@/components/app/AccountMenu";
 import { WorkspaceDialogs } from "@/components/app/WorkspaceDialogs";
@@ -65,8 +64,9 @@ const STUDIO_PANEL_WIDTH = 360;
 const AnalyticsModal = lazy(() =>
   import("@/components/app/AnalyticsModal").then((m) => ({ default: m.AnalyticsModal })),
 );
+const loadStudioComposer = () => import("@/components/studio/StudioComposer");
 const StudioComposer = lazy(() =>
-  import("@/components/studio/StudioComposer").then((m) => ({ default: m.StudioComposer })),
+  loadStudioComposer().then((m) => ({ default: m.StudioComposer })),
 );
 const ContentItemDialog = lazy(() =>
   import("@/components/studio/ContentItemDialog").then((m) => ({ default: m.ContentItemDialog })),
@@ -99,6 +99,7 @@ const AppTour = lazy(() =>
   import("@/components/app/tour/AppTour").then((m) => ({ default: m.AppTour })),
 );
 
+import { preloadWhenIdle } from "@/lib/preload-chunks";
 import { useStudioEntry } from "@/hooks/use-studio";
 import { StudioActivityWatcher, StudioButton } from "@/components/studio/StudioButton";
 import { GeneratingPanel } from "@/components/studio/GeneratingPanel";
@@ -224,7 +225,8 @@ function AppShell() {
 
   // Swipe gestures on mobile: right-swipe from left edge opens nav; left-swipe closes it.
   useSwipe({
-    enabled: isCompact,
+    // With Studio open the same swipe closes Studio.
+    enabled: isCompact && !studioRail.open,
     edgeStartLeftPx: navOpen ? undefined : 24,
     onSwipeRight: () => {
       if (!navOpen) setNavOpen(true);
@@ -274,7 +276,9 @@ function AppShell() {
   const [, setChatOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   useStudioEntry(workspaceId);
-  // Load the composer bundle only once someone opens Studio.
+  // The composer is left out of the first load, then fetched once the page is
+  // quiet: Create must open it at once, not after a download.
+  useEffect(() => preloadWhenIdle([loadStudioComposer]), []);
   const studioInUse = useStudioStore((st) =>
     st.sessions.some((x) => x.workspaceId === workspaceId),
   );
@@ -634,6 +638,7 @@ function AppShell() {
         className="-mx-2.5 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-2.5 pb-3 pt-2 scrollbar-thin"
       >
         <SidebarNav
+          phone={Boolean(phoneStyle)}
           activeId={activeId}
           lockFor={lockFor}
           hintFor={(item) => (item.id === "brain" && brainNews ? `${brainNews}` : undefined)}
@@ -818,10 +823,10 @@ function AppShell() {
             shows the same work, so the card rests while that is open. */}
         {(!studioRail.open || canvasBusy) && (
           <GeneratingPanel
-            compact={canvasBusy && !isCompact}
+            compact={canvasBusy || isCompact}
             className={
               isCompact
-                ? "fixed inset-x-3 bottom-24 z-40 w-auto"
+                ? "fixed right-3 top-[calc(env(safe-area-inset-top)+4rem)] z-40"
                 : canvasBusy
                   ? "absolute bottom-4 left-4 z-40 max-w-[calc(100%-2rem)]"
                   : // Under the top bar (Scale, Studio, Share), never over it.
@@ -926,13 +931,14 @@ function AppShell() {
               <PlanChip className="hidden lg:inline-flex" />
               {!phoneStyle && <StudioButton />}
 
-              {phoneStyle && (
-                // In a chat the way to a new one; otherwise what was made.
+              {/* In a chat the way to a new one; otherwise Studio, with what it
+                  is making. Library is in the menu. */}
+              {phoneStyle && !activeConversationId && <StudioButton phone />}
+              {phoneStyle && activeConversationId && (
                 <PhoneBarButton
-                  icon={activeConversationId ? PenLine : BookOpen}
-                  aria-label={activeConversationId ? "New chat" : "Library"}
+                  icon={PenLine}
+                  aria-label="New chat"
                   onClick={() => {
-                    if (!activeConversationId) return emitAppEvent("open:library");
                     navigate({ to: chatPath(workspaceId) });
                     emitAppEvent("chat:focus");
                   }}
@@ -1080,6 +1086,7 @@ function WorkspaceSurface({
   chatView: boolean;
 }) {
   const isCompact = useIsCompact();
+  const phoneStyle = usePhoneStyle();
   const [studioOpen, setStudioOpen] = useState(false);
   // Mellox 2.0: Home is the cards, so Studio starts closed and opens only for
   // someone who left it open last time. On a phone it is a drawer.
@@ -1124,11 +1131,15 @@ function WorkspaceSurface({
     const toggle = () => setStudioOpen((v) => !v);
     addAppEventListener("open:studio", open);
     addAppEventListener("toggle:studio", toggle);
+    // Where Studio covers the page, going somewhere else puts it away.
+    const leave = () => isCompact && setStudioOpen(false);
+    addAppEventListener("shell:leave", leave);
     return () => {
+      removeAppEventListener("shell:leave", leave);
       removeAppEventListener("open:studio", open);
       removeAppEventListener("toggle:studio", toggle);
     };
-  }, []);
+  }, [isCompact]);
 
   // Responsive studio width — scales with viewport on phones/tablets.
   const [vw, setVw] = useState<number>(1024);
@@ -1148,6 +1159,8 @@ function WorkspaceSurface({
   useSwipe({
     enabled: isCompact,
     edgeStartRightPx: studioOpen ? undefined : 24,
+    // On a phone Studio is the whole screen: only a swipe from the edge is Back.
+    edgeStartLeftPx: phoneStyle ? 24 : undefined,
     onSwipeLeft: () => {
       if (!studioOpen) setStudioOpen(true);
     },
@@ -1183,55 +1196,32 @@ function WorkspaceSurface({
         </aside>
       )}
 
-      {/* Studio — inline on desktop, overlay drawer on mobile. */}
+      {/* Studio — inline on desktop, a drawer on a tablet, a screen on a phone. */}
       <AnimatePresence initial={false} mode="sync">
-        {studioOpen && (
-          <>
-            {isCompact && (
-              <motion.div
-                key="studio-backdrop"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                onClick={() => setStudioOpen(false)}
-                className="fixed inset-0 z-30 bg-background/60 backdrop-blur-sm"
-                aria-hidden
-              />
-            )}
+        {studioOpen &&
+          (isCompact ? (
+            <StudioDrawer
+              key="studio-drawer"
+              phone={Boolean(phoneStyle)}
+              width={studioWidth}
+              onClose={() => setStudioOpen(false)}
+            >
+              <StudioRail embedded />
+            </StudioDrawer>
+          ) : (
             <motion.aside
               key="studio-inline"
-              initial={isCompact ? { x: studioWidth } : { width: 0, opacity: 0 }}
-              animate={isCompact ? { x: 0 } : { width: studioWidth, opacity: 1 }}
-              exit={isCompact ? { x: studioWidth } : { width: 0, opacity: 0 }}
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: studioWidth, opacity: 1 }}
+              exit={{ width: 0, opacity: 0 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              style={isCompact ? { width: studioWidth } : undefined}
-              className={cn(
-                "h-full overflow-hidden border-l border-border/60 bg-sidebar [will-change:width,transform]",
-                isCompact ? "fixed inset-y-0 right-0 z-40 shadow-2xl" : "flex-none",
-              )}
+              className="h-full flex-none overflow-hidden border-l border-border/60 bg-sidebar [will-change:width,transform]"
             >
-              <div style={{ width: studioWidth }} className="flex h-full min-h-0 flex-col">
-                {isCompact && (
-                  <div className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 px-4">
-                    <span className="text-sm font-semibold">Studio</span>
-                    <button
-                      type="button"
-                      onClick={() => setStudioOpen(false)}
-                      aria-label="Close Studio"
-                      className="grid size-11 place-items-center rounded-xl hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      <ArrowLeft className="size-5" aria-hidden />
-                    </button>
-                  </div>
-                )}
-                <div className="min-h-0 flex-1">
-                  <StudioRail embedded />
-                </div>
+              <div style={{ width: studioWidth }} className="h-full min-h-0">
+                <StudioRail embedded />
               </div>
             </motion.aside>
-          </>
-        )}
+          ))}
       </AnimatePresence>
     </div>
   );

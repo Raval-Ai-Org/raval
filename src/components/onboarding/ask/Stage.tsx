@@ -1,14 +1,19 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { EB_Garamond } from "next/font/google";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "@/components/brand/Logo";
 import { ArrowLeft, ArrowRight, Spinner } from "@/components/icons";
-import { isStoryScene, onboardingFilm, type StoryScene } from "@/lib/onboarding/films";
+import {
+  isStoryScene,
+  onboardingFilm,
+  STORY_SCENES,
+  type StoryScene,
+} from "@/lib/onboarding/films";
 import { useDaylight } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
-import { SceneFilm, useTallScreen } from "./SceneFilm";
+import { savesData, SceneFilm, useTallScreen } from "./SceneFilm";
 import { Teleport, type TeleportState } from "./Teleport";
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -114,9 +119,25 @@ export function Stage({
   // It is always day in here, like on the website.
   useDaylight();
   const tall = useTallScreen();
-  const wide = useTallScreen("(min-aspect-ratio: 19/10)");
+  const wide = useTallScreen("(min-aspect-ratio: 8/5)");
   const story = isStoryScene(scene);
   const leaving = teleport === "going" || (freezeAt ?? 0) > 1.2;
+
+  // Mox's scenes are fetched ahead, so each one is there the moment it slides in.
+  useEffect(() => {
+    if (savesData()) return;
+    const links = STORY_SCENES.flatMap((name) => {
+      const film = onboardingFilm(name, tall, wide);
+      new Image().src = film.poster;
+      if (reduce) return [];
+      const link = document.createElement("link");
+      link.rel = "prefetch";
+      link.href = film.src;
+      document.head.appendChild(link);
+      return [link];
+    });
+    return () => links.forEach((l) => l.remove());
+  }, [tall, wide, reduce]);
 
   return (
     <div
@@ -163,16 +184,10 @@ export function Stage({
                 />
               ) : story ? (
                 <>
-                  {wide && (
-                    <img
-                      src={onboardingFilm(scene).poster}
-                      alt=""
-                      className="ob-story-wide absolute inset-0 size-full"
-                    />
-                  )}
                   <SceneFilm
                     name={scene}
                     tall={tall}
+                    wide={wide}
                     still={reduce}
                     className="ob-story-pic size-full"
                   />

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { duration, ease } from "@/lib/motion";
 import type { MediaOutput } from "@/lib/studio/jobs";
 import { pictureChoices } from "@/lib/studio/variations";
+import { DotField } from "./making/MakingTile";
 
 export function VersionStrip({
   media,
@@ -87,7 +88,7 @@ export function VersionStrip({
                 {m.url && m.status === "ready" ? (
                   <img src={m.url} alt="" className="size-full object-cover" loading="lazy" />
                 ) : pending ? (
-                  <span className="studio-weave absolute inset-0" aria-hidden />
+                  <DotField id={`version:${m.slot}`} />
                 ) : (
                   <span className="grid size-full place-items-center px-1 text-center text-[11px] text-muted-foreground">
                     {failed ? "Not made" : ""}

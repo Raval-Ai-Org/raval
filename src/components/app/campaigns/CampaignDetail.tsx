@@ -39,6 +39,7 @@ import {
 } from "./kit";
 import { CampaignArt } from "./CampaignArt";
 import type { CampaignsHandlers, CampaignsView, PiecePatch } from "./types";
+import { DotField } from "@/components/studio/making/MakingTile";
 
 export function CampaignDetail({
   view,
@@ -570,7 +571,7 @@ function PieceCard({
             )}
           />
         ) : piece.state === "making" ? (
-          <div className="studio-weave size-full" />
+          <DotField id={piece.id} />
         ) : null}
         <span className="absolute left-2 top-2 flex items-center gap-1">
           <ChannelMark platform={piece.platform} size={22} className="shadow-sm" />

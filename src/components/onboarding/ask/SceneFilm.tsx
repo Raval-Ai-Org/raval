@@ -1,21 +1,26 @@
 "use client";
 
 import { savesData } from "@/lib/saves-data";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { onboardingFilm, type OnboardingFilm } from "@/lib/onboarding/films";
 import { cn } from "@/lib/utils";
 
 /** True on screens tall enough for the phone crop of a film. */
 export function useTallScreen(query = "(max-aspect-ratio: 3/4)") {
-  const [tall, setTall] = useState(false);
-  useEffect(() => {
-    const m = window.matchMedia(query);
-    const on = () => setTall(m.matches);
-    on();
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, [query]);
-  return tall;
+  const subscribe = useCallback(
+    (on: () => void) => {
+      const m = window.matchMedia(query);
+      m.addEventListener("change", on);
+      return () => m.removeEventListener("change", on);
+    },
+    [query],
+  );
+  // Right on a scene's first frame, so it never loads one crop and swaps to another.
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
 }
 
 export { savesData };
@@ -28,18 +33,20 @@ export { savesData };
 export function SceneFilm({
   name,
   tall = false,
+  wide = false,
   still,
   paused = false,
   className,
 }: {
   name: OnboardingFilm;
   tall?: boolean;
+  wide?: boolean;
   /** Only the picture. */
   still: boolean;
   paused?: boolean;
   className?: string;
 }) {
-  const film = onboardingFilm(name, tall);
+  const film = onboardingFilm(name, tall, wide);
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const [moving, setMoving] = useState(false);

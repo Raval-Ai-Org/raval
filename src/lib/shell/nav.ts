@@ -11,6 +11,7 @@ export type NavIcon =
   | "home"
   | "chat"
   | "create"
+  | "studio"
   | "brain"
   | "inspo"
   | "library"
@@ -33,7 +34,11 @@ export type NavTarget =
   | {
       kind: "event";
       event:
-        "open:create-launcher" | "open:library" | "open:content-calendar" | "open:ai-visibility";
+        | "open:create-launcher"
+        | "open:studio"
+        | "open:library"
+        | "open:content-calendar"
+        | "open:ai-visibility";
     };
 
 export type NavItem = {
@@ -47,6 +52,8 @@ export type NavItem = {
   feature?: FeatureKey;
   /** Shown only when a flag says so (Experiments). */
   flag?: "experiments";
+  /** Only in the phone's menu: a wider screen has it in the top bar. */
+  phoneOnly?: boolean;
   /** In the collapsed rail too. */
   rail?: boolean;
   /** Holo's corner pill for something new or still being tried. */
@@ -82,6 +89,13 @@ export const NAV_GROUPS: NavGroup[] = [
         target: { kind: "event", event: "open:create-launcher" },
         tour: "create",
         rail: true,
+      },
+      {
+        id: "studio",
+        label: "Studio",
+        icon: "studio",
+        target: { kind: "event", event: "open:studio" },
+        phoneOnly: true,
       },
     ],
   },

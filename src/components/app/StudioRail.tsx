@@ -16,7 +16,6 @@ import {
   Calendar,
   CalendarClock,
   Check,
-  ChevronDown,
   Eye,
   FileText,
   Plus,
@@ -43,22 +42,16 @@ import { cancelSession, getStudioState, openJob, useStudioStore } from "@/lib/st
 import { openItemOrJob } from "@/hooks/use-studio";
 import { useVisibleInterval } from "@/hooks/use-visible-interval";
 import { useStudioSuggestions } from "@/hooks/use-studio-suggestions";
-import {
-  Burst,
-  DrawCheck,
-  PlatformStack,
-  TypeGlyph,
-  WorkingRing,
-  formatElapsed,
-  useElapsed,
-} from "@/components/studio/studio-ui";
+import { Burst, DrawCheck, PlatformStack, TypeGlyph } from "@/components/studio/studio-ui";
 import { studioApi } from "@/lib/studio/client";
 import { createPostFromDraft } from "@/lib/studio/convert";
 import { StopStudioJobsButton } from "@/components/studio/StopStudioJobsButton";
 import { MediaLightbox } from "@/components/studio/previews/MediaLightbox";
 import { PIN_BUTTON, PinBadge, PinCard } from "@/components/app/pins";
 import { masonry, parseRatio } from "@/lib/library-grid";
-import { closestRatio } from "@/lib/studio/aspect";
+import { closestRatio, RATIOS, type AspectRatio } from "@/lib/studio/aspect";
+import { jobPicture, makingRatio } from "@/lib/studio/making";
+import { MakingTile } from "@/components/studio/making/MakingTile";
 import { studioPriceLabel } from "@/lib/studio/billing";
 import {
   CONTENT_COLUMNS,
@@ -278,44 +271,32 @@ export function JobRow({
   job,
   tracked: _tracked,
   onDismiss,
-  defaultOpen = false,
 }: {
   job: StudioJob;
   tracked: boolean;
   onDismiss: () => void;
-  /** Show the list of steps without a click (the first piece in the list). */
-  defaultOpen?: boolean;
 }) {
   const format = STUDIO_FORMATS[job.type];
   const active = isActiveJob(job);
   if (!active) return <FailedJobRow job={job} onDismiss={onDismiss} />;
-  return <ActiveJobRow job={job} defaultOpen={defaultOpen} format={format} />;
+  return <ActiveJobRow job={job} format={format} />;
 }
 
+/** A piece being made, as its own picture: its shape under the moving light. */
 function ActiveJobRow({
   job,
-  defaultOpen,
   format,
 }: {
   job: StudioJob;
-  defaultOpen: boolean;
   format: (typeof STUDIO_FORMATS)[StudioType];
 }) {
   const reduce = useReducedMotionSafe();
-  const [open, setOpen] = useState(defaultOpen);
   const [cancelling, setCancelling] = useState(false);
-  const elapsed = useElapsed(Date.parse(job.created_at));
-  const steps = format.stages;
-  const queued = job.status === "queued";
-  const index = Math.max(
-    0,
-    steps.findIndex((s) => s.id === job.stage),
-  );
-  const current = queued ? "Waiting to start" : (steps[index]?.label ?? "Starting");
-  // Done steps are full; the current one fills slowly toward its end and the
-  // bar picks up from there when the next step starts. Never goes backwards.
-  const start = queued ? 2 : (index / steps.length) * 100;
-  const end = queued ? 6 : ((index + 0.88) / steps.length) * 100;
+  const current =
+    job.status === "queued"
+      ? "Waiting to start"
+      : (format.stages.find((s) => s.id === job.stage)?.label ?? "Starting");
+  const picture = jobPicture(job);
 
   const cancel = async () => {
     setCancelling(true);
@@ -338,138 +319,76 @@ function ActiveJobRow({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, transition: { duration: duration.fast } }}
       transition={{ duration: duration.medium, ease: ease.emphasized }}
-      className={`studio-tone-${job.type} relative overflow-hidden rounded-xl bg-surface-3 shadow-1 ring-1 ring-border/70`}
+      className="group/making relative"
     >
-      <div className="flex items-start gap-3 px-3 pt-3">
-        <TypeGlyph type={job.type} />
-        <button
-          type="button"
-          onClick={() => void openJob(job.id, job.workspace_id)}
-          className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55"
-          title="Open in Studio"
-        >
-          <span className="block truncate text-[13px] font-medium leading-5 text-foreground">
-            {job.title || `New ${format.noun}`}
-          </span>
-          <span className="flex items-center gap-1.5 text-[11px] leading-4 text-muted-foreground">
-            <span className="truncate">{format.label}</span>
-            <span aria-hidden>·</span>
-            <span className="font-mono tabular-nums" aria-label={`Running for ${elapsed} seconds`}>
-              {formatElapsed(elapsed)}
-            </span>
-          </span>
-        </button>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          className="-mr-1 -mt-0.5 size-7 rounded-full text-muted-foreground hover:text-foreground"
-          onClick={() => void cancel()}
-          loading={cancelling}
-          aria-label={`Stop ${job.title ?? format.noun}`}
-          title="Stop"
-        >
-          <X />
-        </Button>
-      </div>
-
-      <div className="px-3 pb-2.5 pt-3">
-        <div
-          role="progressbar"
-          aria-label={`${current}, step ${index + 1} of ${steps.length}`}
-          aria-valuemin={0}
-          aria-valuemax={steps.length}
-          aria-valuenow={queued ? 0 : index}
-          className="relative h-1 overflow-hidden rounded-full bg-foreground/[0.08]"
-        >
-          <motion.span
-            className="studio-progress-fill absolute inset-y-0 left-0 rounded-full"
-            initial={{ width: `${start}%` }}
-            animate={{ width: `${end}%` }}
-            transition={reduce ? { duration: 0 } : { duration: 30, ease: [0.05, 0.7, 0.2, 1] }}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          className="mt-2 flex w-full items-center gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55"
-        >
-          <WorkingRing className="size-3.5 shrink-0 text-primary-ink" />
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={current}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
-              transition={{ duration: duration.base, ease: ease.standard }}
-              className="min-w-0 flex-1 truncate text-xs font-medium text-foreground"
-              aria-live="polite"
-            >
-              {current}
-            </motion.span>
-          </AnimatePresence>
-          <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
-            {queued ? "In line" : `Step ${index + 1} of ${steps.length}`}
-          </span>
-          <ChevronDown
-            className={cn(
-              "size-3.5 shrink-0 text-muted-foreground transition-transform duration-[--motion-duration-base]",
-              open && "rotate-180",
-            )}
-            aria-hidden
-          />
-        </button>
-      </div>
-
-      <AnimatePresence initial={false}>
-        {open ? (
-          <motion.div
-            initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
-            exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            transition={{ duration: duration.medium, ease: ease.emphasized }}
-            className="overflow-hidden"
-          >
-            <ol className="space-y-1.5 border-t border-border/60 px-3 pb-3 pt-2.5">
-              {steps.map((step, i) => {
-                const done = !queued && i < index;
-                const now = !queued && i === index;
-                return (
-                  <li key={step.id} className="flex items-center gap-2.5 text-[11.5px] leading-4">
-                    <span className="grid size-4 shrink-0 place-items-center">
-                      {done ? (
-                        <span className="grid size-4 place-items-center rounded-full bg-primary/15 text-primary-ink">
-                          <Check className="size-2.5" strokeWidth={3.5} />
-                        </span>
-                      ) : now ? (
-                        <WorkingRing className="size-3.5 text-primary-ink" />
-                      ) : (
-                        <span className="size-1.5 rounded-full bg-muted-foreground/40" />
-                      )}
-                    </span>
-                    <span
-                      className={cn(
-                        "min-w-0 flex-1 truncate",
-                        now
-                          ? "font-medium text-foreground"
-                          : done
-                            ? "text-muted-foreground"
-                            : "text-muted-foreground",
-                      )}
-                    >
-                      {step.label}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-            <p className="border-t border-border/60 px-3 py-2 text-[11px] text-muted-foreground">
-              {format.estimate}. You can keep working; it saves to Review by itself.
-            </p>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      <button
+        type="button"
+        onClick={() => void openJob(job.id, job.workspace_id)}
+        className="block w-full rounded-[var(--ds-radius-tile)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/55"
+        title="Open in Studio"
+      >
+        <MakingPin
+          id={job.id}
+          ratio={makingRatio(job.type, job.input?.controls, job.output?.media)}
+          src={picture.url}
+          kind={picture.kind}
+          title={job.title || `New ${format.noun}`}
+          step={current}
+        />
+      </button>
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        className="absolute right-1.5 top-1.5 size-7 rounded-full bg-[var(--ds-glass-bg)] text-foreground/70 shadow-1 backdrop-blur hover:text-foreground"
+        onClick={() => void cancel()}
+        loading={cancelling}
+        aria-label={`Stop ${job.title ?? format.noun}`}
+        title="Stop"
+      >
+        <X />
+      </Button>
     </motion.li>
+  );
+}
+
+/** The picture of a piece on its way, with its name and step beneath. */
+function MakingPin({
+  id,
+  ratio,
+  src,
+  kind,
+  title,
+  step,
+}: {
+  id: string;
+  ratio: AspectRatio;
+  src?: string | null;
+  kind?: "image" | "video";
+  title: string;
+  step: string;
+}) {
+  // Shown whole, but a tall Reel doesn't push everything else off the panel.
+  const shape = Math.max(0.8, RATIOS[ratio].w / RATIOS[ratio].h);
+  return (
+    <>
+      <MakingTile
+        id={id}
+        src={src}
+        kind={kind}
+        className="w-full rounded-[var(--ds-radius-tile)]"
+        style={{ aspectRatio: String(shape) }}
+      />
+      <span className="mt-1.5 block truncate px-1 text-[12.5px] font-semibold leading-5 text-foreground">
+        {title}
+      </span>
+      <span
+        key={step}
+        aria-live="polite"
+        className="studio-enter-blur block truncate px-1 text-[11.5px] leading-4 text-muted-foreground"
+      >
+        {step}
+      </span>
+    </>
   );
 }
 
@@ -975,7 +894,7 @@ export function PipelineSection({
             text="Approve a draft or create something new, and it shows here while Mellox makes it."
           />
         ) : (
-          <ul key="generating" className="space-y-2.5">
+          <ul key="generating" className="grid grid-cols-2 items-start gap-x-3 gap-y-4">
             <AnimatePresence initial={false}>
               {creating.map((c) => (
                 <CreatingRow key={`creating-${c.key}`} title={c.title} type={c.type} />
@@ -1100,33 +1019,13 @@ function CreatingRow({ title, type }: { title: string; type: StudioType | "legac
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, transition: { duration: duration.fast } }}
       transition={{ duration: duration.slow, ease: ease.emphasized }}
-      className={`studio-tone-${t} relative overflow-hidden rounded-xl bg-surface-3 shadow-1 ring-1 ring-border/70`}
     >
-      <div className="flex items-start gap-3 px-3 pt-3">
-        <TypeGlyph type={t} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium leading-5 text-foreground">
-            {title}
-          </span>
-          <span className="block text-[11px] leading-4 text-muted-foreground">
-            {STUDIO_FORMATS[t].label}
-          </span>
-        </span>
-      </div>
-      <div className="px-3 pb-3 pt-3">
-        <span className="relative block h-1 overflow-hidden rounded-full bg-foreground/[0.08]">
-          <motion.span
-            className="studio-progress-fill absolute inset-y-0 left-0 rounded-full"
-            initial={{ width: "2%" }}
-            animate={{ width: "12%" }}
-            transition={{ duration: 20, ease: [0.05, 0.7, 0.2, 1] }}
-          />
-        </span>
-        <span className="mt-2 flex items-center gap-2 text-xs font-medium text-foreground">
-          <WorkingRing className="size-3.5 shrink-0 text-primary-ink" />
-          Getting started
-        </span>
-      </div>
+      <MakingPin
+        id={`creating:${title}`}
+        ratio={makingRatio(t)}
+        title={title}
+        step="Getting started"
+      />
     </motion.li>
   );
 }

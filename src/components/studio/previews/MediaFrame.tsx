@@ -7,9 +7,11 @@ import { Maximize2 } from "lucide-react";
 import { AlertTriangle, RefreshCw } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { duration, ease } from "@/lib/motion";
+import { ease } from "@/lib/motion";
 import { RATIOS, type AspectRatio } from "@/lib/studio/aspect";
 import type { MediaOutput } from "@/lib/studio/jobs";
+import { DotField } from "../making/MakingTile";
+import { REVEAL_MS } from "../making/dot-light";
 import { RatioFrame } from "../studio-ui";
 
 /** The media slot of a preview, at its true ratio, in every state. */
@@ -34,21 +36,16 @@ export function MediaFrame({
 }) {
   const reduce = useReducedMotion();
   const [loaded, setLoaded] = useState(false);
+  const [cleared, setCleared] = useState(false);
   const frame = cn(rounded && "rounded-xl", className);
 
   if (!media || media.status === "pending") {
     return (
-      <RatioFrame ratio={ratio} maxHeight={maxHeight} className={cn(frame, "studio-develop")}>
-        <div className="absolute inset-0 grid place-items-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-surface-3/90 px-3 py-1.5 text-xs font-medium text-foreground/75 shadow-1 backdrop-blur">
-            <span className="relative flex size-1.5">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
-              <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
-            </span>
-            {media?.kind === "video" ? "Rendering video" : "Developing visual"}
-            <span className="text-muted-foreground">· {ratio}</span>
-          </span>
-        </div>
+      <RatioFrame ratio={ratio} maxHeight={maxHeight} className={frame}>
+        <DotField id={`media:${alt}:${ratio}`} />
+        <span className="sr-only">
+          {media?.kind === "video" ? "Creating the video" : "Creating the picture"}
+        </span>
       </RatioFrame>
     );
   }
@@ -100,7 +97,7 @@ export function MediaFrame({
     <RatioFrame
       ratio={ratio}
       maxHeight={maxHeight}
-      className={cn(frame, "group/media bg-surface-2", !loaded && "studio-develop")}
+      className={cn(frame, "group/media bg-surface-2")}
     >
       {media.kind === "video" ? (
         <video
@@ -129,9 +126,9 @@ export function MediaFrame({
               // Cached images can finish before React attaches onLoad.
               if (el?.complete && el.naturalWidth && !loaded) setLoaded(true);
             }}
-            initial={reduce ? false : { opacity: 0, scale: 1.04, filter: "blur(14px)" }}
-            animate={loaded ? { opacity: 1, scale: 1, filter: "blur(0px)" } : undefined}
-            transition={{ duration: 0.7, ease: ease.emphasized }}
+            initial={reduce ? false : { scale: 1.035, filter: "brightness(1.9)" }}
+            animate={loaded ? { scale: 1, filter: "brightness(1)" } : undefined}
+            transition={{ duration: REVEAL_MS / 1000, ease: ease.emphasized }}
             className="size-full object-cover transition-transform duration-[--motion-duration-xslow] ease-[--motion-ease-emphasized] group-hover/media:scale-[1.015]"
           />
         </button>
@@ -149,14 +146,12 @@ export function MediaFrame({
           </button>
         </span>
       ) : null}
-      {!reduce && loaded ? (
-        <motion.span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 ring-2 ring-inset ring-primary"
-          style={{ borderRadius: "inherit" }}
-          initial={{ opacity: 0.8 }}
-          animate={{ opacity: 0 }}
-          transition={{ duration: duration.xslow * 2, ease: ease.standard }}
+      {/* The light that was over the piece sweeps it into view. */}
+      {!cleared ? (
+        <DotField
+          id={`media:${alt}:${ratio}`}
+          revealed={loaded}
+          onRevealed={() => setCleared(true)}
         />
       ) : null}
     </RatioFrame>

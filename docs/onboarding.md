@@ -34,8 +34,9 @@ person's own theme back when it closes.
   `scene` in `questions.ts` names one of `STORY_SCENES` (`writing`, `looking`,
   `planning`, `relaxing`, `src/lib/onboarding/films.ts`). `SceneFilm` shows the
   film's first frame at once and fades the loop in over it. Tall screens get
-  the `-m` crop; very wide ones show the whole scene with the same landscape,
-  blurred, running on beside it.
+  the `-m` crop; windows from 8:5 take the `-w` crop, more of the same
+  landscape on both sides (`scripts/onboarding_widen.py`, up to 2.4:1), with
+  Mox the same size. Nothing is blurred.
 - **The way in** (`Teleport`, `ask/Teleport.tsx`) is the finish picture itself.
   Pressing starts the film from that same frame, letting go settles back, and
   when the press completes the words clear, the film carries on into white and

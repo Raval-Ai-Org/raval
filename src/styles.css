@@ -6993,29 +6993,6 @@ pre {
       transparent 82%
     );
 }
-/* Very wide or very short screens show the whole scene (a crop would push Mox
-   up into the words) and let the same landscape run on, out of focus, beside it. */
-.ob-story-wide {
-  display: none;
-}
-@media (min-aspect-ratio: 19/10) {
-  .ob-story-wide {
-    display: block;
-    object-fit: fill;
-    filter: blur(14px);
-    transform: scale(1.03);
-  }
-  .ob-story-pic {
-    object-fit: contain;
-    mask-image: linear-gradient(
-      90deg,
-      transparent calc(50% - 80vh),
-      #000 calc(50% - 52vh),
-      #000 calc(50% + 52vh),
-      transparent calc(50% + 80vh)
-    );
-  }
-}
 .ob-say {
   display: flex;
   flex-direction: column;
@@ -7253,107 +7230,86 @@ pre {
   mix-blend-mode: multiply;
 }
 
-/* ── Projects: Mox's world hero ─────────────────────────────────────────
- * The same 3D scene as onboarding (world-day: Mox on the left). Wide screens
- * put the heading and website bar on the right of the picture; narrow ones
- * show the picture on top and everything under it. */
-.projects-world {
+/* ── Projects: Mox's landscape behind the top of the page ────────────────
+ * The scene runs edge to edge, up under the clear top bar, and melts into the
+ * white page. Always daylight, so its words are always ink. */
+.brands-hero {
   position: relative;
   isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-height: clamp(380px, 54vh, 500px);
-  overflow: hidden;
-  border-radius: 32px;
-  background: #eaf6d8;
-  box-shadow:
-    0 30px 70px -40px rgb(22 25 27 / 0.45),
-    0 1px 0 rgb(255 255 255 / 0.6) inset;
+  margin-top: -64px;
+  color: #16191b;
 }
-.projects-world__img {
+/* The dark theme keeps its own solid bar above the daylight scene. */
+.dark .brands-hero {
+  margin-top: 0;
+}
+.brands-hero__scene {
   position: absolute;
   inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent);
+  mask-image: linear-gradient(180deg, #000 62%, transparent);
+}
+.brands-hero__film {
   width: 100% !important;
   height: 100% !important;
   max-width: none !important;
   object-fit: cover;
-  object-position: 16% 58%;
-  transform-origin: 25% 60%;
-  user-select: none;
+  object-position: 50% 62%;
 }
-.projects-world__scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 30%,
-    rgb(255 255 255 / 0.45) 46%,
-    rgb(255 255 255 / 0.82) 64%,
-    rgb(255 255 255 / 0.9) 100%
-  );
+.brands-hero__inner {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 1280px;
+  min-height: clamp(460px, 37vw, 720px);
+  margin: 0 auto;
+  padding: 64px 24px 40px;
 }
-.projects-world__content {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  align-self: center;
-  margin-left: 46%;
-  padding: 44px 44px 44px 0;
-  text-align: left;
+.brands-hero__words {
+  width: min(560px, 54%);
+  margin-left: auto;
 }
-.projects-firefly {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: radial-gradient(circle, #f6ffb8 0%, #c6f24e 45%, transparent 70%);
-  box-shadow: 0 0 12px 4px rgb(198 242 78 / 0.55);
-  opacity: 0;
-  animation: projects-firefly 6.5s ease-in-out infinite;
-}
-@keyframes projects-firefly {
-  0%,
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.6);
-  }
-  40%,
-  60% {
-    opacity: 0.95;
-    transform: translate3d(6px, -14px, 0) scale(1);
-  }
-}
+/* Phones: the grass runs on under the words, so the white website bar always
+ * stands on a colour, never white on white. */
 @media (max-width: 819px) {
-  .projects-world {
+  .brands-hero {
+    background: linear-gradient(180deg, #d9edbd 0, #dff0c8 calc(100% - 56px), transparent);
+  }
+  .brands-hero__scene {
+    bottom: auto;
+    height: 340px;
+    -webkit-mask-image: linear-gradient(180deg, #000 76%, transparent);
+    mask-image: linear-gradient(180deg, #000 76%, transparent);
+  }
+  .brands-hero__film {
+    object-position: 10% 50%;
+  }
+  .brands-hero__inner {
     min-height: 0;
-    grid-template-rows: auto auto;
-    background: linear-gradient(180deg, #eef7e2, #ffffff 70%);
+    padding: 322px 16px 76px;
   }
-  .projects-world__img {
-    position: relative;
-    inset: auto;
-    height: clamp(190px, 44vw, 300px) !important;
-    object-position: 22% 55%;
-    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
-    mask-image: linear-gradient(180deg, #000 70%, transparent);
+  .brands-hero__words {
+    width: 100%;
   }
-  .projects-world__scrim {
-    display: none;
-  }
-  .projects-world__content {
-    margin: -18px 0 0;
-    padding: 0 18px 22px;
-    text-align: center;
-  }
-  .projects-world__content > div {
-    margin-inline: auto;
+  .brands-hero [data-brand-form] {
+    outline: 1px solid rgb(22 25 27 / 0.12);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .projects-firefly {
-    animation: none;
-    opacity: 0;
-  }
+/* The wordmark rising out of the page's foot. */
+.brand-signature {
+  margin: 28px 0 -0.24em;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(64px, 17vw, 236px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
+  white-space: nowrap;
+  user-select: none;
+  color: hsl(var(--foreground) / 0.06);
 }
 
 /* ── /checkout (Plan → Payment → Launch) ─────────────────────────────────

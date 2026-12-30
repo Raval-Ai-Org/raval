@@ -7,7 +7,7 @@ scenes behind Mox's own screens.
 
 Sources: docs/marketing/onboarding-teleport/ (keyframes and Veo 3.1 Lite clips
 made in Google Flow, 2026-12-24; every clip starts and ends on a keyframe).
-Output: public/brand/mox/onboarding/film/<name>{,-m}.{mp4,webp}.
+Output: public/brand/mox/onboarding/film/<name>{,-m,-w}.{mp4,webp}.
 Names: teleport, finish, writing, looking, planning, relaxing, day.
 
 - teleport: Mox puts the headset on, the camera flies through the visor and out
@@ -17,7 +17,8 @@ Names: teleport, finish, writing, looking, planning, relaxing, day.
 - finish: Mox cheering quietly on that same picture (there and back).
 - writing / looking / relaxing: 8 s loops; the tail melts into the head.
 - The four scenes have a strip of extra meadow under them for the buttons, and
-  `-m` is a tall crop around Mox for phones.
+  `-m` is a tall crop around Mox for phones, `-w` a wider one for wide
+  windows (scripts/onboarding_widen.py).
 - planning / day: a still brought to life here (a blink, a lean, the breeze).
 """
 
@@ -29,6 +30,8 @@ import tempfile
 
 import cv2
 import numpy as np
+
+from onboarding_widen import MOX, SIDE, ground, widen
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SRC = os.path.join(ROOT, "docs", "marketing", "onboarding-teleport")
@@ -69,26 +72,43 @@ def mix(a, b, k):
 
 def write(name, frames, fps, crf, size=None):
     """mp4 + a webp poster (the first frame)."""
-    h, w = frames[0].shape[:2]
-    scale = f"scale={size[0]}:{size[1]}:flags=lanczos," if size else ""
-    path = os.path.join(OUT, name + ".mp4")
-    p = subprocess.Popen(
-        [FFMPEG, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
-         "-vf", f"{scale}unsharp=5:5:0.35:5:5:0,scale=out_color_matrix=bt709,format=yuv420p",
-         "-c:v", "libx264", "-preset", "slow", "-crf", str(crf), "-g", str(fps),
-         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-         "-movflags", "+faststart", "-an", path],
-        stdin=subprocess.PIPE,
-    )
+    film = Film(name, fps, crf, size)
     for f in frames:
-        p.stdin.write(f.tobytes())
-    p.stdin.close()
-    if p.wait():
-        raise SystemExit("ffmpeg failed on " + name)
-    # The poster is the film's own first frame, so the hand-over never jumps.
-    subprocess.run([FFMPEG, "-y", "-v", "error", "-i", path, "-frames:v", "1", "-c:v", "libwebp", "-quality", "84",
-                    os.path.join(OUT, name + ".webp")], check=True)
-    print(f"{name}: {len(frames) / fps:.2f} s, {os.path.getsize(path) // 1024} KB")
+        film.add(f)
+    film.close()
+
+
+class Film:
+    """One film, fed a frame at a time so a long scene never sits in memory."""
+
+    def __init__(self, name, fps, crf, size=None):
+        self.name, self.fps, self.crf, self.size = name, fps, crf, size
+        self.path = os.path.join(OUT, name + ".mp4")
+        self.p, self.count = None, 0
+
+    def add(self, frame):
+        if self.p is None:
+            h, w = frame.shape[:2]
+            scale = f"scale={self.size[0]}:{self.size[1]}:flags=lanczos," if self.size else ""
+            self.p = subprocess.Popen(
+                [FFMPEG, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(self.fps),
+                 "-i", "-", "-vf", f"{scale}unsharp=5:5:0.35:5:5:0,scale=out_color_matrix=bt709,format=yuv420p",
+                 "-c:v", "libx264", "-preset", "slow", "-crf", str(self.crf), "-g", str(self.fps), "-threads", "2",
+                 "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                 "-movflags", "+faststart", "-an", self.path],
+                stdin=subprocess.PIPE,
+            )
+        self.p.stdin.write(frame.tobytes())
+        self.count += 1
+
+    def close(self):
+        self.p.stdin.close()
+        if self.p.wait():
+            raise SystemExit("ffmpeg failed on " + self.name)
+        # The poster is the film's own first frame, so the hand-over never jumps.
+        subprocess.run([FFMPEG, "-y", "-v", "error", "-i", self.path, "-frames:v", "1", "-c:v", "libwebp", "-quality", "84",
+                        os.path.join(OUT, self.name + ".webp")], check=True)
+        print(f"{self.name}: {self.count / self.fps:.2f} s, {os.path.getsize(self.path) // 1024} KB", flush=True)
 
 
 # ── The teleport ────────────────────────────────────────────────────────────
@@ -162,50 +182,62 @@ def flow_mix(a, b, k):
 
 # ── The loops ───────────────────────────────────────────────────────────────
 
-def loop(name, clip, sky=None, centre=0.5, side="right"):
-    frames = read(os.path.join(CLIPS, clip + ".mp4"))
-    if sky:
-        # A calm sky, always the same one: Veo faded clouds in and out of it.
-        top, bottom = sky
-        ys = np.arange(H, dtype=np.float32)
-        k = 1 - smooth((ys - top) / (bottom - top))
-        k = np.repeat(k[:, None, None], W, 1)
-        plate = frames[0].astype(np.float32) * k
-        frames = [(f.astype(np.float32) * (1 - k) + plate).round().astype(np.uint8) for f in frames]
-    tail = 14
-    n = len(frames) - tail
-    out = [mix(frames[n + i], frames[i], float(smooth(np.array((i + 1) / (tail + 1))))) if i < tail else frames[i] for i in range(n)]
-    both(name, out, 24, centre, side)
+def loop(name, clip, sky=None, centre=0.5):
+    # The clip waits on disk too, mapped rather than loaded.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        path, count = os.path.join(tmp, "clip"), 0
+        cap = cv2.VideoCapture(os.path.join(CLIPS, clip + ".mp4"))
+        plate = None
+        with open(path, "wb") as raw:
+            while True:
+                ok, f = cap.read()
+                if not ok:
+                    break
+                if f.shape[1] != W:
+                    f = cv2.resize(f, (W, H), interpolation=cv2.INTER_AREA)
+                if sky:
+                    # A calm sky, always the same one: Veo faded clouds in and out of it.
+                    if plate is None:
+                        top, bottom = sky
+                        k = 1 - smooth((np.arange(H, dtype=np.float32) - top) / (bottom - top))
+                        k = k.astype(np.float32)[:, None, None]
+                        plate = f.astype(np.float32) * k
+                    f = (f.astype(np.float32) * (1 - k) + plate).round().astype(np.uint8)
+                raw.write(f.tobytes())
+                count += 1
+        cap.release()
+        frames = np.memmap(path, np.uint8, "r", shape=(count, H, W, 3))
+        tail = 14
+        n = count - tail
+        out = (mix(frames[n + i], frames[i], float(smooth(np.array((i + 1) / (tail + 1))))) if i < tail else frames[i] for i in range(n))
+        both(name, out, 24, centre)
+        del out, frames
 
 
-def ground(full, x0, w, rows, side):
-    """More of the same meadow under the picture, so the buttons at the bottom of
-    the screen never sit on Mox: grass from beside him, a little nearer (larger),
-    melted into the ground below his feet. Never a mirror of him."""
-    lap = 36
-    need = rows + lap
-    pw = min(430, w)
-    zoom = w / pw
-    ph = int(np.ceil(need / zoom))
-    px = 0 if side == "left" else W - pw
-    if w > 1000:  # the wide picture needs its whole width: flipped, below the feet
-        zoom, ph, pw, px = need / 50, 50, int(w * 50 / need), (W - int(w * 50 / need)) // 2
-    patch = cv2.resize(full[H - ph:, px:px + pw][:, ::-1], (w, need), interpolation=cv2.INTER_CUBIC)
-    out = np.zeros((H + rows, w, 3), np.float32)
-    out[:H] = full[:, x0:x0 + w]
-    k = np.ones(need, np.float32)
-    k[:lap] = np.linspace(0, 1, lap) ** 1.3
-    k = k[:, None, None]
-    shade = np.linspace(1, 0.86, need, dtype=np.float32)[:, None, None]
-    out[H - lap:] = out[H - lap:] * (1 - k) + patch * shade * k
-    return out.clip(0, 255).astype(np.uint8)
+def both(name, frames, fps, centre=0.5):
+    """The three crops of one story scene, all cut from the same wide picture
+    with more ground under it: `-w` for wide windows, the plain one, `-m` for
+    phones. Mox is the same size in the first two."""
+    keep = tuple(x + SIDE for x in MOX[name])
+    x0 = SIDE + int(min(max(centre * W - 288, 0), W - 576))
+    # The finished pictures wait on disk and the films are encoded one at a
+    # time: a long wide scene doesn't fit in a small machine's memory.
+    with tempfile.TemporaryDirectory() as tmp:
+        full, tall = os.path.join(tmp, "full"), os.path.join(tmp, "tall")
+        with open(full, "wb") as a, open(tall, "wb") as b:
+            for f in widen(name, frames):
+                a.write(ground(f, 72, keep).tobytes())
+                b.write(ground(f[:, x0 : x0 + 576], 160, (keep[0] - x0, keep[1] - x0)).tobytes())
+        write(name + "-w", stored(full, H + 72, W + 2 * SIDE), fps, 26)
+        write(name, (f[:, SIDE : SIDE + W] for f in stored(full, H + 72, W + 2 * SIDE)), fps, 26)
+        write(name + "-m", stored(tall, H + 160, 576), fps, 27)
 
 
-def both(name, frames, fps, centre=0.5, side="right"):
-    write(name, [ground(f, 0, W, 72, side) for f in frames], fps, 26)
-    w = 576
-    x0 = int(min(max(centre * W - w / 2, 0), W - w))
-    write(name + "-m", [ground(f, x0, w, 160, side) for f in frames], fps, 27)
+def stored(path, h, w):
+    """The frames written to a work file, read back one by one."""
+    with open(path, "rb") as f:
+        while len(data := f.read(h * w * 3)) == h * w * 3:
+            yield np.frombuffer(data, np.uint8).reshape(h, w, 3)
 
 
 # ── A still brought to life ─────────────────────────────────────────────────
@@ -214,16 +246,17 @@ def alive(name, picture, act, eyes, blinks, secs=8, fps=30, centre=0.5, under=Tr
     im = still(picture)
     bare = eyeless(im, eyes)
     gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
-    frames = []
-    for i in range(secs * fps):
-        dx, dy = act(gx, gy, i / (secs * fps))
-        now = blink(im, bare, i / (secs * fps), blinks, eyes, secs)
-        frames.append(cv2.remap(now, gx - dx.astype(np.float32), gy - dy.astype(np.float32), cv2.INTER_CUBIC,
-                                borderMode=cv2.BORDER_REPLICATE))
+    def moving():
+        for i in range(secs * fps):
+            dx, dy = act(gx, gy, i / (secs * fps))
+            now = blink(im, bare, i / (secs * fps), blinks, eyes, secs)
+            yield cv2.remap(now, gx - dx.astype(np.float32), gy - dy.astype(np.float32), cv2.INTER_CUBIC,
+                            borderMode=cv2.BORDER_REPLICATE)
+
     if under:
-        both(name, frames, fps, centre)
+        both(name, moving(), fps, centre)
     else:
-        write(name, frames, fps, 25)
+        write(name, moving(), fps, 25)
 
 
 def blob(gx, gy, cx, cy, rx, ry, soft=0.45):
@@ -305,8 +338,8 @@ JOBS = {
     "teleport": teleport,
     "finish": finish,
     "writing": lambda: loop("writing", "say-writing", sky=(200, 322)),
-    "looking": lambda: loop("looking", "say-looking", side="left"),
-    "relaxing": lambda: loop("relaxing", "say-relaxing", side="left"),
+    "looking": lambda: loop("looking", "say-looking"),
+    "relaxing": lambda: loop("relaxing", "say-relaxing"),
     "planning": lambda: alive("planning", "s3-calendar.jpg", act_planning,
                               ((568.5, 488.5, 14, 18), (623.6, 477, 14, 18)), (0.18, 0.62, 0.67), centre=0.505),
     "day": lambda: alive("day", "k-day.jpg", act_day,

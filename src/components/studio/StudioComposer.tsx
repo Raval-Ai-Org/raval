@@ -486,7 +486,7 @@ export function ComposerBody({
 
         {/* A hairline of motion under the header whenever Mellox is working. */}
         <AnimatePresence>
-          {working ? (
+          {working && session.step !== "generating" ? (
             <motion.span
               key="working"
               aria-hidden

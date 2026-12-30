@@ -131,6 +131,8 @@ export type WorkspaceSummary = {
   onboarded: boolean;
   createdAt: string;
   logoUrl: string | null;
+  /** The brand's own colours from Brand DNA, as stored; empty when unknown. */
+  colors: string[];
   pendingApprovals: number;
   draftCount: number;
   scheduledCount: number;
@@ -176,7 +178,11 @@ export function workspaceHealth(
   return "healthy";
 }
 
-export function presentOverviewRow(row: OverviewRow, userId: string): WorkspaceSummary {
+export function presentOverviewRow(
+  row: OverviewRow,
+  userId: string,
+  colors: string[] = [],
+): WorkspaceSummary {
   const n = (v: number | string | null | undefined) => Number(v ?? 0) || 0;
   const status = row.client_status;
   const base = {
@@ -194,6 +200,7 @@ export function presentOverviewRow(row: OverviewRow, userId: string): WorkspaceS
     onboarded: Boolean(row.onboarded_at),
     createdAt: row.created_at,
     logoUrl: row.logo_url && /^https?:\/\//i.test(row.logo_url) ? row.logo_url : null,
+    colors,
     pendingApprovals: n(row.pending_approvals),
     draftCount: n(row.draft_count),
     scheduledCount: n(row.scheduled_count),
@@ -207,6 +214,31 @@ export function presentOverviewRow(row: OverviewRow, userId: string): WorkspaceS
   return { ...base, health: workspaceHealth(base) };
 }
 
+/** Brand DNA colours per workspace, under the caller's RLS. Decoration: a failed read is no colours. */
+async function readBrandColors(
+  userClient: SupabaseClient,
+  ids: string[],
+): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  if (!ids.length) return out;
+  try {
+    const { data } = await userClient
+      .from("workspace_brand_dna")
+      .select("workspace_id, colors:dna->colors")
+      .in("workspace_id", ids);
+    for (const row of (data ?? []) as { workspace_id: string; colors: unknown }[]) {
+      if (!Array.isArray(row.colors)) continue;
+      const hexes = row.colors
+        .map((c) => (c as { hex?: unknown } | null)?.hex)
+        .filter((hex): hex is string => typeof hex === "string");
+      out.set(row.workspace_id, hexes.slice(0, 8));
+    }
+  } catch {
+    // The list matters; its colours don't.
+  }
+  return out;
+}
+
 /** Every workspace the caller belongs to, with metrics — read under the caller's RLS. */
 export async function listAuthorizedWorkspaces(
   userClient: SupabaseClient,
@@ -217,12 +249,14 @@ export async function listAuthorizedWorkspaces(
     console.error("[workspaces] overview failed", error.code, error.message);
     throw new HttpError(500, "Could not load workspaces");
   }
+  const rows = (data ?? []) as OverviewRow[];
+  const colors = await readBrandColors(userClient, [...new Set(rows.map((r) => r.id))]);
   const seen = new Set<string>();
   const out: WorkspaceSummary[] = [];
-  for (const row of (data ?? []) as OverviewRow[]) {
+  for (const row of rows) {
     if (seen.has(row.id)) continue;
     seen.add(row.id);
-    out.push(presentOverviewRow(row, userId));
+    out.push(presentOverviewRow(row, userId, colors.get(row.id)));
   }
   return out;
 }

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, Check, PanelRightOpen } from "@/components/icons";
+import { PhoneBarButton } from "@/components/app/shell/PhoneTopBar";
+import { AlertTriangle, Check, PanelRightOpen, Shapes } from "@/components/icons";
 import { useOptionalWorkspaceId } from "@/components/workspace/WorkspaceProvider";
 import { emitAppEvent } from "@/lib/app-events";
 import { duration, ease } from "@/lib/motion";
@@ -15,6 +16,50 @@ import { cn } from "@/lib/utils";
 import { WorkingRing } from "./studio-ui";
 
 export type StudioButtonState = "idle" | "working" | "ready" | "failed";
+
+function studioLabel(state: StudioButtonState, working: number, unseen: number): string {
+  if (state === "working")
+    return `Studio: creating ${working} ${working === 1 ? "piece" : "pieces"}`;
+  if (state === "ready") return `Studio: ${unseen} ready to review`;
+  if (state === "failed") return "Studio: something couldn't finish";
+  return "Open Studio";
+}
+
+/** The phone's way into Studio: a plain top-bar icon that carries the same news. */
+export function PhoneStudioButtonView({
+  state,
+  working,
+  unseen,
+  onClick,
+}: {
+  state: StudioButtonState;
+  working: number;
+  unseen: number;
+  onClick: () => void;
+}) {
+  return (
+    <span className="relative inline-flex shrink-0">
+      <PhoneBarButton
+        icon={Shapes}
+        aria-label={studioLabel(state, working, unseen)}
+        data-tour="studio"
+        data-state={state}
+        onClick={onClick}
+      />
+      {state === "idle" ? null : (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[11px] font-bold tabular-nums ring-2 ring-background",
+            state === "failed" ? "bg-danger text-white" : "bg-foreground text-background",
+          )}
+        >
+          {state === "failed" ? "!" : state === "working" ? working : unseen}
+        </span>
+      )}
+    </span>
+  );
+}
 
 /**
  * The top-bar Studio button. While the panel is closed it carries what Studio
@@ -33,14 +78,7 @@ export function StudioButtonView({
   onClick: () => void;
 }) {
   const reduce = useReducedMotion();
-  const label =
-    state === "working"
-      ? `Studio: creating ${working} ${working === 1 ? "piece" : "pieces"}`
-      : state === "ready"
-        ? `Studio: ${unseen} ready to review`
-        : state === "failed"
-          ? "Studio: something couldn't finish"
-          : "Open Studio";
+  const label = studioLabel(state, working, unseen);
 
   return (
     <button
@@ -138,7 +176,7 @@ function useStudioWork(workspaceId: string | null) {
 }
 
 /** The wired top-bar button: toggles the panel, shows Studio's state while it is closed. */
-export function StudioButton() {
+export function StudioButton({ phone = false }: { phone?: boolean }) {
   const workspaceId = useOptionalWorkspaceId();
   const rail = useStudioRail();
   const { working } = useStudioWork(workspaceId);
@@ -153,8 +191,9 @@ export function StudioButton() {
         : failed
           ? "failed"
           : "idle";
+  const View = phone ? PhoneStudioButtonView : StudioButtonView;
   return (
-    <StudioButtonView
+    <View
       state={state}
       working={working}
       unseen={rail.unseen}

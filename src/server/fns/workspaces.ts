@@ -178,6 +178,20 @@ export const listWorkspaces = createServerFn({ method: "GET" })
     return listAuthorizedWorkspaces(context.supabase as never, context.userId);
   });
 
+/** Which of the caller's own brands have a website picture worth showing. */
+export const getWorkspaceSiteShots = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth, rateLimitFor("analytics")])
+  .handler(async ({ context }) => {
+    // Domains come from the caller's own rows, never from the request.
+    const { data, error } = await context.supabase.rpc("workspace_overview" as never);
+    if (error) throw new HttpError(500, "Could not load workspaces");
+    const domains = ((data ?? []) as { domain: string | null }[])
+      .map((w) => w.domain)
+      .filter((d): d is string => Boolean(d));
+    const { readSiteShots } = await import("@/server/workspaces/site-shots.server");
+    return readSiteShots(domains);
+  });
+
 export const deleteWorkspace = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, rateLimitFor("workspace-lifecycle")])
   .inputValidator((data) =>

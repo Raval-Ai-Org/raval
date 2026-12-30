@@ -12,6 +12,8 @@ import { emitAppEvent } from "@/lib/app-events";
 import { cn } from "@/lib/utils";
 import { STUDIO_FORMATS, type StudioType } from "@/lib/studio/formats";
 import { isActiveJob } from "@/lib/studio/jobs";
+import { jobPicture } from "@/lib/studio/making";
+import { MakingTile } from "@/components/studio/making/MakingTile";
 import {
   cancelSession,
   focusSession,
@@ -138,6 +140,8 @@ export function StudioTaskCard({
     emitAppEvent("open:studio");
   };
 
+  const picture = finished ? jobPicture(finished) : null;
+
   return (
     <motion.div
       layout
@@ -154,11 +158,19 @@ export function StudioTaskCard({
       )}
       data-state={view}
     >
-      {working ? <span className="studio-weave absolute inset-0 opacity-50" aria-hidden /> : null}
       <div data-task-row className="relative flex items-center gap-3 p-3">
         <span className="relative">
           <AnimatePresence mode="wait" initial={false}>
-            {view === "ready" ? (
+            {working || (view === "ready" && picture?.url) ? (
+              <motion.span key="making" initial={false} className="relative block">
+                <MakingTile
+                  id={job?.id ?? task.brief}
+                  src={view === "ready" ? picture?.url : null}
+                  kind={picture?.kind}
+                  className="size-14 rounded-[14px]"
+                />
+              </motion.span>
+            ) : view === "ready" ? (
               <motion.span
                 key="ready"
                 initial={{ scale: 0.6, opacity: 0 }}
@@ -179,7 +191,7 @@ export function StudioTaskCard({
               </motion.span>
             ) : (
               <motion.span key="type" initial={false} animate={{ opacity: 1 }}>
-                <TypeGlyph type={task.type} size="lg" className={working ? "studio-ring" : ""} />
+                <TypeGlyph type={task.type} size="lg" />
               </motion.span>
             )}
           </AnimatePresence>

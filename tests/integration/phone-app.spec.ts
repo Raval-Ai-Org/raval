@@ -17,6 +17,12 @@ test.beforeEach(async ({ page }) => {
   await page.route(/\/api\/(rpc|billing)\//, (route) =>
     route.fulfill({ status: 401, json: { error: "Unauthorized" } }),
   );
+  // Next's own development badge sits on the message box's plus button.
+  await page.addInitScript(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync("nextjs-portal { display: none !important; }");
+    document.adoptedStyleSheets = [sheet];
+  });
   await page.addInitScript(() => {
     const calls: Array<[string, unknown]> = [];
     const answer = (name: string, value: unknown) => async (args: unknown) => {
@@ -75,6 +81,8 @@ test("posts that wait are approved right on Home", async ({ page }) => {
   await expect(cards).toHaveCount(3, { timeout: 60_000 });
   const count = page.locator("[data-approvals-count]");
   await expect(count).toHaveText("3");
+  // The menu button is only there once the page is live; a press before that is lost.
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible({ timeout: 60_000 });
   // Approve and Skip are on screen without scrolling, and easy to press.
   for (const name of ["Approve", "Skip", "Edit"]) {
     const box = (await cards.first().getByRole("button", { name, exact: true }).boundingBox())!;
@@ -198,6 +206,27 @@ test("the Studio panel shows every piece whole at phone width", async ({ page })
     );
   expect(fits.length).toBeGreaterThan(2);
   expect(new Set(fits)).toEqual(new Set(["contain"]));
+});
+
+test("Studio opens from the top bar and the menu, and Back closes it", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto("/home-lab", { waitUntil: "domcontentloaded", timeout: 180_000 });
+  await expect(page.locator("[data-phone-home]")).toBeVisible({ timeout: 60_000 });
+  const studio = page.getByRole("dialog", { name: "Studio" });
+
+  await page.getByRole("button", { name: "Open Studio" }).tap();
+  await expect(studio.getByRole("button", { name: "Create something new" })).toBeVisible();
+  // A screen of its own: it covers everything, and nothing scrolls sideways.
+  await expect.poll(async () => (await studio.boundingBox())?.x).toBe(0);
+  expect((await studio.boundingBox())!.width).toBe(page.viewportSize()!.width);
+  await page.evaluate(() => window.__melloxBack?.());
+  await expect(studio).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Open menu" }).tap();
+  await page.getByRole("button", { name: "Studio", exact: true }).tap();
+  await expect(studio).toBeVisible();
+  await studio.getByRole("button", { name: "Close Studio" }).tap();
+  await expect(studio).toHaveCount(0);
 });
 
 test("Google sign-in uses the phone's own picker", async ({ page }) => {

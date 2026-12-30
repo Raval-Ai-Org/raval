@@ -15,6 +15,7 @@ import {
   MessageCircle,
   Palette,
   Search,
+  Shapes,
   Trophy,
   Users,
   type LucideIcon,
@@ -31,9 +32,13 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   home: Home,
   chat: MessageCircle,
   create: PenLine,
-  // The four-brain mark, drawn at the row's icon size.
+  studio: Shapes,
+  // The four brains, big enough to be the characters rather than flat glyphs.
+  // They overhang the row's icon slot, so the labels stay in line.
   brain: ((p: { className?: string }) => (
-    <BrainIcon className={p.className} size={16} />
+    <span className={cn(p.className, "flex items-center justify-center overflow-visible")}>
+      <BrainIcon size={30} className="-translate-x-[3px]" />
+    </span>
   )) as unknown as LucideIcon,
   inspo: Palette,
   library: BookOpen,
@@ -49,6 +54,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
 export function SidebarNav({
   activeId,
   collapsed = false,
+  phone = false,
   lockFor,
   hintFor,
   showFlag,
@@ -57,6 +63,8 @@ export function SidebarNav({
 }: {
   activeId: string | null;
   collapsed?: boolean;
+  /** The phone's menu: also the rows a wider screen keeps in its top bar. */
+  phone?: boolean;
   /** The plan a locked row needs, or null when it is open. */
   lockFor: (item: NavItem) => PlanId | null;
   hintFor?: (item: NavItem) => string | undefined;
@@ -70,7 +78,9 @@ export function SidebarNav({
   const slide = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 480, damping: 38 };
   const groups = NAV_GROUPS.map((g) => ({
     ...g,
-    items: g.items.filter((i) => (!i.flag || showFlag(i.flag)) && (!collapsed || i.rail)),
+    items: g.items.filter(
+      (i) => (!i.flag || showFlag(i.flag)) && (!collapsed || i.rail) && (!i.phoneOnly || phone),
+    ),
   })).filter((g) => g.items.length > 0);
 
   if (collapsed) {

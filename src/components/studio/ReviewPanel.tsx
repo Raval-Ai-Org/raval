@@ -83,6 +83,7 @@ import { EmailDraft } from "./EmailDraft";
 import { SendToApps } from "./SendToApps";
 import { useConnectedApps } from "@/components/app/connectors/use-connected-apps";
 import { useOptionalWorkspaceRole } from "@/components/workspace/WorkspaceProvider";
+import { LitPicture } from "./making/MakingTile";
 import { VersionStrip } from "./VersionStrip";
 import { StoryboardView, type BoardFrame } from "./storyboard/StoryboardView";
 import { boardFromStoryboard } from "@/lib/studio/video/board";
@@ -1452,7 +1453,10 @@ export function ReviewPanel({
             }}
             className={cn(
               "relative flex w-full justify-center transition-[opacity,filter] duration-[--motion-duration-slow]",
-              revising && "pointer-events-none opacity-45 blur-[1.5px] saturate-50",
+              revising &&
+                (pictureOnly
+                  ? "pointer-events-none"
+                  : "pointer-events-none opacity-45 blur-[1.5px] saturate-50"),
               board && "hidden",
             )}
           >
@@ -1463,9 +1467,13 @@ export function ReviewPanel({
                 aria-label="Open full size"
                 className="block overflow-hidden rounded-[14px] shadow-[0_34px_80px_-34px_rgb(0_0_0/0.5)] transition-transform duration-300 hover:scale-[1.01]"
               >
-                <img
+                <LitPicture
+                  id={session.id}
                   src={media!.url!}
                   alt={variant?.body?.slice(0, 120) ?? "Your picture"}
+                  ratio={RATIOS[ratio].w / RATIOS[ratio].h}
+                  fresh={fresh}
+                  working={revising}
                   className="block max-h-[min(62dvh,640px)] w-auto max-w-full object-contain"
                 />
               </button>

@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
+import { Spinner } from "@/components/icons";
 import { toast } from "@/lib/toast";
 import { Plus, Trash2 } from "@/components/icons";
 import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
@@ -559,6 +560,8 @@ function ComposerContainer({
   /* Actions ----------------------------------------------------------- */
 
   const [busy, setBusy] = useState<null | "write" | "generate">(null);
+  // What a press is waiting on, shown in place of the screen until it can move on.
+  const [starting, setStarting] = useState<null | "video" | "plan">(null);
   const [current, setCurrent] = useState<ProjectView | null>(project);
 
   const brief = (): Brief => {
@@ -652,6 +655,7 @@ function ComposerContainer({
       toast.error(errorMessage(e, fallback));
     } finally {
       setBusy(null);
+      setStarting(null);
     }
   };
 
@@ -689,12 +693,14 @@ function ComposerContainer({
     run("generate", "Couldn't plan the storyboard.", async () => {
       const script = currentScript();
       if (!script) throw new UgcApiError(400, "Write what the creator says first.");
+      setStarting("plan");
       const p = await saveProject(script);
       const board = boardFromCreatorScript(script);
       const pending: Record<string, BoardFrame> = {};
       for (const scene of board.scenes)
         if (scene.frameSlot) pending[scene.frameSlot] = { status: "pending" };
       setPlan({ project: p, board, frames: pending });
+      setStarting(null);
       try {
         const { frames } = await ugcApi.storyboard(
           workspaceId,
@@ -722,6 +728,7 @@ function ComposerContainer({
       if (!model) throw new UgcApiError(503, "Video models are still loading.");
       const script = currentScript();
       if (!script) throw new UgcApiError(400, "Write what the creator says first.");
+      setStarting("video");
       const p = await saveProject(script);
       const preset = platformPreset(draft.platform);
       const settings = coerceSettings(
@@ -814,6 +821,23 @@ function ComposerContainer({
       return null;
     }
   })();
+
+  // A press answers at once: the server takes a few seconds to take the video
+  // on. A refusal brings the screen below back, with the draft as it was.
+  if (starting)
+    return (
+      <div
+        role="status"
+        data-testid="ugc-starting"
+        className="ds-enter flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center"
+      >
+        <Spinner className="size-6 animate-spin text-muted-foreground" aria-hidden />
+        <p className="text-[20px] font-semibold tracking-[-0.02em]">
+          {starting === "plan" ? "Planning your storyboard" : "Starting your video"}
+        </p>
+        <p className="text-[13px] text-muted-foreground">Keep this open for a moment.</p>
+      </div>
+    );
 
   if (plan) {
     return (

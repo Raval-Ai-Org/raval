@@ -14,8 +14,12 @@ export function isStoryScene(scene: string): scene is StoryScene {
   return (STORY_SCENES as readonly string[]).includes(scene);
 }
 
-/** The film and its first frame; `tall` picks the phone crop where there is one. */
-export function onboardingFilm(name: OnboardingFilm, tall = false) {
-  const base = `/brand/mox/onboarding/film/${name}${tall && TALL.has(name) ? "-m" : ""}`;
+/**
+ * The film and its first frame; `tall` picks the phone crop where there is one,
+ * `wide` the story scenes' wider one (more landscape, Mox the same size).
+ */
+export function onboardingFilm(name: OnboardingFilm, tall = false, wide = false) {
+  const crop = tall && TALL.has(name) ? "-m" : wide && isStoryScene(name) ? "-w" : "";
+  const base = `/brand/mox/onboarding/film/${name}${crop}`;
   return { src: `${base}.mp4`, poster: `${base}.webp` };
 }

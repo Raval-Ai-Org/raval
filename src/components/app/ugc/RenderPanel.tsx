@@ -6,15 +6,12 @@ import { toast } from "@/lib/toast";
 import {
   AlertTriangle,
   BookOpen,
-  Check,
   Copy,
   Download,
   Megaphone,
   Minus,
   Pencil,
   RefreshCw,
-  Save,
-  Send,
   Video,
   type LucideIcon,
 } from "@/components/icons";
@@ -26,6 +23,7 @@ import { ugcApi, UgcApiError } from "@/lib/ugc/client";
 import { isUgcModelKey } from "@/lib/ugc/models";
 import { ACTIVE_RENDER_STATUSES, type RenderView, type Script } from "@/lib/ugc/schemas";
 import { cn } from "@/lib/utils";
+import { DotField, MakingMark } from "@/components/studio/making/MakingTile";
 import {
   CreatorSilhouette,
   motionPreset,
@@ -35,11 +33,10 @@ import {
   SectionLabel,
 } from "./ugc-ui";
 
-const STAGES: { id: string; label: string; icon: LucideIcon; statuses: readonly string[] }[] = [
-  { id: "send", label: "Sending", icon: Send, statuses: ["queued", "submitting"] },
-  { id: "render", label: "Filming", icon: Video, statuses: ["processing"] },
-  { id: "save", label: "Saving", icon: Save, statuses: ["persisting"] },
-  { id: "done", label: "Ready", icon: Check, statuses: ["succeeded"] },
+const STAGES: { label: string; statuses: readonly string[] }[] = [
+  { label: "Getting ready", statuses: ["queued", "submitting"] },
+  { label: "Filming", statuses: ["processing"] },
+  { label: "Saving", statuses: ["persisting"] },
 ];
 
 const TYPICAL_RENDER_SECONDS = 90;
@@ -148,7 +145,6 @@ export function RenderPanel({
   if (!render) return null;
   const active = ACTIVE_RENDER_STATUSES.includes(render.status);
   const succeeded = render.status === "succeeded" && Boolean(render.videoUrl);
-  const stageIndex = STAGES.findIndex((s) => s.statuses.includes(render.status));
   // Making it again is a new charge: say what it costs first.
   const againPrice = isUgcModelKey(render.model)
     ? `About ${formatCreditPrice(
@@ -225,8 +221,6 @@ export function RenderPanel({
             </AnimatePresence>
           </PhoneFrame>
         </div>
-
-        {active ? <StageTrack stageIndex={stageIndex} /> : null}
       </div>
 
       <div className="space-y-4">
@@ -445,52 +439,10 @@ function ActionTile({
   );
 }
 
-/** Icon steps under the phone: sending → filming → saving. */
-function StageTrack({ stageIndex }: { stageIndex: number }) {
-  return (
-    <ol className="flex items-center gap-2" aria-label="Progress">
-      {STAGES.slice(0, 3).map((stage, i) => {
-        const done = i < stageIndex;
-        const current = i === stageIndex;
-        return (
-          <li key={stage.id} className="flex items-center gap-2">
-            <span
-              className={cn(
-                "flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",
-                current
-                  ? "bg-foreground text-background"
-                  : done
-                    ? "bg-primary/15 text-primary-ink"
-                    : "bg-[var(--ds-well-bg)] text-muted-foreground",
-              )}
-              aria-current={current ? "step" : undefined}
-            >
-              {done ? (
-                <Check className="size-3.5" aria-hidden />
-              ) : (
-                <stage.icon className={cn("size-3.5", current && "animate-pulse")} aria-hidden />
-              )}
-              {stage.label}
-            </span>
-            {i < 2 ? <span className="h-px w-4 bg-[var(--ds-tile-border)]" aria-hidden /> : null}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-/** Inside the phone while filming. A loading signal, so it keeps moving under reduced motion. */
+/** Inside the phone while filming: the moving light, and one line saying the step. */
 function RenderingScreen({ render }: { render: RenderView }) {
   const elapsed = useElapsed(render.submittedAt ?? render.createdAt, true);
-  const pct =
-    render.status === "processing"
-      ? Math.min(92, 20 + (elapsed / TYPICAL_RENDER_SECONDS) * 70)
-      : render.status === "persisting"
-        ? 95
-        : 8;
-  const r = 34;
-  const c = 2 * Math.PI * r;
+  const step = STAGES.find((s) => s.statuses.includes(render.status))?.label ?? "Filming";
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -498,60 +450,14 @@ function RenderingScreen({ render }: { render: RenderView }) {
       exit={{ opacity: 0 }}
       transition={motionPreset.base}
       className="absolute inset-0"
-      aria-live="polite"
     >
-      <motion.div
-        aria-hidden
-        className="absolute -inset-1/2 bg-[conic-gradient(from_0deg,transparent,hsl(var(--primary)/0.28),transparent_40%)]"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-      />
-      <div className="absolute inset-x-[20%] bottom-0 top-[35%] opacity-60">
-        <CreatorSilhouette />
-      </div>
-      <motion.div
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-transparent via-primary/25 to-transparent"
-        initial={{ y: "-100%" }}
-        animate={{ y: "300%" }}
-        transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }}
-      />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-        <div className="relative grid size-24 place-items-center">
-          <svg viewBox="0 0 80 80" className="absolute inset-0 -rotate-90">
-            <circle
-              cx="40"
-              cy="40"
-              r={r}
-              fill="none"
-              strokeWidth="5"
-              stroke="rgb(255 255 255 / 0.12)"
-            />
-            <motion.circle
-              cx="40"
-              cy="40"
-              r={r}
-              fill="none"
-              strokeWidth="5"
-              strokeLinecap="round"
-              stroke="hsl(var(--primary))"
-              strokeDasharray={c}
-              initial={false}
-              animate={{ strokeDashoffset: c * (1 - pct / 100) }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-            />
-          </svg>
-          <span className="text-lg font-semibold tabular-nums">{Math.round(pct)}%</span>
-        </div>
-        <span className="rounded-full bg-black/55 px-2.5 py-1 text-[11px] tabular-nums text-white/80 backdrop-blur">
-          {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")} ·{" "}
-          {elapsed > TYPICAL_RENDER_SECONDS * 2
-            ? "Still rendering safely in background"
-            : "Usually a few minutes"}
-        </span>
-      </div>
-      <p className="absolute inset-x-3 bottom-3 text-center text-[11px] text-white/60">
-        Safe to close — it lands in your Library.
+      <DotField id={render.id} dark />
+      <p
+        role="status"
+        className="absolute inset-x-3 bottom-5 flex items-center justify-center gap-2 text-center text-[12.5px] font-medium text-white/85"
+      >
+        <MakingMark />
+        {elapsed > TYPICAL_RENDER_SECONDS * 2 ? "Taking a little longer" : step}
       </p>
     </motion.div>
   );

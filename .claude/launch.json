@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "leads-pipeline",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["docs/marketing/leads/dashboard/server.py"],
+      "port": 8765
+    },
+    {
       "name": "dev",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],

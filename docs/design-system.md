@@ -119,6 +119,12 @@ the pointer: a style being looked at shows at once, marked "Trying".
 - Reduced motion is handled globally, and for framer-motion by `MotionConfig`
   in `AppProviders`.
 
+- **Making something** (`src/components/studio/making/`): the piece's own shape
+  under a bent light crossing a field of tiny dots (30 fps, one shared WebGL
+  context, off screen and background tabs draw nothing, reduced motion holds one
+  frame, no WebGL falls back to `studio-develop`). Ready: the light sweeps the
+  dots away over 1.1 s. `MakingMark` (three dots) sits beside one line of words.
+
 ## Pinterest language
 
 | Pinterest trait                 | Mellox rule                                                                                    |
@@ -219,6 +225,12 @@ does not, so it renders exactly as before.
   existing place through `useOpenCreate`; nothing paid starts from a card.
   `/home-lab` renders it (scenes `done`, `waiting`, `modal`, `language`,
   `states`, `faces`).
+- **Projects** (`/projects`, parts in `src/components/projects/`, rules in
+  `src/lib/workspace/brand-list.ts`, `/projects-lab?n=0|1|3|31`): Mox's scene is
+  the background of the top, edge to edge, never a boxed picture. A brand's cover
+  is its website, only when `site-shots.server.ts` measured a real page, else its
+  logo on its own colour; no badges on covers. One brand is a wide card, a few are
+  three across, more get search, filters and a list. The plan is in the top bar.
 - **Type:** page headings 22–28px bold, card titles 16–18px bold, body
   12–13px. Fewer words.
 - **Toasts** are white cards top-right (top-centre on phones).

@@ -28,6 +28,9 @@ export const getWorkspaceMemberProfiles = serverFn<typeof Handlers.getWorkspaceM
   "workspaces/getWorkspaceMemberProfiles",
 );
 export const listWorkspaces = serverFn<typeof Handlers.listWorkspaces>("workspaces/listWorkspaces");
+export const getWorkspaceSiteShots = serverFn<typeof Handlers.getWorkspaceSiteShots>(
+  "workspaces/getWorkspaceSiteShots",
+);
 export const deleteWorkspace = serverFn<typeof Handlers.deleteWorkspace>(
   "workspaces/deleteWorkspace",
 );

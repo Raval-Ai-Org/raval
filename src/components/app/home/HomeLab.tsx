@@ -5,24 +5,19 @@
 // that finished Start here; `results-none` one with nothing connected; `?scene=waiting` shows posts waiting.
 
 import { useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { AppCanvas, AppFrame } from "@/components/app/shell/AppFrame";
 import { PhoneBarButton, PhoneBrandButton } from "@/components/app/shell/PhoneTopBar";
 import { PhoneMenuShare } from "@/components/app/shell/PhoneMenuShare";
 import { PhoneHome } from "./PhoneHome";
 import { usePhoneStyle } from "@/lib/mobile/native";
 import { SidebarNav } from "@/components/app/shell/SidebarNav";
+import { StudioDrawer } from "@/components/app/shell/StudioDrawer";
+import { StudioRail } from "@/components/app/StudioRail";
 import { MoxGaugeView } from "@/components/app/shell/MoxGauge";
 import { Logo } from "@/components/brand/Logo";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
-import {
-  BookOpen,
-  ChevronDown,
-  Globe,
-  PanelRightOpen,
-  Share2,
-  Image,
-  ListChecks,
-} from "@/components/icons";
+import { ChevronDown, Globe, PanelRightOpen, Share2, Image, ListChecks } from "@/components/icons";
 import { AppModalShell } from "@/components/app/AppModalShell";
 import { LanguageGrid } from "@/components/onboarding/LanguageStep";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
@@ -154,8 +149,12 @@ function labReport(connected: boolean): OverviewReport {
 }
 import { ChatComposer, CHAT_MODELS } from "@/components/app/chat/ChatComposer";
 import { StartHereList } from "./StartHere";
-import { GeneratingPanelView } from "@/components/studio/GeneratingPanel";
-import { StudioButtonView } from "@/components/studio/StudioButton";
+import {
+  GeneratingPanelView,
+  GeneratingPill,
+  type GeneratingRow,
+} from "@/components/studio/GeneratingPanel";
+import { PhoneStudioButtonView, StudioButtonView } from "@/components/studio/StudioButton";
 import {
   AnimateFlowView,
   EMPTY_ANIMATE_DRAFT,
@@ -312,11 +311,36 @@ function labMomentum(scene?: string) {
   return momentum({ days: [], total: 0, today: day(0) });
 }
 
+const generatingRows: GeneratingRow[] = [
+  {
+    id: "a",
+    type: "carousel",
+    state: "working",
+    title: "5 cold brew mistakes",
+    step: "Writing the slides",
+  },
+  {
+    id: "b",
+    type: "video",
+    state: "done",
+    title: "Harvest morning in Huila",
+  },
+  { id: "c", type: "image", state: "done", title: "New single origin is here" },
+  { id: "d", type: "ad", state: "failed" },
+  {
+    id: "task:strategy",
+    title: "Marketing strategy",
+    state: "done",
+    doneLabel: "Ready to review",
+  },
+];
+
 export function HomeLab({ scene }: { scene?: string }) {
   const phoneStyle = usePhoneStyle();
   const [swiping, setSwiping] = useState(false);
   const [active, setActive] = useState("home");
   const [menu, setMenu] = useState(false);
+  const [studio, setStudio] = useState(false);
   const [language, setLanguage] = useState("English");
   const [draft, setDraft] = useState("");
   const done =
@@ -573,7 +597,12 @@ export function HomeLab({ scene }: { scene?: string }) {
               </span>
             )}
             {phoneStyle ? (
-              <PhoneBarButton icon={BookOpen} aria-label="Library" />
+              <PhoneStudioButtonView
+                state={scene === "generating" ? "working" : "idle"}
+                working={2}
+                unseen={0}
+                onClick={() => setStudio(true)}
+              />
             ) : (
               <span className="flex items-center gap-1.5">
                 <span className="hidden whitespace-nowrap px-3 text-[12.5px] font-semibold text-foreground/80 lg:inline">
@@ -590,31 +619,21 @@ export function HomeLab({ scene }: { scene?: string }) {
             )}
           </header>
           <AppCanvas className="lg:rounded-none lg:bg-transparent lg:bg-none lg:shadow-none">
-            {scene === "generating" && (
-              <GeneratingPanelView
-                className="absolute right-4 top-4 z-20"
-                rows={[
-                  {
-                    id: "a",
-                    type: "carousel",
-                    state: "working",
-                    title: "5 cold brew mistakes",
-                    step: "Writing the slides",
-                  },
-                  { id: "b", type: "video", state: "done", title: "Harvest morning in Huila" },
-                  { id: "c", type: "image", state: "done", title: "New single origin is here" },
-                  { id: "d", type: "ad", state: "failed" },
-                  {
-                    id: "task:strategy",
-                    title: "Marketing strategy",
-                    state: "done",
-                    doneLabel: "Ready to review",
-                  },
-                ]}
-                onOpen={() => undefined}
-                onClose={() => undefined}
-              />
-            )}
+            {scene === "generating" &&
+              (phoneStyle ? (
+                <GeneratingPill
+                  className="fixed right-3 top-[calc(env(safe-area-inset-top)+4rem)] z-40"
+                  rows={generatingRows}
+                  onOpen={() => undefined}
+                />
+              ) : (
+                <GeneratingPanelView
+                  className="absolute right-4 top-4 z-20"
+                  rows={generatingRows}
+                  onOpen={() => undefined}
+                  onClose={() => undefined}
+                />
+              ))}
             <main className="flex min-h-0 min-w-0 flex-1 flex-col">
               <div data-home-scroll className="min-h-0 flex-1 overflow-y-auto">
                 {/* Big windows open in the canvas in the app; the lab draws the
@@ -728,10 +747,14 @@ export function HomeLab({ scene }: { scene?: string }) {
             <div className="flex h-full flex-col px-2.5 pb-3">
               <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-0 pt-3">
                 <SidebarNav
+                  phone={Boolean(phoneStyle)}
                   activeId={active}
                   lockFor={() => null}
                   showFlag={() => false}
-                  onPick={() => setMenu(false)}
+                  onPick={(item) => {
+                    setMenu(false);
+                    if (item.id === "studio") setStudio(true);
+                  }}
                 />
                 <PhoneMenuShare onPick={() => setMenu(false)} />
               </div>
@@ -741,6 +764,13 @@ export function HomeLab({ scene }: { scene?: string }) {
             </div>
           </aside>
         )}
+        <AnimatePresence initial={false}>
+          {studio && (
+            <StudioDrawer phone={Boolean(phoneStyle)} width={380} onClose={() => setStudio(false)}>
+              <StudioRail embedded />
+            </StudioDrawer>
+          )}
+        </AnimatePresence>
         {scene === "modal" && (
           <AppModalShell
             open

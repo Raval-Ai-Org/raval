@@ -61,7 +61,13 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
   the visor; picked, ticked and counted things are ink; cards follow "Cards" in
   [docs/design-system.md](docs/design-system.md), format pictures are `FormatArt`. The sidebar is data (`src/lib/shell/nav.ts`).
   Generate closes Studio: the piece is made on the server and `GeneratingPanel`
-  (the corner list, phones too) follows it and opens it. Back is always one
+  (the corner list; on phones a small pill until tapped) follows it and opens it.
+  **Waiting looks like one thing** (`src/components/studio/making/`): a picture
+  being made is `MakingTile` / `DotField` in its real shape, the lime, green and
+  blue dot light, which sweeps the finished picture into view. One line says
+  the step; never add a progress bar, percentage, timer or step list, and never
+  a second waiting style (the corner list keeps its own compact rows: owner's
+  call, never big tiles there). Pure shapes and sets in `src/lib/studio/making.ts`. Back is always one
   step out. On desktop the top bar sits on the canvas; route windows (Brain,
   Inspo…) pass `routed` to `AppModalShell` so a sidebar press goes straight
   to the place pressed.
@@ -2101,6 +2107,8 @@ Decision record [ADR-0054](docs/adr/0054-phone-app.md), how to build
   when a window is resized. Only-in-the-app styles go under `html[data-shell]`, only-in-the-app
   behaviour behind `useNativeApp()`.
   It is built like a chat app: `PhoneTopBar`, no tab bar (places live in the menu),
+  Studio on the right of Home's bar and as a `phoneOnly` menu row (`StudioDrawer`, a full
+  screen; never leave it behind a swipe only),
   a one-line message box whose plus opens `ComposerSheet`, and `PhoneHome` (the one
   phone-only screen). Never put a second row back in the message box.
   A new screen gets the look from the shared parts: `PhoneSheet`, `PhoneRow`,

@@ -4,6 +4,7 @@
  */
 import "@/styles.css";
 import "@/styles/type-scale.css";
+import "@/styles/making.css";
 import "@/styles/phone-app.css";
 
 export default function AppStyles({ children }: { children: React.ReactNode }) {

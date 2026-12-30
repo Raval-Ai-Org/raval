@@ -28,7 +28,15 @@ describe("workspace sidebar", () => {
   });
 
   it("starts with Home, Chat and Create, Holo style", () => {
-    expect(NAV_GROUPS[0].items.map((i) => i.id)).toEqual(["home", "chat", "create"]);
+    expect(NAV_GROUPS[0].items.map((i) => i.id)).toEqual(["home", "chat", "create", "studio"]);
+  });
+
+  it("gives Studio a row on phones, where the top bar has no room for its name", () => {
+    expect(items.filter((i) => i.phoneOnly).map((i) => i.id)).toEqual(["studio"]);
+    expect(items.find((i) => i.id === "studio")?.target).toEqual({
+      kind: "event",
+      event: "open:studio",
+    });
   });
 
   it("stays short: four groups, four rows each at most", () => {

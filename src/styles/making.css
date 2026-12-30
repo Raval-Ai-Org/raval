@@ -1,0 +1,51 @@
+/* The generation visual (src/components/studio/making). */
+
+/* Three dots changing places on a small triangle, one step at a time. */
+.making-mark {
+  position: relative;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.making-mark > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 999px;
+  background: var(--mox-green);
+  animation: making-mark 2.4s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+.making-mark > i:nth-child(2) {
+  background: var(--mox-lime-deep);
+  animation-delay: -0.8s;
+}
+.making-mark > i:nth-child(3) {
+  background: var(--mox-blue);
+  animation-delay: -1.6s;
+}
+@keyframes making-mark {
+  0%,
+  12% {
+    transform: translate(0, -4.5px);
+  }
+  33%,
+  45% {
+    transform: translate(4.5px, 3.5px);
+  }
+  66%,
+  78% {
+    transform: translate(-4.5px, 3.5px);
+  }
+  100% {
+    transform: translate(0, -4.5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .making-mark > i {
+    animation-play-state: paused;
+  }
+}
