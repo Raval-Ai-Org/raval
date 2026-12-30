@@ -7,7 +7,7 @@ import { useState } from "react";
 import { motion, MotionConfig } from "framer-motion";
 import { cn } from "@/lib/utils";
 import {
-  Bot,
+  Autopilot,
   Check,
   ExternalLink,
   History,
@@ -123,7 +123,7 @@ export function AutopilotScreen({
       return (
         <SurfacePage width="narrow">
           <EmptyState
-            icon={Bot}
+            icon={Autopilot}
             title="Autopilot is off"
             description="An admin of this workspace can turn it on."
           />
@@ -148,7 +148,7 @@ export function AutopilotScreen({
 
   const waiting = view.approvals.length + (view.proposed.length ? 1 : 0);
   const items: SurfaceNavItem<Section>[] = [
-    { id: "home", label: "Home", icon: Bot },
+    { id: "home", label: "Home", icon: Autopilot },
     { id: "approvals", label: "To approve", icon: ListChecks, count: waiting, highlight: true },
     { id: "ideas", label: "Ideas", icon: Lightbulb, count: view.opportunities.length },
     { id: "activity", label: "Activity", icon: History, count: view.failed.length },

@@ -52,10 +52,17 @@ test.describe("Studio review tools", () => {
   });
 
   test("ideas can be swiped, saved, undone and made", async ({ page }) => {
-    await openScene(page, "brief-ad");
-    await page.getByRole("button", { name: "Swipe", exact: true }).first().click();
+    await page.goto("/home-lab?scene=results-none", {
+      waitUntil: "domcontentloaded",
+      timeout: 180_000,
+    });
     const deck = page.getByRole("dialog", { name: "Swipe through ideas" });
-    await expect(deck).toBeVisible({ timeout: 30_000 });
+    // The card is drawn on the server: press again until the page answers.
+    await expect(async () => {
+      if (!(await deck.isVisible()))
+        await page.getByRole("button", { name: "Swipe ideas" }).click({ timeout: 2_000 });
+      await expect(deck).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
     const first = await deck
       .locator("[aria-roledescription='idea card']")
       .getAttribute("aria-label");

@@ -5,7 +5,7 @@
 import { PlanLock } from "@/components/app/billing/billing-ui";
 import { PhoneRow, PhoneSheet, SheetTile } from "@/components/mobile/PhoneSheet";
 import {
-  Bot,
+  Autopilot,
   Camera,
   Check,
   Image as ImageIcon,
@@ -79,7 +79,7 @@ export function ComposerSheet({
           onClick={then(() => emitAppEvent("open:create-launcher"))}
         />
         <PhoneRow
-          icon={Bot}
+          icon={Autopilot}
           label="Autopilot"
           line="Mox plans and makes your posts"
           onClick={then(() => emitAppEvent("open:autopilot"))}

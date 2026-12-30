@@ -7,7 +7,7 @@
 import { useMemo } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
-import { AlertTriangle, Bot, Inbox, Lightbulb, Pause, Play } from "@/components/icons";
+import { AlertTriangle, Autopilot, Inbox, Lightbulb, Pause, Play } from "@/components/icons";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { dsGhostBtn, dsPrimaryBtn } from "@/components/app/surface/buttons";
@@ -145,7 +145,7 @@ export function AutopilotView({
   if (!rows.length) {
     return (
       <EmptyState
-        icon={Bot}
+        icon={Autopilot}
         title="Autopilot isn't on for any client yet"
         description="Once it's switched on for a workspace, every client's plan and approvals show here."
       />
@@ -166,7 +166,7 @@ export function AutopilotView({
           label="Running"
           value={running}
           sub={paused ? `${paused} paused` : "clients"}
-          icon={<Bot className="h-4 w-4" />}
+          icon={<Autopilot className="h-4 w-4" />}
           tone="primary"
         />
         <StatTile

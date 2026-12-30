@@ -40,7 +40,7 @@ export async function readBrandPictures(
       .limit(60),
     client
       .from("workspace_products")
-      .select("primary_asset_id, image_asset_ids")
+      .select("name, primary_asset_id, image_asset_ids")
       .eq("workspace_id", workspaceId)
       .eq("status", "active")
       .order("position", { ascending: true })
@@ -48,14 +48,16 @@ export async function readBrandPictures(
   ]);
   if (made.error) throw new Error(made.error.message);
 
-  const productIds = (
-    (catalogue.data ?? []) as {
-      primary_asset_id: string | null;
-      image_asset_ids: string[] | null;
-    }[]
-  )
-    .map((p) => p.primary_asset_id ?? p.image_asset_ids?.[0])
-    .filter((id): id is string => !!id);
+  const productNames = new Map<string, string>();
+  for (const p of (catalogue.data ?? []) as {
+    name: string;
+    primary_asset_id: string | null;
+    image_asset_ids: string[] | null;
+  }[]) {
+    const id = p.primary_asset_id ?? p.image_asset_ids?.[0];
+    if (id && !productNames.has(id)) productNames.set(id, p.name);
+  }
+  const productIds = [...productNames.keys()];
   const photos = productIds.length ? await images().in("id", productIds) : { data: [] };
 
   const path = (r: Row) => r.thumbnail_path ?? r.storage_path;
@@ -76,7 +78,8 @@ export async function readBrandPictures(
   const present = (rows: Row[], from: OwnPicture["from"]) =>
     rows.flatMap((r) => {
       const url = signed.get(path(r)!);
-      return url ? [{ url, from }] : [];
+      const name = from === "product" ? productNames.get(r.id) : undefined;
+      return url ? [{ url, from, ...(name ? { name } : {}) }] : [];
     });
   return [...present(posts, "post"), ...present(products, "product")];
 }

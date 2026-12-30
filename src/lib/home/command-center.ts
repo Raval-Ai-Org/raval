@@ -7,7 +7,8 @@ import { formatMetric, METRICS, type MetricKey } from "@/lib/analytics/metrics";
 import type { Kpi, OverviewReport, SeriesPoint } from "@/lib/analytics/types";
 import type { BrainNeed, BrainOverview } from "@/lib/brain/brain";
 import type { WorkspacePulse } from "@/lib/pulse/pulse";
-import { comingUpLabel, momentBrief, type ComingUp } from "@/lib/studio/moments";
+import type { StudioIdea } from "@/lib/studio/ideas";
+import { momentBrief, type ComingUp } from "@/lib/studio/moments";
 
 /* ── Next up ─────────────────────────────────────────────────────────── */
 
@@ -223,29 +224,24 @@ export function homeResults(
 
 /* ── Swipe ideas ─────────────────────────────────────────────────────── */
 
-export const MAX_IDEA_CARDS = 4;
+export const MAX_IDEA_CARDS = 6;
 
 /**
- * What the Swipe ideas card says when the brand has no pictures of its own:
- * ideas already made for it, then its next dates and products. Never a sample
- * picture from another business.
+ * The cards on Home's Swipe ideas: ideas already written for the brand and the
+ * free starters, taking turns. Never a model call from here.
  */
-export function ideaCards(input: {
-  ideas?: readonly { title: string }[] | null;
-  comingUp?: readonly ComingUp[] | null;
-  products?: readonly string[] | null;
-  brandName?: string | null;
-}): string[] {
-  const lines = [
-    ...(input.ideas ?? []).map((i) => i.title),
-    ...(input.comingUp ?? []).map(comingUpLabel),
-    ...(input.products ?? []).map((p) => `A closer look at ${p.trim()}`),
-  ]
-    .map((t) => t.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
-  const cards = [...new Set(lines)].slice(0, MAX_IDEA_CARDS);
-  const name = input.brandName?.trim();
-  return cards.length ? cards : [name ? `Fresh ideas for ${name}` : "Fresh ideas for your brand"];
+export function homeIdeas(made: readonly StudioIdea[], starters: readonly StudioIdea[]) {
+  const out: StudioIdea[] = [];
+  for (let i = 0; i < MAX_IDEA_CARDS; i++)
+    out.push(...[made[i], starters[i]].filter((x): x is StudioIdea => !!x));
+  return out.slice(0, MAX_IDEA_CARDS);
+}
+
+/** The brand's two strong colours, as its idea cards use them. */
+export function brandInks(colors: readonly { hex: string }[] | null | undefined) {
+  const color = brandInk(colors);
+  const rest = (colors ?? []).filter((c) => c.hex?.trim().toLowerCase() !== color?.toLowerCase());
+  return { color, accent: color ? brandInk(rest) : null };
 }
 
 /** The brand's own strong colour: the first that isn't close to white, grey or black. */

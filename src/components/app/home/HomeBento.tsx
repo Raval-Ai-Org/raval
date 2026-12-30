@@ -16,7 +16,9 @@ import { latestUpdates, rightNow } from "@/lib/home/explore";
 import type { WorkspacePulse } from "@/lib/pulse/pulse";
 import { cn } from "@/lib/utils";
 import { Heart, X } from "@/components/icons";
-import { SwipePictures, type IdeaCardLook } from "@/components/studio/BrandPictures";
+import { IdeaDeckPreview } from "@/components/studio/IdeaDeckPreview";
+import type { IdeaLook } from "@/components/studio/IdeaVisual";
+import type { StudioIdea } from "@/lib/studio/ideas";
 import { ApprovalsRow, type ApprovalsRowProps } from "../approvals/ApprovalsRow";
 import { LatelyCard, ResultsCard } from "./HomeResults";
 import { NextUpCard } from "./NextUp";
@@ -24,7 +26,10 @@ import { StartHereCard, type StartHereView } from "./StartHere";
 
 const rise = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
 
-function SwipeIdeas({ ideas, onSwipe }: { ideas: IdeaCardLook; onSwipe: () => void }) {
+/** The brand's next ideas and how its cards look. */
+export type HomeIdeas = { list: StudioIdea[]; look: IdeaLook };
+
+function SwipeIdeas({ ideas, onSwipe }: { ideas: HomeIdeas; onSwipe: () => void }) {
   return (
     <button
       type="button"
@@ -34,9 +39,9 @@ function SwipeIdeas({ ideas, onSwipe }: { ideas: IdeaCardLook; onSwipe: () => vo
     >
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-[22px] font-semibold leading-8 tracking-[-0.02em]">Swipe ideas</span>
-        {ideas.brand ? (
-          <span className="truncate text-[13px] text-muted-foreground">For {ideas.brand}</span>
-        ) : null}
+        <span className="mt-0.5 text-[14px] leading-snug text-muted-foreground text-balance">
+          Posts Mox thought of for {ideas.look.brand || "your brand"}
+        </span>
         {/* The deck's own two buttons: skip it, or keep it. */}
         <span aria-hidden className="mt-auto flex gap-2.5 pt-4">
           <span className="grid size-14 place-items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-muted-foreground transition-transform duration-200 group-hover:-translate-x-0.5">
@@ -47,10 +52,11 @@ function SwipeIdeas({ ideas, onSwipe }: { ideas: IdeaCardLook; onSwipe: () => vo
           </span>
         </span>
       </span>
-      {/* The brand's own posts and products, else its ideas in its own colour. */}
-      <SwipePictures
-        ideas={ideas}
-        className="aspect-[4/5] h-[200px] shrink-0 self-center rounded-[18px] @xl:h-[250px]"
+      {/* Its next ideas, drawn in its own colour with its own pictures. */}
+      <IdeaDeckPreview
+        ideas={ideas.list}
+        look={ideas.look}
+        className="mb-4 aspect-[4/5] h-[200px] shrink-0 self-center @xl:h-[250px]"
       />
     </button>
   );
@@ -75,8 +81,8 @@ export function HomeBento({
   next: Suggestion[];
   /** The last 28 days (`homeResults`): null while it loads, undefined when it can't be read. */
   results?: HomeResults | null;
-  /** What the Swipe ideas card shows when the brand has no pictures yet. */
-  ideas: IdeaCardLook;
+  /** The ideas on the Swipe ideas card (`homeIdeas`). */
+  ideas: HomeIdeas;
   /** Opens the idea deck. */
   onSwipe: () => void;
   /** What is happening now (free read): the strip on top. */

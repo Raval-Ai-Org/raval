@@ -7,7 +7,6 @@ const base = { workspaceId: "ws-1", day: "2026-12-24", facts: {} };
 const posts = (n: number): OwnPicture[] =>
   Array.from({ length: n }, (_, i) => ({ url: `https://x.test/p${i}`, from: "post" }));
 const onScreen = (p: ReturnType<typeof brandPictures>) => [
-  ...p.swipe.slice(0, 1).map((s) => s.src),
   ...PICTURE_CARDS.map((c) => p.cards[c].src),
 ];
 
@@ -31,14 +30,17 @@ describe("brandPictures", () => {
     const p = brandPictures({ ...base, facts: { industry: "Shoes" }, own });
     expect(onScreen(p).every((s) => s.startsWith("https://x.test/"))).toBe(true);
     expect(p.cards.product.src).toBe("https://x.test/shoe");
-    expect(p.swipe.every((s) => s.whole)).toBe(true);
+    expect(p.ideas[0]).toMatchObject({ src: "https://x.test/shoe", from: "product" });
   });
 
   it("never shows a construction firm a burger", () => {
     const p = brandPictures({ ...base, facts: { industry: "Construction" } });
     expect(JSON.stringify(p)).not.toContain("burger");
-    // A sample is never offered as the brand's own idea.
-    expect(p.swipe).toEqual([]);
+    // Idea cards only borrow filmed scenes, never another brand's finished post.
+    expect(p.ideas.length).toBeGreaterThan(0);
+    expect(p.ideas.every((i) => i.from === "scene" && i.src.startsWith("/ugc-formats/"))).toBe(
+      true,
+    );
   });
 
   it("does not repeat a picture while others are left", () => {
@@ -49,7 +51,7 @@ describe("brandPictures", () => {
   it("a brand with one post spreads it once and fills up with examples", () => {
     const p = brandPictures({ ...base, facts: { industry: "Skincare" }, own: posts(1) });
     expect(onScreen(p).filter((s) => s === "https://x.test/p0")).toHaveLength(1);
-    expect(p.swipe).toHaveLength(1);
+    expect(p.ideas.filter((i) => i.from === "post")).toHaveLength(1);
   });
 
   it("changes from day to day, and is steady within one", () => {
@@ -80,7 +82,7 @@ describe("brandPictures", () => {
       for (let d = 10; d < 25; d++) {
         const p = brandPictures({ ...base, facts: { industry }, day: `2026-12-${d}` });
         for (const src of [
-          ...p.swipe.map((s) => s.src),
+          ...p.ideas.map((s) => s.src),
           ...Object.values(p.cards).map((c) => c.src),
         ])
           named.add(src);

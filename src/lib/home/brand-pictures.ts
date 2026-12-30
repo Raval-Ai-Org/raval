@@ -7,8 +7,10 @@
 // used twice on one screen while there are others to show.
 import { suggestCreators, STOCK_CREATORS, creatorPhotoPath } from "@/lib/ugc/creators";
 import { industryOf, type IndustryId } from "@/lib/studio/knowledge/industries";
+import type { IdeaPicture } from "@/lib/studio/idea-visuals";
 
-export type OwnPicture = { url: string; from: "post" | "product" };
+/** `name`: the product in the photo. */
+export type OwnPicture = { url: string; from: "post" | "product"; name?: string };
 
 /** `whole`: a finished post, shown uncropped over a soft copy of itself. */
 export type CardPicture = { src: string; whole?: boolean; at?: string };
@@ -39,8 +41,11 @@ export type PictureCard = (typeof PICTURE_CARDS)[number];
 export type SceneCard = "creator" | "clips" | "slideshow" | "idea";
 
 export type BrandPictures = {
-  /** The brand's own pictures for the Swipe ideas card; empty when it has none (never a sample). */
-  swipe: CardPicture[];
+  /**
+   * What the idea cards may use: product photos by name, a few of its own posts,
+   * then filmed scenes that suit the trade (no other brand's words or logo).
+   */
+  ideas: IdeaPicture[];
   cards: Record<PictureCard | SceneCard, CardPicture>;
   /** The headline on the drawn article. */
   headline: string;
@@ -211,6 +216,22 @@ function mixed(seed: number): Pool {
   };
 }
 
+/** Scenes cut into two or three frames are too busy behind a headline. */
+const SPLIT_SCENES = new Set([
+  "cook-with-me",
+  "day-in-life",
+  "expectation-reality",
+  "before-after",
+  "podcast-clip",
+  "three-reasons",
+  "unboxing",
+  "pack-order",
+  "call-skit",
+  "honest-review",
+  // A product close-up: it would pass for the brand's own.
+  "asmr-hands",
+]);
+
 /** Where a filmed face or hand sits in its picture. */
 const HEAD = "50% 20%";
 
@@ -248,19 +269,12 @@ export function brandPictures(input: {
     return { src, whole: true };
   };
 
-  // One picture for the deck first, then the cards in the order they are seen,
-  // then the deck's others: a small library is spread, not used up at once.
-  const swipe = own.length ? [next(posts, products)] : [];
   const cards = {} as BrandPictures["cards"];
   for (const card of PICTURE_CARDS)
     cards[card] =
       card === "product" || card === "photo"
         ? next(products, posts, examples)
         : next(posts, products, examples);
-  for (const src of [...posts, ...products]) {
-    if (swipe.length >= 4) break;
-    if (!swipe.some((s) => s.src === src)) swipe.push({ src, whole: true });
-  }
 
   const faces = suggestCreators(
     {
@@ -284,7 +298,16 @@ export function brandPictures(input: {
 
   const brand = (input.facts.brandName ?? "").replace(/\s+/g, " ").trim();
   return {
-    swipe,
+    ideas: [
+      ...own
+        .filter((p) => p.from === "product")
+        .map((p) => ({ src: p.url, from: "product" as const, name: p.name })),
+      ...posts.slice(0, 4).map((src) => ({ src, from: "post" as const })),
+      ...turn(
+        pool.reels.filter((r) => !SPLIT_SCENES.has(r)),
+        seed,
+      ).map((r) => ({ src: scene(r), from: "scene" as const })),
+    ],
     cards,
     headline:
       own.length && brand && brand.length <= 24 ? `The story behind ${brand}` : pool.headline,

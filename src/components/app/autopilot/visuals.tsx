@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import {
   AlertTriangle,
-  Bot,
+  Autopilot,
   CalendarClock,
   Check,
   CheckCircle2,
@@ -147,7 +147,7 @@ function eventIcon(kind: string) {
   if (kind.startsWith("task")) return Eye;
   if (kind === "article_sent") return CheckCircle2;
   if (kind.startsWith("opportunit")) return Lightbulb;
-  if (kind.startsWith("program")) return Bot;
+  if (kind.startsWith("program")) return Autopilot;
   if (kind === "piece_ready") return Pencil;
   if (kind === "piece_scheduled") return Clock;
   if (kind === "piece_published") return CheckCircle2;

@@ -38,6 +38,8 @@ export type StudioIdea = {
   goal?: GoalId;
   ratio?: AspectRatio;
   source: IdeaSource;
+  /** The day a dated idea is for ("2026-12-31"), when it is known. */
+  date?: string;
 };
 
 export type IdeaSignal = {

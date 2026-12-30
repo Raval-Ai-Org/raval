@@ -2,7 +2,7 @@
 
 // Autopilot for one workspace: loads the view, wires the decisions a person
 // makes to the server, and hands both to AutopilotScreen.
-import { Bot } from "@/components/icons";
+import { Autopilot } from "@/components/icons";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ServerFnError } from "@/lib/rpc-client";
@@ -48,7 +48,7 @@ export function AutopilotPanel({
     const missing = query.error instanceof ServerFnError && query.error.status === 404;
     return missing ? (
       <EmptyState
-        icon={Bot}
+        icon={Autopilot}
         title="Autopilot isn't switched on here"
         description="It hasn't been turned on for this workspace yet."
       />

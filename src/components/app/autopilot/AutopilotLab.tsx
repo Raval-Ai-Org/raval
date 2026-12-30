@@ -359,6 +359,15 @@ const pausedView: AutopilotView = {
   program: { ...running.program!, status: "paused", pauseReason: "user" },
 };
 
+/** The first plan is being written: nothing made yet (also shown on /home-lab). */
+export const planning: AutopilotView = {
+  ...running,
+  upcoming: [],
+  approvals: [],
+  proposed: [],
+  finished: [],
+};
+
 /** Home's Autopilot card in every state, above a plain message box. */
 function CardScene({ log }: { log: (name: string) => (...args: unknown[]) => void }) {
   const [paused, setPaused] = useState(false);
@@ -372,13 +381,6 @@ function CardScene({ log }: { log: (name: string) => (...args: unknown[]) => voi
     },
     place: log("place"),
     retry: log("retry"),
-  };
-  const planning: AutopilotView = {
-    ...running,
-    upcoming: [],
-    approvals: [],
-    proposed: [],
-    finished: [],
   };
   return (
     <div className="mx-chat mx-auto flex max-w-[1040px] flex-col gap-5 px-4 pb-10 pt-8 md:px-8">

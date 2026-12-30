@@ -1,8 +1,9 @@
 "use client";
-// IdeaSwipeDeck — ideas one card at a time. Drag or press → to save, ← to
-// skip, Enter to make the top idea. Saved ideas stay in a tray; asking for
-// more is always a person's click (each batch is a model call).
-import { useCallback, useEffect, useState } from "react";
+// IdeaSwipeDeck — ideas one card at a time, each drawn as the post it could be
+// (IdeaVisual). Drag or press → to save, ← to skip, Enter to make the top one.
+// It opens full at once: ideas kept in this browser and free starters. A model
+// writes new ones only when few written ideas are left, or on "More ideas".
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -12,7 +13,6 @@ import {
   type PanInfo,
 } from "framer-motion";
 import { ArrowRight, Heart, RefreshCw, RotateCcw, X } from "@/components/icons";
-import { MoxFace } from "@/components/brand/mox/MoxFace";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -20,9 +20,11 @@ import { cn } from "@/lib/utils";
 import { duration, ease } from "@/lib/motion";
 import { cachedIdeas, loadIdeas } from "@/lib/studio/idea-cache";
 import { STUDIO_FORMATS, type StudioType } from "@/lib/studio/formats";
-import { IDEA_SOURCE_LABEL, type StudioIdea } from "@/lib/studio/ideas";
+import type { StudioIdea } from "@/lib/studio/ideas";
+import type { IdeaVisualPlan } from "@/lib/studio/idea-visuals";
 import {
   addIdeas,
+  joinIdeas,
   newDeck,
   persistDeck,
   readSavedIdeas,
@@ -34,14 +36,19 @@ import {
   type Deck,
   type DeckAction,
 } from "@/lib/studio/idea-deck";
-import { TypeGlyph } from "./studio-ui";
-import { ComingUpChip } from "./ComingUpChip";
+import { IdeaVisual, useIdeaVisuals, type IdeaLook } from "./IdeaVisual";
+
+/** Fewer written ideas than this left: new ones are asked for. */
+const FEW = 3;
+const NO_IDEAS: StudioIdea[] = [];
 
 export function IdeaSwipeDeck({
   open,
   onOpenChange,
   workspaceId,
   type,
+  look,
+  starters = NO_IDEAS,
   onPick,
   fixtureIdeas,
 }: {
@@ -49,71 +56,51 @@ export function IdeaSwipeDeck({
   onOpenChange: (open: boolean) => void;
   workspaceId: string;
   type?: StudioType;
+  /** The brand's colours and logo, for the cards. */
+  look: IdeaLook;
+  /** Free ideas shown at once, before any written ones (`starterIdeas`). */
+  starters?: StudioIdea[];
   /** Make this idea: fills the brief. */
   onPick: (idea: StudioIdea) => void;
   /** Preview/testing: these instead of calling the API. */
   fixtureIdeas?: StudioIdea[];
 }) {
   const reduce = useReducedMotion();
-  // Ideas Home already fetched (or the last batch kept in this browser) are
-  // shown at once; the shimmer shows only when there is nothing in hand.
-  const initial = fixtureIdeas ?? cachedIdeas(workspaceId, type)?.ideas ?? null;
-  const [deck, setDeck] = useState<Deck>(() =>
-    initial
-      ? newDeck(initial, readSavedIdeas(workspaceId), readSkippedIdeas(workspaceId))
-      : newDeck([], [], []),
-  );
-  const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    initial ? "ready" : "loading",
-  );
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [deck, setDeck] = useState<Deck>(() => {
+    const written = fixtureIdeas ?? cachedIdeas(workspaceId, type)?.ideas ?? [];
+    const own = newDeck(written, readSavedIdeas(workspaceId), readSkippedIdeas(workspaceId));
+    return addIdeas(own, starters);
+  });
+  const [writing, setWriting] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [showSaved, setShowSaved] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [exit, setExit] = useState<DeckAction>("skip");
+  const plans = useIdeaVisuals(deck.queue);
 
-  const fetchIdeas = useCallback(
-    async (refresh: boolean) => {
-      if (fixtureIdeas) return fixtureIdeas;
-      return loadIdeas(workspaceId, type, { refresh });
-    },
-    [workspaceId, type, fixtureIdeas],
-  );
-
+  // New ideas are a model call, so they are asked for only when this browser
+  // has few written ones left to swipe. They slip in under the cards in sight.
   useEffect(() => {
-    if (!open) return;
+    if (!open || fixtureIdeas) return;
+    const kept = cachedIdeas(workspaceId, type);
+    const left = newDeck(
+      kept?.ideas ?? [],
+      readSavedIdeas(workspaceId),
+      readSkippedIdeas(workspaceId),
+    ).queue.length;
+    if (left >= FEW) return;
     let cancelled = false;
-    const saved = () => readSavedIdeas(workspaceId);
-    const skipped = () => readSkippedIdeas(workspaceId);
-    if (fixtureIdeas) {
-      setDeck(newDeck(fixtureIdeas, saved(), skipped()));
-      setStatus("ready");
-      return;
-    }
-    const inHand = cachedIdeas(workspaceId, type);
-    if (inHand) {
-      setDeck(newDeck(inHand.ideas, saved(), skipped()));
-      setStatus("ready");
-      if (inHand.fresh) return;
-      // An older batch: swipe it now, new ideas join the end of the stack
-      // when they arrive (never reshuffling the card under the finger).
-      void fetchIdeas(false)
-        .then((ideas) => !cancelled && setDeck((d) => addIdeas(d, ideas)))
-        .catch(() => {});
-    } else {
-      setStatus("loading");
-      // Not aborted on close: the request is shared, its answer is kept for
-      // the next opening, and it runs in the background lane either way.
-      void fetchIdeas(false)
-        .then((ideas) => {
-          if (cancelled) return;
-          setDeck(newDeck(ideas, saved(), skipped()));
-          setStatus("ready");
-        })
-        .catch(() => !cancelled && setStatus("error"));
-    }
+    setWriting(true);
+    setFailed(false);
+    // Not aborted on close: the request is shared and its answer is kept.
+    loadIdeas(workspaceId, type)
+      .then((ideas) => !cancelled && setDeck((d) => joinIdeas(d, ideas)))
+      .catch(() => !cancelled && setFailed(true))
+      .finally(() => !cancelled && setWriting(false));
     return () => {
       cancelled = true;
     };
-  }, [open, fetchIdeas, workspaceId, type, fixtureIdeas, attempt]);
+  }, [open, workspaceId, type, fixtureIdeas, attempt]);
 
   const update = useCallback(
     (next: Deck) => {
@@ -137,18 +124,21 @@ export function IdeaSwipeDeck({
     [onPick, onOpenChange],
   );
   const more = async () => {
-    setLoadingMore(true);
+    setWriting(true);
+    setFailed(false);
     try {
-      update(addIdeas(deck, await fetchIdeas(true)));
+      const ideas = await loadIdeas(workspaceId, type, { refresh: true });
+      setDeck((d) => addIdeas(d, ideas));
     } catch {
-      // The deck and its saved ideas stay; only the new batch failed.
+      setFailed(true);
       toast.error("Couldn't get more ideas. Please try again.");
     } finally {
-      setLoadingMore(false);
+      setWriting(false);
     }
   };
 
   const top = deck.queue[0];
+  const cards = useMemo(() => deck.queue.slice(0, 3).reverse(), [deck.queue]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -164,306 +154,235 @@ export function IdeaSwipeDeck({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[460px] gap-4 overflow-hidden rounded-[var(--ds-radius-tile)] p-5 sm:p-6">
-        <DialogTitle className="sr-only">Swipe through ideas</DialogTitle>
-        <DialogDescription className="sr-only">
-          Right to save, left to skip. Make the one you like.
-        </DialogDescription>
-        {/* Holo: Mox asks one question, with how many are left. */}
-        <div className="flex items-center gap-3 pr-10">
-          <MoxFace mood={status === "loading" ? "thinking" : top ? "happy" : "wow"} size={40} />
-          <div className="min-w-0">
-            <p className="text-[18px] font-bold leading-tight tracking-[-0.02em]">
-              {top ? "Keep this idea?" : "Ideas for you"}
-            </p>
-            <p className="text-[12px] text-muted-foreground">
-              {status === "ready" && top ? `${deck.queue.length} left` : "Swipe right to keep"}
-            </p>
-          </div>
-        </div>
-        {/* Round 10: the next fitting moment, offered as one more idea. */}
-        <ComingUpChip
-          workspaceId={workspaceId}
-          className="self-start text-[12px]"
-          onUse={(brief, m) =>
-            onPick({
-              id: `moment:${m.id}`,
-              type: type ?? "image",
-              title: m.name,
-              why: m.angle,
-              brief,
-              platforms: [],
-              source: "season",
-            })
-          }
-        />
-
-        <div className="relative h-[300px]" data-testid="idea-deck">
-          {status === "loading" ? (
-            <div
-              role="status"
-              className="absolute inset-0 overflow-hidden rounded-[var(--ds-radius-tile)] bg-surface-2"
+      <DialogContent className="max-w-[420px] gap-0 overflow-hidden p-0 sm:p-0">
+        <div className="flex h-14 items-center gap-1.5 pl-6 pr-14">
+          <DialogTitle className="text-[17px] font-semibold sm:text-[17px]">
+            <span className="sr-only">Swipe through ideas</span>
+            <span aria-hidden>Ideas for you</span>
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Right to save, left to skip. Make the one you like.
+          </DialogDescription>
+          <span className="ml-auto" />
+          {deck.last ? (
+            <button
+              type="button"
+              onClick={() => update(undoSwipe(deck))}
+              aria-label="Undo last swipe"
+              title="Undo"
+              className="grid size-9 max-md:size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-[var(--ds-well-bg)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <span className="studio-weave absolute inset-0" aria-hidden />
-              {/* A card's shape, so the first ideas land where the eye already is. */}
-              <div className="relative flex h-full flex-col justify-end gap-2.5 p-5" aria-hidden>
-                <span className="h-5 w-24 rounded-full bg-foreground/[0.07]" />
-                <span className="h-5 w-4/5 rounded-full bg-foreground/[0.09]" />
-                <span className="h-3.5 w-3/5 rounded-full bg-foreground/[0.06]" />
-              </div>
-              <p className="absolute inset-x-0 top-5 text-center text-[12.5px] font-medium text-muted-foreground">
-                Mox is thinking up ideas for your brand…
-              </p>
-            </div>
-          ) : status === "error" ? (
-            <div className="grid h-full place-items-center rounded-[var(--ds-radius-tile)] bg-surface-2 p-6 text-center text-sm text-muted-foreground">
-              <div className="space-y-3">
-                <p>Ideas aren&apos;t available right now. You can still write your own brief.</p>
-                <Button
-                  variant="outline"
-                  className="rounded-full"
-                  onClick={() => setAttempt((n) => n + 1)}
+              <RotateCcw className="size-4" />
+            </button>
+          ) : null}
+          {deck.saved.length ? (
+            <button
+              type="button"
+              aria-expanded={showSaved}
+              onClick={() => setShowSaved((v) => !v)}
+              className="inline-flex h-8 max-md:h-10 items-center rounded-full bg-[var(--ds-well-bg)] px-3 text-[12.5px] font-semibold text-foreground transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Saved · {deck.saved.length}
+            </button>
+          ) : null}
+        </div>
+
+        {showSaved && deck.saved.length ? (
+          <ul
+            className="mx-4 mb-3 max-h-40 space-y-0.5 overflow-y-auto rounded-2xl bg-[var(--ds-well-bg)] p-1.5"
+            aria-label="Saved ideas"
+          >
+            {deck.saved.map((idea) => (
+              <li key={idea.id} className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => make(idea)}
+                  className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl px-2.5 text-left text-[13.5px] font-medium hover:bg-[var(--ds-card-bg)]"
                 >
-                  <RefreshCw className="size-4" />
-                  Try again
-                </Button>
-              </div>
-            </div>
-          ) : top ? (
+                  <span className="truncate">{idea.title}</span>
+                  <ArrowRight className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => update(unsave(deck, idea.id))}
+                  aria-label={`Remove saved idea: ${idea.title}`}
+                  className="grid size-10 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-[var(--ds-card-bg)] hover:text-foreground"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {/* The card's true shape, with the same room on both sides; the two
+            behind it peek out below. Short screens get a smaller card. */}
+        <div
+          className="relative mx-auto mb-10 aspect-[4/5] w-[min(calc(100%-4rem),calc((100dvh-17rem)*0.8))]"
+          data-testid="idea-deck"
+        >
+          {top ? (
             <AnimatePresence initial={false} custom={exit}>
-              {deck.queue
-                .slice(0, 3)
-                .reverse()
-                .map((idea) => {
-                  const depth = deck.queue.indexOf(idea);
-                  return depth === 0 ? (
-                    <TopCard key={idea.id} idea={idea} reduce={!!reduce} onSwipe={act} />
-                  ) : (
-                    <motion.div
-                      key={idea.id}
-                      aria-hidden
-                      initial={false}
-                      animate={{
-                        scale: 1 - depth * 0.05,
-                        y: depth * 14,
-                        opacity: 1 - depth * 0.25,
-                      }}
-                      transition={{ duration: duration.medium, ease: ease.emphasized }}
-                      className="absolute inset-0"
-                    >
-                      {depth === 1 ? (
-                        <CardFace idea={idea} />
-                      ) : (
-                        <div className="h-full rounded-[var(--ds-radius-tile)] border border-border/60 bg-surface-3" />
-                      )}
-                    </motion.div>
-                  );
-                })}
+              {cards.map((idea) => {
+                const plan = plans.get(idea.id);
+                return plan ? (
+                  <SwipeCard
+                    key={idea.id}
+                    idea={idea}
+                    plan={plan}
+                    look={look}
+                    depth={deck.queue.indexOf(idea)}
+                    reduce={!!reduce}
+                    onSwipe={act}
+                  />
+                ) : null;
+              })}
             </AnimatePresence>
           ) : (
-            <div className="grid h-full place-items-center rounded-[var(--ds-radius-tile)] border border-dashed border-border p-6 text-center">
-              <div className="space-y-3">
-                <p className="text-sm font-medium text-foreground">You&apos;ve seen them all</p>
+            <div className="grid h-full place-items-center rounded-[24px] bg-[var(--ds-well-bg)] p-6 text-center">
+              <div className="space-y-4">
+                <p role="status" className="text-[17px] font-semibold tracking-[-0.02em]">
+                  {writing
+                    ? "Mox is writing new ideas"
+                    : failed
+                      ? "Ideas didn't load"
+                      : "You've seen them all"}
+                </p>
                 <Button
                   variant="outline"
                   className="rounded-full"
-                  onClick={() => void more()}
-                  disabled={loadingMore || !!fixtureIdeas}
+                  onClick={() => (failed ? setAttempt((n) => n + 1) : void more())}
+                  disabled={writing || !!fixtureIdeas}
                 >
-                  <RefreshCw className={cn("size-4", loadingMore && "animate-spin")} />
-                  More ideas
+                  <RefreshCw className={cn("size-4", writing && "animate-spin")} />
+                  {failed ? "Try again" : "More ideas"}
                 </Button>
               </div>
             </div>
           )}
         </div>
 
-        {/* Holo's pair: Skip (soft red) and Save (green), undo between. */}
-        <div className="flex items-center gap-2">
-          <PillButton label="Skip" onClick={() => act("skip")} disabled={!top} tone="skip">
-            <X className="size-4" strokeWidth={2.6} />
-          </PillButton>
-          <RoundButton
-            label="Undo last swipe"
-            onClick={() => update(undoSwipe(deck))}
-            disabled={!deck.last}
-            small
-          >
-            <RotateCcw className="size-4" />
-          </RoundButton>
-          <PillButton label="Save" onClick={() => act("save")} disabled={!top} tone="save">
-            <Heart className="size-4" strokeWidth={2.6} />
-          </PillButton>
-        </div>
-        <button
-          type="button"
-          disabled={!top}
-          onClick={() => top && make(top)}
-          className="ds-grad-pill inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-[14px] font-bold transition active:scale-[0.98] disabled:opacity-40"
-        >
-          Make this
-        </button>
+        {/* One line on what it is; the picture says the rest. */}
+        <p className="flex h-6 items-center justify-center gap-2 px-6 text-[13px] text-muted-foreground">
+          {top ? (
+            <>
+              <span className="shrink-0 font-semibold text-foreground">
+                {STUDIO_FORMATS[top.type].label}
+              </span>
+              {top.why ? <span className="truncate">{top.why}</span> : null}
+            </>
+          ) : null}
+        </p>
 
-        {deck.saved.length ? (
-          <div className="border-t border-border/60 pt-3">
-            <p className="mb-2 text-[12px] font-medium text-muted-foreground">
-              Saved · {deck.saved.length}
-            </p>
-            <ul className="max-h-32 space-y-1 overflow-y-auto pr-1" aria-label="Saved ideas">
-              {deck.saved.map((idea) => (
-                <li key={idea.id} className="group flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => make(idea)}
-                    className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] text-foreground hover:bg-surface-2"
-                  >
-                    <TypeGlyph
-                      type={idea.type}
-                      size="sm"
-                      className="size-5 shrink-0 [&_svg]:size-3"
-                    />
-                    <span className="truncate">{idea.title}</span>
-                    <ArrowRight className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => update(unsave(deck, idea.id))}
-                    aria-label={`Remove saved idea: ${idea.title}`}
-                    className="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-surface-2 hover:text-foreground"
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        <div className="flex items-center gap-3 px-6 pb-6 pt-4">
+          <RoundButton label="Skip" onClick={() => act("skip")} disabled={!top}>
+            <X className="size-5" />
+          </RoundButton>
+          <button
+            type="button"
+            disabled={!top}
+            onClick={() => top && make(top)}
+            className="ds-grad-pill inline-flex h-12 flex-1 items-center justify-center rounded-full text-[15px] font-semibold transition active:scale-[0.98] disabled:opacity-40"
+          >
+            Make this
+          </button>
+          <RoundButton label="Save" onClick={() => act("save")} disabled={!top} solid>
+            <Heart className="size-5" />
+          </RoundButton>
+        </div>
       </DialogContent>
     </Dialog>
   );
 }
 
-function TopCard({
+/** How far a swiped card flies: past the edge of the window. */
+const AWAY = 460;
+
+/**
+ * One card, on top or waiting behind. The same element all the way up the
+ * stack, so its picture is already drawn when it reaches the top.
+ */
+function SwipeCard({
   idea,
+  plan,
+  look,
+  depth,
   reduce,
   onSwipe,
 }: {
   idea: StudioIdea;
+  plan: IdeaVisualPlan;
+  look: IdeaLook;
+  depth: number;
   reduce: boolean;
   onSwipe: (action: DeckAction) => void;
 }) {
   const x = useMotionValue(0);
-  const rotate = useTransform(x, [-220, 0, 220], [-4, 0, 4]);
-  const saveOpacity = useTransform(x, [20, 110], [0, 1]);
-  const skipOpacity = useTransform(x, [-110, -20], [1, 0]);
+  const rotate = useTransform(x, [-240, 0, 240], [-5, 0, 5]);
+  const saveOpacity = useTransform(x, [20, 100], [0, 1]);
+  const skipOpacity = useTransform(x, [-100, -20], [1, 0]);
+  const top = depth === 0;
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const action = swipeFromDrag(info.offset.x, info.velocity.x);
     if (action) onSwipe(action);
   };
+  const mark =
+    "pointer-events-none absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full shadow-[0_10px_30px_rgb(0_0_0/0.25)]";
   return (
     <motion.div
-      className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
-      style={{ x, rotate: reduce ? 0 : rotate }}
-      drag="x"
+      className={cn(
+        "absolute inset-0 origin-bottom touch-pan-y",
+        top ? "cursor-grab active:cursor-grabbing" : "pointer-events-none",
+      )}
+      style={{ x, rotate: reduce ? 0 : rotate, zIndex: 3 - depth }}
+      drag={top ? "x" : false}
       dragSnapToOrigin
       dragElastic={0.7}
       onDragEnd={onDragEnd}
-      initial={{ scale: 0.95, y: 14, opacity: 0.75 }}
-      animate={{ scale: 1, y: 0, opacity: 1 }}
+      initial={{ scale: 0.88, y: 26, opacity: 0 }}
+      animate={{ scale: 1 - depth * 0.06, y: depth * 13, opacity: 1 }}
       variants={{
         exit: (action: DeckAction) =>
           reduce
             ? { opacity: 0, transition: { duration: duration.fast } }
             : {
-                x: action === "save" ? 420 : -420,
-                rotate: action === "save" ? 5 : -5,
+                x: action === "save" ? AWAY : -AWAY,
                 opacity: 0,
-                transition: { duration: 0.32, ease: ease.emphasized },
+                zIndex: 4,
+                transition: { duration: 0.34, ease: ease.emphasized, zIndex: { duration: 0 } },
               },
       }}
       exit="exit"
       transition={{ duration: duration.medium, ease: ease.emphasized }}
-      role="group"
-      aria-roledescription="idea card"
-      aria-label={idea.title}
+      {...(top
+        ? { role: "group", "aria-roledescription": "idea card", "aria-label": idea.title }
+        : { "aria-hidden": true })}
     >
-      <CardFace idea={idea} top />
-      <motion.span
-        style={{ opacity: saveOpacity }}
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground px-5 py-2 text-[14px] font-semibold text-background"
-      >
-        Save
-      </motion.span>
-      <motion.span
-        style={{ opacity: skipOpacity }}
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] px-5 py-2 text-[14px] font-semibold text-foreground"
-      >
-        Skip
-      </motion.span>
-    </motion.div>
-  );
-}
-
-function CardFace({ idea, top }: { idea: StudioIdea; top?: boolean }) {
-  return (
-    <div
-      className={cn(
-        `studio-tone-${idea.type} relative flex h-full flex-col overflow-hidden rounded-[var(--ds-radius-tile)] border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] p-5 select-none`,
-        top && "shadow-[var(--ds-card-shadow-hover)]",
-      )}
-    >
-      <div className="relative flex flex-wrap items-center justify-between gap-1.5">
-        <span className="inline-flex items-center gap-1 text-[12px] font-medium text-foreground/80">
-          <TypeGlyph type={idea.type} size="sm" className="size-6 [&_svg]:size-3.5" />
-          {STUDIO_FORMATS[idea.type].label}
-        </span>
-        <span className="text-[11.5px] font-medium text-muted-foreground">
-          {IDEA_SOURCE_LABEL[idea.source]}
-        </span>
-      </div>
-      <p className="relative mt-5 text-[24px] font-semibold leading-[1.18] tracking-[-0.02em] text-foreground text-balance">
-        {idea.title}
-      </p>
-      {idea.why ? (
-        <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{idea.why}</p>
+      <IdeaVisual
+        idea={idea}
+        plan={plan}
+        look={look}
+        className="size-full select-none rounded-[24px] shadow-[0_1px_2px_rgb(0_0_0/0.08),0_18px_40px_-20px_rgb(0_0_0/0.35)]"
+      />
+      {top ? (
+        <>
+          <motion.span
+            aria-hidden
+            style={{ opacity: saveOpacity }}
+            className={cn(mark, "bg-foreground text-background")}
+          >
+            <Heart className="size-8" />
+          </motion.span>
+          <motion.span
+            aria-hidden
+            style={{ opacity: skipOpacity }}
+            className={cn(mark, "bg-white text-[#16181a]")}
+          >
+            <X className="size-8" />
+          </motion.span>
+        </>
       ) : null}
-      <p className="mt-auto line-clamp-3 border-t border-[var(--ds-card-border)] pt-3 text-[12.5px] leading-relaxed text-foreground/80">
-        {idea.brief}
-      </p>
-    </div>
-  );
-}
-
-function PillButton({
-  children,
-  label,
-  onClick,
-  disabled,
-  tone,
-}: {
-  children: React.ReactNode;
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-  tone: "save" | "skip";
-}) {
-  return (
-    <motion.button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      whileTap={{ scale: 0.95 }}
-      className={cn(
-        "inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-[12.5px] font-bold transition-colors disabled:opacity-40",
-        tone === "save"
-          ? "border-2 border-[var(--mox-green)] text-[var(--mox-green-deep)] hover:bg-[var(--mox-green)]/10 dark:text-[var(--mox-lime)]"
-          : "bg-destructive/10 text-destructive hover:bg-destructive/15",
-      )}
-    >
-      {children}
-      {label}
-    </motion.button>
+    </motion.div>
   );
 }
 
@@ -472,33 +391,29 @@ function RoundButton({
   label,
   onClick,
   disabled,
-  tone,
-  small,
+  solid,
 }: {
   children: React.ReactNode;
   label: string;
   onClick: () => void;
   disabled?: boolean;
-  tone?: "save";
-  small?: boolean;
+  solid?: boolean;
 }) {
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
       title={label}
-      whileTap={{ scale: 0.9 }}
       className={cn(
-        "grid place-items-center rounded-full bg-surface-3 shadow-2 ring-1 ring-border transition-colors disabled:opacity-40",
-        small ? "size-9 text-muted-foreground" : "size-12",
-        tone === "save"
-          ? "text-primary-ink hover:bg-primary/10"
-          : "text-foreground hover:bg-surface-2",
+        "grid size-12 shrink-0 place-items-center rounded-full transition active:scale-90 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+        solid
+          ? "bg-foreground text-background hover:opacity-90"
+          : "border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-foreground hover:bg-[var(--ds-well-bg)]",
       )}
     >
       {children}
-    </motion.button>
+    </button>
   );
 }

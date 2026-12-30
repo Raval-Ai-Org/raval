@@ -540,21 +540,6 @@ html[data-app] [data-pin-actions] {
 }
 
 @media (max-width: 639px) {
-  /* A brand's address gets the whole line; the button goes under it. */
-  html[data-app] [data-brand-form] {
-    height: auto;
-    flex-direction: column;
-    align-items: stretch;
-    border-radius: 32px;
-  }
-  html[data-app] [data-brand-form] > input {
-    height: 48px;
-    flex: none;
-  }
-  html[data-app] [data-brand-form] > button {
-    width: 100%;
-    justify-content: center;
-  }
   html[data-app] [data-unfinished] > * {
     width: 100%;
   }

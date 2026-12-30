@@ -2,13 +2,13 @@
 
 // Home in the phone app: one calm screen. Posts that wait for an OK come first,
 // ready to approve (ApprovalsRow, the same one the web Home shows); with none
-// waiting Mox says hello. At most two lines say what else needs you, and one
+// waiting the four brains say hello. At most two lines say what else needs you, and one
 // row of chips starts a piece. Everything else lives in the menu and behind the message box's plus.
 // Presentational: ChatPanel wires it, `/home-lab` draws it with sample data.
 import { useEffect, useState, type ComponentType } from "react";
 import { MoxFace } from "@/components/brand/mox/MoxFace";
 import {
-  Bot,
+  Autopilot,
   ChevronRight,
   Heart,
   Image as ImageIcon,
@@ -30,6 +30,7 @@ import type { StudioType } from "@/lib/studio/formats";
 import { openSuggestion } from "./NextUp";
 import { openStartHereStep, type StartHereView } from "./StartHere";
 import { greetingFor } from "../chat/ChatEmptyState";
+import { BrainSquad } from "./BrainSquad";
 
 type Icon = ComponentType<{ className?: string }>;
 
@@ -108,7 +109,7 @@ const NOTICE_ICON: Record<NoticeId, Icon> = {
   messages: Inbox,
   waiting: Megaphone,
   start: ListChecks,
-  autopilot: Bot,
+  autopilot: Autopilot,
   results: TrendingUp,
   next: ListChecks,
 };
@@ -191,7 +192,7 @@ export function PhoneHome({
         </div>
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center px-6 py-4 text-center">
-          <MoxFace size={72} mood="happy" />
+          <BrainSquad />
           <h2 className="mt-4 text-balance text-[28px] font-medium leading-[34px] tracking-[-0.02em]">
             {hello}
             {first ? `, ${first}` : ""}

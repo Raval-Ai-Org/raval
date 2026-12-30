@@ -2,14 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { MoxFace } from "@/components/brand/mox/MoxFace";
+import { BrainMark } from "@/components/app/brain/BrainMark";
+import type { BrainId } from "@/lib/brain/brain";
 import { cn } from "@/lib/utils";
 
 /**
- * The Mellox mark as a live presence: still when idle, a slow breathing
- * orbit while Mellox is working. Used next to the reply that is being written.
+ * The brain behind a reply as a live presence (one at a time, `replyBrain`):
+ * still when idle, a slow breathing orbit and a hop while the reply is written.
  */
-export function MelloxPulse({ active, className }: { active: boolean; className?: string }) {
+export function MelloxPulse({
+  active,
+  brain = "brand",
+  className,
+}: {
+  active: boolean;
+  brain?: BrainId;
+  className?: string;
+}) {
   return (
     <span
       aria-hidden
@@ -22,13 +31,12 @@ export function MelloxPulse({ active, className }: { active: boolean; className?
         animate={active ? { rotate: 360 } : { rotate: 0 }}
         transition={active ? { duration: 2.4, ease: "linear", repeat: Infinity } : {}}
       />
-      {/* Mellox 2.0: Mox himself, thinking while a reply is written. */}
       <motion.span
         className="mx-pulse__core relative grid place-items-center"
         animate={active ? { scale: [1, 0.92, 1] } : { scale: 1 }}
         transition={active ? { duration: 1.6, ease: "easeInOut", repeat: Infinity } : {}}
       >
-        <MoxFace mood={active ? "thinking" : "happy"} size={24} />
+        <BrainMark brain={brain} size={28} active={active} still />
       </motion.span>
     </span>
   );
@@ -37,7 +45,7 @@ export function MelloxPulse({ active, className }: { active: boolean; className?
 const LABELS = ["Thinking", "Reading your brand", "Putting it together"];
 
 /** Shown between sending and the first words of the reply. */
-export function ThinkingIndicator({ label }: { label?: string }) {
+export function ThinkingIndicator({ label, brain }: { label?: string; brain?: BrainId }) {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (label) return;
@@ -56,7 +64,7 @@ export function ThinkingIndicator({ label }: { label?: string }) {
       role="status"
       aria-live="polite"
     >
-      <MelloxPulse active />
+      <MelloxPulse active brain={brain} />
       <span className="relative h-5 overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span

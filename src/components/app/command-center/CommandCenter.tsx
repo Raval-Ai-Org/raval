@@ -8,7 +8,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   BarChart,
-  Bot,
+  Autopilot,
   Calendar,
   Command as CommandIcon,
   Copy,
@@ -300,7 +300,7 @@ ${d.waiting.length ? `<h2>Waiting for review</h2><ul>${d.waiting.map((x) => `<li
               key: "v-autopilot",
               group: "Go to",
               label: "Autopilot",
-              icon: <Bot className={ic} />,
+              icon: <Autopilot className={ic} />,
               run: () => switchView("autopilot"),
             },
           ]
@@ -421,7 +421,7 @@ ${d.waiting.length ? `<h2>Waiting for review</h2><ul>${d.waiting.map((x) => `<li
           {
             id: "autopilot" as const,
             label: "Autopilot",
-            icon: Bot,
+            icon: Autopilot,
             badge: autopilotWaiting,
             alert: autopilotRows.some((r) => r.failures > 0),
           },

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  Bot,
+  Autopilot,
   ChevronLeft,
   ChevronRight,
   Loader2,
@@ -110,7 +110,7 @@ function MomentLine({ moments }: { moments: MarketingMoment[] }) {
 /** The small mark that says "Autopilot made this". */
 function AutopilotMark({ className }: { className?: string }) {
   return (
-    <Bot
+    <Autopilot
       aria-label="Autopilot"
       className={cn("h-3 w-3 shrink-0 text-muted-foreground", className)}
       strokeWidth={2.2}

@@ -141,23 +141,19 @@ for (const vp of VIEWPORTS) {
     }) => {
       await page.goto("/autopilot-lab?scene=card", { waitUntil: "domcontentloaded" });
 
-      // Off: four pictured steps and one button into the setup.
+      // Off: a picture, one line and one button into the setup.
       const off = page.getByTestId("card-off");
       await expect(off.getByText("Put your posts on")).toBeVisible({ timeout: 30_000 });
-      await expect(off.getByRole("list", { name: "Setup steps" })).toBeVisible();
       await off.getByRole("button", { name: "Set it up", exact: true }).click();
       await expect(page.getByTestId("lab-last")).toContainText("open");
 
-      // On: the flow, the next pieces, what it works with and what waits.
+      // On: the next posts as pictures, and what waits.
       const live = page.getByTestId("card-live");
       await expect(live.getByText("Autopilot is on")).toBeVisible();
       await expect(live.getByText(/Plans around Winter blend launch/)).toBeVisible();
-      await expect(live.getByRole("list", { name: "Where your posts are" })).toBeVisible();
       await expect(live.getByRole("list", { name: "Coming up" })).toBeVisible();
       await live.getByRole("button", { name: /to approve$/ }).click();
       await expect(page.getByTestId("lab-last")).toContainText('open ["approvals"]');
-      await live.getByRole("button", { name: /^Calendar/ }).click();
-      await expect(page.getByTestId("lab-last")).toContainText('place ["calendar"]');
 
       // Pausing is one press, and the card says so.
       await live.getByRole("button", { name: "Pause Autopilot" }).click();

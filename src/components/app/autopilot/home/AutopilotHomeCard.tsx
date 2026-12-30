@@ -2,16 +2,17 @@
 
 // Home's Autopilot area (Mellox 2.0, Holo style). One wide card under the
 // bento: off, it invites a person into the step-by-step setup; on, it shows
-// at a glance what Autopilot is doing (the flow, the next pieces, what waits)
-// and the places it works with. Pressing the card opens the full Autopilot
-// screen. The message box is never touched.
+// Mox at work with the brand's channels around him, the next posts as pictures and what waits.
+// Pressing the card opens the full Autopilot screen. The message box is never touched.
 //
 // Presentational: HomeAutopilot wires it, /autopilot-lab?scene=card renders
 // every state with sample data.
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { ArrowRight, CalendarDays, Check, Pause, Play, Target, Users } from "@/components/icons";
-import { MoxFace } from "@/components/brand/mox/MoxFace";
+import { ArrowRight, Autopilot, Pause, Play } from "@/components/icons";
+import { MoxMood } from "@/components/brand/mox/MoxMood";
+import { PlatformAppIcon } from "@/components/brand/PlatformAppIcon";
+import { PLATFORMS, type PlatformId } from "@/lib/social-platforms";
 import { PlanLock } from "@/components/app/billing/billing-ui";
 import { nextSteps, stepLine } from "@/lib/autopilot/agenda";
 import type { ActionView, AutopilotView } from "@/lib/autopilot/contracts";
@@ -20,16 +21,10 @@ import type { PlanId } from "@/lib/billing/catalog";
 import type { PulseCampaign } from "@/lib/pulse/pulse";
 import type { Section } from "../AutopilotScreen";
 import { AutopilotOrb } from "../composer/AutopilotDeck";
-import {
-  FlowRail,
-  LinkedPlaces,
-  UpcomingCards,
-  UpcomingPlaceholder,
-  type LinkedPlace,
-} from "../flow";
+import { UpcomingCards, comingUp, type LinkedPlace } from "../flow";
 
 export type HomeAutopilotState =
-  /** `program`: one exists, so the bigger card is coming. */
+  /** `program`: one exists, so the running card is coming. */
   | { kind: "loading"; program?: boolean }
   | { kind: "failed" }
   | { kind: "locked"; plan: PlanId }
@@ -47,36 +42,132 @@ export type HomeAutopilotHandlers = {
   busy?: boolean;
 };
 
-/** The card's frame: a stretched button opens Autopilot, inner controls sit above it. */
+/** Where each channel floats around Mox, clear of his hair and hands. */
+const SPOTS = [
+  { left: "7%", top: "20%", size: 40 },
+  { left: "79%", top: "14%", size: 44 },
+  { left: "85%", top: "55%", size: 36 },
+  { left: "1%", top: "58%", size: 34 },
+] as const;
+
+/**
+ * Mox at work, standing in the card itself: a cut-out film (no picture box, no
+ * edge) with the channels he posts to drifting around him.
+ */
+function MoxAtWork({
+  mood,
+  channels,
+  cue,
+}: {
+  mood: "full" | "calm" | "rest";
+  channels: PlatformId[];
+  cue: number;
+}) {
+  return (
+    <div aria-hidden className="relative mx-auto h-[210px] w-[270px] self-end">
+      {mood === "rest" ? (
+        <img
+          src="/brand/mox/onboarding/pose-relax.webp"
+          alt=""
+          draggable={false}
+          className="mox-float absolute inset-x-0 bottom-3 mx-auto h-[205px] w-auto object-contain"
+        />
+      ) : (
+        <MoxMood
+          mood={mood}
+          cue={cue}
+          className="!absolute inset-x-0 bottom-0 mx-auto size-[210px]"
+        />
+      )}
+      {channels
+        .filter((id) => PLATFORMS[id])
+        .slice(0, SPOTS.length)
+        .map((id, i) => {
+          const spot = SPOTS[i];
+          return (
+            <span
+              key={id}
+              className={cn("ds-rise absolute", mood === "rest" && "opacity-45")}
+              style={{ left: spot.left, top: spot.top, ["--i" as string]: i }}
+            >
+              <span
+                className={cn("block", mood !== "rest" && "ap-drift")}
+                style={{ animationDelay: `${i * -0.9}s` }}
+              >
+                <PlatformAppIcon platform={id} size={spot.size} />
+              </span>
+            </span>
+          );
+        })}
+    </div>
+  );
+}
+
+/** Before a person chose their channels. */
+const ANY_CHANNELS: PlatformId[] = ["instagram", "linkedin", "tiktok", "facebook"];
+
+/**
+ * The card's frame: one surface with a soft wash, Mox in it and the words
+ * beside him. A stretched button opens Autopilot; inner controls sit above it.
+ */
 function Shell({
   children,
   label,
   onOpen,
   state,
+  mood,
+  channels = ANY_CHANNELS,
 }: {
   children: ReactNode;
   label: string;
-  onOpen: () => void;
+  onOpen?: () => void;
   state: "on" | "paused" | "off";
+  mood: "full" | "calm" | "rest";
+  channels?: PlatformId[];
 }) {
+  // Pointing at the card makes Mox act.
+  const [cue, setCue] = useState(0);
   return (
     <section
       aria-label="Autopilot"
       data-tour="autopilot"
       data-state={state}
-      className="ap-home ds-card ds-card-hover group/ap relative overflow-hidden p-4 @container sm:p-5"
+      onPointerEnter={() => setCue((n) => n + 1)}
+      className="ap-home ds-card ds-card-hover group/ap relative overflow-hidden @container"
     >
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label={label}
-        className="absolute inset-0 z-0 rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-      />
-      {/* Inner controls keep pointer events; empty space falls through to the button. */}
-      <div className="pointer-events-none relative z-[1] [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_[role=switch]]:pointer-events-auto">
-        {children}
+      <span aria-hidden className="ap-home__wash absolute inset-0" />
+      {onOpen ? (
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={label}
+          className="absolute inset-0 z-[1] rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        />
+      ) : null}
+      <div className="grid @2xl:grid-cols-[270px_minmax(0,1fr)] @2xl:gap-3 @2xl:pl-5 @4xl:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="relative flex pt-5">
+          <MoxAtWork mood={mood} channels={channels} cue={cue} />
+        </div>
+        {/* Inner controls keep pointer events; empty space falls through to the button. */}
+        <div className="pointer-events-none relative z-[2] flex min-w-0 flex-col justify-center p-5 @2xl:min-h-[236px] @2xl:p-7 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+          {children}
+        </div>
       </div>
     </section>
+  );
+}
+
+const TITLE = "text-[26px] font-semibold leading-[1.15] tracking-[-0.025em]";
+
+/** What state it is in, as one quiet line above the title. */
+function StateLine({ on, children }: { on?: boolean; children: ReactNode }) {
+  return (
+    <p className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-muted-foreground">
+      <Autopilot
+        className={cn("size-4", on && "text-[var(--mox-green-deep)] dark:text-[var(--mox-lime)]")}
+      />
+      {children}
+    </p>
   );
 }
 
@@ -95,13 +186,6 @@ function OpenPill({ onClick, children = "Open" }: { onClick: () => void; childre
 
 /* ───────────────────────── not set up ───────────────────────── */
 
-const SETUP_STEPS: { label: string; icon: typeof Target }[] = [
-  { label: "Goal", icon: Target },
-  { label: "Channels", icon: Users },
-  { label: "Rhythm", icon: CalendarDays },
-  { label: "Approve", icon: Check },
-];
-
 function Invite({
   canManage,
   lockedPlan,
@@ -117,65 +201,28 @@ function Invite({
       label={lockedPlan ? "Autopilot: see plans" : "Set up Autopilot"}
       onOpen={start}
       state="off"
+      mood="full"
     >
-      <div className="flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:gap-6">
-        <div className="flex min-w-0 flex-1 items-center gap-3.5">
-          <span className="shrink-0">
-            <MoxFace mood="excited" visor size={52} />
-          </span>
-          <div className="min-w-0">
-            <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-[var(--ds-well-bg)] px-2.5 text-[11px] font-bold text-foreground/70">
-              <span className="size-1.5 rounded-full bg-foreground/30" />
-              Autopilot is off
-              {lockedPlan && <PlanLock plan={lockedPlan} className="ml-0.5" />}
-            </span>
-            <h3 className="mt-1.5 text-[20px] font-semibold leading-tight tracking-[-0.015em]">
-              Put your posts on Autopilot
-            </h3>
-            {!canManage && (
-              <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">
-                An admin of this workspace can turn it on.
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Four steps, one picture each: what setting it up takes. */}
-        <ol aria-label="Setup steps" className="relative flex items-start gap-1.5 @2xl:w-[300px]">
-          <span
-            aria-hidden
-            className="absolute left-[12%] right-[12%] top-[19px] h-px border-t border-dashed border-foreground/20"
-          />
-          {SETUP_STEPS.map((step, i) => {
-            const Icon = step.icon;
-            return (
-              <li
-                key={step.label}
-                style={{ ["--i" as string]: i + 1 } as CSSProperties}
-                className="ds-rise relative flex min-w-0 flex-1 flex-col items-center"
-              >
-                <span className="ap-step-bubble grid size-10 place-items-center rounded-full border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] shadow-[var(--ds-card-shadow)]">
-                  <Icon className="size-[17px] text-foreground/75" strokeWidth={2.1} />
-                </span>
-                <span className="mt-1.5 whitespace-nowrap text-[11px] font-semibold text-muted-foreground">
-                  {step.label}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-
-        {canManage && (
-          <button
-            type="button"
-            onClick={start}
-            className="studio-cta inline-flex h-11 shrink-0 items-center justify-center gap-2 self-stretch rounded-full px-5 text-[13.5px] font-bold @2xl:self-auto"
-          >
-            {lockedPlan ? "See plans" : "Set it up"}
-            <ArrowRight className="size-4" />
-          </button>
-        )}
-      </div>
+      <StateLine>
+        <span>Autopilot is off</span>
+        {lockedPlan && <PlanLock plan={lockedPlan} className="ml-0.5" />}
+      </StateLine>
+      <h3 className={TITLE}>Put your posts on Autopilot</h3>
+      <p className="mt-1.5 text-[14px] text-muted-foreground">
+        {canManage
+          ? "Mox plans and makes your week. You approve."
+          : "An admin of this workspace can turn it on."}
+      </p>
+      {canManage && (
+        <button
+          type="button"
+          onClick={start}
+          className="studio-cta mt-5 inline-flex h-11 items-center justify-center gap-2 self-start rounded-full px-5 text-[13.5px] font-bold"
+        >
+          {lockedPlan ? "See plans" : "Set it up"}
+          <ArrowRight className="size-4" />
+        </button>
+      )}
     </Shell>
   );
 }
@@ -197,87 +244,94 @@ function Live({
   const waiting = view.approvals.length + (view.proposed.length ? 1 : 0);
   const planning =
     !paused && !view.upcoming.length && !view.proposed.length && !view.approvals.length;
+  const pieces = comingUp(view, 99).length;
   const following = campaigns[0]?.name;
   const openPiece = (a: ActionView) =>
     a.status === "needs_approval" || a.status === "proposed"
       ? handlers.open("approvals")
       : handlers.place("calendar");
+  const line = paused
+    ? pauseReasonText(program.pauseReason)
+    : planning
+      ? "Your posts show here when it's ready."
+      : [next && `Next · ${stepLine(next)}`, following && `Plans around ${following}`]
+          .filter(Boolean)
+          .join(" · ");
 
   return (
-    <Shell label="Open Autopilot" onOpen={() => handlers.open()} state={paused ? "paused" : "on"}>
-      {/* Head: the orb, what it is doing, the switch and the way in. */}
-      <div className="flex items-center gap-3">
-        <AutopilotOrb state={paused ? "paused" : "on"} size={44} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className="text-[20px] font-semibold leading-tight tracking-[-0.015em]">
-              {paused ? "Autopilot is paused" : "Autopilot is on"}
-            </h3>
-            <span className="rounded-full bg-[var(--ds-well-bg)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-foreground/65">
+    <Shell
+      label="Open Autopilot"
+      onOpen={() => handlers.open()}
+      state={paused ? "paused" : "on"}
+      mood={paused ? "rest" : planning ? "calm" : "full"}
+      channels={program.platforms}
+    >
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0 flex-1 basis-60">
+          <StateLine on={!paused}>
+            {!paused && (
+              <>
+                <span>Autopilot is on</span>
+                <span aria-hidden>·</span>
+              </>
+            )}
+            <span className="font-medium tabular-nums">
               Week {program.week} of {program.totalWeeks}
             </span>
-          </div>
-          <p className="mt-0.5 truncate text-[12.5px] text-muted-foreground">
+          </StateLine>
+          <h3 className={TITLE}>
             {paused
-              ? pauseReasonText(program.pauseReason)
+              ? "Autopilot is paused"
               : planning
-                ? "Mox is writing this week's plan…"
-                : next
-                  ? `Next · ${stepLine(next)}`
+                ? "Mox is writing this week's plan"
+                : pieces
+                  ? `${pieces} post${pieces === 1 ? "" : "s"} on the way`
                   : "All caught up"}
-            {following && !paused ? ` · Plans around ${following}` : ""}
+          </h3>
+          <p className={cn("mt-1 text-[13px] text-muted-foreground", !planning && "line-clamp-2")}>
+            {line}
           </p>
         </div>
-        {view.canEdit && (
-          <button
-            type="button"
-            disabled={handlers.busy}
-            onClick={() => handlers.pause(!paused)}
-            aria-label={paused ? "Resume Autopilot" : "Pause Autopilot"}
-            title={paused ? "Resume" : "Pause"}
-            className={cn(
-              "grid size-9 max-md:size-10 shrink-0 place-items-center rounded-full transition-all active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              paused
-                ? "studio-cta"
-                : "border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-foreground/75 shadow-[var(--ds-card-shadow)] hover:text-foreground",
-            )}
-          >
-            {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
-          </button>
-        )}
-        <span className="hidden @md:inline-flex">
-          <OpenPill onClick={() => handlers.open()} />
-        </span>
+        <div className="flex items-center gap-2">
+          {waiting > 0 && (
+            <button
+              type="button"
+              onClick={() => handlers.open("approvals")}
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-4 text-[13px] font-semibold text-background transition-opacity hover:opacity-90"
+            >
+              {waiting} to approve
+            </button>
+          )}
+          {view.canEdit && (
+            <button
+              type="button"
+              disabled={handlers.busy}
+              onClick={() => handlers.pause(!paused)}
+              aria-label={paused ? "Resume Autopilot" : "Pause Autopilot"}
+              title={paused ? "Resume" : "Pause"}
+              className={cn(
+                "grid size-10 shrink-0 place-items-center rounded-full transition-all active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                paused
+                  ? "studio-cta"
+                  : "border border-[var(--ds-card-border)] bg-[var(--ds-card-bg)] text-foreground/75 hover:text-foreground",
+              )}
+            >
+              {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+            </button>
+          )}
+          {waiting === 0 && <OpenPill onClick={() => handlers.open()} />}
+        </div>
       </div>
-
-      <div className="mt-4 grid gap-4 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @3xl:items-center">
-        <FlowRail view={view} size="sm" onApprove={() => handlers.open("approvals")} />
-        {planning ? (
-          <UpcomingPlaceholder />
-        ) : (
-          <UpcomingCards view={view} limit={3} onOpen={openPiece} className="@3xl:grid-cols-3" />
-        )}
-      </div>
-
-      <div className="mt-4 flex flex-col gap-2.5 @2xl:flex-row @2xl:items-center">
-        <LinkedPlaces
+      {/* Only posts that exist: no boxes standing in for them. */}
+      {pieces > 0 && (
+        <UpcomingCards
           view={view}
-          campaigns={campaigns}
-          onOpen={handlers.place}
-          dense
-          className="flex-1"
+          limit={4}
+          pins
+          onOpen={openPiece}
+          className="mt-5 grid-cols-2 @lg:grid-cols-3 @4xl:grid-cols-4 @max-lg:[&>li:nth-child(n+3)]:hidden @max-4xl:[&>li:nth-child(n+4)]:hidden [&_[data-format]]:hidden [&_.line-clamp-4]:line-clamp-3 [&_.line-clamp-4]:text-[15px]"
         />
-        {waiting > 0 && (
-          <button
-            type="button"
-            onClick={() => handlers.open("approvals")}
-            className="inline-flex h-9 max-md:h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-foreground px-3.5 text-[12.5px] font-semibold text-background transition-opacity hover:opacity-90"
-          >
-            <span className="size-1.5 rounded-full bg-[var(--mox-green)]" />
-            {waiting} to approve
-          </button>
-        )}
-      </div>
+      )}
     </Shell>
   );
 }
@@ -294,34 +348,14 @@ export function AutopilotHomeCard({
   campaigns?: PulseCampaign[];
   handlers: HomeAutopilotHandlers;
 }) {
-  // Not known yet whether a program exists: hold the invite's height, so the
-  // page below doesn't jump when the answer arrives.
-  if (state.kind === "loading" && !state.program) {
-    return (
-      <div className="@container" aria-busy="true" aria-label="Autopilot">
-        <div className="ds-card flex min-h-[248px] items-center gap-3 p-5 @2xl:min-h-[106px]">
-          <AutopilotOrb state="arming" size={44} />
-          <div className="flex-1 space-y-2">
-            <span className="ap-shimmer-tile block h-3.5 w-40 rounded-full bg-[var(--ds-well-bg)]" />
-            <span className="ap-shimmer-tile block h-2.5 w-64 max-w-full rounded-full bg-[var(--ds-well-bg)]" />
-          </div>
-        </div>
-      </div>
-    );
-  }
   if (state.kind === "loading") {
     return (
-      <div className="ds-card relative overflow-hidden p-5" aria-busy="true" aria-label="Autopilot">
-        <div className="flex items-center gap-3">
-          <AutopilotOrb state="arming" size={44} />
-          <div className="flex-1 space-y-2">
-            <span className="ap-shimmer-tile block h-3.5 w-40 rounded-full bg-[var(--ds-well-bg)]" />
-            <span className="ap-shimmer-tile block h-2.5 w-64 max-w-full rounded-full bg-[var(--ds-well-bg)]" />
-          </div>
-        </div>
-        <div className="mt-4 @container">
-          <UpcomingPlaceholder />
-        </div>
+      <div aria-busy="true">
+        <Shell label="Autopilot" state="off" mood="calm">
+          <StateLine>Autopilot</StateLine>
+          <span className="ap-shimmer-tile block h-6 w-64 max-w-full rounded-full bg-[var(--ds-well-bg)]" />
+          <span className="ap-shimmer-tile mt-3 block h-3 w-44 max-w-full rounded-full bg-[var(--ds-well-bg)]" />
+        </Shell>
       </div>
     );
   }

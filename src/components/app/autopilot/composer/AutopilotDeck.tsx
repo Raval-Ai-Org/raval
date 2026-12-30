@@ -1,17 +1,14 @@
 "use client";
 
-// The small marks Autopilot is recognised by: the orb, its switch, the pill
-// in the message box's toolbar (opens Autopilot) and the top bar's beacon.
+// The small marks Autopilot is recognised by: the orb, its switch and the pill
+// in the message box's toolbar (opens Autopilot).
 // Autopilot itself lives in Home's Autopilot area and its own screen; it
 // never covers the message box.
-import { motion } from "framer-motion";
-import { Bot } from "@/components/icons";
+import { Autopilot } from "@/components/icons";
 import { PlanLock } from "@/components/app/billing/billing-ui";
 import type { PlanId } from "@/lib/billing/catalog";
 
 export type AutopilotSignal = "off" | "on" | "paused";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 /* ───────────────────────── small parts ───────────────────────── */
 
@@ -27,7 +24,7 @@ export function AutopilotOrb({
     <span className="ap-orb" data-state={state} style={{ width: size, height: size }} aria-hidden>
       <span className="ap-orb__ring" />
       <span className="ap-orb__core">
-        <Bot style={{ width: size * 0.34, height: size * 0.34 }} strokeWidth={2.2} />
+        <Autopilot style={{ width: size * 0.44, height: size * 0.44 }} strokeWidth={2} />
       </span>
     </span>
   );
@@ -102,44 +99,5 @@ export function AutopilotToggle({
         </span>
       ) : null}
     </button>
-  );
-}
-
-/** A small live sign for the top bar: Autopilot is running, wherever you are. */
-export function AutopilotBeacon({
-  state,
-  waiting,
-  onClick,
-}: {
-  state: "on" | "paused";
-  waiting: number;
-  onClick: () => void;
-}) {
-  const label =
-    state === "paused"
-      ? "Autopilot is paused"
-      : waiting
-        ? `Autopilot is on. ${waiting} to approve.`
-        : "Autopilot is on";
-  return (
-    <motion.button
-      type="button"
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.3, ease: EASE }}
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      className="ap-beacon"
-      data-state={state}
-    >
-      <AutopilotOrb state={state} size={22} />
-      <span className="hidden sm:inline">{state === "paused" ? "Paused" : "Autopilot"}</span>
-      {waiting > 0 && (
-        <span className="ap-badge" data-tone="warn">
-          {waiting}
-        </span>
-      )}
-    </motion.button>
   );
 }

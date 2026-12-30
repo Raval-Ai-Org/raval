@@ -7,7 +7,6 @@
 //   LinkedPlaces  the places Autopilot works with: Calendar, Campaigns, Inspo, Library
 // Everything is drawn from the view object; nothing here starts work.
 import type { ComponentType } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { TypeGlyph } from "@/components/studio/studio-ui";
 import { usePhoneStyle } from "@/lib/mobile/native";
 import { cn } from "@/lib/utils";
@@ -20,8 +19,6 @@ import type { PlatformId } from "@/lib/social-platforms";
 import { PLATFORMS } from "@/lib/social-platforms";
 import { STUDIO_FORMATS, isStudioType } from "@/lib/studio/formats";
 import { stageCounts } from "./visuals";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 /* ───────────────────────── the flow ───────────────────────── */
 
@@ -146,7 +143,6 @@ function PieceCard({
   pin?: boolean;
   onOpen?: () => void;
 }) {
-  const reduce = useReducedMotion();
   const waits = action.status === "needs_approval" || action.status === "proposed";
   const writing = action.status === "generating";
   const platform = action.platform as PlatformId | null;
@@ -155,12 +151,7 @@ function PieceCard({
   const format = isStudioType(type) ? STUDIO_FORMATS[type].label : "Post";
   const Tag = onOpen ? "button" : "div";
   return (
-    <motion.li
-      initial={reduce ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.12 + index * 0.07, ease: EASE }}
-      className="min-w-0"
-    >
+    <li style={{ ["--i" as string]: index }} className="ds-rise min-w-0">
       <Tag
         {...(onOpen ? { type: "button" as const, onClick: onOpen } : {})}
         title={action.title}
@@ -214,7 +205,8 @@ function PieceCard({
             </span>
           )}
           <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
-            {dayTime(action.plannedFor)} · {format}
+            {dayTime(action.plannedFor)}
+            <span data-format> · {format}</span>
           </span>
           <span
             className={cn(
@@ -237,7 +229,7 @@ function PieceCard({
           </span>
         </span>
       </Tag>
-    </motion.li>
+    </li>
   );
 }
 
@@ -373,7 +365,6 @@ export function LinkedPlaces({
   className?: string;
   dense?: boolean;
 }) {
-  const reduce = useReducedMotion();
   const chips = linkedPlaces(view, campaigns);
   return (
     <ul
@@ -383,13 +374,7 @@ export function LinkedPlaces({
       {chips.map((c, i) => {
         const Icon = c.icon;
         return (
-          <motion.li
-            key={c.id}
-            initial={reduce ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.2 + i * 0.05, ease: EASE }}
-            className="min-w-0"
-          >
+          <li key={c.id} style={{ ["--i" as string]: i }} className="ds-rise min-w-0">
             <button
               type="button"
               onClick={() => onOpen(c.id)}
@@ -417,7 +402,7 @@ export function LinkedPlaces({
                 )}
               </span>
             </button>
-          </motion.li>
+          </li>
         );
       })}
     </ul>

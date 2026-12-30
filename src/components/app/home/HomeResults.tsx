@@ -5,8 +5,11 @@
 // from `homeResults` (stored rows), never estimated; pressing opens the place
 // that owns them. The cards are <div>s: the global rhythm rule puts a gap
 // between sibling <section>s.
-import { ArrowRight, Globe, Share2 } from "@/components/icons";
+import { AppLogo } from "@/components/brand/AppLogo";
+import { BrainMark } from "@/components/app/brain/BrainMark";
+import { ArrowRight } from "@/components/icons";
 import { emitAppEvent } from "@/lib/app-events";
+import { BRAINS, type BrainId } from "@/lib/brain/brain";
 import type { HomeResults, ResultTile } from "@/lib/home/command-center";
 import type { HomeUpdate } from "@/lib/home/explore";
 import { cn } from "@/lib/utils";
@@ -72,13 +75,13 @@ const CONNECT = {
   social: {
     label: "Views",
     cta: "Connect accounts",
-    icon: Share2,
+    logos: ["instagram", "facebook", "linkedin", "youtube", "tiktok"],
     open: () => emitAppEvent("open:settings", { section: "accounts" }),
   },
   google: {
     label: "Website visits",
     cta: "Connect Google",
-    icon: Globe,
+    logos: ["googleanalytics", "searchconsole"],
     open: () => emitAppEvent("open:settings", { section: "connectors", connector: "google" }),
   },
 } as const;
@@ -141,12 +144,18 @@ export function ResultsCard({
                 key={id}
                 type="button"
                 onClick={c.open}
-                className="flex min-w-0 flex-col items-start rounded-2xl border border-dashed border-foreground/20 p-4 text-left transition-colors hover:bg-[var(--ds-well-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="group flex min-w-0 flex-col rounded-2xl bg-[var(--ds-well-bg)] p-4 text-left transition-colors hover:bg-[var(--ds-well-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span className="text-[12.5px] font-medium text-muted-foreground">{c.label}</span>
-                <span className="mt-2 flex items-center gap-1.5 text-[14px] font-semibold">
-                  <c.icon className="size-4 shrink-0" />
+                {/* The real marks of what connects. */}
+                <span className="my-auto flex flex-wrap gap-2 py-4">
+                  {c.logos.map((app) => (
+                    <AppLogo key={app} app={app} name={app} size={44} />
+                  ))}
+                </span>
+                <span className="flex items-center gap-1.5 text-[14px] font-semibold">
                   {c.cta}
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </button>
             );
@@ -173,12 +182,16 @@ export function LatelyCard({ updates, className }: { updates: HomeUpdate[]; clas
             <button
               type="button"
               onClick={() => emitAppEvent("open:brain", { section: u.brain })}
-              className="group flex w-full items-start gap-3 rounded-lg py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="group flex w-full items-center gap-3 rounded-lg py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
+              {/* Who found it: that brain's character. */}
+              {(BRAINS as readonly string[]).includes(u.brain) ? (
+                <BrainMark brain={u.brain as BrainId} size={32} still />
+              ) : null}
               <span className="line-clamp-2 min-w-0 flex-1 text-[14px] font-medium leading-snug group-hover:underline group-hover:underline-offset-2">
                 {u.title}
               </span>
-              <span className="shrink-0 pt-0.5 text-[12px] tabular-nums text-muted-foreground">
+              <span className="shrink-0 text-[12px] tabular-nums text-muted-foreground">
                 {u.when}
               </span>
             </button>

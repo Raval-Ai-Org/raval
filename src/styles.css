@@ -4852,58 +4852,56 @@ pre {
 }
 
 /* ═══ Mellox loading visuals ═══
- * `.mx-loader` — logo in a turning lime ring (src/components/ui/page-loader.tsx)
+ * `.mx-loader` — the four brains, one hopping at a time (src/components/ui/page-loader.tsx)
  * `.mx-skel`   — placeholder block with a soft light sweep
  * Plain HTML elements animating transform/opacity, so the browser runs them
  * off the main thread and they keep moving while the page is still busy. */
 .mx-loader {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
+  gap: 4px;
+  display: inline-flex;
+  align-items: flex-end;
   flex-shrink: 0;
 }
-.mx-loader__ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: conic-gradient(
-    from 0deg,
-    hsl(var(--primary) / 0) 0deg,
-    hsl(var(--primary) / 0.15) 90deg,
-    hsl(var(--primary)) 330deg,
-    hsl(var(--primary) / 0) 360deg
-  );
-  -webkit-mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 4px),
-    #000 calc(100% - 3.5px)
-  );
-  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
-  animation: mx-loader-spin 0.9s linear infinite;
+.mx-loader__brain {
+  width: var(--mx-brain);
+  height: var(--mx-brain);
+  background: center / contain no-repeat;
+  animation: mx-loader-hop 2s ease-in-out infinite;
   will-change: transform;
 }
-.mx-loader__ring::before {
-  /* The faint full track under the moving arc. */
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 4px solid hsl(var(--foreground) / 0.1);
+.mx-loader--solo {
+  display: inline-grid;
 }
-.mx-loader__glow {
-  position: absolute;
-  inset: 18%;
-  border-radius: 999px;
-  background: radial-gradient(circle, hsl(var(--primary) / 0.35), transparent 70%);
-  animation: mx-loader-breathe 1.8s ease-in-out infinite;
-  will-change: transform, opacity;
+.mx-loader--solo > .mx-loader__brain {
+  grid-area: 1 / 1;
+  animation-name: mx-loader-swap;
 }
-.mx-loader__mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  animation: mx-loader-breathe-mark 1.8s ease-in-out infinite;
-  will-change: transform;
+/* one hop in the first quarter, then it waits for the other three */
+@keyframes mx-loader-hop {
+  0%,
+  28%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  12% {
+    transform: translateY(-22%) scale(1.12);
+  }
+}
+@keyframes mx-loader-swap {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  6%,
+  23% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  28%,
+  100% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
 }
 .mx-loader__label {
   background: linear-gradient(
@@ -4942,31 +4940,6 @@ pre {
   will-change: transform;
 }
 
-@keyframes mx-loader-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes mx-loader-breathe {
-  0%,
-  100% {
-    transform: scale(0.85);
-    opacity: 0.55;
-  }
-  50% {
-    transform: scale(1.1);
-    opacity: 1;
-  }
-}
-@keyframes mx-loader-breathe-mark {
-  0%,
-  100% {
-    transform: scale(0.94);
-  }
-  50% {
-    transform: scale(1.04);
-  }
-}
 @keyframes mx-loader-shimmer {
   from {
     background-position: 125% 0;
@@ -4991,13 +4964,11 @@ pre {
 
 /* Loading visuals are status: keep them moving when motion is reduced. */
 @media (prefers-reduced-motion: reduce) {
-  :root .mx-loader__ring,
   :root .mx-skel::after {
     animation-duration: 1s !important;
     animation-iteration-count: infinite !important;
   }
-  :root .mx-loader__glow,
-  :root .mx-loader__mark,
+  :root .mx-loader__brain,
   :root .mx-loader__label {
     animation-duration: 2s !important;
     animation-iteration-count: infinite !important;
@@ -5452,8 +5423,7 @@ pre {
   .ap-toggle:focus-visible,
   .ap-switch:focus-visible,
   .ap-btn:focus-visible,
-  .ap-start:focus-visible,
-  .ap-beacon:focus-visible {
+  .ap-start:focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
   }
@@ -5787,30 +5757,6 @@ pre {
     inset: 0 auto 0 0;
     border-radius: inherit;
     background: hsl(var(--primary));
-  }
-
-  /* ── Top bar sign ── */
-  .ap-beacon {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.4rem;
-    height: 2rem;
-    padding: 0 0.6rem 0 0.3rem;
-    border-radius: 999px;
-    border: 1px solid hsl(var(--primary) / 0.35);
-    background: hsl(var(--primary) / 0.08);
-    font-size: 12px;
-    font-weight: 600;
-    color: hsl(var(--foreground));
-    transition: background-color 0.18s ease;
-  }
-  .ap-beacon:hover {
-    background: hsl(var(--primary) / 0.16);
-  }
-  .ap-beacon[data-state="paused"] {
-    border-color: hsl(var(--warning) / 0.4);
-    background: hsl(var(--warning) / 0.08);
   }
 }
 
@@ -6534,6 +6480,38 @@ pre {
   .ap-home {
     isolation: isolate;
   }
+  /* The channels drifting around Mox. */
+  .ap-drift {
+    animation: ap-drift 4.4s ease-in-out infinite;
+  }
+  @keyframes ap-drift {
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ap-drift {
+      animation: none;
+    }
+  }
+  /* One soft light behind Mox that fades into the card: no edge anywhere. */
+  .ap-home__wash {
+    background:
+      radial-gradient(
+        46rem 26rem at 8% 108%,
+        color-mix(in oklab, var(--mox-lime) 46%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        38rem 22rem at 30% -30%,
+        color-mix(in oklab, var(--mox-cyan) 20%, transparent),
+        transparent 72%
+      );
+    transition: opacity 0.4s ease;
+  }
+  .ap-home[data-state="paused"] .ap-home__wash {
+    opacity: 0.45;
+  }
 
   /* Running: a slow ring turns around the orb. */
   .ap-home[data-state="on"] .ap-orb__ring {
@@ -6571,13 +6549,6 @@ pre {
     border-radius: 999px;
     background: currentColor;
     animation: ap-breathe 1.2s ease-in-out infinite;
-  }
-
-  .ap-step-bubble {
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .group\/ap:hover .ap-step-bubble {
-    transform: translateY(-2px);
   }
 }
 

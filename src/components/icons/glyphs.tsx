@@ -39,6 +39,17 @@ export const Wand = createIcon(
   </>,
 );
 
+/** Autopilot — a post flying its own round: a paper plane inside a turning arrow. */
+export const Autopilot = createIcon(
+  "autopilot",
+  <>
+    <path d="M20.9 12a8.9 8.9 0 1 1-3.2-6.85" />
+    <path d="m18.3 2.3-.4 3.2-3.2-.4" />
+    <path d="m16.4 8.2-9 3 3.8 1.6 1.6 3.8Z" />
+    <path d="m11.2 12.8 5.2-4.6" />
+  </>,
+);
+
 /** Brain — market intelligence and reasoning surfaces. */
 export const Brain = createIcon(
   "brain",

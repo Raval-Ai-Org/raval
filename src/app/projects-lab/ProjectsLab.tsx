@@ -4,6 +4,7 @@ import { Logo } from "@/components/brand/Logo";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import { AppFrame } from "@/components/app/shell/AppFrame";
 import {
+  BrandsToolbar,
   PasteLinkBar,
   ProjectCard,
   ProjectsFoot,
@@ -11,6 +12,7 @@ import {
   ProjectsStage,
   UnfinishedSetups,
 } from "@/app/projects/ProjectsPage";
+import { usePersona } from "@/hooks/use-persona";
 import type { WorkspaceSummary } from "@/hooks/use-workspaces";
 
 const now = Date.now();
@@ -60,6 +62,7 @@ const UNFINISHED: WorkspaceSummary[] = [
 
 export function ProjectsLab() {
   const reduce = useReducedMotionSafe();
+  const { copy } = usePersona();
   return (
     <AppFrame>
       <div
@@ -87,6 +90,15 @@ export function ProjectsLab() {
 
         <section className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-12 pt-8">
           <div>
+            <BrandsToolbar
+              copy={copy}
+              count={31}
+              query=""
+              onQuery={() => {}}
+              status="all"
+              onStatus={() => {}}
+              onNew={() => {}}
+            />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {SAMPLES.map((w, i) => (
                 <ProjectCard

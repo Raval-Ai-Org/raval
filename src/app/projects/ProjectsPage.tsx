@@ -418,49 +418,15 @@ function ProjectsPage() {
             className="relative z-10 mx-auto w-full max-w-6xl scroll-mt-20 px-5 pb-12 pt-4"
           >
             <div>
-              <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full border border-border/70 bg-background/60 px-3 py-1 text-[12px] font-medium text-foreground">
-                    {copy.sectionTitle}
-                  </span>
-                  <span className="text-[12px] text-muted-foreground">
-                    {finished.length} {finished.length === 1 ? copy.noun : copy.nounPlural}
-                  </span>
-                  <BrandPlaces />
-                  <select
-                    aria-label="Filter by status"
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-                    className={PILL_SELECT}
-                  >
-                    <option value="all">All</option>
-                    <option value="attention">Needs attention</option>
-                    <option value="paused">Paused</option>
-                  </select>
-                </div>
-
-                <div className="flex w-full items-center gap-2 sm:w-auto">
-                  <div className="flex h-9 flex-1 items-center gap-2 rounded-full bg-surface-2/80 px-3 ring-1 ring-border/60 focus-within:ring-2 focus-within:ring-ring/55 sm:flex-none">
-                    <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                    <input
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder={copy.searchPlaceholder}
-                      className="h-full w-full min-w-0 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground sm:w-56"
-                    />
-                  </div>
-                  <Button
-                    onClick={() => setDialogOpen(true)}
-                    className="mx-cta mx-cta-sm mx-cta-compact shrink-0"
-                    aria-label="New"
-                  >
-                    <span className="hidden sm:inline">New</span>
-                    <span className="mx-chip" aria-hidden>
-                      <Plus strokeWidth={2.4} />
-                    </span>
-                  </Button>
-                </div>
-              </div>
+              <BrandsToolbar
+                copy={copy}
+                count={finished.length}
+                query={query}
+                onQuery={setQuery}
+                status={statusFilter}
+                onStatus={setStatusFilter}
+                onNew={() => setDialogOpen(true)}
+              />
 
               {filtered.length === 0 ? (
                 <div className="grid place-items-center rounded-[var(--ds-radius-tile)] bg-surface-2/60 px-6 py-12 text-center">
@@ -541,6 +507,78 @@ function ProjectsPage() {
         />
       </div>
     </AppFrame>
+  );
+}
+
+/**
+ * Above the brand cards: what is here (and the plan's room for more), then the
+ * filter, search and New. Phones get two rows: the words may wrap between
+ * facts, the controls never do. Presentational but for the plan's own count.
+ */
+export function BrandsToolbar({
+  copy,
+  count,
+  query,
+  onQuery,
+  status,
+  onStatus,
+  onNew,
+}: {
+  copy: PersonaCopy;
+  count: number;
+  query: string;
+  onQuery: (value: string) => void;
+  status: StatusFilter;
+  onStatus: (value: StatusFilter) => void;
+  onNew: () => void;
+}) {
+  return (
+    <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="shrink-0 rounded-full border border-border/70 bg-background/60 px-3 py-1 text-[12px] font-medium text-foreground">
+          {copy.sectionTitle}
+        </span>
+        <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-muted-foreground">
+          <span className="whitespace-nowrap">
+            {count} {count === 1 ? copy.noun : copy.nounPlural}
+          </span>
+          <BrandPlaces />
+        </p>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <select
+          aria-label="Filter by status"
+          value={status}
+          onChange={(e) => onStatus(e.target.value as StatusFilter)}
+          className={cn(PILL_SELECT, "w-28 shrink-0 text-ellipsis sm:w-40")}
+        >
+          <option value="all">All</option>
+          <option value="attention">Needs attention</option>
+          <option value="paused">Paused</option>
+        </select>
+        <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full bg-surface-2/80 px-3 ring-1 ring-border/60 focus-within:ring-2 focus-within:ring-ring/55 lg:flex-none">
+          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(e) => onQuery(e.target.value)}
+            placeholder={copy.searchPlaceholder}
+            aria-label={copy.searchPlaceholder}
+            className="h-full w-full min-w-0 text-ellipsis bg-transparent text-[13px] outline-none placeholder:text-muted-foreground lg:w-56"
+          />
+        </div>
+        <Button
+          onClick={onNew}
+          className="mx-cta mx-cta-sm mx-cta-compact shrink-0"
+          aria-label="New"
+        >
+          <span className="hidden sm:inline">New</span>
+          <span className="mx-chip" aria-hidden>
+            <Plus strokeWidth={2.4} />
+          </span>
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -977,28 +1015,31 @@ function openBrandUpgrade(used?: number, max?: number) {
   emitAppEvent("open:upgrade", { code: "limit_reached", limit: "brands", used, max });
 }
 
-/** "1 of 1 brand place" beside the list, with an upgrade link when full. */
+/** "1 of 1 brand place" beside the count, with an upgrade link when full. */
 function BrandPlaces() {
   const { data } = useEntitlements();
   const native = useNativeApp();
   const room = brandRoom(data);
   if (!room || !data?.isOwner) return null;
   return (
-    <span className="text-[12px] text-muted-foreground">
-      · {room.used} of {room.max} brand {room.max === 1 ? "place" : "places"}
+    <>
+      <span aria-hidden>·</span>
+      <span className="whitespace-nowrap">
+        {room.used} of {room.max} brand {room.max === 1 ? "place" : "places"}
+      </span>
       {room.full && !native && (
         <>
-          {" · "}
+          <span aria-hidden>·</span>
           <button
             type="button"
-            className="font-medium text-primary-ink underline-offset-2 hover:underline"
+            className="whitespace-nowrap font-medium text-primary-ink underline-offset-2 hover:underline"
             onClick={() => openBrandUpgrade(room.used, room.max)}
           >
             Upgrade
           </button>
         </>
       )}
-    </span>
+    </>
   );
 }
 
@@ -1113,15 +1154,15 @@ export function PasteLinkBar({
           onChange={(e) => setUrl(e.target.value)}
           placeholder="Enter your brand website"
           aria-label="Your website"
-          className="!mt-0 h-full min-w-0 flex-1 !border-0 !bg-transparent pl-4 text-[15px] text-[#0d1114] !shadow-none !outline-none placeholder:text-[rgb(13_17_20/0.45)]"
+          className="!mt-0 h-full min-w-0 flex-1 text-ellipsis !border-0 !bg-transparent pl-4 text-[15px] text-[#0d1114] !shadow-none !outline-none placeholder:text-[rgb(13_17_20/0.45)]"
         />
         <button
           type="submit"
           disabled={saving}
-          aria-label={already ? `Open ${already.domain}` : blocked ? "Upgrade now" : undefined}
-          className="mx-cta !mt-0 shrink-0"
+          aria-label={already ? `Open ${already.domain}` : blocked ? "Upgrade now" : "Get started"}
+          className="mx-cta mx-cta-compact !mt-0 shrink-0"
         >
-          {label}
+          <span className="hidden sm:inline">{label}</span>
           <span className="mx-chip">
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />

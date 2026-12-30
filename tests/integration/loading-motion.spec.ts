@@ -18,7 +18,6 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
         </svg>
         <span id="border-spinner" class="inline-block size-4 rounded-full border-2 border-primary border-t-transparent animate-spin"></span>
         <span id="ui-spinner" class="ui-spinner"></span>
-        <span class="mx-loader" style="width:56px;height:56px"><span id="page-spinner" class="mx-loader__ring"></span></span>
         <span id="brand-scan" class="ds-scan" style="display:block;width:80px;height:80px"></span>
       `;
       document.body.append(host);
@@ -26,13 +25,11 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 
     const angles = () =>
       page.evaluate(() =>
-        ["button-spinner", "refresh-spinner", "border-spinner", "ui-spinner", "page-spinner"].map(
-          (id) => {
-            const transform = getComputedStyle(document.getElementById(id)!).transform;
-            const matrix = new DOMMatrixReadOnly(transform);
-            return Math.atan2(matrix.b, matrix.a);
-          },
-        ),
+        ["button-spinner", "refresh-spinner", "border-spinner", "ui-spinner"].map((id) => {
+          const transform = getComputedStyle(document.getElementById(id)!).transform;
+          const matrix = new DOMMatrixReadOnly(transform);
+          return Math.atan2(matrix.b, matrix.a);
+        }),
       );
 
     const before = await angles();

@@ -9,16 +9,21 @@ test("Home shows what is next, the brand's own ideas and its numbers", async ({ 
   await expect(page.getByTestId("home-next").getByRole("button")).not.toHaveCount(0);
   await expect(page.getByTestId("home-results")).toContainText("48.2k");
   await expect(page.getByTestId("home-lately")).toBeVisible();
-  // This brand has no pictures: its ideas are written, never a sample picture.
+  // Its ideas are drawn for it, never another business's finished post.
   const swipe = page.getByRole("button", { name: "Swipe ideas" });
-  await expect(swipe).toContainText("Three winter drinks worth the walk");
+  await expect(swipe.locator("[data-layout]")).not.toHaveCount(0);
+  await expect(swipe).toContainText("Acme Coffee");
   await expect(swipe.locator('img[src*="/Home/wall/"]')).toHaveCount(0);
   await expect(page.getByText("Creator videos")).toHaveCount(0);
   await expect(page.getByText("Your brand's brain")).toHaveCount(0);
-  const { inner, seen } = await page
-    .locator("[data-home-scroll]")
-    .evaluate((el) => ({ inner: el.scrollHeight, seen: el.clientHeight }));
-  expect(inner).toBeLessThanOrEqual(seen + 1);
+  // Everything but the Autopilot card, last on the page, is there without a scroll.
+  const { above, seen } = await page.locator("[data-home-scroll]").evaluate((el) => ({
+    above:
+      el.querySelector('[data-tour="autopilot"]')!.getBoundingClientRect().top -
+      el.getBoundingClientRect().top,
+    seen: el.clientHeight,
+  }));
+  expect(above).toBeLessThanOrEqual(seen);
 });
 
 test("a brand with nothing connected is asked to connect, not shown zeros", async ({ page }) => {

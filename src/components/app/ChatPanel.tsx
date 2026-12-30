@@ -76,7 +76,7 @@ import { PhoneHome } from "./home/PhoneHome";
 import { usePhoneStyle } from "@/lib/mobile/native";
 import { HomeAutopilot } from "./autopilot/home/HomeAutopilot";
 import { useHomeReport } from "./home/use-home-report";
-import { brandInk, homeResults, homeSuggestions, ideaCards } from "@/lib/home/command-center";
+import { brandInks, homeResults, homeSuggestions, homeIdeas } from "@/lib/home/command-center";
 import { cachedIdeas } from "@/lib/studio/idea-cache";
 import type { StudioIdea } from "@/lib/studio/ideas";
 import { HomeInbox, useInboxWaiting } from "./engage/home/HomeInbox";
@@ -84,12 +84,14 @@ import { shouldAskClarify } from "@/lib/chat/clarify-gate";
 import { useStartHere } from "./home/use-start-here";
 import { useOpenCreate } from "@/components/studio/use-open-create";
 import { useComingUp } from "@/components/studio/ComingUpChip";
+import { newDeck, readSavedIdeas, readSkippedIdeas } from "@/lib/studio/idea-deck";
+import { starterIdeas } from "@/lib/studio/idea-visuals";
 import { IdeaSwipeDeck } from "@/components/studio/IdeaSwipeDeck";
-import type { StudioType } from "@/lib/studio/formats";
 import { AssistantMessage, ErrorMessage, NoticeMessage, UserMessage } from "./chat/ChatMessages";
 import { ChatOffers } from "./chat/ChatOffers";
 import { StudioTaskCard, type StudioTaskPayload } from "./chat/StudioTaskCard";
 import { ThinkingIndicator } from "./chat/ThinkingIndicator";
+import { replyBrain } from "@/lib/chat/reply-brain";
 import { ReplyExtras, ToolActivity } from "./chat/ReplyExtras";
 import {
   hasExtras,
@@ -1735,6 +1737,10 @@ export function ChatPanel({
   const lastTextIdx = messages
     .map((m) => m.kind === "text" && m.role === "assistant")
     .lastIndexOf(true);
+  const lastQuestion = messages.reduce(
+    (q, m) => (m.kind === "text" && m.role === "user" ? m.content : q),
+    "",
+  );
   const waitingForWords =
     preparing || (clarifying && !messages.some((m) => m.kind === "clarify" && !m.payload?.done))
       ? true
@@ -1817,17 +1823,27 @@ export function ChatPanel({
   useEffect(() => {
     if (docked && !swipe) setMadeIdeas(cachedIdeas(workspaceId)?.ideas ?? []);
   }, [docked, swipe, workspaceId, dna]);
-  const ideaLook = {
-    titles: ideaCards({
-      ideas: madeIdeas,
-      comingUp,
-      products: pulse?.products,
-      brandName: dna.brandName,
-    }),
-    brand: dna.brandName,
-    logoUrl: dna.logoUrl,
-    color: brandInk(dna.colors),
-  };
+  // Free ideas (dates, products, what any business can show): the deck opens on
+  // them at once, with no wait and no model call.
+  const products = pulse?.products;
+  const starters = useMemo(
+    () => starterIdeas({ brandName: dna.brandName, products, comingUp }),
+    [dna.brandName, products, comingUp],
+  );
+  const ideas = useMemo(() => {
+    // Read again when the deck closes: what was skipped or saved is not shown twice.
+    const left = (list: StudioIdea[]) =>
+      newDeck(
+        list,
+        swipe ? [] : readSavedIdeas(workspaceId),
+        swipe ? [] : readSkippedIdeas(workspaceId),
+      ).queue;
+    const list = homeIdeas(left(madeIdeas), left(starters));
+    return {
+      list: list.length ? list : homeIdeas([], starters),
+      look: { brand: dna.brandName, logoUrl: dna.logoUrl, ...brandInks(dna.colors) },
+    };
+  }, [madeIdeas, starters, swipe, workspaceId, dna.brandName, dna.logoUrl, dna.colors]);
 
   // Posts to approve right on Home, the same list on the web and in the apps.
   const waitingPosts = useWaitingPosts(workspaceId, docked);
@@ -1852,6 +1868,8 @@ export function ChatPanel({
           open
           onOpenChange={setSwipe}
           workspaceId={workspaceId}
+          look={ideas.look}
+          starters={starters}
           onPick={(idea) => openCreate.open(idea.type, { brief: idea.brief })}
         />
       ) : null}
@@ -1893,7 +1911,7 @@ export function ChatPanel({
                 start={startHere}
                 next={suggestions}
                 results={results}
-                ideas={ideaLook}
+                ideas={ideas}
                 pulse={pulse}
                 onOpenWaiting={openWaiting}
                 onSwipe={() => setSwipe(true)}
@@ -2016,6 +2034,7 @@ export function ChatPanel({
                   <AssistantMessage
                     key={m.id}
                     content={m.content}
+                    question={i === lastTextIdx ? lastQuestion : undefined}
                     streaming={m.status === "streaming"}
                     isLast={i === lastTextIdx}
                     reducedMotion={reducedMotion}
@@ -2037,6 +2056,7 @@ export function ChatPanel({
               <AnimatePresence>
                 {waitingForWords ? (
                   <ThinkingIndicator
+                    brain={replyBrain(lastQuestion)}
                     key="thinking"
                     label={
                       preparing

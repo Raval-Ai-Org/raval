@@ -4,12 +4,13 @@ import type { MetricKey } from "@/lib/analytics/metrics";
 import type { Kpi, OverviewReport } from "@/lib/analytics/types";
 import type { BrainNeed, BrainOverview } from "@/lib/brain/brain";
 import { EMPTY_PULSE } from "@/lib/pulse/pulse";
-import { comingUp, comingUpLabel } from "@/lib/studio/moments";
+import { comingUp } from "@/lib/studio/moments";
 import {
   brandInk,
   homeResults,
   homeSuggestions,
-  ideaCards,
+  homeIdeas,
+  brandInks,
   MAX_IDEA_CARDS,
   MAX_RESULTS,
   MAX_SUGGESTIONS,
@@ -44,6 +45,7 @@ function report(
 const brain = (needs: BrainNeed[], health = 95) =>
   ({ brains: { brand: { health } }, needs, updates: [] }) as unknown as BrainOverview;
 const need = (id: string): BrainNeed => ({ id, brain: "market", label: id, cta: "Open" });
+import { starterIdeas } from "@/lib/studio/idea-visuals";
 
 describe("what to do next", () => {
   it("says nothing before anything is known", () => {
@@ -135,18 +137,29 @@ describe("results", () => {
   });
 });
 
-describe("swipe ideas without pictures", () => {
-  it("shows the brand's ideas, then its dates and products, never a sample", () => {
-    const cards = ideaCards({
-      ideas: [{ title: "Why we roast at 5 a.m." }],
-      comingUp: moments.slice(0, 1),
-      products: ["Cold brew", "House blend", "Mugs"],
+describe("swipe ideas", () => {
+  it("mixes the brand's own ideas with free starters", () => {
+    const starters = starterIdeas({
+      brandName: "Acme",
+      products: ["Cold brew"],
+      comingUp: moments,
     });
+    const made = [{ ...starters[0], id: "m1", title: "Why we roast at 5 a.m." }];
+    const cards = homeIdeas(made, starters);
     expect(cards).toHaveLength(MAX_IDEA_CARDS);
-    expect(cards[0]).toBe("Why we roast at 5 a.m.");
-    expect(cards[1]).toBe(comingUpLabel(moments[0]));
-    expect(cards[2]).toBe("A closer look at Cold brew");
-    expect(ideaCards({ brandName: "Acme" })).toEqual(["Fresh ideas for Acme"]);
+    expect(cards.slice(0, 2).map((i) => i.title)).toEqual([
+      "Why we roast at 5 a.m.",
+      "A closer look at Cold brew",
+    ]);
+    expect(homeIdeas([], starterIdeas({})).length).toBeGreaterThan(3);
+  });
+
+  it("finds a second colour that isn't the first", () => {
+    expect(brandInks([{ hex: "#7a3b1d" }, { hex: "#ffffff" }, { hex: "#f2b84b" }])).toEqual({
+      color: "#7a3b1d",
+      accent: "#f2b84b",
+    });
+    expect(brandInks([])).toEqual({ color: null, accent: null });
   });
 
   it("picks the brand's strong colour, not its white or black", () => {

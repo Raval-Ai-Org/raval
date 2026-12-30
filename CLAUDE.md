@@ -77,8 +77,13 @@ from older training data), React 19, TypeScript strict, Tailwind v4, Supabase.
   pure; `BrandPicturesProvider` in the workspace's app layout): its own finished
   posts, then product photos, then examples from its trade (`POOLS`), turned
   daily, none twice on a screen. Never hard-code a picture on Home or Create;
-  add examples to a pool. The Swipe ideas card never shows an example: with no
-  pictures of its own it draws the brand's ideas in its colour (`ideaCards`).
+  add examples to a pool. **Swipe ideas** draws every idea as a card
+  (`IdeaVisual`, 18 layouts; pure `src/lib/studio/idea-visuals.ts`; all of them at
+  `/home-lab?scene=ideas`): the brand's colours, logo and pictures, by code, no
+  credits. A product's photo only on an idea that names it; stock scenes only on
+  filmed or general ideas, never another brand's finished post. The deck opens at once on kept
+  ideas and free `starterIdeas`; a model writes more only when fewer than three
+  written ones are left, or on "More ideas". Little text: one line under the card.
   Home is `HomeBento` above the message box (`/home-lab`), a short command
   center (2026-12-29, owner's call: no long scroll, little text): posts to
   approve, Right now chips, `StartHereCard` (once finished, `NextUpCard`:
@@ -935,11 +940,16 @@ worker skips that workspace. `AGENTS_DISABLED` and a workspace's paused agents p
   presentational `AutopilotHomeCard`, wired by `HomeAutopilot`, under the top
   cards). Off, it invites a person into the five-step setup
   (`AutopilotWizard`: Goal → Channels → Rhythm → Approval → Ready, every answer
-  proposed); on, it shows the flow, the next pieces, what waits and the places
-  it works with (Calendar, Campaigns, Inspo, Library; `autopilot/flow.tsx`).
+  proposed); on, Mox (cut-out `MoxMood` film) stands in
+  the card itself on one soft wash, with the program's channels drifting around
+  him, beside the next posts (`UpcomingCards pins`) and what waits. Never a
+  photo or scene box with an edge there (owner's call). No grey placeholder boxes, no
+  rows of zero counts and no links the sidebar already has; the flow and places
+  stay on the full screen (`autopilot/flow.tsx`). Its mark is the `Autopilot`
+  icon, never a robot.
   Never cover or restyle the message box for Autopilot again: other chats get
-  only a toolbar pill that opens it (`useComposerAutopilot`, hidden on Home),
-  and the top bar shows `AutopilotBeacon`. Never add a sidebar entry back;
+  only a toolbar pill that opens it (`useComposerAutopilot`, hidden on Home).
+  No Autopilot button in the top bar (owner's call). Never add a sidebar entry back;
   link to the full screen with `autopilotPath(id, section)`.
 - **More than posts.** A program's `automations` (`AUTOMATIONS` in
   `contracts.ts`) are the extra jobs, each a switch under Settings → Also:

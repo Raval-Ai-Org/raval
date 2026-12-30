@@ -1,19 +1,32 @@
-import { MoxFace } from "@/components/brand/mox/MoxFace";
+import { BRAINS } from "@/lib/brain/brain";
 import { cn } from "@/lib/utils";
 
 /**
- * The Mellox loading mark: Mox, thinking, inside a turning ring. The ring is
- * pure CSS (styles.css `.mx-loader`), so it moves from the first paint —
- * before the page's JavaScript has loaded — and keeps moving with reduced motion.
+ * The Mellox loading mark: the four brains. With room (40px up) they stand in a
+ * row and hop one at a time; smaller, one place shows each in turn. Pure CSS
+ * (styles.css `.mx-loader`), so it moves from the first paint, before the
+ * page's JavaScript has loaded.
  */
 export function MelloxLoader({ size = 56, className }: { size?: number; className?: string }) {
+  const solo = size < 40;
+  const px = solo ? size : Math.round(size * 0.85);
   return (
-    <span aria-hidden className={cn("mx-loader", className)} style={{ width: size, height: size }}>
-      <span className="mx-loader__ring" />
-      <span className="mx-loader__glow" />
-      <span className="mx-loader__mark">
-        <MoxFace mood="thinking" size={Math.round(size * 0.62)} />
-      </span>
+    <span
+      aria-hidden
+      className={cn("mx-loader", solo && "mx-loader--solo", className)}
+      style={{ ["--mx-brain" as string]: `${px}px` }}
+    >
+      {BRAINS.map((brain, i) => (
+        <span
+          key={brain}
+          className="mx-loader__brain"
+          style={{
+            backgroundImage: `url(/brains/${brain}-s.webp)`,
+            // Each takes its quarter of the 2s round; negative, so no late start.
+            animationDelay: `${i * 0.5 - 2}s`,
+          }}
+        />
+      ))}
     </span>
   );
 }

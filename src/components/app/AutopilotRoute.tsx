@@ -5,7 +5,7 @@
 import { Suspense, lazy } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppModalShell } from "@/components/app/AppModalShell";
-import { Bot } from "@/components/icons";
+import { Autopilot } from "@/components/icons";
 import { PageLoader } from "@/components/ui/page-loader";
 import { useOptionalWorkspaceId } from "@/components/workspace/WorkspaceProvider";
 import { workspacePath } from "@/lib/workspace/paths";
@@ -33,7 +33,7 @@ export default function AutopilotRoute() {
         if (!next) leaveRoute(router, workspaceId ? workspacePath(workspaceId) : "/projects");
       }}
       title="Autopilot"
-      Icon={Bot}
+      Icon={Autopilot}
       size="xl"
       bodyClassName="overflow-hidden"
     >

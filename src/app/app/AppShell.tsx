@@ -14,8 +14,6 @@ import { useServerFn } from "@/lib/use-server-fn";
 import { useQuery } from "@tanstack/react-query";
 import { getProofEngineStatus } from "@/lib/experiments.functions";
 import { useAutopilotStatus } from "@/components/app/autopilot/hooks";
-import { AutopilotBeacon } from "@/components/app/autopilot/composer/AutopilotDeck";
-import { autopilotPath } from "@/components/app/autopilot/composer/useComposerAutopilot";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
@@ -59,6 +57,9 @@ import { RecentChats } from "@/components/app/RecentChats";
 import { AccountMenu, AccountMenuCompact } from "@/components/app/AccountMenu";
 import { WorkspaceDialogs } from "@/components/app/WorkspaceDialogs";
 import { ContentCalendar } from "@/components/app/ContentCalendar";
+
+/** The docked Studio panel, and the strip of it behind the top bar: one width. */
+const STUDIO_PANEL_WIDTH = 360;
 
 // Heavy modules — loaded on demand to shrink the initial workspace bundle.
 const AnalyticsModal = lazy(() =>
@@ -841,7 +842,8 @@ function AppShell() {
           {studioRail.open && !isCompact ? (
             <div
               aria-hidden
-              className="ds-enter pointer-events-none absolute inset-y-0 right-0 -z-10 w-[320px] border-l border-border/60 bg-sidebar"
+              className="ds-enter pointer-events-none absolute inset-y-0 right-0 -z-10 border-l border-border/60 bg-sidebar"
+              style={{ width: STUDIO_PANEL_WIDTH }}
             />
           ) : null}
           {/* LEFT — menu (tablet; a phone has Menu in the bottom bar) · workspace */}
@@ -920,20 +922,6 @@ function AppShell() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
-              {/* While Autopilot runs (or is paused) it shows here on every screen. */}
-              {!phoneStyle &&
-                autopilot?.enabled &&
-                (autopilot.status === "running" || autopilot.status === "paused") && (
-                  <AutopilotBeacon
-                    state={autopilot.status === "running" ? "on" : "paused"}
-                    waiting={autopilot.waiting}
-                    onClick={() =>
-                      navigate({
-                        to: autopilotPath(workspaceId, autopilot.waiting ? "approvals" : "home"),
-                      })
-                    }
-                  />
-                )}
               {/* Holo's corner: the plan only. The balance is Mox's gauge. */}
               <PlanChip className="hidden lg:inline-flex" />
               {!phoneStyle && <StudioButton />}
@@ -1154,7 +1142,7 @@ function WorkspaceSurface({
       window.removeEventListener("orientationchange", on);
     };
   }, []);
-  const studioWidth = isCompact ? Math.min(380, Math.round(vw * 0.92)) : 360;
+  const studioWidth = isCompact ? Math.min(380, Math.round(vw * 0.92)) : STUDIO_PANEL_WIDTH;
 
   // Swipe gestures on mobile: left-swipe from right edge opens studio; right-swipe closes it.
   useSwipe({

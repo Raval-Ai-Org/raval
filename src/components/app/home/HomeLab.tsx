@@ -31,15 +31,22 @@ import { toast } from "@/lib/toast";
 import { cr } from "@/lib/billing/catalog";
 import { startHere } from "@/lib/home/start-here";
 import { EMPTY_PULSE, type WorkspacePulse } from "@/lib/pulse/pulse";
+import { IdeaSwipeDeck } from "@/components/studio/IdeaSwipeDeck";
+import { IdeaVisual } from "@/components/studio/IdeaVisual";
+import { IDEA_LAYOUTS, starterIdeas } from "@/lib/studio/idea-visuals";
+import type { StudioIdea } from "@/lib/studio/ideas";
+import { MAX_IDEA_CARDS } from "@/lib/home/command-center";
 import { BrandPicturesValue } from "@/components/studio/BrandPictures";
 import { brandPictures } from "@/lib/home/brand-pictures";
 import { withoutPosts, type WaitingPost, type WaitingPosts } from "@/lib/approvals/waiting";
 import { HomeBento } from "./HomeBento";
+import { AutopilotHomeCard } from "@/components/app/autopilot/home/AutopilotHomeCard";
+import { planning } from "@/components/app/autopilot/AutopilotLab";
 import { InboxChip } from "@/components/app/engage/home/InboxChip";
 import { compareMetric } from "@/lib/analytics/compare";
 import type { MetricKey } from "@/lib/analytics/metrics";
 import type { Kpi, OverviewReport, SeriesPoint } from "@/lib/analytics/types";
-import { homeResults, homeSuggestions, ideaCards } from "@/lib/home/command-center";
+import { homeResults, homeSuggestions, homeIdeas } from "@/lib/home/command-center";
 
 /** Sample posts to approve (`?scene=waiting`; `waiting-one` shows a lone one). */
 const LAB_WAITING: WaitingPosts = {
@@ -307,6 +314,7 @@ function labMomentum(scene?: string) {
 
 export function HomeLab({ scene }: { scene?: string }) {
   const phoneStyle = usePhoneStyle();
+  const [swiping, setSwiping] = useState(false);
   const [active, setActive] = useState("home");
   const [menu, setMenu] = useState(false);
   const [language, setLanguage] = useState("English");
@@ -430,6 +438,58 @@ export function HomeLab({ scene }: { scene?: string }) {
   // "pictures-own": a brand with posts of its own; "pictures-build" etc.: a new
   // brand in that trade; "pictures-new": nothing known yet.
   const trade = scene?.startsWith("pictures-") ? scene.slice(9) : "";
+  const labIdeas = (() => {
+    const starters = starterIdeas({
+      brandName: "Acme Coffee",
+      products: trade === "new" ? [] : ["Cold brew", "House blend"],
+      comingUp: labComingUp(new Date(), { count: 2 }),
+    });
+    const made: StudioIdea[] =
+      trade === "new"
+        ? []
+        : [
+            ["w1", "image", "pillar", "Three winter drinks worth the walk", "Your winter menu"],
+            ["w2", "video", "pillar", "Why we roast at 5 a.m.", "People ask about freshness"],
+            ["w3", "article", "trend", "Is cold brew stronger than coffee?", "Searches are up"],
+            ["w4", "ad", "gap", "Your first bag, ground for you", "No ads this month"],
+            ["w5", "image", "competitor", "Beans vs pods, honestly", "Pods are everywhere"],
+          ].map(
+            ([id, type, source, title, why]) =>
+              ({ id, type, source, title, why, brief: title, platforms: [] }) as StudioIdea,
+          );
+    return homeIdeas(made, starters).concat(starters.slice(1));
+  })();
+  const ideas = {
+    list: labIdeas.slice(0, MAX_IDEA_CARDS),
+    look: {
+      brand: "Acme Coffee",
+      logoUrl: "/icon-192.png",
+      color: trade === "new" ? null : "#7a3b1d",
+      accent: trade === "new" ? null : "#f2b84b",
+    },
+  };
+  // Every idea layout side by side, in this brand's colours.
+  if (scene === "ideas")
+    return (
+      <div className="grid grid-cols-6 gap-4 bg-white p-6">
+        {IDEA_LAYOUTS.map((layout, i) => (
+          <IdeaVisual
+            key={layout}
+            idea={{
+              ...labIdeas[i % labIdeas.length],
+              ...(layout === "calendar" ? { title: "Ramadan in 42 days", date: "2027-02-08" } : {}),
+            }}
+            plan={{
+              layout,
+              tone: (["solid", "tint", "night"] as const)[i % 3],
+              picture: { src: "/Home/wall/burger-4.webp", from: "product" },
+            }}
+            look={ideas.look}
+            className="aspect-[4/5] rounded-[18px]"
+          />
+        ))}
+      </div>
+    );
   const pictures = brandPictures({
     workspaceId: "lab",
     day: localDay(new Date()),
@@ -451,6 +511,16 @@ export function HomeLab({ scene }: { scene?: string }) {
 
   return (
     <BrandPicturesValue value={pictures}>
+      {swiping ? (
+        <IdeaSwipeDeck
+          open
+          onOpenChange={setSwiping}
+          workspaceId="lab"
+          look={ideas.look}
+          fixtureIdeas={labIdeas}
+          onPick={(idea) => toast(`Opens Studio: ${idea.title}`)}
+        />
+      ) : null}
       <AppFrame plain>
         <aside className="hidden h-full w-[196px] flex-none flex-col px-2.5 pb-3 lg:flex">
           {/* Same as AppShell: the logo row never shrinks, the rows scroll and
@@ -585,7 +655,7 @@ export function HomeLab({ scene }: { scene?: string }) {
                     autopilot={{ status: waiting ? "running" : null, waiting: 0 }}
                     create={create}
                     onOpenWaiting={() => undefined}
-                    onSwipe={() => undefined}
+                    onSwipe={() => setSwiping(true)}
                     messages={done ? 0 : 2}
                     approvals={approvals}
                     results={results}
@@ -596,28 +666,26 @@ export function HomeLab({ scene }: { scene?: string }) {
                     start={start}
                     pulse={pulse}
                     onOpenWaiting={() => undefined}
-                    onSwipe={() => toast("Opens the idea deck")}
+                    onSwipe={() => setSwiping(true)}
                     next={suggestions}
                     results={results}
-                    ideas={{
-                      titles: ideaCards({
-                        ideas:
-                          trade === "new"
-                            ? []
-                            : [
-                                { title: "Three winter drinks worth the walk" },
-                                { title: "Why we roast at 5 a.m." },
-                              ],
-                        comingUp: moments,
-                        products: pulse.products,
-                        brandName: "Acme Coffee",
-                      }),
-                      brand: "Acme Coffee",
-                      logoUrl: "/icon-192.png",
-                      color: trade === "new" ? null : "#7a3b1d",
-                    }}
+                    ideas={ideas}
                     approvals={approvals}
                     brain={brain}
+                    autopilot={
+                      <AutopilotHomeCard
+                        state={
+                          done ? { kind: "live", view: planning } : { kind: "off", canManage: true }
+                        }
+                        handlers={{
+                          open: () => toast("Opens Autopilot"),
+                          upgrade: () => toast("Opens plans"),
+                          pause: () => undefined,
+                          place: () => undefined,
+                          retry: () => undefined,
+                        }}
+                      />
+                    }
                     inbox={
                       <InboxChip
                         state={{ kind: "live", waiting: 2, broken: false, fix: null }}

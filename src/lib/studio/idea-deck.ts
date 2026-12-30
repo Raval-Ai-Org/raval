@@ -71,6 +71,19 @@ export function addIdeas(deck: Deck, ideas: StudioIdea[]): Deck {
   return { ...deck, queue: [...deck.queue, ...dedupeIdeas(fresh, seen)] };
 }
 
+/** How many cards stay put on top when better ideas arrive. */
+const STEADY = 2;
+
+/** Ideas written for the brand go right under the cards in sight, never at the far end. */
+export function joinIdeas(deck: Deck, ideas: StudioIdea[]): Deck {
+  const next = addIdeas(deck, ideas);
+  const fresh = next.queue.slice(deck.queue.length);
+  return {
+    ...next,
+    queue: [...deck.queue.slice(0, STEADY), ...fresh, ...deck.queue.slice(STEADY)],
+  };
+}
+
 export function unsave(deck: Deck, id: string): Deck {
   return { ...deck, saved: deck.saved.filter((i) => i.id !== id) };
 }

@@ -142,6 +142,10 @@ const MARKS: Record<string, Mark> = {
         </>,
       ),
   },
+  // `google` above is caught by the platform mark (the G), so Analytics has its own id.
+  googleanalytics: { scale: 0.95, draw: img("/logos/google-analytics.svg") },
+  // Google Search Console.
+  searchconsole: { scale: 0.66, draw: img("/logos/google-search-console.svg") },
   // HubSpot sprocket (Simple Icons).
   hubspot: {
     scale: 0.62,

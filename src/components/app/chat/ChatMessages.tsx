@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ReportContent } from "@/components/app/ReportContent";
 import { AlertTriangle, Check, Copy, Paperclip, Pencil, RefreshCw } from "@/components/icons";
 import { toast } from "@/lib/toast";
+import { replyBrain } from "@/lib/chat/reply-brain";
 import { ChatMessageContent } from "@/components/app/ChatMessageContent";
 import { cn } from "@/lib/utils";
 import { MelloxPulse } from "./ThinkingIndicator";
@@ -119,6 +120,7 @@ export const UserMessage = memo(function UserMessage({
 
 export function AssistantMessage({
   content,
+  question,
   streaming,
   isLast,
   reducedMotion,
@@ -127,6 +129,8 @@ export function AssistantMessage({
   children,
 }: {
   content: string;
+  /** What was asked: it picks the brain beside the reply. */
+  question?: string;
   streaming: boolean;
   isLast: boolean;
   reducedMotion: boolean;
@@ -152,7 +156,13 @@ export function AssistantMessage({
           isLast && !typing ? "mx-msg-actions is-visible" : "mx-msg-actions",
         )}
       >
-        {isLast ? <MelloxPulse active={typing} className="mr-0.5 text-primary-ink" /> : null}
+        {isLast ? (
+          <MelloxPulse
+            active={typing}
+            brain={replyBrain(question ?? "", content)}
+            className="mr-0.5 text-primary-ink"
+          />
+        ) : null}
         {!typing ? (
           <>
             <CopyButton text={content} label="Copy reply" />
