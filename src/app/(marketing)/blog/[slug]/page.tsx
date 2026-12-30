@@ -101,6 +101,8 @@ export default async function BlogPostPage({ params }: Props) {
     <div className="px mx relative flex min-h-screen flex-col overflow-x-clip">
       <script
         type="application/ld+json"
+        // Our own JSON-LD, with "<" escaped so it cannot close the script tag.
+        // nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <PricingReveal />

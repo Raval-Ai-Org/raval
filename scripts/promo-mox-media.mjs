@@ -22,6 +22,8 @@ const ffmpeg = process.env.FFMPEG_PATH ?? path.join(bundled, "ffmpeg.exe");
 const ffprobe = process.env.FFPROBE_PATH ?? path.join(bundled, "ffprobe.exe");
 
 function run(bin, args) {
+  // Local tool: no shell, and the program path comes from this machine's own settings.
+  // nosemgrep: javascript.lang.security.detect-child-process.detect-child-process
   const result = spawnSync(bin, args, { encoding: "utf8" });
   if (result.status !== 0) {
     console.error(result.stderr);

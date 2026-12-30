@@ -31,7 +31,8 @@ concurrency:
 jobs:
   seo-meta:
     name: SEO + OG + JSON-LD + route snapshots (Playwright)
-    runs-on: ubuntu-latest
+    # Playwright 1.56 cannot install its browser on newer images.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:

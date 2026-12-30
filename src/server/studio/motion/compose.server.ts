@@ -236,6 +236,8 @@ export async function makeMotionGraphic(input: MotionInput): Promise<MotionResul
   for (let attempt = 1; attempt <= 2; attempt++) {
     const doc = await design(
       SYSTEM,
+      // Plain text for the model's prompt, never rendered as HTML.
+      // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag
       userPrompt({ ...input, seconds }, { layout, canvas, mood, beat, lookText, previous }),
     );
     if (!doc) {

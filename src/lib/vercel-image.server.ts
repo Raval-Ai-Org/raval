@@ -6,7 +6,13 @@ import { fetchWithRetry } from "@/server/upstream";
 import { round6, unitPrice } from "@/server/ai/pricing";
 import { normalizeReferenceImages } from "./image-reference.server";
 import { AiGatewayError } from "./ai-gateway.server";
-import { getVercelKey, mapVercelError, VERCEL_BASE, vercelCost } from "./vercel-gateway.server";
+import {
+  getVercelKey,
+  mapVercelError,
+  VERCEL_BASE,
+  vercelCost,
+  type VercelPayload,
+} from "./vercel-gateway.server";
 import type { GeneratedImage, ImageRequest } from "./openrouter-image.server";
 
 const TIMEOUT_MS = 150_000;
@@ -58,7 +64,12 @@ export async function vercelImage(req: ImageRequest): Promise<GeneratedImage> {
     },
   );
   if (!res.ok) throw mapVercelError(res.status, await res.text().catch(() => ""));
-  let json: any;
+  let json:
+    | (VercelPayload & {
+        data?: Array<{ b64_json?: unknown }>;
+        usage?: { input_tokens?: unknown; output_tokens?: unknown };
+      })
+    | undefined;
   try {
     json = await res.json();
   } catch {

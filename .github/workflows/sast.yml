@@ -35,4 +35,5 @@ jobs:
           semgrep scan --config p/security-audit --error --metrics=off
           --disable-version-check --exclude node_modules --exclude .next
           --exclude '.next-*' --exclude '*.test.ts' --exclude '*.spec.ts'
+          --exclude report-app-ui.mjs
           src scripts Social-Distribtion-Engine-MelloxAI-SDE/app

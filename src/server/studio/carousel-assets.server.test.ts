@@ -57,7 +57,9 @@ const edit = (body: string) => {
 beforeEach(async () => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   let n = 0;
-  h.render.mockReset().mockImplementation(async (a: any) => a.slides.map(() => Buffer.from("x")));
+  h.render
+    .mockReset()
+    .mockImplementation(async (a: { slides: unknown[] }) => a.slides.map(() => Buffer.from("x")));
   h.persist.mockReset().mockImplementation(async () => {
     n += 1;
     return { ok: true, asset: { id: `a${n}`, storage_path: `workspace/${WS}/assets/s${n}.jpg` } };

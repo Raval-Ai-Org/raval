@@ -70,23 +70,33 @@ export function toVercelBody(body: Record<string, unknown>): Record<string, unkn
   };
 }
 
+type VercelMeta = { gateway?: { cost?: unknown } };
+type VercelMessage = { providerMetadata?: VercelMeta; provider_metadata?: VercelMeta };
+/** The parts of a Vercel reply this file reads. */
+export type VercelPayload = VercelMessage & {
+  model?: unknown;
+  usage?: Record<string, unknown>;
+  choices?: Array<{ message?: VercelMessage; delta?: VercelMessage }>;
+};
+
 /** Vercel reports what a call cost as text, under its gateway metadata. */
 export function vercelCost(payload: unknown): number | undefined {
-  const json = payload as any;
+  const json = payload as VercelPayload | null | undefined;
   const message = json?.choices?.[0]?.message ?? json?.choices?.[0]?.delta;
   const raw = [
     json?.providerMetadata,
     json?.provider_metadata,
     message?.providerMetadata,
     message?.provider_metadata,
-  ].find((meta) => meta?.gateway?.cost != null)?.gateway.cost;
+  ].find((meta) => meta?.gateway?.cost != null)?.gateway?.cost;
   const cost = raw == null ? NaN : Number(raw);
   return Number.isFinite(cost) && cost >= 0 ? cost : undefined;
 }
 
 /** Puts the model id and cost where the rest of the gateway reads them. */
-export function fromVercelResponse(json: any): any {
-  if (typeof json?.model === "string") json.model = melloxModelId(json.model);
+export function fromVercelResponse<T extends VercelPayload | null | undefined>(json: T): T {
+  if (!json) return json;
+  if (typeof json.model === "string") json.model = melloxModelId(json.model);
   const cost = vercelCost(json);
   if (cost != null) json.usage = { ...json.usage, cost };
   return json;
@@ -168,7 +178,7 @@ export async function vercelTransport(
     });
     throw error;
   }
-  let json: any;
+  let json: VercelPayload | undefined;
   try {
     json = await res.json();
   } catch {
