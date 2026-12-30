@@ -5,7 +5,7 @@ import { defineRoute } from "@/server/route";
 import { assertPublicUrl } from "@/server/safe-fetch";
 import { normalizeUrl } from "@/lib/crawl/html";
 import { runBrandExtraction } from "@/lib/brand-extract.server";
-import type { BrandExtractEvent } from "@/lib/brand-extract-events";
+import type { BrandExtractEvent, BrandExtractResult } from "@/lib/brand-extract-events";
 import { normalizeDomain } from "@/lib/workspace/domain";
 import { userSafeMessage } from "@/lib/user-errors";
 import { paidTargetForUserRoute } from "@/server/billing/accounts.server";
@@ -95,10 +95,22 @@ export const POST = defineRoute({
       });
     }
 
+    const releaseScan = async () => {
+      await charge?.release();
+      if (!free) return;
+      await supabaseAdmin
+        .from("brand_scan_allowances" as never)
+        .delete()
+        .eq("account_id", entitlements.accountId)
+        .eq("normalized_domain", domain)
+        .eq("kind", "brand_dna")
+        .eq("used_at", marker);
+    };
+
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
-        let finalEvent: BrandExtractEvent | null = null;
+        let finalEvent: Extract<BrandExtractEvent, { type: "result" }> | null = null;
         await runBrandExtraction(safeUrl, (event) => {
           if (event.type === "result") {
             finalEvent = event;
@@ -117,8 +129,12 @@ export const POST = defineRoute({
         });
         try {
           if (finalEvent) {
+            const result = (finalEvent as { data: BrandExtractResult }).data;
             try {
-              await charge?.capture();
+              // A profile made without the AI step costs nothing, and the
+              // included first scan is still there for the next try.
+              if (result.limited) await releaseScan();
+              else await charge?.capture();
             } catch {
               console.error("[billing] Brand DNA capture failed");
               try {
@@ -142,7 +158,8 @@ export const POST = defineRoute({
             } catch {
               // Provider work finished; capture remains valid after disconnect.
             }
-            if (target.workspaceId && target.role !== "viewer") {
+            // A site that refuses readers has no screenshots worth learning from.
+            if (target.workspaceId && target.role !== "viewer" && !result.siteUnreadable) {
               const workspaceId = target.workspaceId;
               after(async () => {
                 try {
@@ -168,16 +185,7 @@ export const POST = defineRoute({
               });
             }
           } else {
-            await charge?.release();
-            if (free) {
-              await supabaseAdmin
-                .from("brand_scan_allowances" as never)
-                .delete()
-                .eq("account_id", entitlements.accountId)
-                .eq("normalized_domain", domain)
-                .eq("kind", "brand_dna")
-                .eq("used_at", marker);
-            }
+            await releaseScan();
           }
         } finally {
           try {

@@ -380,6 +380,12 @@ Brand Styles and the Brand Kit are gone — never add them back).
   person scan Audience separately after a Brand scan.
   Competitors start when the scan ends, with what it found. The scan reads each
   repeated line once and shares its text fairly between pages (`pagesText`).
+- **A scan never dead-ends on a site that refuses readers** (403 bot
+  protection, empty app shell): the refusal stands, and the profile is built
+  from public search results about that site (`publicSources`,
+  `siteUnreadable`; no screenshot style read). A failed AI step keeps what code
+  read (`limited`, never charged). Only an address where nothing answers and
+  nothing is known is an error.
 - **Layout:** blocks inside Brain are `<div>`s, not sibling `<section>`s — the
   global rhythm rule in `styles.css` adds a 48px gap between sibling sections
   and breaks grids. Notes are `brain/home/NotesBoard.tsx`.

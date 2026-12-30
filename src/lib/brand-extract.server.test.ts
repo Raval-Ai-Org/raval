@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   archiveUrl,
+  domainLabel,
   hasReadableContent,
+  isAboutSite,
   looksLikeBlockPage,
   pickLogo,
   readSitePage,
@@ -129,5 +131,21 @@ describe("pickLogo", () => {
       "https://acme.com/acme-logo.png",
     );
     expect(pick(banner.replace("share.jpg", "logo-banner.jpg"))).toBe("https://acme.com/icon.png");
+  });
+});
+
+describe("a site that can't be read", () => {
+  it("names the brand from its address", () => {
+    expect(domainLabel("www.victoriassecret.com")).toBe("victoriassecret");
+    expect(domainLabel("shop.acme.co.uk")).toBe("acme");
+    expect(domainLabel("acme.pk")).toBe("acme");
+  });
+
+  it("keeps only search results about that site", () => {
+    const about = (url: string, title = "", snippet = "") =>
+      isAboutSite({ url, title, snippet }, "www.victoriassecret.com");
+    expect(about("https://www.victoriassecret.com/us/")).toBe(true);
+    expect(about("https://en.wikipedia.org/wiki/x", "Victoria's Secret - Wikipedia")).toBe(true);
+    expect(about("https://other.com/", "Another shop", "Sells socks")).toBe(false);
   });
 });

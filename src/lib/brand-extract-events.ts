@@ -80,6 +80,10 @@ export type Discoveries = {
  * because it crossed the network and the model may have left gaps.
  */
 export type BrandExtractResult = {
+  /** No page could be read: built from public search results. */
+  siteUnreadable?: boolean;
+  /** The AI step failed: only what code could read. Never charged. */
+  limited?: boolean;
   brandName?: string;
   oneLiner?: string;
   about?: string;
