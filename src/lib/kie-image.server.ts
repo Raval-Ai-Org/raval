@@ -32,11 +32,11 @@ const MAX_KIE_REFERENCES = 4;
 /** Used only when KIE doesn't report the credits a task took. */
 const FALLBACK_USD = 0.04;
 
-export function imageProvider(): "kie" | "openrouter" {
+export function imageProvider(): "kie" | "openrouter" | "vercel" {
   const chosen = process.env.IMAGE_PROVIDER?.trim().toLowerCase();
-  if (chosen === "kie" || chosen === "openrouter") return chosen;
+  if (chosen === "kie" || chosen === "openrouter" || chosen === "vercel") return chosen;
   // Unset: pictures follow the text provider (KIE whenever KIE_API_KEY is set).
-  return aiProvider() === "kie" ? "kie" : "openrouter";
+  return aiProvider();
 }
 
 /** The model KIE draws a request with (Recraft → Flare; KIE has no Recraft). */

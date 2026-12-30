@@ -125,7 +125,9 @@ export function kieImagesReady(): boolean {
 export async function imageFundsPaused(pictures = 1): Promise<boolean> {
   if (imageProvider() === "kie")
     return (await kieImagesPaused(pictures)) && !(await openRouterImagesReady());
-  if (!(await openRouterImagesPaused(pictures))) return false;
+  if (imageProvider() === "vercel") {
+    if (!(await isShort("vercel", setFloor(pictures, PICTURE_USD)))) return false;
+  } else if (!(await openRouterImagesPaused(pictures))) return false;
   return !kieImagesReady() || kieImagesPaused(pictures);
 }
 

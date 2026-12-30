@@ -199,10 +199,13 @@ table in [MODEL-USAGE-AUDIT.md](MODEL-USAGE-AUDIT.md).
   model that fails on KIE goes once to OpenRouter. On OpenRouter a 402 sends the
   text request once to KIE (pictures switch by themselves). Usage rows record
   the provider that answered (`answeredBy`). Live check: `tests/live/kie-chat.live.ts`.
-- **Text goes through OpenRouter** (2026-12-27, owner's call: Vercel AI Gateway
-  is not used). It is the default when `OPENROUTER_API_KEY` is set. The Vercel
-  transport (`src/lib/vercel-gateway.server.ts`) stays in the code and runs only
-  with `AI_PROVIDER=vercel`; a Vercel key alone never turns it on.
+- **Text and pictures go through Vercel AI Gateway** (2026-12-29, owner's call;
+  `AI_PROVIDER=vercel`, `IMAGE_PROVIDER=vercel`, `AI_GATEWAY_API_KEY`):
+  `src/lib/vercel-gateway.server.ts` and `vercel-image.server.ts`. OpenRouter is
+  the text spare and keeps transcription; KIE keeps video, sound and
+  `AI_KIE_MODELS`. A Vercel key alone never turns it on. Vercel needs bought
+  credits (its free $5 covers only some models). Live check:
+  `tests/live/vercel-gateway.live.ts`.
 - **No Anthropic API.** Without KIE, text, vision, tool use and images all go
   through OpenRouter (`OPENROUTER_API_KEY`). Claude is used as
   Sonnet 5.6 / Haiku 5.5 via OpenRouter; `anthropic/claude-opus-5.5` is kept only

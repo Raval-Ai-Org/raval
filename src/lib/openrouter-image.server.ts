@@ -39,6 +39,7 @@ import {
   openRouterImagesReady,
 } from "@/server/ai/image-funds.server";
 import { imageProvider, kieImage, kieServedModel } from "./kie-image.server";
+import { vercelImage } from "./vercel-image.server";
 import {
   AiGatewayError,
   getOpenRouterKey,
@@ -52,6 +53,7 @@ import {
   routeStandardImageModel,
   type ImageRoutingInput,
 } from "./model-router.server";
+import { getVercelKey } from "./vercel-gateway.server";
 
 /** Studio's image sizes, and the legacy /api/generate-image sizes. */
 export type ImageSize = "1024x1024" | "1024x1280" | "1792x1024" | "1024x1792" | "1024x1536";
@@ -368,10 +370,13 @@ export async function generateImage(opts: GenerateImageOpts): Promise<GenerateIm
   // short of money and KIE can take over: a low balance never stops a picture
   // that KIE can make.
   // The other way round too: KIE known to be empty and OpenRouter funded.
+  const main = imageProvider();
+  let onVercel = main === "vercel";
   let onKie =
-    imageProvider() === "kie"
+    main === "kie"
       ? !((await kieImagesPaused()) && (await openRouterImagesReady()))
-      : kieImagesReady() && (await openRouterImagesPaused());
+      : // A low OpenRouter balance says nothing about Vercel's.
+        !onVercel && kieImagesReady() && (await openRouterImagesPaused());
   const forKie = (list: string[]) =>
     list
       // KIE has no Recraft: a Recraft pick is drawn by Flare there.
@@ -379,12 +384,17 @@ export async function generateImage(opts: GenerateImageOpts): Promise<GenerateIm
       .filter((model, index, all) => all.indexOf(model) === index);
   const limit = Math.max(1, Math.min(3, opts.maxAttempts ?? 3));
   let candidates = (opts.model ? [opts.model] : [plan.model, ...plan.fallbacks])
-    .map((model) => (onKie ? kieServedModel(model) : model))
+    // Vercel, like KIE, draws a Recraft pick with Flare.
+    .map((model) => (onKie || onVercel ? kieServedModel(model) : model))
     .filter((model, index, all) => all.indexOf(model) === index)
     .filter((model) => modelCanServe(model, { references, background: opts.background }))
     .slice(0, limit);
-  let send = transportOverride ?? (onKie ? kieImage : openRouterImage);
-  let provider: "kie" | "openrouter" = onKie ? "kie" : "openrouter";
+  let send = transportOverride ?? (onKie ? kieImage : onVercel ? vercelImage : openRouterImage);
+  let provider: "kie" | "openrouter" | "vercel" = onKie
+    ? "kie"
+    : onVercel
+      ? "vercel"
+      : "openrouter";
   let lastError: unknown;
   let attempt = 0;
   let switched = false;
@@ -470,11 +480,12 @@ export async function generateImage(opts: GenerateImageOpts): Promise<GenerateIm
         message: upstreamDetail(error),
       });
       if (!onKie && error instanceof AiGatewayError && error.code === "insufficient_credits") {
-        await markImageFundsOut();
-        // OpenRouter is out of money: the same picture goes to KIE at once.
+        if (!onVercel) await markImageFundsOut();
+        // The provider is out of money: the same picture goes to KIE at once.
         if (!switched && kieImagesReady()) {
           switched = true;
           onKie = true;
+          onVercel = false;
           provider = "kie";
           send = transportOverride ?? kieImage;
           candidates = [...candidates.slice(0, index), ...forKie(candidates.slice(index))];
@@ -598,14 +609,15 @@ export async function startImageTask(opts: {
   });
   await enforceBudget("image");
   // Fail fast when the key is missing instead of parking a doomed task.
-  if (imageProvider() === "kie") {
+  const main = imageProvider();
+  if (main === "kie") {
     if (!process.env.KIE_API_KEY?.trim())
       throw new AiGatewayError(503, "KIE_API_KEY is not set.", "missing_api_key");
-  } else getOpenRouterKey();
+  } else if (main === "vercel") getVercelKey();
+  else getOpenRouterKey();
   // A restart on a model that can't do this job (Recraft with a reference or
   // a transparent layer) runs on the plan's own model instead.
-  const onKie = imageProvider() === "kie";
-  const served = (m: string) => (onKie ? kieServedModel(m) : m);
+  const served = (m: string) => (main === "openrouter" ? m : kieServedModel(m));
   const model = served(
     opts.model && modelCanServe(opts.model, { references, background: opts.background })
       ? opts.model

@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { sendCompletion } from "@/lib/ai-gateway.server";
 import { vercelTransport } from "@/lib/vercel-gateway.server";
+import { vercelImage } from "@/lib/vercel-image.server";
 
 try {
   process.loadEnvFile(".env");
@@ -12,11 +13,11 @@ try {
 
 const MODELS = [
   "anthropic/claude-haiku-5.5",
-  "anthropic/claude-sonnet-5.5",
+  "anthropic/claude-sonnet-5.6",
   "openai/gpt-6-luna",
-  "openai/gpt-6.1-sol",
+  "google/gemini-4-carbon",
   "google/gemini-3.8-flash",
-  "deepseek/deepseek-v4.1-flash",
+  "deepseek/deepseek-v4.1-flash-1017",
   "z-ai/glm-5.3-flash",
 ];
 
@@ -57,4 +58,36 @@ describe.skipIf(!process.env.AI_GATEWAY_API_KEY)("Vercel as the main provider (l
     console.log("answered by", json._provider);
     expect(json.choices[0].message.content).toMatch(/ready/i);
   }, 120_000);
+});
+
+describe.skipIf(!process.env.AI_GATEWAY_API_KEY)("Vercel pictures (live)", () => {
+  it("draws a picture, then edits it from a reference", async () => {
+    const request = {
+      model: "openai/gpt-image-2.5-flare",
+      aspectRatio: "3:4",
+      references: [] as string[],
+    };
+    let started = Date.now();
+    const first = await vercelImage({
+      ...request,
+      quality: "medium",
+      prompt: 'A clean poster of a coffee cup with the words "Fresh every morning".',
+    });
+    console.log("picture", `${Date.now() - started} ms`, "cost", first.costUsd);
+    started = Date.now();
+    const edited = await vercelImage({
+      ...request,
+      quality: "low",
+      prompt: "Keep this picture and make the background dark green.",
+      references: [`data:${first.mimeType};base64,${first.b64}`],
+    });
+    console.log("edit", `${Date.now() - started} ms`, "cost", edited.costUsd);
+    const out = process.env.LIVE_PICTURE_DIR;
+    if (out) {
+      const { writeFileSync } = await import("node:fs");
+      writeFileSync(`${out}/vercel-picture.png`, Buffer.from(first.b64, "base64"));
+      writeFileSync(`${out}/vercel-edit.png`, Buffer.from(edited.b64, "base64"));
+    }
+    expect(edited.b64.length).toBeGreaterThan(1_000);
+  }, 320_000);
 });

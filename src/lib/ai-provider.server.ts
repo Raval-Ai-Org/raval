@@ -1,8 +1,8 @@
 // ai-provider.server.ts — which provider serves text, vision and pictures.
 //
-// OpenRouter is the default whenever OPENROUTER_API_KEY is set (2026-12-27,
-// owner's call: Vercel AI Gateway is no longer used); without it KIE (kie.ai)
-// is, when KIE_API_KEY is set. IMAGE_PROVIDER overrides pictures on its own.
+// The app runs on Vercel AI Gateway with AI_PROVIDER=vercel (2026-12-29,
+// owner's call); OpenRouter stays as its spare. Unset, OpenRouter is used when
+// OPENROUTER_API_KEY is set, else KIE (kie.ai) when KIE_API_KEY is set. IMAGE_PROVIDER overrides pictures on its own.
 // A Vercel key alone never turns Vercel on: only AI_PROVIDER=vercel does.
 import "server-only";
 

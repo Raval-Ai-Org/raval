@@ -1,7 +1,7 @@
 // vercel-gateway.server.ts — text, vision and tool calls through Vercel AI
 // Gateway (AI_PROVIDER=vercel). The gateway builds one OpenRouter-shaped body;
 // this file turns it into Vercel's and turns the answer back, so route plans,
-// metering and the tool loop stay the same. Pictures are not served here yet.
+// metering and the tool loop stay the same. Pictures are in vercel-image.server.ts.
 import "server-only";
 import { fetchWithRetry, fetchWithTimeout } from "@/server/upstream";
 import { AiGatewayError, type TransportOpts } from "./ai-gateway.server";

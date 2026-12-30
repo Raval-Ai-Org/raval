@@ -65,7 +65,7 @@ describe("Vercel AI Gateway", () => {
     expect(melloxModelId("openai/gpt-6-luna")).toBe("openai/gpt-6-luna");
   });
 
-  it("sends text to Vercel and leaves pictures where they were", async () => {
+  it("sends text and pictures to Vercel", async () => {
     stubEnv();
     const fetchMock = vi.fn(async () => answer("anthropic/claude-haiku-5.5"));
     vi.stubGlobal("fetch", fetchMock);
@@ -73,7 +73,7 @@ describe("Vercel AI Gateway", () => {
     expect(json._provider).toBe("vercel");
     expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toContain("ai-gateway.vercel.sh");
     expect(textProviderFor("openai/gpt-6-luna")).toBe("vercel");
-    expect(imageProvider()).toBe("openrouter");
+    expect(imageProvider()).toBe("vercel");
   });
 
   it("answers through OpenRouter when Vercel has no credit", async () => {
