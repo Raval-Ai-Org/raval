@@ -19,7 +19,8 @@ Names: teleport, finish, writing, looking, planning, relaxing, day.
 - The four scenes have a strip of extra meadow under them for the buttons, and
   `-m` is a tall crop around Mox for phones, `-w` a wider one for wide
   windows (scripts/onboarding_widen.py).
-- planning / day: a still brought to life here (a blink, a lean, the breeze).
+- planning: a still brought to life here (a blink, a lean, the breeze).
+- day (Home's brands page): Mox from a Flow clip over the still keyframe.
 """
 
 import math
@@ -240,9 +241,39 @@ def stored(path, h, w):
             yield np.frombuffer(data, np.uint8).reshape(h, w, 3)
 
 
+# ── Home's daylight scene: only Mox moves ──────────────────────────────────
+
+def day():
+    """Mox from the Flow clip, laid over the untouched keyframe, so nothing but
+    Mox can ever move. The clip starts and ends on that keyframe, so it loops."""
+    clip = read(os.path.join(CLIPS, "day-wave.mp4"))
+    im = cv2.imdecode(np.fromfile(os.path.join(SRC, "k-day.jpg"), np.uint8), cv2.IMREAD_COLOR)
+    big = (im.shape[1], im.shape[0])
+    small = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32)
+    # Everywhere Mox ever is: pixels that changed in a few frames, the one
+    # solid shape of them, holes filled, with a soft edge.
+    changed = sum((cv2.absdiff(f, clip[0]).max(axis=2) > 24).astype(np.uint16) for f in clip)
+    mask = cv2.morphologyEx((changed >= 3).astype(np.uint8) * 255, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+    shapes, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    mask = cv2.drawContours(np.zeros_like(mask), [max(shapes, key=cv2.contourArea)], -1, 255, -1)
+    mask = cv2.GaussianBlur(cv2.dilate(mask, np.ones((13, 13), np.uint8)), (0, 0), 5)
+    alpha = cv2.resize(mask, big, interpolation=cv2.INTER_LINEAR).astype(np.float32)[..., None] / 255
+    # The clip's colours, nudged back to the picture's, so no edge shows.
+    shift = (small - clip[0].astype(np.float32))[mask == 0].mean(axis=0)
+    base = im.astype(np.float32)
+
+    def frames():
+        for f in clip[:-1]:
+            up = cv2.resize(np.clip(f + shift, 0, 255).astype(np.uint8), big, interpolation=cv2.INTER_LANCZOS4)
+            yield (base * (1 - alpha) + up * alpha).round().astype(np.uint8)
+
+    write("day", frames(), 24, 22)
+
+
 # ── A still brought to life ─────────────────────────────────────────────────
 
-def alive(name, picture, act, eyes, blinks, secs=8, fps=30, centre=0.5, under=True):
+def alive(name, picture, act, eyes, blinks, secs=8, fps=30, centre=0.5):
     im = still(picture)
     bare = eyeless(im, eyes)
     gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
@@ -253,10 +284,7 @@ def alive(name, picture, act, eyes, blinks, secs=8, fps=30, centre=0.5, under=Tr
             yield cv2.remap(now, gx - dx.astype(np.float32), gy - dy.astype(np.float32), cv2.INTER_CUBIC,
                             borderMode=cv2.BORDER_REPLICATE)
 
-    if under:
-        both(name, moving(), fps, centre)
-    else:
-        write(name, moving(), fps, 25)
+    both(name, moving(), fps, centre)
 
 
 def blob(gx, gy, cx, cy, rx, ry, soft=0.45):
@@ -318,22 +346,6 @@ def act_planning(gx, gy, u):
     return dx, dy
 
 
-def act_day(gx, gy, u):
-    a = 2 * math.pi * u
-    body = blob(gx, gy, 292, 410, 130, 200, 0.4)
-    dx, dy = lean(gx, gy, body, 292, 600, 1.2 * math.sin(a))
-    dy = dy + body * np.clip((600 - gy) / 380, 0, 1) * 2.6 * math.sin(2 * a)
-    # The open hand waves from its elbow.
-    arm = blob(gx, gy, 412, 416, 48, 46, 0.5)
-    ax, ay = lean(gx, gy, arm, 365, 440, 5.0 * math.sin(4 * a) * (0.5 - 0.5 * math.cos(a)))
-    dx, dy = dx + ax, dy + ay
-    for cx, cy, rx, ry, amp, ph in ((130, 100, 170, 100, 7, 0), (1200, 180, 130, 80, -8, 0.6), (1048, 262, 50, 30, -5, 1.4), (150, 262, 46, 26, 4, 2.0)):
-        dx = dx + blob(gx, gy, cx, cy, rx, ry, 0.5) * amp * math.sin(a + ph)
-    lake = blob(gx, gy, 860, 500, 330, 62, 0.4)
-    dx = dx + lake * 1.6 * np.sin(3 * a + gy * 0.22)
-    return dx, dy
-
-
 JOBS = {
     "teleport": teleport,
     "finish": finish,
@@ -342,8 +354,7 @@ JOBS = {
     "relaxing": lambda: loop("relaxing", "say-relaxing"),
     "planning": lambda: alive("planning", "s3-calendar.jpg", act_planning,
                               ((568.5, 488.5, 14, 18), (623.6, 477, 14, 18)), (0.18, 0.62, 0.67), centre=0.505),
-    "day": lambda: alive("day", "k-day.jpg", act_day,
-                         ((269.6, 373.6, 20, 23), (345.6, 356.8, 18, 23)), (0.3, 0.8), under=False),
+    "day": day,
 }
 
 

@@ -21,5 +21,7 @@ export function isStoryScene(scene: string): scene is StoryScene {
 export function onboardingFilm(name: OnboardingFilm, tall = false, wide = false) {
   const crop = tall && TALL.has(name) ? "-m" : wide && isStoryScene(name) ? "-w" : "";
   const base = `/brand/mox/onboarding/film/${name}${crop}`;
-  return { src: `${base}.mp4`, poster: `${base}.webp` };
+  // `/brand` is cached for a day, so a remade film needs a new address.
+  const version = name === "day" ? "?v=2" : "";
+  return { src: `${base}.mp4${version}`, poster: `${base}.webp${version}` };
 }
